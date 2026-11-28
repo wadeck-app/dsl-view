@@ -6,3 +6,4 @@ export { isDev } from './isDev.js';
 export * from './AbExperiments.js';
 export * from './AbTest.js';
 export * from './useRegisterAbTests.js';
+export * from './NativeControlGuard.js';

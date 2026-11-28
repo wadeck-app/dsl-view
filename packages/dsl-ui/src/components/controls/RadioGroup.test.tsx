@@ -82,3 +82,24 @@ describe('RadioGroup', () => {
 		expect(screen.getByRole('radiogroup')).toHaveAttribute('aria-orientation', 'horizontal');
 	});
 });
+
+describe('RadioGroup option description', () => {
+	it('shows a muted second line under the label and links it to the radio', () => {
+		render(
+			<RadioGroup
+				label="Mode"
+				value="a"
+				onChange={() => undefined}
+				options={[
+					{ value: 'a', label: 'Fast', description: 'Skips the checks' },
+					{ value: 'b', label: 'Safe' },
+				]}
+			/>
+		);
+		const radio = screen.getByRole('radio', { name: /Fast/ });
+		const note = screen.getByText('Skips the checks');
+		expect(note.className).toContain('text-muted');
+		expect(radio.getAttribute('aria-describedby')).toBe(note.id);
+		expect(screen.getByRole('radio', { name: /Safe/ })).not.toHaveAttribute('aria-describedby');
+	});
+});

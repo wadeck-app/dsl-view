@@ -127,6 +127,7 @@ export const PageSizeSelectNodeSchema = baseNode.extend({
 const RadioOptionSchema = z.object({
 	value: z.string(),
 	label: z.string(),
+	description: z.string().optional(),
 	disabled: z.boolean().optional(),
 });
 

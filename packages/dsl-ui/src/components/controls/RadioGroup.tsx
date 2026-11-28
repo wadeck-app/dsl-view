@@ -5,6 +5,8 @@ import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 export interface RadioOption {
 	value: string;
 	label: string;
+	/** Muted second line under the label (what the choice does). Linked to the radio with aria-describedby. */
+	description?: string;
 	disabled?: boolean;
 }
 
@@ -57,13 +59,21 @@ export function RadioGroup({
 							<RadixRadioGroup.Item
 								value={opt.value}
 								disabled={opt.disabled}
+								aria-describedby={opt.description ? `${legendId}-${opt.value}-description` : undefined}
 								className={`${ITEM_BASE_CLASS} ${value === opt.value ? 'border-[var(--color-primary-solid)]' : 'border-border'}`}
 							>
 								<RadixRadioGroup.Indicator>
 									<span className={INDICATOR_DOT_CLASS} />
 								</RadixRadioGroup.Indicator>
 							</RadixRadioGroup.Item>
-							<span>{opt.label}</span>
+							{opt.description ? (
+								<span className="flex flex-col">
+									<span>{opt.label}</span>
+									<span id={`${legendId}-${opt.value}-description`} className="text-xs text-muted">{opt.description}</span>
+								</span>
+							) : (
+								<span>{opt.label}</span>
+							)}
 						</label>
 					))}
 				</div>

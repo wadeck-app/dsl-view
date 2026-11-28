@@ -1095,6 +1095,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.11.27-400` | `@requiresOneOf` props (SearchBar: `urlParam` or `value`): the compiler reports `missing-prop-group` instead of a render-time failure. |
 | `2026.11.27-401` | `@requiresContextWhen`, `providedContexts` and `HOST_CONTEXTS` (dsl-ui): `missing-host-context` for a prop value the host cannot serve (`PageHeader` `placement: trail`). |
 | `2026.11.27-403` | `Button` `loadingStyle` (sweep, dots, bar, pulse, orbit; also on `ButtonSave`, `ButtonSubmit`, `ActionButton`): the wait animation shows after 150 ms, stays 500 ms, keeps the button look and size. A button that only waits no longer takes the muted "off" look. `ConfirmProvider` (dsl-renderer) + `useConfirmDialog` (dsl-ui) replace the native confirm of `$actions.<n>.confirm` when the host mounts them. ActionBar, CardActions, DialogFooter, NavBar, TableRowActions own the size of their buttons (a different `size` is ignored and reported). A padded `Card` body spaces its children. Clicking a row action no longer also triggers the row click. The `DatePicker` calendar stays open when its input is clicked. `Switch` focus is one outline on and off. |
+| next | `RadioGroup` options take `description` (muted second line, linked with aria-describedby). New `<NativeControlGuard enabled={...}>` (dsl-ui, dev): warns in the console, once per control, when a native `button`, `input`, `select` or `textarea` has a text/background contrast under 4.5:1 (theme switches included) and names the component to use; it logs whatever `NODE_ENV` is, the host decides with `enabled`. |
 | next | A failed `$sources` load notifies with `transient: true`: the page already reads it in `$ctx.$sourceErrors`, so the host should let the notification leave by itself after a few seconds (the inline banner does after 6 s; a host toast maps it to dsl-ui `toast.error(message, { autoDismiss: true })`). Action failures stay without the flag and wait for a click. A source that keeps failing is announced once until it answers again. |
 | next | The dock row (`AbTest` of `useRegisterAbTests`) can carry `actions` (buttons after the options, e.g. "Reset scenario"; they never change the choice). `<AbExperiments viewTests={false}>` keeps the `<AbTest>` nodes of views out of the dock and on their `initial` variant while tests registered from code still show (a host that runs the dock only for a scenario picker). A row's options may differ per page: register it from a component that mounts with the page. |
 | next | `GenericPageRunner` `scenarioState` opens a page in a chosen state (a `$vars` key replaces the variable's start value; any other name is seeded as an action result, what `visible: $dialog` reads). For a host that shows dev-only scenarios; production does not pass it. Components expose their state as props (`open` + `onOpenChange`, `defaultOpen`): `Collapsible` does. |
@@ -1116,3 +1117,19 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 - A compiled artifact's `registryFingerprint` mismatch only warns, it never blocks rendering — don't rely on it as a build gate; use `compileDslPagesDir`'s `hasErrors` in CI for that.
 - Forgetting to wrap the app in `RouterProvider` (`@wadeck-app/dsl-ui`) throws `requires UrlParamContext` and renders blank, the moment any node uses `urlParam: foo` (`Pagination`, `PageSizeSelect`) — not optional once you use one of those.
 - A `urlParam: foo` prop only does anything if the component itself calls `useUrlParam`/`useOptionalUrlParam` — passing it to a component that doesn't (most components, before this was introduced) silently resolves to a plain string prop with no wiring. Any page YAML written before this pattern existed (e.g. passing `urlParam:`/`default:` to a component whose props never included them) is stale and should not be copied as a working reference.
+
+## Use instead of raw elements
+
+A host builds its UI from dsl-ui, never from a styled native element: a hand-made control carries none of the theme tokens (a dark-theme button with a border and no text colour was unreadable). Lint: enable `react/no-raw-button`, `react/no-raw-input` and `tailwind/no-button-classname-style-override` from the shared `@wadeck-app/violations-rules` (errors by default on `**/*.tsx`). Runtime: `NativeControlGuard`.
+
+| Instead of | Use |
+|---|---|
+| `<button>` with text | `ButtonAction` (own handler), `ActionButton` (runs a `$actions` entry), `ButtonSubmit`, `ButtonCancel`, `ButtonLink` |
+| `<button>` with an icon | `IconButton` |
+| toggle button / chip | `ChipButton`, `Switch` |
+| `<input type="text">`, number, date, textarea, select | `FieldText`, `FieldNumber`, `FieldDate`, `FieldTextarea`, `FieldSelect` |
+| `<input type="radio">` + label list | `RadioGroup` (`options`, `description` per option, `orientation`) |
+| `<input type="checkbox">` | `Checkbox`, `CheckboxGroup` |
+| coloured pill / status text | `Badge`, `Tag`, `Text` (tone, mono) |
+| hand-made banner | `Notice` (or the notifier for an action result) |
+| `<a>` | `ButtonLink` (or `Badge` with `href`) |
