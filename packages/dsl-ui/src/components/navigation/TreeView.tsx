@@ -226,7 +226,7 @@ function TreeNodeItem({
         isDisabled
             ? 'opacity-50 cursor-not-allowed text-muted'
             : isSelected
-                ? 'bg-[var(--color-primary-solid)] text-white cursor-pointer'
+                ? 'bg-[var(--color-primary-solid)] text-primary-ink cursor-pointer'
                 : 'text-content hover:bg-muted-bg cursor-pointer',
     ]
         .filter(Boolean)

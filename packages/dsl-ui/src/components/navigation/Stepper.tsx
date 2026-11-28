@@ -7,7 +7,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 const navClass = 'flex items-center justify-between border-t border-border pt-4';
 
 const stepCircleBase = 'flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors';
-const stepCircleCompleted = `${stepCircleBase} border-[var(--color-primary-solid)] bg-[var(--color-primary-solid)] text-white`;
+const stepCircleCompleted = `${stepCircleBase} border-[var(--color-primary-solid)] bg-[var(--color-primary-solid)] text-primary-ink`;
 const stepCircleActive = `${stepCircleBase} border-[var(--color-primary-solid)] bg-surface text-[var(--color-primary-solid)]`;
 const stepCircleInactive = `${stepCircleBase} border-border bg-surface text-muted`;
 

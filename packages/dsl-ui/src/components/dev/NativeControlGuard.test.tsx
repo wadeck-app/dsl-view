@@ -139,3 +139,21 @@ describe('NativeControlGuard', () => {
 		expect(messages[0]).toContain('could not read');
 	});
 });
+
+describe('NativeControlGuard on dsl-ui buttons', () => {
+	it('does not tell the author to use the component the control already is: it names the variant and the token', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(
+			<div style={{ backgroundColor: 'rgb(30, 30, 30)' }}>
+				<button data-dsl-button="primary" style={{ backgroundColor: 'rgb(217, 119, 6)', color: 'rgb(255, 255, 255)' }}>Approve all</button>
+			</div>
+		);
+		render(<NativeControlGuard enabled />);
+		const messages = warn.mock.calls.map(c => String(c[0])).filter(m => m.includes('[NativeControlGuard]'));
+		expect(messages).toHaveLength(1);
+		expect(messages[0]).toContain('primary variant of a dsl-ui Button');
+		expect(messages[0]).toContain('--color-primary-ink');
+		expect(messages[0]).not.toContain('Use ButtonAction');
+		vi.restoreAllMocks();
+	});
+});

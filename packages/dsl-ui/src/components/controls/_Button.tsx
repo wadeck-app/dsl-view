@@ -56,7 +56,7 @@ const NOWRAP = 'whitespace-nowrap';
 // the same size. In a row of actions that reads as buttons of three different heights.
 const VARIANT_CLASSES: Record<Variant, string> = {
 	primary:
-		'border border-transparent bg-[var(--color-primary-solid)] text-white hover:bg-[var(--color-primary-solid-hover)] focus-visible:ring-[var(--color-primary-solid)]' + MUTED_FILL,
+		'border border-transparent bg-[var(--color-primary-solid)] text-primary-ink hover:bg-[var(--color-primary-solid-hover)] focus-visible:ring-[var(--color-primary-solid)]' + MUTED_FILL,
 	secondary:
 		'border border-border bg-surface text-content hover:bg-bg-secondary focus-visible:ring-border' + FADED,
 	danger: 'border border-transparent bg-danger text-on-solid hover:bg-danger/80 focus-visible:ring-danger' + MUTED_FILL,
@@ -168,6 +168,7 @@ export function Button({
 			disabled={isDisabled}
 			aria-busy={props['aria-busy'] ?? (loading || undefined)}
 			data-loading={visualLoading ? loadingStyle : undefined}
+			data-dsl-button={resolvedVariant}
 			className={[BASE, !isStack && NOWRAP, !isStack && (waitingOnly ? withoutDisabledLook(variantClasses) : variantClasses), !isStack && sizeForVariant, classFor('Button', 'shape', shape, SHAPE_CLASSES, 'default'), layered && LOADING_BUTTON_CLASSES[layerStyle], className]
 				.filter(Boolean)
 				.join(' ')}

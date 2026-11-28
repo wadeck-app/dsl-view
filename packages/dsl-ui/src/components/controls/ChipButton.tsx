@@ -36,7 +36,7 @@ const chipBaseClass = 'border px-2.5 py-0.5 text-xs font-medium transition-color
 
 // Reuses the same token as the primary button, so a selected chip and a primary action cannot
 // drift to different blues.
-const STRONG_ACTIVE = 'border-transparent bg-[var(--color-primary-solid)] text-white hover:bg-[var(--color-primary-solid-hover)]';
+const STRONG_ACTIVE = 'border-transparent bg-[var(--color-primary-solid)] text-primary-ink hover:bg-[var(--color-primary-solid-hover)]';
 
 /**
  * @registryCategory disposition

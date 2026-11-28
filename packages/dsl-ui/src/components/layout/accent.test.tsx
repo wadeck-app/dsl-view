@@ -100,11 +100,11 @@ describe('useRootAccent', () => {
 		return null;
 	}
 
-	it('sets the four variables on <html> while mounted and removes them on unmount', () => {
+	it('sets the five variables on <html> while mounted and removes them on unmount', () => {
 		const { unmount } = render(<Probe color="#0284c7" />);
 		expect(names()).toEqual(Object.values(accentVariables('#0284c7')));
 		unmount();
-		expect(names()).toEqual(['', '', '', '']);
+		expect(names()).toEqual(['', '', '', '', '']);
 	});
 
 	it('replaces the accent when the color changes, leaving nothing of the previous one', () => {
@@ -116,7 +116,7 @@ describe('useRootAccent', () => {
 	it('sets nothing without a color', () => {
 		const { rerender } = render(<Probe color="#0284c7" />);
 		rerender(<Probe color={undefined} />);
-		expect(names()).toEqual(['', '', '', '']);
+		expect(names()).toEqual(['', '', '', '', '']);
 	});
 
 	it('does not touch the stylesheet: no <style> is injected', () => {
@@ -181,5 +181,13 @@ describe('warnIfAccentUnsupported', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		(await load())();
 		expect(warn).not.toHaveBeenCalled();
+	});
+});
+
+describe('accentVariables ink', () => {
+	it('derives the ink of the solid fill from the fill itself: white on a dark accent, black on a light one', () => {
+		const ink = accentVariables('#d97706')['--color-primary-ink'];
+		expect(ink).toBe('color(from #d97706 srgb-linear clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000), 1) clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000), 1) clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000), 1))');
+		expect(accentVariables('#2563eb')['--color-primary-ink']).toContain('from #2563eb');
 	});
 });

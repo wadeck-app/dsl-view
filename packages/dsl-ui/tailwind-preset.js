@@ -97,6 +97,8 @@ const preset = {
 				'primary-light': 'var(--color-primary-light)',
 				// Fallback = the white that was hard-coded before the token, for an app whose own palette copy lacks it.
 				'on-solid': 'var(--color-on-solid, #ffffff)',
+				// Ink of the primary solid fill; derived from the fill by accentVariables, white without an accent override.
+				'primary-ink': 'var(--color-primary-ink, #ffffff)',
 				border: 'var(--color-border)',
 				bg: 'var(--color-bg)',
 				surface: 'var(--color-surface)',

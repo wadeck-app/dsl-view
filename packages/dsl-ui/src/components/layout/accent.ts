@@ -1,7 +1,7 @@
 import { isDev } from '../dev/isDev.js';
 
 /** The accent family of the theme (theme.css defines them per theme: `:root` / `.light` for light, `.dark` for dark). */
-export const ACCENT_VARIABLES = ['--color-primary', '--color-primary-solid', '--color-primary-solid-hover', '--color-primary-light'] as const;
+export const ACCENT_VARIABLES = ['--color-primary', '--color-primary-solid', '--color-primary-solid-hover', '--color-primary-light', '--color-primary-ink'] as const;
 export type AccentVariable = (typeof ACCENT_VARIABLES)[number];
 export type AccentVariables = Record<AccentVariable, string>;
 
@@ -13,10 +13,12 @@ export type AccentVariables = Record<AccentVariable, string>;
  * `:root`/`.light`, `dark` on `.dark`) - so it follows the nearest `ThemeScope` too, with no theme-specific rule, no
  * stylesheet-order or specificity concern, and no `dark:` variant.
  *
- * Needs `light-dark()` and `color-mix()` (Chrome 123+, Safari 17.5+, Firefox 120+). See `warnIfAccentUnsupported`.
+ * Needs `light-dark()`, `color-mix()` and relative colours (Chrome 123+, Safari 17.5+, Firefox 120+). See `warnIfAccentUnsupported`.
  */
 export function accentVariables(solid: string): AccentVariables {
 	const mix = (pct: number, other: string): string => `color-mix(in srgb, ${solid} ${pct}%, ${other})`;
+	// 1 (white) below the luminance where black and white ink read equally well, 0 (black) above it.
+	const ink = 'clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000), 1)';
 	const lightDark = (light: string, dark: string): string => `light-dark(${light}, ${dark})`;
 	return {
 		// Text and icons in the accent: the color itself on light, a lighter tint on dark for contrast.
@@ -25,6 +27,8 @@ export function accentVariables(solid: string): AccentVariables {
 		'--color-primary-solid-hover': mix(85, 'black'),
 		// Tinted background: almost white on light, a deep tint on dark.
 		'--color-primary-light': lightDark(mix(10, 'white'), mix(28, '#0b1120')),
+		// Ink on the solid fill: white on a dark fill, black on a light one (relative colour syntax; it switches at the relative luminance 0.179 where black and white ink read equally well: an amber fill takes black, a blue one white).
+		'--color-primary-ink': `color(from ${solid} srgb-linear ${ink} ${ink} ${ink})`,
 	};
 }
 
@@ -42,10 +46,10 @@ export function warnIfAccentUnsupported(): void {
 	if (typeof CSS === 'undefined' || typeof CSS.supports !== 'function') {
 		return;
 	}
-	const supported = CSS.supports('color', 'light-dark(red, blue)') && CSS.supports('color', 'color-mix(in srgb, red 50%, white)');
+	const supported = CSS.supports('color', 'light-dark(red, blue)') && CSS.supports('color', 'color-mix(in srgb, red 50%, white)') && CSS.supports('color', 'color(from red srgb-linear r g b)');
 	if (supported) {
 		return;
 	}
 	warnedUnsupported = true;
-	console.warn('[accent] this browser does not support light-dark() and color-mix() (Chrome 123+, Safari 17.5+, Firefox 120+): the accent color is ignored and the theme accent is kept.');
+	console.warn('[accent] this browser does not support light-dark(), color-mix() and relative colours such as color(from red srgb-linear r g b) (Chrome 123+, Safari 17.5+, Firefox 120+): the accent color is ignored and the theme accent is kept.');
 }

@@ -13,7 +13,7 @@ const HIDE_CLASS = 'shrink-0 cursor-pointer rounded-full p-1 text-muted hover:bg
 const CELL_BASE = 'shrink-0 min-w-14 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-sm font-semibold transition-colors cursor-pointer';
 // From 4 options the cells share the spare width of the row; Off / On keep their own width, left-aligned.
 const CELL_GROW = 'grow';
-const CELL_ON = 'bg-primary-solid text-white';
+const CELL_ON = 'bg-primary-solid text-primary-ink';
 const CELL_OFF = 'text-muted hover:bg-bg hover:text-content';
 
 // Keyboard focus only (a click also focuses a button, and its hint would then stay on screen). Where the engine does not

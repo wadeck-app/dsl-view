@@ -63,3 +63,22 @@ describe('accent support warning', () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 });
+
+describe('accent support warning: relative colours', () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it('warns when only the relative colour syntax (the ink of the solid fill) is missing', async () => {
+		vi.resetModules();
+		vi.stubEnv('NODE_ENV', 'development');
+		vi.stubGlobal('CSS', { supports: (_property: string, value: string) => !value.includes('from ') });
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { warnIfAccentUnsupported } = await import('./accent.js');
+		warnIfAccentUnsupported();
+		expect(warn).toHaveBeenCalledTimes(1);
+		expect(String(warn.mock.calls[0]![0])).toContain('relative');
+	});
+});

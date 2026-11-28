@@ -169,3 +169,14 @@ describe('theme.css toast ink', () => {
 		}
 	}
 });
+
+describe('theme.css ink of the primary solid fill', () => {
+	it('declares --color-primary-ink in both themes', () => {
+		expect(tokensIn(lightBody)).toContain('--color-primary-ink');
+		expect(tokensIn(darkBody)).toContain('--color-primary-ink');
+	});
+
+	it.each([['light', () => lightBody], ['dark', () => darkBody]])('keeps the %s primary ink readable (4.5:1) on --color-primary-solid', (_name, body) => {
+		expect(contrast(tokenValue(body(), '--color-primary-ink'), tokenValue(body(), '--color-primary-solid'))).toBeGreaterThanOrEqual(4.5);
+	});
+});
