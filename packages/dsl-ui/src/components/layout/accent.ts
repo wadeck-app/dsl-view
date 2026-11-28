@@ -1,7 +1,7 @@
 import { isDev } from '../dev/isDev.js';
 
 /** The accent family of the theme (theme.css defines them per theme: `:root` / `.light` for light, `.dark` for dark). */
-export const ACCENT_VARIABLES = ['--color-primary', '--color-primary-solid', '--color-primary-solid-hover', '--color-primary-light', '--color-primary-ink'] as const;
+export const ACCENT_VARIABLES = ['--color-primary', '--color-primary-solid', '--color-primary-solid-hover', '--color-primary-light', '--color-primary-ink', '--color-on-primary'] as const;
 export type AccentVariable = (typeof ACCENT_VARIABLES)[number];
 export type AccentVariables = Record<AccentVariable, string>;
 
@@ -19,6 +19,7 @@ export function accentVariables(solid: string): AccentVariables {
 	const mix = (pct: number, other: string): string => `color-mix(in srgb, ${solid} ${pct}%, ${other})`;
 	// 1 (white) below the luminance where black and white ink read equally well, 0 (black) above it.
 	const ink = 'clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000), 1)';
+	const inkOf = (fill: string): string => `color(from ${fill} srgb-linear ${ink} ${ink} ${ink})`;
 	const lightDark = (light: string, dark: string): string => `light-dark(${light}, ${dark})`;
 	return {
 		// Text and icons in the accent: the color itself on light, a lighter tint on dark for contrast.
@@ -29,6 +30,8 @@ export function accentVariables(solid: string): AccentVariables {
 		'--color-primary-light': lightDark(mix(10, 'white'), mix(28, '#0b1120')),
 		// Ink on the solid fill: white on a dark fill, black on a light one (relative colour syntax; it switches at the relative luminance 0.179 where black and white ink read equally well: an amber fill takes black, a blue one white).
 		'--color-primary-ink': `color(from ${solid} srgb-linear ${ink} ${ink} ${ink})`,
+		// Ink on a --color-primary fill (Badge, Avatar, selected options): that fill is the solid on light and the lighter tint on dark, so the ink is derived from each.
+		'--color-on-primary': lightDark(inkOf(solid), inkOf(mix(60, 'white'))),
 	};
 }
 

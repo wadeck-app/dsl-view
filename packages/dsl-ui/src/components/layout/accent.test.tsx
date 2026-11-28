@@ -9,7 +9,7 @@ describe('accentVariables', () => {
 
 	it('redefines only the accent family, never backgrounds or text colors', () => {
 		expect(Object.keys(vars)).toEqual([...ACCENT_VARIABLES]);
-		expect(Object.keys(vars).every(name => name.startsWith('--color-primary'))).toBe(true);
+		expect(Object.keys(vars).every(name => name.startsWith('--color-primary') || name === '--color-on-primary')).toBe(true);
 	});
 
 	it('keeps the given color as the solid fill', () => {
@@ -100,11 +100,11 @@ describe('useRootAccent', () => {
 		return null;
 	}
 
-	it('sets the five variables on <html> while mounted and removes them on unmount', () => {
+	it('sets the six variables on <html> while mounted and removes them on unmount', () => {
 		const { unmount } = render(<Probe color="#0284c7" />);
 		expect(names()).toEqual(Object.values(accentVariables('#0284c7')));
 		unmount();
-		expect(names()).toEqual(['', '', '', '', '']);
+		expect(names()).toEqual(['', '', '', '', '', '']);
 	});
 
 	it('replaces the accent when the color changes, leaving nothing of the previous one', () => {
@@ -116,7 +116,7 @@ describe('useRootAccent', () => {
 	it('sets nothing without a color', () => {
 		const { rerender } = render(<Probe color="#0284c7" />);
 		rerender(<Probe color={undefined} />);
-		expect(names()).toEqual(['', '', '', '', '']);
+		expect(names()).toEqual(['', '', '', '', '', '']);
 	});
 
 	it('does not touch the stylesheet: no <style> is injected', () => {
@@ -189,5 +189,12 @@ describe('accentVariables ink', () => {
 		const ink = accentVariables('#d97706')['--color-primary-ink'];
 		expect(ink).toBe('color(from #d97706 srgb-linear clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000), 1) clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000), 1) clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000), 1))');
 		expect(accentVariables('#2563eb')['--color-primary-ink']).toContain('from #2563eb');
+	});
+});
+
+describe('accentVariables ink on the text accent fill', () => {
+	it('derives --color-on-primary per theme: from the solid on light, from the lighter tint on dark', () => {
+		const ink = accentVariables('#d97706')['--color-on-primary'];
+		expect(ink).toMatch(/^light-dark\(color\(from #d97706 srgb-linear .+\), color\(from color-mix\(in srgb, #d97706 60%, white\) srgb-linear .+\)\)$/);
 	});
 });

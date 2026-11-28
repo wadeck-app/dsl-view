@@ -16,7 +16,7 @@ describe('Badge', () => {
 
     it('applies primary variant classes', () => {
         const { container } = render(<Badge label="x" variant="primary" />);
-        expect(container.firstChild).toHaveClass('bg-primary', 'text-on-solid');
+        expect(container.firstChild).toHaveClass('bg-primary', 'text-on-primary');
     });
 
     it('applies success variant classes', () => {

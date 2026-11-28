@@ -46,7 +46,7 @@ export interface BadgeProps {
 // @formatter:off
 const SOLID_CLASSES: Record<BadgeVariant, string> = {
     default:  'bg-surface border border-border text-content',
-    primary:  'bg-primary text-on-solid',
+    primary:  'bg-primary text-on-primary',
     success:  'bg-success text-on-solid',
     // Warning has no readable solid form: white on the amber fill fails contrast, so it uses
     // its subtle pair in both tones.
@@ -78,7 +78,7 @@ const REMOVABLE_RING_CLASSES: Record<BadgeVariant, string> = {
 // Cross of a subtle badge: a solid disc on hover (the variant's accent with its ink) and a focus ring in the variant's text colour.
 const REMOVE_SUBTLE_CLASSES: Record<BadgeVariant, string> = {
     default:  'hover:bg-muted hover:text-surface focus-visible:ring-muted',
-    primary:  'hover:bg-primary hover:text-on-solid focus-visible:ring-primary',
+    primary:  'hover:bg-primary hover:text-on-primary focus-visible:ring-primary',
     success:  'hover:bg-success hover:text-on-solid focus-visible:ring-success-text',
     warning:  'hover:bg-warning-text hover:text-warning-bg focus-visible:ring-warning-text',
     danger:   'hover:bg-danger hover:text-on-solid focus-visible:ring-danger-text',

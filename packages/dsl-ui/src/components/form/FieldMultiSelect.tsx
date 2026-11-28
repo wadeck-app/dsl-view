@@ -230,7 +230,7 @@ export function FieldMultiSelect({
 										className={[
 											'w-4 h-4 flex-shrink-0 rounded border flex items-center justify-center text-xs',
 											isSelected
-												? 'bg-primary border-primary text-on-solid'
+												? 'bg-primary border-primary text-on-primary'
 												: 'border-border',
 										].join(' ')}
 									>

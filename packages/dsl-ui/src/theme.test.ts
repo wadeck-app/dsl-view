@@ -180,3 +180,14 @@ describe('theme.css ink of the primary solid fill', () => {
 		expect(contrast(tokenValue(body(), '--color-primary-ink'), tokenValue(body(), '--color-primary-solid'))).toBeGreaterThanOrEqual(4.5);
 	});
 });
+
+describe('theme.css ink of the --color-primary fill', () => {
+	it('declares --color-on-primary in both themes', () => {
+		expect(tokensIn(lightBody)).toContain('--color-on-primary');
+		expect(tokensIn(darkBody)).toContain('--color-on-primary');
+	});
+
+	it.each([['light', () => lightBody], ['dark', () => darkBody]])('keeps the %s on-primary ink readable (4.5:1) on --color-primary', (_name, body) => {
+		expect(contrast(tokenValue(body(), '--color-on-primary'), tokenValue(body(), '--color-primary'))).toBeGreaterThanOrEqual(4.5);
+	});
+});

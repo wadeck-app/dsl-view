@@ -99,6 +99,8 @@ const preset = {
 				'on-solid': 'var(--color-on-solid, #ffffff)',
 				// Ink of the primary solid fill; derived from the fill by accentVariables, white without an accent override.
 				'primary-ink': 'var(--color-primary-ink, #ffffff)',
+				// Ink of a --color-primary fill (Badge primary, Avatar, selected options); derived per theme by accentVariables.
+				'on-primary': 'var(--color-on-primary, #ffffff)',
 				border: 'var(--color-border)',
 				bg: 'var(--color-bg)',
 				surface: 'var(--color-surface)',
