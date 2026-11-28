@@ -16,7 +16,7 @@ export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'size'> 
  * Icon-only button wrapper. Requires aria-label for accessibility.
  * Always renders as ghost by default -- container defaultVariant context is intentionally shadowed.
  * @registryCategory atomic
- * @registryTags button icon
+ * @registryTags button icon action-bar-item
  */
 export function IconButton({
 	icon,

@@ -3,7 +3,7 @@ import React from 'react';
 import { ButtonContext, useProvideButtonContext } from '../controls/buttonContext.js';
 
 export interface ActionBarProps {
-	/** @slot tag:button */
+	/** @slot tag:action-bar-item */
 	children: React.ReactNode;
 	className?: string;
 }

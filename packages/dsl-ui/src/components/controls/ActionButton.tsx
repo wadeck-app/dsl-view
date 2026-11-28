@@ -63,7 +63,7 @@ export interface ActionButtonProps {
  * A page-level button that runs a `$actions` entry, outside any table row or form.
  *
  * @registryCategory atomic
- * @registryTags button action
+ * @registryTags button action action-bar-item
  */
 export function ActionButton({
 	action,

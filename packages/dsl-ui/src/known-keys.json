@@ -34,7 +34,7 @@
 		],
 		"allowedChildren": {
 			"items": [
-				"button"
+				"action-bar-item"
 			]
 		},
 		"category": "disposition",
@@ -65,7 +65,8 @@
 		"category": "atomic",
 		"tags": [
 			"button",
-			"action"
+			"action",
+			"action-bar-item"
 		]
 	},
 	"Avatar": {
@@ -173,7 +174,8 @@
 		"category": "atomic",
 		"tags": [
 			"button",
-			"form-specific"
+			"form-specific",
+			"action-bar-item"
 		]
 	},
 	"ButtonLink": {
@@ -190,7 +192,8 @@
 		"tags": [
 			"link",
 			"navigation",
-			"button"
+			"button",
+			"action-bar-item"
 		]
 	},
 	"ButtonSave": {
@@ -633,7 +636,7 @@
 				"disposition"
 			],
 			"actions": [
-				"button"
+				"action-bar-item"
 			]
 		},
 		"category": "disposition",
@@ -662,7 +665,8 @@
 		"category": "atomic",
 		"tags": [
 			"button",
-			"dialog-action"
+			"dialog-action",
+			"action-bar-item"
 		],
 		"requiresContext": [
 			"DialogCloseContext"
@@ -1158,7 +1162,8 @@
 		"category": "atomic",
 		"tags": [
 			"button",
-			"icon"
+			"icon",
+			"action-bar-item"
 		]
 	},
 	"JsonViewer": {
@@ -1404,7 +1409,8 @@
 		"category": "atomic",
 		"tags": [
 			"refresh",
-			"button"
+			"button",
+			"action-bar-item"
 		]
 	},
 	"RelativeDate": {

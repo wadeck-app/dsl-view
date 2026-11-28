@@ -23,7 +23,7 @@ export interface DialogProps {
 	onOpenChange?: (open: boolean) => void;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
 	children: React.ReactNode;
-	/** @slot tag:button */
+	/** @slot tag:action-bar-item */
 	actions?: React.ReactNode;
 	size?: 'sm' | 'md' | 'lg' | 'xl';
 }

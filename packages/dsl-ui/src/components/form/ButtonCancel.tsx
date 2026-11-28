@@ -12,7 +12,7 @@ export interface ButtonCancelProps {
 
 /**
  * @registryCategory atomic
- * @registryTags button form-specific
+ * @registryTags button form-specific action-bar-item
  */
 export function ButtonCancel({ label = 'Cancel', onCancel, disabled, disabledReason }: ButtonCancelProps) {
 	return (

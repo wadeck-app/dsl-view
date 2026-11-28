@@ -40,7 +40,7 @@ export interface RefreshButtonProps {
 
 /**
  * @registryCategory atomic
- * @registryTags refresh button
+ * @registryTags refresh button action-bar-item
  */
 export function RefreshButton({ onClick, loading = false, source, label = 'Refresh', onRefresh, disabled = false, disabledReason }: RefreshButtonProps) {
 	const [pending, setPending] = React.useState(false);

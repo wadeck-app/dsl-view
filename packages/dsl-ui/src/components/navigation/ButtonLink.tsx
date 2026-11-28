@@ -33,7 +33,7 @@ export interface ButtonLinkProps {
  * and gives two focus stops for one action.
  *
  * @registryCategory atomic
- * @registryTags link navigation button
+ * @registryTags link navigation button action-bar-item
  */
 export function ButtonLink({ to, label, icon, variant = 'secondary', size = 'md', disabled = false, disabledReason }: ButtonLinkProps) {
 	if (disabled) {

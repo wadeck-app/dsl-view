@@ -41,7 +41,7 @@ export interface DialogButtonProps {
  * dialog when it succeeded, staying open (and off while it runs) otherwise.
  *
  * @registryCategory atomic
- * @registryTags button dialog-action
+ * @registryTags button dialog-action action-bar-item
  */
 export function DialogButton({ label, variant = 'secondary', action, params, body, closesDialog = true, disabled, disabledReason, onAction, actionPending }: DialogButtonProps) {
 	const close = useDialogClose();
