@@ -9,6 +9,12 @@ afterEach(() => vi.restoreAllMocks());
 
 const LONG = 'replay the failed events with: ' + 'x'.repeat(200);
 
+// jsdom has no layout: say what the browser would measure for the clamped paragraph (its full content height vs the three lines it shows).
+function measure(contentHeight: number, shownHeight: number) {
+	vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(contentHeight);
+	vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(shownHeight);
+}
+
 describe('Notice', () => {
 	it('shows the message as a polite status by default', () => {
 		render(<Notice label="Saved" />);
@@ -48,6 +54,7 @@ describe('Notice', () => {
 
 	it('a long message is clamped to three lines behind Show more, and nothing is cut for good', async () => {
 		const user = userEvent.setup();
+		measure(120, 60);
 		render(<Notice label={LONG} />);
 		const text = screen.getByText(LONG);
 		expect(text).toHaveClass('line-clamp-3');
@@ -59,6 +66,7 @@ describe('Notice', () => {
 	});
 
 	it('the expander labels can be translated', () => {
+		measure(120, 60);
 		render(<Notice label={LONG} showMoreLabel="Expand" showLessLabel="Collapse" />);
 		expect(screen.getByRole('button', { name: 'Expand' })).toBeInTheDocument();
 	});
@@ -69,5 +77,28 @@ describe('Notice', () => {
 		render(<Notice label="m" variant="neutral" />);
 		expect(screen.getByRole('status')).toHaveClass('bg-info-bg');
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining('[Notice] unknown variant "neutral"'));
+	});
+});
+
+describe('Notice: the expander follows what is really hidden', () => {
+	it('a long message that fits in three lines has no expander', () => {
+		measure(60, 60);
+		render(<Notice label={LONG} />);
+		expect(screen.queryByRole('button')).toBeNull();
+	});
+
+	it('a short message that wraps past three lines in a narrow column has one', () => {
+		measure(120, 60);
+		render(<Notice label="narrow column" />);
+		expect(screen.getByRole('button', { name: 'Show more' })).toBeInTheDocument();
+	});
+
+	it('keeps Show less after expanding, although nothing overflows any more', async () => {
+		measure(120, 60);
+		const user = userEvent.setup();
+		render(<Notice label="narrow column" />);
+		await user.click(screen.getByRole('button', { name: 'Show more' }));
+		measure(120, 120);
+		expect(screen.getByRole('button', { name: 'Show less' })).toBeInTheDocument();
 	});
 });

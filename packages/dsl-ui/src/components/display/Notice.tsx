@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { useOverflowsY } from '@dsl-ui/utils/useOverflowsY.js';
 import type { BadgeVariant } from './Badge.js';
 
 // @formatter:off
@@ -15,8 +16,6 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
 };
 // @formatter:on
 
-// Above this many characters the message is clamped to three lines behind a "Show more" button.
-const LONG_MESSAGE = 140;
 
 export interface NoticeProps {
 	/** The message. Named like `Badge.label`. */
@@ -31,7 +30,7 @@ export interface NoticeProps {
 
 /**
  * A short message that WRAPS: the feedback of an action ("saved, but 1 event was not delivered") in a narrow column, where
- * `Badge` keeps one line and overflows. A long message (a replay command, say) is clamped to three lines and can be
+ * `Badge` keeps one line and overflows. A message longer than three lines (a replay command, say) is clamped and can be
  * expanded: nothing is cut for good. A danger notice is announced as an alert, the others as a status.
  *
  * For a sentence or two: no actions, no dismissal, no rich content.
@@ -41,16 +40,18 @@ export interface NoticeProps {
  */
 export function Notice({ label, variant = 'info', showMoreLabel = 'Show more', showLessLabel = 'Show less' }: NoticeProps): React.ReactElement | null {
 	const [expanded, setExpanded] = useState(false);
+	// Measured, not guessed from the length: a short text can wrap past three lines in a narrow column, a long one can fit.
+	const { ref, overflows } = useOverflowsY<HTMLParagraphElement>(!expanded, [label]);
 	if (!label) {
 		return null;
 	}
-	const isLong = label.length > LONG_MESSAGE;
+	const isLong = overflows || expanded;
 	return (
 		<div
 			role={variant === 'danger' ? 'alert' : 'status'}
 			className={`min-w-0 break-words rounded px-3 py-2 text-sm leading-snug ${classFor('Notice', 'variant', variant, VARIANT_CLASSES, 'info')}`}
 		>
-			<p className={`m-0 ${isLong && !expanded ? 'line-clamp-3' : ''}`}>{label}</p>
+			<p ref={ref} className={`m-0 ${expanded ? '' : 'line-clamp-3'}`}>{label}</p>
 			{isLong && (
 				// A link-like control inside a tinted box: it keeps the colour of the text.
 				<button

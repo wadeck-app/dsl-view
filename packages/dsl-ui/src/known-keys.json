@@ -488,6 +488,7 @@
 					"width",
 					"truncate",
 					"nowrap",
+					"wrap",
 					"mono",
 					"muted",
 					"sortable",
@@ -908,7 +909,8 @@
 			"helpText",
 			"label",
 			"mono",
-			"value"
+			"value",
+			"wrap"
 		],
 		"category": "atomic",
 		"tags": [

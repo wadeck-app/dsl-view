@@ -97,7 +97,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Short message that wraps (status role, alert for danger), same `label`/`variant` as Badge; a long message is clamped to three lines behind Show more; pick it for the feedback of an action in a narrow column where Badge would overflow."
+        text: "Short message that wraps (status role, alert for danger), same `label`/`variant` as Badge; a message longer than three lines (measured, not by length) is clamped behind Show more; pick it for the feedback of an action in a narrow column where Badge would overflow."
       - $type: "HorizontalStack"
         wrap: true
         items:

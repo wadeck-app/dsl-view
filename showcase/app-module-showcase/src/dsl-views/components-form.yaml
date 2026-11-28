@@ -34,6 +34,7 @@ $vars:
   FieldNumber__disabled: false
   FieldNumber__required: false
   FieldNumber__unlimitedValue: false
+  FieldReadOnly__wrap: "anywhere"
   FieldReadOnly__label: "FieldReadOnly"
   FieldReadOnly__value: "sample"
   FieldReadOnly__mono: false
@@ -466,10 +467,18 @@ items:
         label: "form"
     items:
       - $type: "Markdown"
-        text: "Labelled non-editable value display, optionally monospace and copyable; use instead of FieldText for values the user cannot edit."
+        text: "words), description | Labelled non-editable value display, optionally monospace and copyable; use instead of FieldText for values the user cannot edit."
       - $type: "HorizontalStack"
         wrap: true
         items:
+          - $type: "FieldSelect"
+            label: "wrap"
+            bind: "FieldReadOnly__wrap"
+            options:
+              - value: "anywhere"
+                label: "anywhere"
+              - value: "words"
+                label: "words"
           - $type: "FieldText"
             label: "label"
             bind: "FieldReadOnly__label"
@@ -483,12 +492,13 @@ items:
             label: "copyable"
             bind: "FieldReadOnly__copyable"
       - $type: "FieldReadOnly"
+        wrap: "$vars.FieldReadOnly__wrap"
         label: "$vars.FieldReadOnly__label"
         value: "$vars.FieldReadOnly__value"
         mono: "$vars.FieldReadOnly__mono"
         copyable: "$vars.FieldReadOnly__copyable"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `value` | string | yes |\n| `mono` | boolean | no |\n| `copyable` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `wrap` | anywhere / words | no |\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `value` | string | yes |\n| `mono` | boolean | no |\n| `copyable` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

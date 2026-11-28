@@ -588,6 +588,7 @@ export const FieldNumberNodeSchema = baseNode.extend({
 });
 
 export const FieldReadOnlyNodeSchema = baseNode.extend({
+	wrap: dsl(z.enum(['anywhere', 'words'])).optional(),
 	label: z.string(),
 	description: z.string().optional(),
 	helpText: z.string().optional(),
@@ -1045,6 +1046,7 @@ const TableColumnSchema = z.object({
 	width: z.number().optional(),
 	truncate: z.boolean().optional(),
 	nowrap: z.boolean().optional(),
+	wrap: z.enum(['anywhere', 'words']).optional(),
 	sortable: z.boolean().optional(),
 	isActions: z.boolean().optional(),
 	actions: z.array(ActionDefSchema).optional(),

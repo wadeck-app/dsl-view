@@ -191,6 +191,8 @@ export interface DataTableColumnSpec {
 	truncate?: boolean;
 	/** Single line, never wrapped (a long value widens the column instead of breaking mid-word). */
 	nowrap?: boolean;
+	/** Where a long value may break: `anywhere` (default, for identifiers, hashes, paths) or `words` (between words, for sentences and commands). */
+	wrap?: 'anywhere' | 'words';
 	mono?: boolean;
 	muted?: boolean;
 	/** Click-to-sort header. */
@@ -266,7 +268,7 @@ const NON_YAML_COLUMN_KEYS = ['render', 'isActions', 'actions'];
 
 // MUST list the same keys as DataTableColumnSpec / DataTableActionsColumnSpec / DataTableActionItemSpec: a test
 // compares them with what the build tooling extracts from those interfaces.
-export const DATA_TABLE_COLUMN_KEYS = ['field', 'key', 'label', 'width', 'truncate', 'nowrap', 'mono', 'muted', 'sortable', 'format', 'dateStyle', 'badge', 'href', 'external', 'title'] as const;
+export const DATA_TABLE_COLUMN_KEYS = ['field', 'key', 'label', 'width', 'truncate', 'nowrap', 'wrap', 'mono', 'muted', 'sortable', 'format', 'dateStyle', 'badge', 'href', 'external', 'title'] as const;
 export const DATA_TABLE_ACTIONS_COLUMN_KEYS = ['type', 'items', 'width'] as const;
 export const DATA_TABLE_LINK_COLUMN_KEYS = ['type', 'to', 'label', 'icon', 'position', 'external', 'width'] as const;
 export const DATA_TABLE_ACTION_ITEM_KEYS = ['label', 'action', 'variant', 'condition', 'enabledWhen', 'disabledReason', 'icon'] as const;
@@ -520,6 +522,7 @@ function normalizeColumn<T extends Record<string, unknown>>(col: RawYamlColumn, 
 					: undefined,
 		truncate: col.truncate,
 		nowrap: col.nowrap,
+		wrap: col.wrap,
 		mono: col.mono,
 		muted: col.muted,
 		sortable: col.sortable,
@@ -562,6 +565,7 @@ export interface TableColumn<T extends Record<string, unknown>> {
 	truncate?: boolean;
 	/** When true, the cell never wraps (a long value widens the column instead of breaking mid-word). */
 	nowrap?: boolean;
+	wrap?: 'anywhere' | 'words';
 	sortable?: boolean;
 	isActions?: boolean;
 	actions?: ActionDef<T>[];
@@ -1373,7 +1377,7 @@ export function DataTable<T extends Record<string, unknown>>({
 																? 'text-muted whitespace-nowrap'
 																: 'text-content',
 															col.mono ? 'font-mono text-sm' : '',
-															isFlexContent ? 'break-all' : 'whitespace-nowrap',
+															isFlexContent ? (col.wrap === 'words' ? 'break-words' : 'break-all') : 'whitespace-nowrap',
 															col.truncate ? 'max-w-xs truncate' : '',
 														]
 															.filter(Boolean)

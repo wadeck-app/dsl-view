@@ -97,3 +97,13 @@ describe('FieldReadOnly', () => {
 		await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith('Failed to copy - please copy manually'));
 	});
 });
+
+describe('FieldReadOnly wrap', () => {
+	it('breaks anywhere by default (hashes, paths) and between words with wrap="words" (sentences, commands)', () => {
+		const { rerender } = render(<FieldReadOnly label="Cmd" value="run the thing now" />);
+		expect(screen.getByText('run the thing now')).toHaveClass('break-all');
+		rerender(<FieldReadOnly label="Cmd" value="run the thing now" wrap="words" />);
+		expect(screen.getByText('run the thing now')).toHaveClass('break-words');
+		expect(screen.getByText('run the thing now')).not.toHaveClass('break-all');
+	});
+});

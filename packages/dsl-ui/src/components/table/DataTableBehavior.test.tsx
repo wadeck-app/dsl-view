@@ -546,3 +546,12 @@ describe('DataTable actions column with a malformed item', () => {
 		expect(reports.some(m => m.includes('item #1') && m.includes('"oops"'))).toBe(true);
 	});
 });
+
+describe('DataTable column wrap', () => {
+	it('wrap: words breaks between words (break-words) instead of anywhere, for prose and long sentences', () => {
+		render(<DataTable columns={[{ key: 'note', label: 'Note', wrap: 'words', render: (r: { note: string }) => r.note }]} rows={[{ note: 'a long sentence' }]} />);
+		const cell = screen.getByText('a long sentence').closest('td')!;
+		expect(cell).toHaveClass('break-words');
+		expect(cell).not.toHaveClass('break-all');
+	});
+});
