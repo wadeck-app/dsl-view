@@ -281,7 +281,7 @@ items:
         label: "overlay"
     items:
       - $type: "Markdown"
-        text: "Provider that renders toast notifications (success, error, info) for its children; success and info auto-dismiss, errors stay until dismissed."
+        text: "Provider that renders toast notifications (success, error, info) for its children; success and info auto-dismiss, errors stay until dismissed unless raised with `toast.error(message, { autoDismiss: true })`."
       - $type: "ToastProvider"
       - $type: "Markdown"
         text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |"

@@ -168,7 +168,7 @@ describe('GenericPageRunner $refresh (RefreshButton)', () => {
 		fireEvent.click(screen.getByText('refresh-history'));
 		await waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
 
-		expect(notify).toHaveBeenLastCalledWith({ kind: 'error', message: 'Could not load the data: Daemon is not running', status: 503 });
+		expect(notify).toHaveBeenLastCalledWith({ kind: 'error', message: 'Could not load the data: Daemon is not running', status: 503, transient: true });
 		expect(screen.getByTestId('value-history')).toHaveTextContent('1');
 	});
 });

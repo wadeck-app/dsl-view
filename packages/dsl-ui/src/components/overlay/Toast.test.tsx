@@ -298,3 +298,29 @@ describe('ToastProvider stack', () => {
 		expect(screen.queryByRole('button', { name: /more/i })).toBeNull();
 	});
 });
+
+describe('error toast with autoDismiss', () => {
+	it('leaves by itself after a few seconds, while a plain error stays', () => {
+		vi.useFakeTimers();
+		let toast!: ReturnType<typeof useToast>;
+		function Grab() {
+			toast = useToast();
+			return null;
+		}
+		render(
+			<ToastProvider>
+				<Grab />
+			</ToastProvider>,
+		);
+		act(() => {
+			toast.error('transient one', { autoDismiss: true });
+			toast.error('sticky one');
+		});
+		act(() => {
+			vi.advanceTimersByTime(6000);
+		});
+		expect(screen.queryByText('transient one')).not.toBeInTheDocument();
+		expect(screen.getByText('sticky one')).toBeInTheDocument();
+		vi.useRealTimers();
+	});
+});

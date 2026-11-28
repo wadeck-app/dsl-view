@@ -21,7 +21,7 @@ function run(overrides: Partial<Parameters<typeof reportLoadFailure>[0]> = {}) {
 describe('reportLoadFailure', () => {
 	it('notifies with the usual message and status when no callback is given', () => {
 		const { notify } = run();
-		expect(notify).toHaveBeenCalledExactlyOnceWith({ kind: 'error', message: 'Could not load the data: daemon-not-running', status: 503 });
+		expect(notify).toHaveBeenCalledExactlyOnceWith({ kind: 'error', message: 'Could not load the data: daemon-not-running', status: 503, transient: true });
 	});
 
 	it('a callback answering false notifies nothing and names the source once in the console', () => {

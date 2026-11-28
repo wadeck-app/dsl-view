@@ -371,6 +371,8 @@ export function notifyLoadFailure(notify: Notify, error: unknown): void {
 		kind: 'error',
 		message: `Could not load the data: ${getErrorMessage(error)}`,
 		status: errorStatus(error),
+		// The page reads the failure in $ctx.$sourceErrors and the console names it: the notification need not wait for a click.
+		transient: true,
 	});
 }
 

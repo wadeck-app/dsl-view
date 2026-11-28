@@ -8,6 +8,7 @@ import { createRegistry } from './ComponentRegistry.js';
 import { resolveExpressionValue } from './engine/DslRenderer.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { NotifierProvider } from './notifier.js';
+import { notifyFailure } from './pageRunner/pageRunnerUtils.js';
 
 // `shouldNotifyLoadFailure` decides whether a failed `$sources` load raises the "Could not load the data" notification.
 // Every path that raises it is tested separately (initial load, poll tick, URL-param refetch, `$refresh`), and the two
@@ -120,7 +121,7 @@ describe('shouldNotifyLoadFailure: initial load', () => {
 		spyConsole();
 		const { notify } = renderPage(makeFetcher(true).fetcher);
 		await waitFor(() => expect(loadNotices(notify)).toHaveLength(1));
-		expect(notify).toHaveBeenCalledWith({ kind: 'error', message: 'Could not load the data: daemon-not-running', status: 503 });
+		expect(notify).toHaveBeenCalledWith({ kind: 'error', message: 'Could not load the data: daemon-not-running', status: 503, transient: true });
 	});
 
 	it('true notifies; false does not, and the callback receives source, status, message, error and trigger', async () => {
@@ -333,5 +334,73 @@ describe('shouldNotifyLoadFailure: reloads that do not raise the load banner', (
 		expect(decide).not.toHaveBeenCalled();
 		expect(loadNotices(notify)).toHaveLength(0);
 		expect(errorsOf()).toStrictEqual({ jobs: { message: 'daemon-not-running', status: 503 } });
+	});
+});
+
+describe('load failure notification: one per failing source, short-lived', () => {
+	const twoSources = `
+$sources:
+  jobs:
+    url: GET /api/jobs
+    poll: 1s
+  stats:
+    url: GET /api/stats
+    poll: 1s
+$type: Page
+jobs: $sources.jobs
+`;
+
+	it('a source that keeps failing is announced once while a healthy source answers every cycle', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		spyConsole();
+		const { fetcher, state } = makeFetcher(false);
+		const both = vi.fn(async (url: string, ...rest: unknown[]) => (url.startsWith('GET /api/stats') ? { ok: true } : (fetcher as (u: string, ...r: unknown[]) => Promise<unknown>)(url, ...rest)));
+		const { notify } = renderPage(both as never, { yaml: twoSources });
+		await waitFor(() => expect(screen.getByTestId('jobs').textContent).toBe('{"n":1}'));
+
+		state.down = true;
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(5500);
+		});
+
+		expect(loadNotices(notify)).toHaveLength(1);
+	});
+
+	it('announces again after the source recovered and failed anew', async () => {
+		vi.useFakeTimers({ shouldAdvanceTime: true });
+		spyConsole();
+		const { fetcher, state } = makeFetcher(false);
+		const both = vi.fn(async (url: string, ...rest: unknown[]) => (url.startsWith('GET /api/stats') ? { ok: true } : (fetcher as (u: string, ...r: unknown[]) => Promise<unknown>)(url, ...rest)));
+		const { notify } = renderPage(both as never, { yaml: twoSources });
+		await waitFor(() => expect(screen.getByTestId('jobs').textContent).toBe('{"n":1}'));
+
+		state.down = true;
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2500);
+		});
+		state.down = false;
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2500);
+		});
+		state.down = true;
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2500);
+		});
+
+		expect(loadNotices(notify)).toHaveLength(2);
+	});
+
+	it('marks the notification transient: the page shows its own state, the toast must not linger', async () => {
+		spyConsole();
+		const { fetcher } = makeFetcher(true);
+		const { notify } = renderPage(fetcher);
+		await waitFor(() => expect(loadNotices(notify)).toHaveLength(1));
+		expect(notify.mock.calls[0]![0]).toMatchObject({ kind: 'error', transient: true });
+	});
+
+	it('an action failure is not transient', () => {
+		const notify = vi.fn();
+		notifyFailure(notify, 'save', undefined, new Error('boom'));
+		expect(notify.mock.calls[0]![0]).not.toHaveProperty('transient');
 	});
 });

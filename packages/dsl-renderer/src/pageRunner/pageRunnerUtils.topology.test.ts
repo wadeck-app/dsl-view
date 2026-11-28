@@ -146,6 +146,6 @@ describe('failure notifications', () => {
 
 		notifyLoadFailure(notify, Object.assign(new Error('Daemon is not running'), { status: 503 }));
 
-		expect(notify).toHaveBeenCalledWith({ kind: 'error', message: 'Could not load the data: Daemon is not running', status: 503 });
+		expect(notify).toHaveBeenCalledWith({ kind: 'error', message: 'Could not load the data: Daemon is not running', status: 503, transient: true });
 	});
 });

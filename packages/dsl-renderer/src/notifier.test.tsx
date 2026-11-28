@@ -215,3 +215,29 @@ describe('ActionBannerEntry count', () => {
 		expect(onDismiss).toHaveBeenCalledWith(2);
 	});
 });
+
+describe('transient error in the inline banner', () => {
+	it('leaves the banner by itself after a few seconds, while a plain error stays', async () => {
+		const { vi: viMod } = await import('vitest');
+		viMod.useFakeTimers();
+		const { render: r, screen: s, act: a } = await import('@testing-library/react');
+		const { ActionBanner } = await import('./ActionBanner.js');
+		const dismiss = viMod.fn();
+		r(
+			<ActionBanner
+				items={[
+					{ id: 1, kind: 'error', message: 'Could not load the data: x', transient: true },
+					{ id: 2, kind: 'error', message: 'Save failed' },
+				]}
+				onDismiss={dismiss}
+			/>
+		);
+		expect(s.getByText('Save failed')).toBeInTheDocument();
+		await a(async () => {
+			await viMod.advanceTimersByTimeAsync(6000);
+		});
+		expect(dismiss).toHaveBeenCalledTimes(1);
+		expect(dismiss).toHaveBeenCalledWith(1);
+		viMod.useRealTimers();
+	});
+});

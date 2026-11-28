@@ -169,9 +169,9 @@ describe('notifyFailure / notifyLoadFailure', () => {
 		notifyLoadFailure(notify, 'offline');
 		notifyLoadFailure(notify, Object.assign(new Error('x'), { status: 'bad' }));
 		expect(seen).toEqual([
-			{ kind: 'error', message: 'Could not load the data: Service Unavailable', status: 503 },
-			{ kind: 'error', message: 'Could not load the data: offline', status: undefined },
-			{ kind: 'error', message: 'Could not load the data: x', status: undefined },
+			{ kind: 'error', message: 'Could not load the data: Service Unavailable', status: 503, transient: true },
+			{ kind: 'error', message: 'Could not load the data: offline', status: undefined, transient: true },
+			{ kind: 'error', message: 'Could not load the data: x', status: undefined, transient: true },
 		]);
 	});
 });

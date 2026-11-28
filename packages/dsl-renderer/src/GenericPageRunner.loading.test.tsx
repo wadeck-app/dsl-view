@@ -137,6 +137,7 @@ rows: $sources.history.entries
 				kind: 'error',
 				message: 'Could not load the data: Daemon is not running -- start it with `queue start`',
 				status: 503,
+				transient: true,
 			});
 		});
 		expect(screen.queryByRole('status')).toBeNull();

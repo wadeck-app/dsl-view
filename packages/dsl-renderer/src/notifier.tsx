@@ -9,6 +9,12 @@ export interface Notification {
 	status?: number;
 	/** Name of the `$actions` entry (or `$brains` id) that produced it. */
 	action?: string;
+	/**
+	 * The failure is also shown elsewhere (the page reads `$ctx.$sourceErrors`, the console names it), so the host should let its
+	 * notification leave by itself after a few seconds instead of waiting for a click. Set for a failed `$sources` load; an action
+	 * failure stays until dismissed.
+	 */
+	transient?: boolean;
 }
 
 export type Notify = (notification: Notification) => void;

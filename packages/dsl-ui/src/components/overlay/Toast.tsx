@@ -13,7 +13,8 @@ interface ToastItem {
 
 interface ToastContextValue {
 	success: (message: string) => void;
-	error: (message: string) => void;
+	/** `autoDismiss`: the error leaves by itself like the others, for a failure the page also shows elsewhere. By default an error waits for a click. */
+	error: (message: string, options?: { autoDismiss?: boolean }) => void;
 	info: (message: string) => void;
 }
 
@@ -77,7 +78,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
 	);
 
 	const add = useCallback(
-		(message: string, variant: ToastVariant) => {
+		(message: string, variant: ToastVariant, autoDismiss = false) => {
 			const id = ++nextId;
 			const current = toastsRef.current;
 			const last = current[current.length - 1];
@@ -89,7 +90,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
 			} else {
 				commit([...current, { id, message, variant, count: 1 }]);
 			}
-			if (variant !== 'error') {
+			if (variant !== 'error' || autoDismiss) {
 				timers.current.set(
 					id,
 					setTimeout(() => dismiss(id), TOAST_DURATION_MS)
@@ -108,7 +109,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
 	const ctx = useMemo<ToastContextValue>(
 		() => ({
 			success: msg => add(msg, 'success'),
-			error: msg => add(msg, 'error'),
+			error: (msg, options) => add(msg, 'error', options?.autoDismiss === true),
 			info: msg => add(msg, 'info'),
 		}),
 		[add]

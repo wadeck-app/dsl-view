@@ -3,6 +3,8 @@ import React, { useEffect } from 'react';
 import type { BannerItem } from './notifier.js';
 
 const SUCCESS_AUTO_DISMISS_MS = 5000;
+// A transient error (a failed load the page also shows) leaves a little later than a success: it must still be readable.
+const TRANSIENT_ERROR_DISMISS_MS = 6000;
 
 // Inline styles on purpose: dsl-renderer ships no CSS and cannot depend on dsl-ui (the dependency points the
 // other way). The theme variables are the ones dsl-ui's theme.css defines; the fallbacks keep it readable without it.
@@ -13,12 +15,13 @@ const BANNER_COLORS = {
 
 export function ActionBannerEntry({ item, onDismiss }: { item: BannerItem; onDismiss: (id: number) => void }) {
 	useEffect(() => {
-		if (item.kind !== 'success') {
+		const delay = item.kind === 'success' ? SUCCESS_AUTO_DISMISS_MS : item.transient ? TRANSIENT_ERROR_DISMISS_MS : undefined;
+		if (delay === undefined) {
 			return undefined;
 		}
-		const timer = setTimeout(() => onDismiss(item.id), SUCCESS_AUTO_DISMISS_MS);
+		const timer = setTimeout(() => onDismiss(item.id), delay);
 		return () => clearTimeout(timer);
-	}, [item.id, item.kind, onDismiss]);
+	}, [item.id, item.kind, item.transient, onDismiss]);
 
 	const colors = BANNER_COLORS[item.kind];
 	return (
