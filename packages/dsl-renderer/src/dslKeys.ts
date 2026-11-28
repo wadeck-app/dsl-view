@@ -42,3 +42,50 @@ export function omitNavKeys(node: Record<string, unknown>): Record<string, unkno
 // Keys an object-form `$actions.<name>` entry may carry. Anything else is an authoring mistake (a typo
 // such as `sucessMessage` would otherwise silently fall back to the default message).
 export const KNOWN_ACTION_KEYS = ['url', 'resultKey', 'requestKey', 'reloadSources', 'confirm', 'successMessage', 'errorPrefix', 'notify', 'strictParams', 'clear'] as const;
+
+// Keys an object-form `$sources.<name>` entry may carry. `dependsOn` or `refetchOn` are not among them: a source refetches
+// only when a `params` value reads `$urlParam.<k>` / `$route.<k>` and that URL value changes.
+export const KNOWN_SOURCE_KEYS = ['url', 'poll', 'pollWhen', 'params', 'cache'] as const;
+
+export interface SourceProblem {
+	code: 'unknown-source-key' | 'unresolved-source-placeholder';
+	severity: 'error' | 'warning';
+	message: string;
+}
+
+/** What is wrong with one `$sources.<name>` entry as written (before any normalisation). Shared by the compiler and the runner, so a page says the same thing in CI and in the console. */
+export function sourceProblems(name: string, raw: unknown): SourceProblem[] {
+	const problems: SourceProblem[] = [];
+	const spec = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : undefined;
+	const url = typeof raw === 'string' ? raw : typeof spec?.['url'] === 'string' ? spec['url'] : undefined;
+	if (spec !== undefined) {
+		for (const key of Object.keys(spec)) {
+			if ((KNOWN_SOURCE_KEYS as readonly string[]).includes(key)) {
+				continue;
+			}
+			problems.push({
+				code: 'unknown-source-key',
+				severity: 'error',
+				message:
+					`[$sources.${name}] unknown source key "${key}" - it has no effect, and a source never refetches because of it. ` +
+					'To refetch when a value changes, read it as `params: { name: $urlParam.name }` (or `$route.name`) and write that URL param from the control (`urlParam` on CompactSelect). ' +
+					`Known keys: ${KNOWN_SOURCE_KEYS.join(', ')}`,
+			});
+		}
+	}
+	if (url !== undefined) {
+		const params = spec?.['params'] !== null && typeof spec?.['params'] === 'object' ? (spec['params'] as Record<string, unknown>) : {};
+		for (const match of url.matchAll(/\{([^}]+)\}/g)) {
+			const placeholder = match[1]!;
+			if (placeholder in params) {
+				continue;
+			}
+			problems.push({
+				code: 'unresolved-source-placeholder',
+				severity: 'warning',
+				message: `[$sources.${name}] the url has {${placeholder}} but \`params\` has no "${placeholder}": the request goes out with the literal braces. Add \`params: { ${placeholder}: $urlParam.${placeholder} }\` (or $route.${placeholder}, $vars.${placeholder}).`,
+			});
+		}
+	}
+	return problems;
+}

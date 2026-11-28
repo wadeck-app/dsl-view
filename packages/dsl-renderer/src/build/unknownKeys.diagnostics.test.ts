@@ -172,3 +172,40 @@ describe('the document itself', () => {
 		expect(diagnostics).toStrictEqual([]);
 	});
 });
+
+describe('page-level $sources', () => {
+	const page = (sources: unknown) => ({ $sources: sources, $type: 'Label', label: 'x' });
+
+	it('nothing is reported for the shorthand, an empty entry or a correct entry', () => {
+		for (const sources of [null, { a: 'GET /x' }, { a: null }, { a: { url: 'GET /x/{id}', params: { id: '$route.id' }, poll: '5s', pollWhen: '$urlParam.live', cache: '30s' } }]) {
+			expect(findUnknownKeys(page(sources), manifest)).toStrictEqual([]);
+		}
+	});
+
+	it('an unknown source key (dependsOn) is an error that says it does nothing and lists the keys', () => {
+		const diagnostics = findUnknownKeys(page({ grid: { url: 'GET /x', dependsOn: 'studentClassId' } }), manifest);
+		expect(diagnostics).toStrictEqual([
+			{
+				severity: 'error',
+				type: '$sources',
+				nodePath: '$sources.grid',
+				code: 'unknown-source-key',
+				message:
+					'[$sources.grid] unknown source key "dependsOn" - it has no effect, and a source never refetches because of it. ' +
+					'To refetch when a value changes, read it as `params: { name: $urlParam.name }` (or `$route.name`) and write that URL param from the control (`urlParam` on CompactSelect). ' +
+					'Known keys: url, poll, pollWhen, params, cache',
+			},
+		]);
+	});
+
+	it('a {placeholder} in the url without a params entry is reported: the request would go out with the braces', () => {
+		const diagnostics = findUnknownKeys(page({ grid: { url: 'GET /x?classId={classId}&term={term}', params: { term: '$urlParam.term' } }, plain: 'GET /y/{id}' }), manifest);
+		expect(diagnostics.map(d => [d.code, d.severity, d.nodePath])).toStrictEqual([
+			['unresolved-source-placeholder', 'warning', '$sources.grid'],
+			['unresolved-source-placeholder', 'warning', '$sources.plain'],
+		]);
+		expect(diagnostics[0]!.message).toBe(
+			'[$sources.grid] the url has {classId} but `params` has no "classId": the request goes out with the literal braces. Add `params: { classId: $urlParam.classId }` (or $route.classId, $vars.classId).'
+		);
+	});
+});

@@ -8,6 +8,14 @@ export interface Rgba {
 const NUMBER = '[-+]?\\d*\\.?\\d+';
 const RGB_PATTERN = new RegExp(`^rgba?\\(\\s*(${NUMBER})[\\s,]+(${NUMBER})[\\s,]+(${NUMBER})(?:\\s*[,/]\\s*(${NUMBER})(%?))?\\s*\\)$`);
 const SRGB_PATTERN = new RegExp(`^color\\(\\s*srgb\\s+(${NUMBER})\\s+(${NUMBER})\\s+(${NUMBER})(?:\\s*/\\s*(${NUMBER})(%?))?\\s*\\)$`);
+const LINEAR_PATTERN = new RegExp(`^color\\(\\s*srgb-linear\\s+(${NUMBER})\\s+(${NUMBER})\\s+(${NUMBER})(?:\\s*/\\s*(${NUMBER})(%?))?\\s*\\)$`);
+
+/** Linear-light channel (0 to 1) to the 0 to 255 sRGB value. */
+function toSrgbChannel(linear: number): number {
+	const clamped = Math.min(1, Math.max(0, linear));
+	const encoded = clamped <= 0.0031308 ? clamped * 12.92 : 1.055 * clamped ** (1 / 2.4) - 0.055;
+	return Math.round(encoded * 255);
+}
 
 function alphaOf(raw: string | undefined, percent: string | undefined): number {
 	if (raw === undefined) {
@@ -27,6 +35,11 @@ export function parseCssColor(css: string): Rgba | null {
 	const srgb = SRGB_PATTERN.exec(text);
 	if (srgb) {
 		return { r: Math.round(Number(srgb[1]) * 255), g: Math.round(Number(srgb[2]) * 255), b: Math.round(Number(srgb[3]) * 255), a: alphaOf(srgb[4], srgb[5]) };
+	}
+	// What a browser returns for a relative colour such as the accent ink: `color(srgb-linear r g b)`.
+	const linear = LINEAR_PATTERN.exec(text);
+	if (linear) {
+		return { r: toSrgbChannel(Number(linear[1])), g: toSrgbChannel(Number(linear[2])), b: toSrgbChannel(Number(linear[3])), a: alphaOf(linear[4], linear[5]) };
 	}
 	return null;
 }

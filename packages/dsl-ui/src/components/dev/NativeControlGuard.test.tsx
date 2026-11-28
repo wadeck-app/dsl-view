@@ -157,3 +157,29 @@ describe('NativeControlGuard on dsl-ui buttons', () => {
 		vi.restoreAllMocks();
 	});
 });
+
+describe('contrast helpers: linear colours', () => {
+	it('reads color(srgb-linear ...), the form a browser gives for a relative colour', () => {
+		expect(parseCssColor('color(srgb-linear 0 0 0)')).toStrictEqual({ r: 0, g: 0, b: 0, a: 1 });
+		expect(parseCssColor('color(srgb-linear 1 1 1)')).toStrictEqual({ r: 255, g: 255, b: 255, a: 1 });
+		expect(parseCssColor('color(srgb-linear 0.5 0.5 0.5 / 0.5)')).toStrictEqual({ r: 188, g: 188, b: 188, a: 0.5 });
+	});
+});
+
+describe('NativeControlGuard on an unreadable dsl-ui button colour', () => {
+	it('says the colour could not be read without telling the author to use a dsl-ui component', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(
+			<div style={{ backgroundColor: 'rgb(255, 255, 255)' }}>
+				<button data-dsl-button="primary" style={{ backgroundColor: 'transparent', color: 'oklch(0.5 0.1 200)' }}>Odd</button>
+			</div>
+		);
+		render(<NativeControlGuard enabled />);
+		const messages = warn.mock.calls.map(c => String(c[0])).filter(m => m.includes('[NativeControlGuard]'));
+		expect(messages).toHaveLength(1);
+		expect(messages[0]).toContain('could not read');
+		expect(messages[0]).toContain('primary variant of a dsl-ui Button');
+		expect(messages[0]).not.toContain('Use a dsl-ui component');
+		vi.restoreAllMocks();
+	});
+});

@@ -17,6 +17,8 @@ export interface CompiledDslDiagnostic {
 		| 'invalid-map-slot'
 		| 'invalid-item-keys'
 		| 'unknown-action-key'
+		| 'unknown-source-key'
+		| 'unresolved-source-placeholder'
 		// A literal prop value the component's generated node schema rejects (wrong type, value outside the enum), or a
 		// required prop the node does not set. Expressions ($...) are never judged: they only have a value at runtime.
 		| 'invalid-prop-value'

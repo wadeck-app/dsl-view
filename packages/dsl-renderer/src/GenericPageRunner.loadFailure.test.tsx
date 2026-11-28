@@ -404,3 +404,22 @@ jobs: $sources.jobs
 		expect(notify.mock.calls[0]![0]).not.toHaveProperty('transient');
 	});
 });
+
+describe('$sources authoring mistakes reach the console', () => {
+	it('an unknown source key and a placeholder without params are logged, naming the source', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		renderPage(makeFetcher(false).fetcher, {
+			yaml: `
+$sources:
+  jobs:
+    url: GET /api/jobs?classId={classId}
+    dependsOn: classId
+$type: Page
+jobs: $sources.jobs
+`,
+		});
+		await waitFor(() => expect(error.mock.calls.map(c => String(c[0])).some(m => m.includes('[$sources.jobs] unknown source key "dependsOn"'))).toBe(true));
+		expect(error.mock.calls.map(c => String(c[0])).some(m => m.includes('[$sources.jobs] the url has {classId}'))).toBe(true);
+	});
+});

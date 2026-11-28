@@ -84,7 +84,12 @@ export function NativeControlGuard({ enabled = false, minRatio = 4.5 }: NativeCo
 			if (foreground === null || background === null) {
 				if (states.get(element) !== 'unreadable') {
 					states.set(element, 'unreadable');
-					console.warn(`[NativeControlGuard] ${describeControl(element)}: could not read its colours (text "${style.color}"), so its contrast is not checked. Use a dsl-ui component, which sets both.`);
+					const variant = element.getAttribute('data-dsl-button');
+					const advice =
+						variant === null
+							? 'Use a dsl-ui component, which sets both.'
+							: `This is the ${variant} variant of a dsl-ui Button, not a hand-made control: report the colour notation to dsl-ui (the guard reads rgb(), rgba(), color(srgb ...) and color(srgb-linear ...)).`;
+					console.warn(`[NativeControlGuard] ${describeControl(element)}: could not read its colours (text "${style.color}"), so its contrast is not checked. ${advice}`);
 				}
 				return;
 			}

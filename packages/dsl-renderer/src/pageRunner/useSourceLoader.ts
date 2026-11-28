@@ -1,6 +1,8 @@
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { sourceProblems } from '../dslKeys.js';
+import { devError } from '../engine/devMode.js';
 import { getErrorMessage } from '../errors.js';
 import {
 	SourceManager,
@@ -410,6 +412,15 @@ export function useSourceLoader(params: {
 			stopTimers();
 		};
 	}, [$sources, loadSources, searchParams, reportLoadError]);
+
+	// Authoring mistakes in the entries (a key that does nothing, a {placeholder} no param fills), said once per page version.
+	useEffect(() => {
+		for (const [name, raw] of Object.entries($sources ?? {})) {
+			for (const problem of sourceProblems(name, raw)) {
+				devError(`[GenericPageRunner] ${problem.message}`);
+			}
+		}
+	}, [$sources]);
 
 	const normalizedSpecsForFilter = useMemo(() => {
 		if (!$sources) {
