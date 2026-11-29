@@ -43,6 +43,8 @@ export const ScrollableWithMaxHeight: Story = { args: { text: SAMPLE, maxHeight:
 
 export const Collapsed: Story = { args: { text: SAMPLE, collapsed: true } };
 
+export const CutAfterMaxChars: Story = { args: { text: SAMPLE, maxChars: 120 } };
+
 // Images are an exfiltration channel from logs: opt in explicitly.
 export const WithImagesAllowed: Story = { args: { text: SAMPLE, allowImages: true } };
 
