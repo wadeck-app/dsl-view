@@ -22,6 +22,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	size?: Size;
 	/** 'stack' arranges children in a column (icon above label) instead of a row - used by option-picker style buttons. */
 	shape?: Shape;
+	/**
+	 * Inside a bar that owns the button size (ActionBar, CardActions, DialogFooter...), keeps this button's own `size` and says why
+	 * ("the primary action of the page must be the largest"). Without a reason the bar wins and the author is told.
+	 */
+	sizeOverrideReason?: string;
 	disabledReason?: string;
 	loading?: boolean;
 	/**
@@ -124,6 +129,7 @@ export function Button({
 	variant,
 	size,
 	shape = 'default',
+	sizeOverrideReason,
 	className = '',
 	disabled,
 	disabledReason,
@@ -138,7 +144,7 @@ export function Button({
 	// Explicit prop wins, then the context default, then the hardcoded fallback.
 	const resolvedVariant = variant ?? ctxVariant ?? 'primary';
 	// 'chip' always owns its own geometry, so it defaults to 'none' rather than 'md'.
-	const locked = resolveLockedSize(size, buttonContext);
+	const locked = sizeOverrideReason !== undefined && sizeOverrideReason.trim() !== '' ? { size, mismatch: undefined } : resolveLockedSize(size, buttonContext);
 	if (locked.mismatch) {
 		reportAuthoringMistake(`[Button] ${locked.mismatch}`);
 	}

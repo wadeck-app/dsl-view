@@ -18,6 +18,8 @@ export interface ButtonActionProps {
 	icon?: React.ReactNode;
 	/** Geometry belongs to the design system; callers pick a size, never a padding. */
 	size?: 'xs' | 'sm' | 'md';
+	/** Inside a bar that owns the button size, keeps `size` and says why (without a reason the bar wins and the author is told). */
+	sizeOverrideReason?: string;
 	/**
 	 * The accessible name when it must say more than the visible `label`: repeated row actions ("Allow <command>"). Named `ariaLabel`
 	 * because the entries generator skips `aria-*` props, so the DOM spelling would be unreachable from a DSL page.
@@ -47,7 +49,7 @@ export interface ButtonActionProps {
  * @registryCategory atomic
  * @registryTags button action
  */
-export function ButtonAction({ label, variant = 'primary', icon, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, ariaExpanded, ariaControls, underline, autoFocus }: ButtonActionProps) {
+export function ButtonAction({ label, variant = 'primary', icon, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, ariaExpanded, ariaControls, underline, autoFocus, sizeOverrideReason }: ButtonActionProps) {
 	if (form !== undefined && type !== 'submit') {
 		reportAuthoringMistake(`[ButtonAction] "${label}" has form="${form}" but type="${type}": only a submit button submits a form. Set type="submit".`);
 	}
@@ -55,6 +57,7 @@ export function ButtonAction({ label, variant = 'primary', icon, size, onClick, 
 		<Button
 			variant={variant}
 			size={size}
+			sizeOverrideReason={sizeOverrideReason}
 			onClick={onClick}
 			disabled={disabled}
 			disabledReason={disabledReason}

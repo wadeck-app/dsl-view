@@ -128,3 +128,41 @@ describe('a bare ButtonContext.Provider is unchanged', () => {
 		expect(screen.getByRole('button', { name: 'Big' })).toHaveClass('py-2');
 	});
 });
+
+describe('a button may keep its own size when it says why', () => {
+	it('sizeOverrideReason keeps the asked size inside a bar, with no report', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(
+			<ActionBar>
+				<Button size="md" sizeOverrideReason="the primary action of the page must be the largest">Big</Button>
+				<ButtonAction label="Plain" />
+			</ActionBar>
+		);
+		expect(screen.getByRole('button', { name: 'Big' })).toHaveClass('py-2');
+		expect(screen.getByRole('button', { name: 'Plain' })).toHaveClass('py-1', 'text-xs');
+		expect(warnings(warn)).toHaveLength(0);
+	});
+
+	it('an empty reason is no reason: the bar wins and the author is told', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(
+			<ActionBar>
+				<Button size="md" sizeOverrideReason="  ">Big</Button>
+			</ActionBar>
+		);
+		expect(screen.getByRole('button', { name: 'Big' })).not.toHaveClass('py-2');
+		expect(warnings(warn)).toHaveLength(1);
+	});
+
+	it('ButtonAction and ActionButton pass the override through', () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(
+			<ActionBar>
+				<ButtonAction label="Own" size="md" sizeOverrideReason="matches the dialog it opens" />
+				<ActionButton label="Run" action="run" size="md" sizeOverrideReason="same as the primary" />
+			</ActionBar>
+		);
+		expect(screen.getByRole('button', { name: 'Own' })).toHaveClass('py-2');
+		expect(screen.getByRole('button', { name: 'Run' })).toHaveClass('py-2');
+	});
+});

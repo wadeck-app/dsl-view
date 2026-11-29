@@ -60,6 +60,7 @@
 			"onAction",
 			"params",
 			"size",
+			"sizeOverrideReason",
 			"variant"
 		],
 		"category": "atomic",
@@ -154,6 +155,7 @@
 			"loading",
 			"onClick",
 			"size",
+			"sizeOverrideReason",
 			"type",
 			"underline",
 			"variant"

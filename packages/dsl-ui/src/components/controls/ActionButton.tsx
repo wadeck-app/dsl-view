@@ -33,6 +33,8 @@ export interface ActionButtonProps {
 	variant?: 'primary' | 'secondary' | 'danger' | 'danger-outline' | 'success' | 'neutral' | 'ghost';
 	/** Geometry belongs to the design system: callers pick a size, never a padding. */
 	size?: 'xs' | 'sm' | 'md';
+	/** Inside a bar that owns the button size, keeps `size` and says why (without a reason the bar wins and the author is told). */
+	sizeOverrideReason?: string;
 	/** The accessible name when it must say more than the visible `label` (repeated row actions). An icon-only button is named by `label`. */
 	ariaLabel?: string;
 	/** Keeps the button disabled (e.g. `disabled: $vars.noSelection`). It is enabled by default. */
@@ -74,6 +76,7 @@ export function ActionButton({
 	iconOnly = false,
 	variant = 'primary',
 	size,
+	sizeOverrideReason,
 	ariaLabel,
 	disabled,
 	disabledReason,
@@ -122,6 +125,7 @@ export function ActionButton({
 		<Button
 			variant={variant}
 			size={resolvedSize}
+			sizeOverrideReason={sizeOverrideReason}
 			onClick={handleClick}
 			disabled={disabled || unwired}
 			disabledReason={unwired ? 'Not rendered inside a page: there is no action to run' : disabledReason}
