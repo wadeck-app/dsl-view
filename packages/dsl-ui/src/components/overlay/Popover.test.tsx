@@ -328,3 +328,26 @@ describe('Popover focusOnOpen and padded', () => {
 		expect(screen.getByTestId('popover-content')).not.toHaveClass('p-4');
 	});
 });
+
+describe('Popover accessible name', () => {
+	it('names the dialog with ariaLabel', async () => {
+		render(
+			<Popover trigger={<button>Open</button>} open ariaLabel="Key shortcuts">
+				<p>Panel content</p>
+			</Popover>
+		);
+		expect(await screen.findByRole('dialog', { name: 'Key shortcuts' })).toBeInTheDocument();
+	});
+
+	it('reports once when no ariaLabel is given, with the fix in the message', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(
+			<Popover trigger={<button>Open</button>} open>
+				<p>Panel content</p>
+			</Popover>
+		);
+		await screen.findByRole('dialog');
+		expect(warn.mock.calls.some(call => String(call[0]).includes('ariaLabel'))).toBe(true);
+		warn.mockRestore();
+	});
+});

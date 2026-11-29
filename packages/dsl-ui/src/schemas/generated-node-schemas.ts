@@ -1076,6 +1076,7 @@ export const PopoverNodeSchema = baseNode.extend({
 	open: dsl(z.boolean()).optional(),
 	className: z.string().optional(),
 	focusOnOpen: z.string().optional(),
+	ariaLabel: z.string().optional(),
 	padded: dsl(z.boolean()).optional(),
 });
 

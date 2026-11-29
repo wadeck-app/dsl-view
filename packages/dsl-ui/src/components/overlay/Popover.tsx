@@ -1,7 +1,7 @@
 import * as RadixPopover from '@radix-ui/react-popover';
 import React, { useRef, useState } from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake, reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
 import { usePopupTrigger } from './usePopupTrigger.js';
 
 export interface PopoverProps {
@@ -20,6 +20,8 @@ export interface PopoverProps {
 	 * that matches nothing is reported and the default focus applies.
 	 */
 	focusOnOpen?: string;
+	/** Accessible name of the panel (it is a dialog): what it shows, e.g. "Key shortcuts". Missing: reported once, and the dialog is unnamed for a screen reader. */
+	ariaLabel?: string;
 	/** Pads the panel (p-4). `false` for a panel whose content brings its own spacing (a list of rows that touch the edges). Default true. */
 	padded?: boolean;
 }
@@ -38,7 +40,11 @@ export function Popover({
 	className,
 	focusOnOpen,
 	padded = true,
+	ariaLabel,
 }: PopoverProps) {
+	if (ariaLabel === undefined || ariaLabel.trim() === '') {
+		reportAuthoringMistakeByKey('Popover.ariaLabel', () => 'Popover needs an `ariaLabel` (the accessible name of its dialog, for example "Key shortcuts"): the panel has no name for a screen reader.');
+	}
 	const contentRef = useRef<HTMLDivElement>(null);
 	const isControlled = controlledOpen !== undefined;
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -61,6 +67,7 @@ export function Popover({
 			<RadixPopover.Portal>
 				<RadixPopover.Content
 					role="dialog"
+					aria-label={ariaLabel}
 					side={side}
 					align={align}
 					sideOffset={8}

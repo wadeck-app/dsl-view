@@ -126,3 +126,17 @@ describe('the slot reports whether it has content', () => {
 		expect(screen.getByTestId('probe')).toHaveTextContent('false');
 	});
 });
+
+describe('PageHeader trail: a long subtitle gives way before the title', () => {
+	it('keeps the title at its width (shrink-0) and lets the subtitle shrink', () => {
+		render(
+			<Shell>
+				<PageHeader placement="trail" title="Machines" subtitle="A very long subtitle that does not fit" />
+			</Shell>
+		);
+		expect(screen.getByRole('heading', { name: 'Machines' }).className).toContain('shrink-0');
+		const subtitle = screen.getByText('A very long subtitle that does not fit');
+		expect(subtitle.className).toContain('min-w-0');
+		expect(subtitle.className).toContain('truncate');
+	});
+});

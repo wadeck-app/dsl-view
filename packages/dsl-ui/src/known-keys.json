@@ -1430,6 +1430,7 @@
 	"Popover": {
 		"knownKeys": [
 			"align",
+			"ariaLabel",
 			"focusOnOpen",
 			"items",
 			"onOpenChange",
