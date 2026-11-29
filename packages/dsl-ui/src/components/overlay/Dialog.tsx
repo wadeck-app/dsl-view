@@ -171,7 +171,7 @@ export function Dialog({
 						{/* Body and footer share the close context so action buttons can call handleClose */}
 						<DialogCloseContext.Provider value={handleClose}>
 							{/* Body */}
-							<div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>
+							<div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 text-sm text-content">{children}</div>
 
 							{/* Footer */}
 							{actions && (

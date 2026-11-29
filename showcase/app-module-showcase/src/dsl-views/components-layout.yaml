@@ -120,7 +120,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Titled toggle row with a chevron that shows or hides its children; pick it for optional content inside a page or form. `header` (instead of `title`) puts icon, name and chips in the toggle row; `open` + `onOpenChange` control it from the page."
+        text: "Titled toggle row with a chevron before the label (right when closed, down when open) that shows or hides its children; pick it for optional content inside a page or form. `header` (instead of `title`) puts icon, name and chips in the toggle row; `open` + `onOpenChange` control it from the page."
       - $type: "HorizontalStack"
         wrap: true
         items:

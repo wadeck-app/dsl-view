@@ -65,6 +65,22 @@ describe('Notice', () => {
 		expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true');
 	});
 
+	it('maxLines sets how many lines are shown before Show more (default 3)', () => {
+		measure(120, 60);
+		render(<Notice label={LONG} maxLines={6} />);
+		const text = screen.getByText(LONG);
+		expect(text).toHaveClass('line-clamp-6');
+		expect(text).not.toHaveClass('line-clamp-3');
+	});
+
+	it.each([0, -1, 2.5, 11, Number.NaN])('names the problem and keeps three lines when maxLines is %s', value => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		measure(120, 60);
+		render(<Notice label={LONG + String(value)} maxLines={value} />);
+		expect(screen.getByText(LONG + String(value))).toHaveClass('line-clamp-3');
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('maxLines'));
+	});
+
 	it('the expander labels can be translated', () => {
 		measure(120, 60);
 		render(<Notice label={LONG} showMoreLabel="Expand" showLessLabel="Collapse" />);

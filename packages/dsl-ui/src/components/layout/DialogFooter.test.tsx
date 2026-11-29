@@ -53,3 +53,15 @@ describe('DialogFooter', () => {
 		expect(container.firstChild).toHaveClass('custom-class');
 	});
 });
+
+describe('DialogFooter separator', () => {
+	it('draws the top line in the theme border colour (a bare border-t is the browser default, white on a dark theme)', () => {
+		render(
+			<DialogFooter>
+				<button>Confirm</button>
+			</DialogFooter>
+		);
+		const bar = screen.getByText('Confirm').parentElement!;
+		expect(bar).toHaveClass('border-t', 'border-border');
+	});
+});

@@ -314,6 +314,7 @@ export const NoticeNodeSchema = baseNode.extend({
 	variant: z.unknown().optional(),
 	showMoreLabel: z.string().optional(),
 	showLessLabel: z.string().optional(),
+	maxLines: dsl(z.number()).optional(),
 });
 
 export const PageHeaderNodeSchema = baseNode.extend({

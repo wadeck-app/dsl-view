@@ -408,3 +408,18 @@ describe('Dialog initial focus', () => {
 		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open' }));
 	});
 });
+
+describe('Dialog body text size', () => {
+	it('sets its own text size, smaller than the title, so a bare Text with size inherit does not look like a title', async () => {
+		const user = userEvent.setup();
+		render(
+			<Dialog title="Sized" trigger={<button>Open sized</button>}>
+				<p>Body sentence</p>
+			</Dialog>
+		);
+		await user.click(screen.getByRole('button', { name: 'Open sized' }));
+		const body = screen.getByText('Body sentence').parentElement!;
+		expect(body).toHaveClass('text-sm');
+		expect(screen.getByRole('heading', { name: 'Sized' })).toHaveClass('text-base');
+	});
+});

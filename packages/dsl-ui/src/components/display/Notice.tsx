@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { useOverflowsY } from '@dsl-ui/utils/useOverflowsY.js';
 import type { BadgeVariant } from './Badge.js';
@@ -16,6 +17,14 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
 };
 // @formatter:on
 
+// Written out in full: Tailwind finds classes by scanning the source text.
+const LINE_CLAMP: Record<number, string> = {
+	1: 'line-clamp-1', 2: 'line-clamp-2', 3: 'line-clamp-3', 4: 'line-clamp-4', 5: 'line-clamp-5',
+	6: 'line-clamp-6',
+};
+const DEFAULT_MAX_LINES = 3;
+const MAX_LINES_LIMIT = 6;
+
 
 export interface NoticeProps {
 	/** The message. Named like `Badge.label`. */
@@ -26,6 +35,8 @@ export interface NoticeProps {
 	showMoreLabel?: string;
 	/** Label of the button that collapses it again. Default "Show less". */
 	showLessLabel?: string;
+	/** Lines shown before "Show more" (1 to 6). Default 3. Raise it for a sentence that lists several names; a value outside 1 to 6 is reported and 3 is used. */
+	maxLines?: number;
 }
 
 /**
@@ -38,20 +49,25 @@ export interface NoticeProps {
  * @registryCategory atomic
  * @registryTags notice message feedback alert banner
  */
-export function Notice({ label, variant = 'info', showMoreLabel = 'Show more', showLessLabel = 'Show less' }: NoticeProps): React.ReactElement | null {
+export function Notice({ label, variant = 'info', showMoreLabel = 'Show more', showLessLabel = 'Show less', maxLines = DEFAULT_MAX_LINES }: NoticeProps): React.ReactElement | null {
 	const [expanded, setExpanded] = useState(false);
 	// Measured, not guessed from the length: a short text can wrap past three lines in a narrow column, a long one can fit.
 	const { ref, overflows } = useOverflowsY<HTMLParagraphElement>(!expanded, [label]);
 	if (!label) {
 		return null;
 	}
+	const linesOk = Number.isInteger(maxLines) && maxLines >= 1 && maxLines <= MAX_LINES_LIMIT;
+	if (!linesOk) {
+		reportAuthoringMistake(`[Notice] maxLines must be a whole number from 1 to ${MAX_LINES_LIMIT}, got ${String(maxLines)}: using ${DEFAULT_MAX_LINES}.`);
+	}
+	const clampClass = LINE_CLAMP[linesOk ? maxLines : DEFAULT_MAX_LINES];
 	const isLong = overflows || expanded;
 	return (
 		<div
 			role={variant === 'danger' ? 'alert' : 'status'}
 			className={`min-w-0 break-words rounded px-3 py-2 text-sm leading-snug ${classFor('Notice', 'variant', variant, VARIANT_CLASSES, 'info')}`}
 		>
-			<p ref={ref} className={`m-0 ${expanded ? '' : 'line-clamp-3'}`}>{label}</p>
+			<p ref={ref} className={`m-0 ${expanded ? '' : clampClass}`}>{label}</p>
 			{isLong && (
 				// A link-like control inside a tinted box: it keeps the colour of the text.
 				<button

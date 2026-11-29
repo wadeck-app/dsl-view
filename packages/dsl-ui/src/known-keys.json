@@ -1280,6 +1280,7 @@
 	"Notice": {
 		"knownKeys": [
 			"label",
+			"maxLines",
 			"showLessLabel",
 			"showMoreLabel",
 			"variant"

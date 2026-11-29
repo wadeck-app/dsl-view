@@ -105,7 +105,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Short message that wraps (status role, alert for danger), same `label`/`variant` as Badge; a message longer than three lines (measured, not by length) is clamped behind Show more; pick it for the feedback of an action in a narrow column where Badge would overflow."
+        text: "Short message that wraps (status role, alert for danger), same `label`/`variant` as Badge; a message longer than `maxLines` lines (default 3, up to 6; measured, not by length) is clamped behind Show more, so raise `maxLines` for a sentence that lists several names; pick it for the feedback of an action in a narrow column where Badge would overflow."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -115,7 +115,7 @@ items:
       - $type: "Notice"
         label: "$vars.Notice__label"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | unknown | no |\n| `showMoreLabel` | string | no |\n| `showLessLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | unknown | no |\n| `showMoreLabel` | string | no |\n| `showLessLabel` | string | no |\n| `maxLines` | number | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

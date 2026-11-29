@@ -70,3 +70,20 @@ describe('Collapsible', () => {
         expect(screen.queryByText('Body B')).not.toBeInTheDocument();
     });
 });
+
+describe('Collapsible chevron', () => {
+    it('sits before the label, in the text colour: it says "this opens" where the eye reads first', () => {
+        render(<Collapsible title="Settings"><p>Body</p></Collapsible>);
+        const trigger = screen.getByRole('button', { name: 'Settings' });
+        const first = trigger.firstElementChild!;
+        expect(first.tagName.toLowerCase()).toBe('svg');
+        expect(first).toHaveAttribute('aria-hidden', 'true');
+        expect(first.getAttribute('class')).not.toContain('text-muted');
+    });
+
+    it('keeps the chevron before a custom header too', () => {
+        render(<Collapsible header={<b>Custom</b>}><p>Body</p></Collapsible>);
+        const trigger = screen.getByRole('button');
+        expect(trigger.firstElementChild!.tagName.toLowerCase()).toBe('svg');
+    });
+});
