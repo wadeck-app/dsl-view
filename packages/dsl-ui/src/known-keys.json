@@ -1223,6 +1223,33 @@
 			"refresh"
 		]
 	},
+	"LogPane": {
+		"knownKeys": [
+			"ariaLabel",
+			"ariaLive",
+			"defaultFollow",
+			"fillHeight",
+			"fillOffset",
+			"follow",
+			"height",
+			"lines",
+			"maxLines",
+			"onFollowChange",
+			"scrollToLine",
+			"search",
+			"searchMode",
+			"stripAnsi"
+		],
+		"category": "composite",
+		"tags": [
+			"log",
+			"console",
+			"lines",
+			"follow",
+			"search",
+			"tail"
+		]
+	},
 	"Markdown": {
 		"knownKeys": [
 			"allowImages",

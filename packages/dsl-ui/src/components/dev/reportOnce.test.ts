@@ -40,3 +40,40 @@ describe('reportOnce', () => {
 		expect(warn).toHaveBeenCalledWith('default logger');
 	});
 });
+
+describe('reportOnceByKey', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.resetModules();
+	});
+
+	it('logs once per key whatever the text, and builds the text only that once', async () => {
+		const { reportOnceByKey } = await import('./reportOnce.js');
+		const log = vi.fn();
+		const build = vi.fn((n: number) => `value ${n}`);
+		for (let i = 0; i < 5; i += 1) {
+			reportOnceByKey('ticking', () => build(i), log);
+		}
+		expect(log).toHaveBeenCalledTimes(1);
+		expect(log).toHaveBeenCalledWith('value 0');
+		expect(build).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps two keys apart, and a key does not silence a plain message of the same text', async () => {
+		const { reportOnce, reportOnceByKey } = await import('./reportOnce.js');
+		const log = vi.fn();
+		reportOnceByKey('a', () => 'one', log);
+		reportOnceByKey('b', () => 'two', log);
+		reportOnce('a', log);
+		expect(log.mock.calls.map(call => call[0])).toEqual(['one', 'two', 'a']);
+	});
+
+	it('is forgotten by resetReportedMessages', async () => {
+		const { reportOnceByKey, resetReportedMessages } = await import('./reportOnce.js');
+		const log = vi.fn();
+		reportOnceByKey('k', () => 'x', log);
+		resetReportedMessages();
+		reportOnceByKey('k', () => 'x', log);
+		expect(log).toHaveBeenCalledTimes(2);
+	});
+});

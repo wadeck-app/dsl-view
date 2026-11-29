@@ -116,6 +116,46 @@ describe('entriesGenerator @registryLazy', () => {
 	});
 });
 
+describe('a render callback that is not (node, ctx) is a code-only prop', () => {
+	const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'entries-generator-positional-'));
+	const rowsPath = path.join(tmpDir, 'Rows.tsx');
+
+	beforeAll(() => {
+		fs.writeFileSync(
+			rowsPath,
+			[
+				"import React from 'react';",
+				'export interface RowsProps {',
+				'  renderPrefix?: (line: { text: string }, index: number) => React.ReactNode;',
+				'}',
+				'export function Rows(props: RowsProps) { return null }',
+			].join('\n')
+		);
+	});
+
+	afterAll(() => {
+		fs.rmSync(tmpDir, { recursive: true, force: true });
+	});
+
+	it('is not wired at all: its second argument is not a ctx (the generated code would not typecheck) and YAML cannot give a function', () => {
+		const output = buildEntriesFile([
+			{
+				name: 'Rows',
+				category: 'atomic',
+				tags: [],
+				bindPattern: null,
+				lazy: false,
+				allowedChildren: {},
+				providesContext: [],
+				requiresContext: [],
+				sourcePath: rowsPath,
+			},
+		]);
+		expect(output).not.toContain('extraCtx');
+		expect(output).not.toContain('renderPrefix');
+	});
+});
+
 describe('extractAllowedChildren DSL key', () => {
 	function extract(source: string, name: string) {
 		const project = new Project({ useInMemoryFileSystem: true, skipFileDependencyResolution: true });

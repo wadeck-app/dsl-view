@@ -1,4 +1,4 @@
-import { reportOnce } from '@dsl-ui/components/dev/reportOnce.js';
+import { reportOnce, reportOnceByKey } from '@dsl-ui/components/dev/reportOnce.js';
 
 // `process` is not typed in this package and is replaced statically by every bundler (and defined by Node).
 declare const process: { env: { NODE_ENV?: string } };
@@ -26,4 +26,15 @@ export function reportAuthoringError(message: string): void {
 		return;
 	}
 	reportOnce(message, console.error);
+}
+
+/**
+ * Same as {@link reportAuthoringMistake}, once per `key` instead of once per text: for a message that embeds a value that keeps
+ * changing (a ticking input). The message is only built when it is logged.
+ */
+export function reportAuthoringMistakeByKey(key: string, message: () => string): void {
+	if (process.env.NODE_ENV === 'production') {
+		return;
+	}
+	reportOnceByKey(key, message);
 }

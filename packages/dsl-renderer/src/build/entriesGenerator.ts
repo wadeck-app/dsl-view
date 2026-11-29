@@ -150,6 +150,12 @@ function isRenderNodeCallbackType(typeText: string): boolean {
 	return typeText.includes('=>') && /=>\s*(React\.)?ReactNode\s*$/.test(typeText);
 }
 
+// Of those callbacks, the ones whose second parameter is the ctx map: only these can be wired to renderChildren. A callback such
+// as (line, index) => ReactNode is called by the component with its own arguments: a prop of code, left unset from YAML.
+function takesCtxMap(typeText: string): boolean {
+	return /,\s*\w+\??:\s*Record<string,\s*unknown>\s*\)\s*=>/.test(typeText);
+}
+
 // Members of a union type text, split on top-level `|` only so a function type's own parameters do not interfere.
 function splitTopLevelUnion(typeText: string): string[] {
 	const members: string[] = [];
@@ -716,6 +722,8 @@ function generateSimpleEntry(
 		const typeText = prop.getTypeNode()?.getText() ?? '';
 		const isReactNode = isReactNodeSlotType(typeText);
 		const isRenderNodeCallback = isRenderNodeCallbackType(typeText);
+		// A callback that is not (node, ctx): nothing to wire, the component gets undefined (see takesCtxMap).
+		if (isRenderNodeCallback && !takesCtxMap(typeText)) continue;
 
 		if (isReactNode) {
 			usesRegistry = true;

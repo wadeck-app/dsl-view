@@ -280,6 +280,27 @@ export const JsonViewerNodeSchema = baseNode.extend({
 	maxHeight: z.string().optional(),
 });
 
+const LogPaneLineSchema = z.object({
+	id: z.string().optional(),
+	text: z.string(),
+});
+
+export const LogPaneNodeSchema = baseNode.extend({
+	lines: z.unknown(),
+	ariaLabel: z.string().optional(),
+	ariaLive: dsl(z.enum(['off', 'polite'])).optional(),
+	follow: dsl(z.boolean()).optional(),
+	defaultFollow: dsl(z.boolean()).optional(),
+	search: dsl(z.boolean()).optional(),
+	searchMode: dsl(z.enum(['highlight', 'filter'])).optional(),
+	fillHeight: dsl(z.boolean()).optional(),
+	fillOffset: dsl(z.union([z.number(), z.string()])).optional(),
+	height: dsl(z.union([z.number(), z.string()])).optional(),
+	scrollToLine: dsl(z.union([z.number(), z.string()])).optional(),
+	stripAnsi: dsl(z.boolean()).optional(),
+	maxLines: dsl(z.number()).optional(),
+});
+
 export const MarkdownNodeSchema = baseNode.extend({
 	text: z.string().optional(),
 	maxHeight: z.string().optional(),

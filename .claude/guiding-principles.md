@@ -9,6 +9,7 @@
 - `@registryCategory` JSDoc annotation is required for a component to appear in the registry — missing it causes silent exclusion with no warning (known pitfall).
 - Its value must be `atomic`, `composite` or `disposition`. Anything else compiles here and fails as a type error in a *consuming* app's generated registry; layout components use `disposition`, not `layout`. Enforced by `dsl-ui/valid-registry-category`.
 - `entriesGenerator` Vite plugin auto-discovers components by scanning for `@registryCategory`; do not manually maintain `src/generated/entries.tsx`.
+- A prop typed `(a, b) => ReactNode` is wired from YAML only when it is `(node, ctx: Record<string, unknown>)` (the "render this sub-node" callback, e.g. DataTable `renderNode`); any other callback (LogPane `renderLinePrefix(line, index)`, `format(n)`) is a code-only prop: not a DSL key, left unset by the generated entry.
 - Generated files under `src/generated/` are committed so editors have types without running the dev server.
 - Stories are excluded from the build config because it emits, so `npm run typecheck:stories` (part of `build`) checks them via `tsconfig.stories.json`. Unchecked, a story can misuse the API it demonstrates — `<Badge>ok</Badge>` compiled silently and rendered nothing, since `Badge` takes a `label`.
 
