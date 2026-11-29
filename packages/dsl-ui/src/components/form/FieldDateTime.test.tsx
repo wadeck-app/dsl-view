@@ -120,6 +120,9 @@ describe('the time half', () => {
 	});
 
 	it('the held time is applied as soon as a date is picked', () => {
+		// "Now" is the clock: pinned, because a run at 00:00 (CI did) made "not midnight" false for a test that passed all day.
+		vi.useFakeTimers({ toFake: ['Date'] });
+		vi.setSystemTime(new Date(2026, 8, 24, 14, 35));
 		const onChange = vi.fn();
 		render(<FieldDateTime label="Run at" value={null} onChange={onChange} open />);
 
@@ -133,8 +136,9 @@ describe('the time half', () => {
 		expect(onChange).toHaveBeenCalledTimes(1);
 		const next = onChange.mock.calls[0]![0] as Date;
 		expect(next.getDate()).toBe(25);
-		// Not midnight: the time the user already chose was kept.
-		expect(next.getHours() === 0 && next.getMinutes() === 0).toBe(false);
+		// The time the user already chose was kept.
+		expect([next.getHours(), next.getMinutes()]).toStrictEqual([14, 35]);
+		vi.useRealTimers();
 	});
 });
 
