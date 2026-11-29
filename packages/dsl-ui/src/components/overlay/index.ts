@@ -2,6 +2,7 @@
 // violations-suppress-start: ts/no-export-star published package barrel uses export* intentionally
 export * from './ConfirmDialog.js';
 export * from './useConfirmDialog.js';
+export * from './useConfirmNotifyDialog.js';
 export * from './ContextMenu.js';
 export * from './Dialog.js';
 export * from './DialogButton.js';

@@ -23,6 +23,9 @@ interface Pending {
  *     const { confirm, dialog } = useConfirmDialog();
  *     <ConfirmProvider confirm={confirm}>{children}{dialog}</ConfirmProvider>   // ConfirmProvider: @wadeck-app/dsl-renderer
  *
+ * For a message that is not plain text, per-call title or labels, or a one-button notice, use `useConfirmNotifyDialog`: its `confirm`
+ * also fits `ConfirmProvider` (it accepts a string).
+ *
  * Asking again while a question is open answers "no" to the first. Not a DSL node: it is a React API, so it carries no
  * `@registryCategory`.
  */
