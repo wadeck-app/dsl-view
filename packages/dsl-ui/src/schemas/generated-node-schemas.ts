@@ -220,6 +220,12 @@ export const BadgeNodeSchema = baseNode.extend({
 	title: z.string().optional(),
 });
 
+export const BannerNodeSchema = baseNode.extend({
+	variant: dsl(z.enum(['danger', 'warning', 'info'])).optional(),
+	items: dsl(z.array(z.unknown())).optional(),
+	action: dsl(z.array(z.unknown())).optional(),
+});
+
 const ChartSeriesConfigSchema = z.object({
 	key: z.string(),
 	name: z.string(),

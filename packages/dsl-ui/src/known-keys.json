@@ -115,6 +115,30 @@
 			"status"
 		]
 	},
+	"Banner": {
+		"knownKeys": [
+			"action",
+			"items",
+			"variant"
+		],
+		"allowedChildren": {
+			"items": [
+				"atomic",
+				"composite"
+			],
+			"action": [
+				"button"
+			]
+		},
+		"category": "composite",
+		"tags": [
+			"banner",
+			"message",
+			"feedback",
+			"alert",
+			"action"
+		]
+	},
 	"Breadcrumb": {
 		"knownKeys": [
 			"currentPath",
