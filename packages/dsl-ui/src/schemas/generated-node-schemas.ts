@@ -386,6 +386,7 @@ export const TextNodeSchema = baseNode.extend({
 	tone: dsl(z.enum(['default', 'muted', 'danger', 'success'])).optional(),
 	size: dsl(z.enum(['inherit', 'xs', 'sm'])).optional(),
 	mono: dsl(z.boolean()).optional(),
+	inlineCode: dsl(z.boolean()).optional(),
 });
 
 export const ThresholdValueNodeSchema = baseNode.extend({
@@ -479,7 +480,7 @@ export const TimeSeriesChartNodeSchema = baseNode.extend({
 const TimelineStepSchema = z.object({
 	id: z.string(),
 	title: z.string(),
-	status: z.enum(['done', 'current', 'todo']),
+	status: z.enum(['done', 'current', 'todo', 'skipped', 'unrecorded']),
 	description: z.string().optional(),
 	info: z.string().optional(),
 });

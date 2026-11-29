@@ -1813,6 +1813,7 @@
 	},
 	"Text": {
 		"knownKeys": [
+			"inlineCode",
 			"mono",
 			"size",
 			"text",

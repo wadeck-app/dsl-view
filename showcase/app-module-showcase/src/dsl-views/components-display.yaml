@@ -51,6 +51,7 @@ $vars:
   Text__tone: "default"
   Text__size: "inherit"
   Text__mono: false
+  Text__inlineCode: false
   Tag__label: "Tag"
   Tag__color: "default"
   TimeBrush__valueKey: "sample"
@@ -157,7 +158,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Vertical list of steps with a marker, a connector and the status written next to it (never colour alone); the current step carries `aria-current=\"step\"`; a step with `info` gets an \"i\" tooltip. For a read-only progress of a process; pick Stepper for a wizard the user moves through. `infoLabel` is a function: set it from code."
+        text: "Vertical list of steps with a marker, a connector and the status written next to it (never colour alone); the current step carries `aria-current=\"step\"`; a step with `info` gets an \"i\" tooltip; `skipped` reads \"Not needed\", `unrecorded` \"Not recorded\" (this page has no record of the step: not the same as still to do); a `backtick` piece of a title or description is shown in monospace. For a read-only progress of a process; pick Stepper for a wizard the user moves through. `infoLabel` is a function: set it from code."
       - $type: "VerticalTimeline"
         steps:
           - id: "a"
@@ -600,7 +601,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Inline run of text: muted/danger/success tone, xs/sm size, monospace for ids, hashes and paths. Adds no block or padding; use it inside a sentence or next to other atoms instead of a hand-rolled span."
+        text: "Inline run of text: muted/danger/success tone, xs/sm size, monospace for ids, hashes and paths; `inlineCode` shows the `backtick` pieces of the text in monospace (code-only helper: `renderInlineCode`). Adds no block or padding; use it inside a sentence or next to other atoms instead of a hand-rolled span."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -632,13 +633,17 @@ items:
           - $type: "Switch"
             label: "mono"
             bind: "Text__mono"
+          - $type: "Switch"
+            label: "inlineCode"
+            bind: "Text__inlineCode"
       - $type: "Text"
         text: "$vars.Text__text"
         tone: "$vars.Text__tone"
         size: "$vars.Text__size"
         mono: "$vars.Text__mono"
+        inlineCode: "$vars.Text__inlineCode"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success | no |\n| `size` | inherit / xs / sm | no |\n| `mono` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success | no |\n| `size` | inherit / xs / sm | no |\n| `mono` | boolean | no |\n| `inlineCode` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

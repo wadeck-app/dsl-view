@@ -123,3 +123,43 @@ describe('VerticalTimeline', () => {
 		expect(warn.mock.calls[0]![0]).toMatch(/duplicate step id "a"/);
 	});
 });
+
+describe('VerticalTimeline skipped and unrecorded', () => {
+	const steps: TimelineStep[] = [
+		{ id: 'a', title: 'Review', status: 'skipped' },
+		{ id: 'b', title: 'Audit', status: 'unrecorded' },
+	];
+
+	it('writes "Not needed" and "Not recorded" and keeps the status on the item', () => {
+		render(<VerticalTimeline steps={steps} />);
+		const items = screen.getAllByRole('listitem');
+		expect(items[0]).toHaveAttribute('data-status', 'skipped');
+		expect(items[0]).toHaveTextContent('Not needed');
+		expect(items[1]).toHaveAttribute('data-status', 'unrecorded');
+		expect(items[1]).toHaveTextContent('Not recorded');
+	});
+
+	it('accepts them without a warning and lets statusLabels rename them', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(<VerticalTimeline steps={steps} statusLabels={{ unrecorded: 'Not recorded by this page' }} />);
+		expect(screen.getByText('Not recorded by this page')).toBeInTheDocument();
+		expect(warn).not.toHaveBeenCalled();
+		warn.mockRestore();
+	});
+
+	it('does not mark them as the current step', () => {
+		render(<VerticalTimeline steps={steps} />);
+		for (const item of screen.getAllByRole('listitem')) {
+			expect(item).not.toHaveAttribute('aria-current');
+		}
+	});
+});
+
+describe('VerticalTimeline inline code', () => {
+	it('renders backtick pieces of the title and the description as code', () => {
+		const { container } = render(
+			<VerticalTimeline steps={[{ id: 'a', title: 'Run `make`', status: 'todo', description: 'Then `git push`' }]} />
+		);
+		expect(Array.from(container.querySelectorAll('code')).map(c => c.textContent)).toEqual(['make', 'git push']);
+	});
+});

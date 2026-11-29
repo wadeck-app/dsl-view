@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { renderInlineCode } from './inlineCode.js';
 
 export interface TextProps {
 	text: string;
@@ -10,6 +11,8 @@ export interface TextProps {
 	size?: 'inherit' | 'xs' | 'sm';
 	/** Monospace: identifiers, hashes, paths, commands. */
 	mono?: boolean;
+	/** Shows the `backtick` pieces of the text in monospace (a command, a file name inside a sentence). Not markdown: no other form. Default false. */
+	inlineCode?: boolean;
 }
 
 const TONE_CLASSES: Record<NonNullable<TextProps['tone']>, string> = {
@@ -32,7 +35,7 @@ const SIZE_CLASSES: Record<NonNullable<TextProps['size']>, string> = {
  * @registryCategory atomic
  * @registryTags text muted mono code inline
  */
-export function Text({ text, tone = 'default', size = 'inherit', mono = false }: TextProps) {
+export function Text({ text, tone = 'default', size = 'inherit', mono = false, inlineCode = false }: TextProps) {
 	const classes = [
 		classFor('Text', 'tone', tone, TONE_CLASSES, 'default'),
 		classFor('Text', 'size', size, SIZE_CLASSES, 'inherit'),
@@ -40,5 +43,5 @@ export function Text({ text, tone = 'default', size = 'inherit', mono = false }:
 	]
 		.filter(Boolean)
 		.join(' ');
-	return <span className={classes}>{text}</span>;
+	return <span className={classes}>{inlineCode ? renderInlineCode(text) : text}</span>;
 }
