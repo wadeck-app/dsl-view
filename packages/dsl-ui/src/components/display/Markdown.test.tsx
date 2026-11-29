@@ -72,6 +72,9 @@ describe('Markdown safety', () => {
 		['an upper-case JAVASCRIPT:', '[click](JAVASCRIPT:alert(1))'],
 		['a relative path', '[click](/modules/queue)'],
 		['an ftp url', '[click](ftp://example.com/file)'],
+		['http with no slashes (a browser resolves it as a relative path)', '[click](http:foo)'],
+		['https with no slashes', '[click](https:evil.example)'],
+		['a scheme with nothing after it', '[click](mailto:)'],
 	])('keeps the text of a link to %s but renders no anchor', (_name, source) => {
 		const { container } = render(<Markdown text={source} />);
 		expect(container.querySelector('a')).toBeNull();

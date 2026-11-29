@@ -29,7 +29,8 @@ export interface MarkdownProps {
 }
 
 // Only these schemes become links or images. react-markdown's default also lets irc/xmpp and relative URLs through.
-const SAFE_URL = /^(https?:|mailto:)/i;
+// A scheme alone is not enough: `http:foo` is read by a browser as a relative path, so http(s) needs the `//`; no whitespace or control character anywhere.
+const SAFE_URL = /^(?:https?:\/\/|mailto:)[^\s\u0000-\u001f\u007f]+$/i;
 
 // A blocked url comes back empty: react-markdown then renders the element without the attribute.
 function safeUrl(url: string): string {

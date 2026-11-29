@@ -99,6 +99,21 @@ describe('MarkdownCodeBlock copy button', () => {
 		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('denied as a string'));
 	});
 
+	it('shows the reason in an alert under the block, keeps it after the button resets, and clears it on the next attempt', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		stubClipboard(vi.fn().mockRejectedValueOnce(new Error('blocked by an alert-reason test')).mockResolvedValue(undefined));
+		render(<MarkdownCodeBlock code="x">shown</MarkdownCodeBlock>);
+		await clickCopy();
+		expect(screen.getByRole('alert')).toHaveTextContent('Copy failed: blocked by an alert-reason test');
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2_500);
+		});
+		expect(screen.getByRole('status')).toHaveTextContent('Copy');
+		expect(screen.getByRole('alert')).toBeInTheDocument();
+		await clickCopy();
+		expect(screen.queryByRole('alert')).toBeNull();
+	});
+
 	it('unmounting during the "Copied" delay leaves no timer behind', async () => {
 		stubClipboard(vi.fn().mockResolvedValue(undefined));
 		const { unmount } = render(<MarkdownCodeBlock code="x">shown</MarkdownCodeBlock>);

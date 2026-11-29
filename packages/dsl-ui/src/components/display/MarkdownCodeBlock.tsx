@@ -40,9 +40,11 @@ function copyIconFor(state: CopyState): React.ReactElement {
 
 const COPY_LABEL: Record<CopyState, string> = { idle: 'Copy', copied: 'Copied', failed: 'Copy failed' };
 
-/** A fenced code block with a copy button; a failed copy is visible on the button and logged with its reason. */
+/** A fenced code block with a copy button; a failed copy is visible on the button, shown with its reason under the block and logged. */
 export function MarkdownCodeBlock({ code, children }: { code: string; children: React.ReactNode }) {
 	const [state, setState] = useState<CopyState>('idle');
+	// Stays after the button went back to "Copy": the reason is what the user needs to act on (select the text by hand, open the page over https).
+	const [failure, setFailure] = useState<string | undefined>(undefined);
 	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
 	useEffect(() => () => clearTimeout(timer.current), []);
@@ -54,6 +56,7 @@ export function MarkdownCodeBlock({ code, children }: { code: string; children: 
 	}
 
 	async function copy() {
+		setFailure(undefined);
 		try {
 			if (!navigator.clipboard) {
 				throw new Error('the clipboard API is not available in this context');
@@ -61,7 +64,9 @@ export function MarkdownCodeBlock({ code, children }: { code: string; children: 
 			await navigator.clipboard.writeText(code);
 			settle('copied');
 		} catch (error) {
-			reportOnce(`[Markdown] could not copy the code block: ${describeFailure(error)}.`, console.error);
+			const reason = describeFailure(error);
+			reportOnce(`[Markdown] could not copy the code block: ${reason}.`, console.error);
+			setFailure(reason);
 			settle('failed');
 		}
 	}
@@ -74,6 +79,11 @@ export function MarkdownCodeBlock({ code, children }: { code: string; children: 
 				{copyIconFor(state)}
 				<span role="status">{COPY_LABEL[state]}</span>
 			</button>
+			{failure !== undefined && (
+				<p role="alert" className="mt-1 text-xs text-danger-text">
+					Copy failed: {failure}. Select the code and copy it by hand.
+				</p>
+			)}
 		</div>
 	);
 }
