@@ -132,7 +132,7 @@ Maintenance: add a row here in the same change that adds, renames or removes a c
 | `PageTabs` | disposition | tabs, urlParam, activeTab, onChange | Tablist whose selected tab can live in the component, be controlled, or be stored in a URL search param; pick it over Tabs when the tab must survive reload or be linked. |
 | `RouterProvider` | disposition | children | Provider that gives descendants router navigation and URL search param read/write, built on react-router; required by components using urlParam. |
 | `Stepper` | disposition | steps, onComplete, onCancel, completedLabel, className | Multi-step wizard with numbered progress circles, Back/Next navigation and a final completion button; pick it for a sequential flow. |
-| `Tabs` | disposition | tabs, defaultTab, value, onChange | Tablist with keyboard navigation and content per tab, uncontrolled by default or controlled via value; pick it over PageTabs when no URL persistence is needed. |
+| `Tabs` | disposition | tabs, defaultTab, value, onChange, ariaLabel | Tablist with keyboard navigation and content per tab, uncontrolled by default or controlled via value; `ariaLabel` names the strip (give one when a page has several); pick it over PageTabs when no URL persistence is needed. |
 | `TreeView` | composite | nodes, onSelect, selectedId, defaultExpandedIds, expandedIds, onExpandChange | Expandable hierarchical list with keyboard navigation, single selection and controlled or uncontrolled expansion; pick it for nested data. |
 
 ### overlay

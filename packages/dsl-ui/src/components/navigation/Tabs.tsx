@@ -14,13 +14,15 @@ export interface TabsProps {
 	defaultTab?: string;
 	value?: string;
 	onChange?: (key: string) => void;
+	/** Accessible name of the tab strip ("Step sections"): give one when a page has several tab strips, so a screen reader can tell them apart. */
+	ariaLabel?: string;
 }
 
 /**
  * @registryCategory disposition
  * @registryTags tabs layout
  */
-export function Tabs({ tabs, defaultTab, value: controlledValue, onChange }: TabsProps) {
+export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel }: TabsProps) {
 	const [internalActive, setInternalActive] = useState(defaultTab ?? tabs[0]?.key ?? '');
 	const active = controlledValue ?? internalActive;
 	const idBase = useId();
@@ -51,7 +53,7 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange }: Tab
 
 	return (
 		<div>
-			<div role="tablist" className="mb-5 flex gap-1 border-b border-border">
+			<div role="tablist" aria-label={ariaLabel} className="mb-5 flex gap-1 border-b border-border">
 				{tabs.map(({ key, label }, index) => (
 					<Button
 						key={key}

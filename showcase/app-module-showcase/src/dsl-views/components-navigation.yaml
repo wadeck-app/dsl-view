@@ -199,11 +199,11 @@ items:
         label: "navigation"
     items:
       - $type: "Markdown"
-        text: "Tablist with keyboard navigation and content per tab, uncontrolled by default or controlled via value; pick it over PageTabs when no URL persistence is needed."
+        text: "Tablist with keyboard navigation and content per tab, uncontrolled by default or controlled via value; `ariaLabel` names the strip (give one when a page has several); pick it over PageTabs when no URL persistence is needed."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: tabs)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `defaultTab` | string | no |\n| `value` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `defaultTab` | string | no |\n| `value` | string | no |\n| `ariaLabel` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

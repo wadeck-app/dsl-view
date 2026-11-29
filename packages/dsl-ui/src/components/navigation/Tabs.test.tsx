@@ -142,3 +142,20 @@ describe('Tabs', () => {
 		expect(btn.className).toMatch(/\bpy-1\.5\b/);
 	});
 });
+
+describe('Tabs ariaLabel', () => {
+	const tabs = [
+		{ key: 'a', label: 'A', children: <p>Panel A</p> },
+		{ key: 'b', label: 'B', children: <p>Panel B</p> },
+	];
+
+	it('names the tablist when ariaLabel is given', () => {
+		render(<Tabs tabs={tabs} ariaLabel="Step sections" />);
+		expect(screen.getByRole('tablist', { name: 'Step sections' })).toBeInTheDocument();
+	});
+
+	it('leaves the tablist unnamed without it (no empty aria-label)', () => {
+		render(<Tabs tabs={tabs} />);
+		expect(screen.getByRole('tablist')).not.toHaveAttribute('aria-label');
+	});
+});

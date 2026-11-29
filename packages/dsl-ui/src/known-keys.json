@@ -1751,6 +1751,7 @@
 	},
 	"Tabs": {
 		"knownKeys": [
+			"ariaLabel",
 			"defaultTab",
 			"onChange",
 			"tabs",
