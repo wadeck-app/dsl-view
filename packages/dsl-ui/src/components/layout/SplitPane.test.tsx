@@ -185,15 +185,16 @@ describe('SplitPane', () => {
 		expect(String(warn.mock.calls[0]?.[0])).toContain(KEY);
 	});
 
-	it('throws a readable error for a missing storage key or an impossible share', () => {
-		const original = console.error;
-		console.error = () => undefined;
-		try {
-			expect(() => render(<SplitPane {...panes} detailOpen={false} storageKey="" />)).toThrow(/needs a `storageKey`/);
-			expect(() => render(<SplitPane {...panes} detailOpen={false} storageKey={KEY} defaultShare={1.5} />)).toThrow(/`defaultShare` must be a number above 0 and at most 1/);
-			expect(() => render(<SplitPane {...panes} detailOpen={false} storageKey={KEY} maxShare={0} />)).toThrow(/`maxShare`/);
-		} finally {
-			console.error = original;
-		}
+	it('names the problem and keeps working for a missing storage key or an impossible share', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		const setItem = vi.spyOn(Storage.prototype, 'setItem');
+		render(<SplitPane {...panes} detailOpen={false} storageKey="" />);
+		fireEvent.keyDown(screen.getByRole('separator'), { key: 'ArrowRight' });
+		expect(screen.getByRole('separator')).toHaveAttribute('aria-valuenow', String(SPLIT_DEFAULT_WIDTH + 16));
+		expect(setItem).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('needs a `storageKey`'));
+		render(<SplitPane {...panes} detailOpen={false} storageKey={KEY} defaultShare={1.5} maxShare={0} />);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('`defaultShare` must be a number above 0 and at most 1'));
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('`maxShare`'));
 	});
 });

@@ -65,7 +65,7 @@ export interface SplitPaneProps {
 	detail: ReactNode;
 	/** An item is open: below the breakpoint the second pane replaces the first (stacked); the caller renders its own back control in it. */
 	detailOpen: boolean;
-	/** The key the chosen width is saved under (localStorage). Required, and unique per place that uses the component: two panes with one key would share a width. */
+	/** The key the chosen width is saved under (localStorage). Required, and unique per place that uses the component: two panes with one key would share a width. Missing: reported, and the width is not saved. */
 	storageKey: string;
 	/** Share of the container the first pane takes until the user chooses a width, between 0 and 1. Default 0.22. */
 	defaultShare?: number;
@@ -79,8 +79,13 @@ export interface SplitPaneProps {
 	detailLabel?: string;
 }
 
-function shareProblem(name: string, value: number): string | undefined {
-	return Number.isFinite(value) && value > 0 && value <= 1 ? undefined : `SplitPane: \`${name}\` must be a number above 0 and at most 1, received ${String(value)}.`;
+/** A share between 0 (excluded) and 1; anything else is reported once and replaced by the default. */
+function shareOr(name: string, value: unknown, fallback: number): number {
+	if (typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 1) {
+		return value;
+	}
+	reportAuthoringMistakeByKey(`SplitPane.${name}`, () => `SplitPane: \`${name}\` must be a number above 0 and at most 1, received ${JSON.stringify(value) ?? String(value)}; using ${fallback}.`);
+	return fallback;
 }
 
 /**
@@ -98,23 +103,23 @@ export function SplitPane({
 	detail,
 	detailOpen,
 	storageKey,
-	defaultShare = SPLIT_DEFAULT_SHARE,
-	maxShare = SPLIT_DEFAULT_MAX_SHARE,
+	defaultShare: givenDefaultShare = SPLIT_DEFAULT_SHARE,
+	maxShare: givenMaxShare = SPLIT_DEFAULT_MAX_SHARE,
 	separatorLabel = 'Resize the panes',
 	listLabel,
 	detailLabel,
 }: SplitPaneProps) {
-	if (storageKey.trim() === '') {
-		throw new Error('SplitPane needs a `storageKey` (the localStorage key the chosen width is saved under), for example "my-app.listWidth".');
-	}
-	const problem = shareProblem('defaultShare', defaultShare) ?? shareProblem('maxShare', maxShare);
-	if (problem !== undefined) {
-		throw new Error(problem);
+	const defaultShare = shareOr('defaultShare', givenDefaultShare, SPLIT_DEFAULT_SHARE);
+	const maxShare = shareOr('maxShare', givenMaxShare, SPLIT_DEFAULT_MAX_SHARE);
+	// Without a key nothing is read or saved: the pane still works, the width resets on reload.
+	const saveKey = typeof storageKey === 'string' && storageKey.trim() !== '' ? storageKey : undefined;
+	if (saveKey === undefined) {
+		reportAuthoringMistakeByKey('SplitPane.storageKey', () => 'SplitPane needs a `storageKey` (the localStorage key the chosen width is saved under), for example "my-app.listWidth": the width is not saved.');
 	}
 	const box = useRef<HTMLDivElement>(null);
 	const [container, setContainer] = useState(0);
 	// The width the user chose: set while dragging (the pane follows the pointer), saved when the gesture ends. Only a gesture of the user sets it.
-	const [chosen, setChosen] = useState<number | undefined>(() => readSavedSplitWidth(storageKey, maxShare));
+	const [chosen, setChosen] = useState<number | undefined>(() => (saveKey === undefined ? undefined : readSavedSplitWidth(saveKey, maxShare)));
 
 	// A layout effect: the measure and the re-render it causes both happen before the browser paints, so the first paint already has the clamped width.
 	useLayoutEffect(() => {
@@ -153,7 +158,11 @@ export function SplitPane({
 						min={SPLIT_MIN_WIDTH}
 						max={maxWidth}
 						onChange={setChosen}
-						onCommit={width => saveWidth(storageKey, width)}
+						onCommit={width => {
+							if (saveKey !== undefined) {
+								saveWidth(saveKey, width);
+							}
+						}}
 						className="hidden lg:block"
 					/>
 				)}
