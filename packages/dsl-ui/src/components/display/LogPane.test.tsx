@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 import { LogPane, type LogPaneProps } from './LogPane.js';
 import * as stripAnsiModule from '@dsl-ui/utils/stripAnsi.js';
+import { linkifyLine } from './linkifyLine.js';
 
 /*
  * What this file cannot verify (jsdom has no layout, no scrolling, no focus ring, no CSS):
@@ -1179,5 +1180,909 @@ describe('LogPane: cost', () => {
 		// With a tooltip the button sits in a wrapper span; without one it is a direct child of the line row.
 		expect(buttons[0].parentElement?.tagName).toBe('DIV');
 		expect(getLog().querySelector('[role="tooltip"]')).toBeNull();
+	});
+});
+
+/*
+ * Optional props added on top of the pane above: showFollowToggle, search 'external' with query / onMatchCountChange / activeMatch /
+ * onActiveMatchChange, renderLineText, variant, textClassName, fillHeight 'parent', emptyText. Every test above is unchanged.
+ */
+
+const MARK_CLASS = 'rounded-sm bg-warning/40 text-content';
+const ACTIVE_MARK_CLASS = 'rounded-sm bg-primary font-semibold text-on-primary underline decoration-2 underline-offset-2';
+const markTexts = (): Array<string | null> => Array.from(getLog().querySelectorAll('mark')).map(m => m.textContent);
+const rootOf = (container: HTMLElement): HTMLElement => container.firstElementChild as HTMLElement;
+const activeIndex = (): number => Array.from<Element>(getLog().querySelectorAll('mark')).indexOf(activeMarks()[0]);
+
+describe('LogPane: showFollowToggle', () => {
+	it('shows the Follow chip by default', () => {
+		renderPane();
+		expect(followButton()).toBeInTheDocument();
+	});
+
+	it('hides the Follow chip, and the toolbar with it when nothing else is in it', () => {
+		renderPane({ showFollowToggle: false });
+		expect(screen.queryByRole('button', { name: 'Follow' })).toBeNull();
+		expect(screen.queryByRole('button')).toBeNull();
+		// The log is the first thing in the pane: no empty bar above it.
+		expect(getLog().previousElementSibling).toBeNull();
+	});
+
+	it('keeps the search box when the chip is hidden', () => {
+		renderPane({ lines: ['x', 'x'], search: true, showFollowToggle: false });
+		type('x');
+		expect(status()).toHaveTextContent('1 of 2');
+		expect(screen.queryByRole('button', { name: 'Follow' })).toBeNull();
+	});
+
+	it('is driven by the caller through follow and onFollowChange', () => {
+		const onFollowChange = vi.fn();
+		const { rerender } = renderPane({ lines: makeLines(3), follow: true, onFollowChange, showFollowToggle: false });
+		const state = stubScroll(getLog(), { scrollHeight: 1000, clientHeight: 200 });
+		rerender(<LogPane lines={makeLines(4)} follow onFollowChange={onFollowChange} showFollowToggle={false} />);
+		expect(state.scrollTop).toBe(1000);
+		state.scrollTop = 100;
+		fireEvent.scroll(getLog());
+		expect(onFollowChange.mock.calls).toEqual([[false]]);
+		// The parent turned follow off by itself: the pane stays where the reader is.
+		rerender(<LogPane lines={makeLines(5)} follow={false} onFollowChange={onFollowChange} showFollowToggle={false} />);
+		expect(state.scrollTop).toBe(100);
+		rerender(<LogPane lines={makeLines(5)} follow onFollowChange={onFollowChange} showFollowToggle={false} />);
+		expect(state.scrollTop).toBe(1000);
+	});
+
+	it('shows the chip, with one warning, when it is not a boolean', () => {
+		const warn = spyWarn();
+		const { rerender } = renderPane({ showFollowToggle: 'no' as unknown as boolean });
+		rerender(<LogPane lines={makeLines(3)} showFollowToggle={'no' as unknown as boolean} />);
+		expect(followButton()).toBeInTheDocument();
+		expect(paneWarnings(warn)).toHaveLength(1);
+		expect(paneWarnings(warn)[0]).toContain('showFollowToggle');
+	});
+});
+
+describe('LogPane: search "external"', () => {
+	const sample = ['Error: disk full', 'all fine', 'warning: ERROR code 2', 'error error'];
+
+	it('draws no search box, no buttons and no count: the caller owns them', () => {
+		renderPane({ lines: sample, search: 'external', query: 'error' });
+		expect(screen.queryByRole('searchbox')).toBeNull();
+		expect(screen.queryByRole('status')).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Previous match' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Next match' })).toBeNull();
+		expect(followButton()).toBeInTheDocument();
+	});
+
+	it('marks the matches of the query the way the internal search does: literal, case-insensitive, several per line', () => {
+		renderPane({ lines: sample, search: 'external', query: 'error' });
+		expect(markTexts()).toEqual(['Error', 'ERROR', 'error', 'error']);
+		expect(rowsText()).toEqual(sample);
+		expect(activeMarks()).toHaveLength(1);
+		expect(activeMarks()[0].textContent).toBe('Error');
+	});
+
+	it('treats regular expression characters as text', () => {
+		renderPane({ lines: ['a.b(c', 'axb'], search: 'external', query: 'a.b(' });
+		expect(markTexts()).toEqual(['a.b(']);
+	});
+
+	it('marks nothing, and says nothing, for an empty query', () => {
+		const warn = spyWarn();
+		renderPane({ lines: sample, search: 'external', query: '' });
+		expect(markTexts()).toEqual([]);
+		expect(paneWarnings(warn)).toHaveLength(0);
+	});
+
+	it('marks nothing, with one warning, without a query: nothing is searched', () => {
+		const warn = spyWarn();
+		const { rerender } = renderPane({ lines: sample, search: 'external' });
+		rerender(<LogPane lines={sample} search="external" />);
+		expect(markTexts()).toEqual([]);
+		expect(paneWarnings(warn)).toHaveLength(1);
+		expect(paneWarnings(warn)[0]).toContain('query');
+	});
+
+	it('follows a query that changes', () => {
+		const { rerender } = renderPane({ lines: sample, search: 'external', query: 'fine' });
+		expect(markTexts()).toEqual(['fine']);
+		rerender(<LogPane lines={sample} search="external" query="disk" />);
+		expect(markTexts()).toEqual(['disk']);
+	});
+
+	it('filters by the query in filter mode, and says so when no line matches', () => {
+		const { rerender } = renderPane({ lines: sample, search: 'external', searchMode: 'filter', query: 'error' });
+		expect(rowsText()).toEqual(['Error: disk full', 'warning: ERROR code 2', 'error error']);
+		rerender(<LogPane lines={sample} search="external" searchMode="filter" query="absent" />);
+		expect(getLog()).toHaveTextContent('No matching lines.');
+		rerender(<LogPane lines={sample} search="external" searchMode="filter" query="" />);
+		expect(rowsText()).toEqual(sample);
+	});
+
+	it('marks at most 500 matches, around the active one', () => {
+		const many = Array.from({ length: 1200 }, () => 'e e');
+		const { rerender } = renderPane({ lines: many, search: 'external', query: 'e', activeMatch: 0 });
+		expect(getLog().querySelectorAll('mark')).toHaveLength(500);
+		expect(activeMarks()).toHaveLength(1);
+		rerender(<LogPane lines={many} search="external" query="e" activeMatch={2399} />);
+		expect(getLog().querySelectorAll('mark')).toHaveLength(500);
+		expect(activeMarks()).toHaveLength(1);
+		expect(getLog().querySelector('[data-log-line]')?.querySelector('mark')).toBeNull();
+	});
+
+	it('ignores query without search, with one warning', () => {
+		const warn = spyWarn();
+		const { rerender } = renderPane({ lines: sample, query: 'error' });
+		rerender(<LogPane lines={sample} query="error" />);
+		expect(markTexts()).toEqual([]);
+		expect(paneWarnings(warn)).toHaveLength(1);
+		expect(paneWarnings(warn)[0]).toContain('query');
+	});
+
+	it('uses no query, with one warning, when query is not text', () => {
+		const warn = spyWarn();
+		renderPane({ lines: sample, search: 'external', query: 5 as unknown as string });
+		expect(markTexts()).toEqual([]);
+		expect(paneWarnings(warn)).toHaveLength(1);
+		expect(paneWarnings(warn)[0]).toContain('query');
+	});
+
+	it('is off, with one warning, for a search value that is neither a boolean nor "external"', () => {
+		const warn = spyWarn();
+		renderPane({ lines: sample, search: 'internal' as unknown as boolean, query: 'error' });
+		expect(screen.queryByRole('searchbox')).toBeNull();
+		expect(markTexts()).toEqual([]);
+		expect(paneWarnings(warn).filter(w => w.includes('search must'))).toHaveLength(1);
+	});
+
+	describe('onMatchCountChange', () => {
+		it('is called with the count when it changes, not on every render', () => {
+			const onMatchCountChange = vi.fn();
+			const props = { search: 'external' as const, onMatchCountChange };
+			const { rerender } = renderPane({ lines: ['x', 'y'], query: 'x', ...props });
+			expect(onMatchCountChange.mock.calls).toEqual([[1]]);
+			// A new array with the same lines, a new callback: the count is the same.
+			rerender(<LogPane lines={['x', 'y']} query="x" search="external" onMatchCountChange={(n: number) => onMatchCountChange(n)} />);
+			rerender(<LogPane lines={['x', 'y']} query="x" {...props} />);
+			expect(onMatchCountChange).toHaveBeenCalledTimes(1);
+			rerender(<LogPane lines={['x', 'y', 'x']} query="x" {...props} />);
+			expect(onMatchCountChange.mock.calls).toEqual([[1], [2]]);
+			rerender(<LogPane lines={['x', 'y', 'x']} query="" {...props} />);
+			expect(onMatchCountChange.mock.calls).toEqual([[1], [2], [0]]);
+		});
+
+		it('is called once at mount, with 0, when there is no query: the caller always learns the count', () => {
+			const onMatchCountChange = vi.fn();
+			const { rerender } = renderPane({ lines: ['x'], search: 'external', query: '', onMatchCountChange });
+			expect(onMatchCountChange.mock.calls).toEqual([[0]]);
+			rerender(<LogPane lines={['x', 'x']} search="external" query="" onMatchCountChange={onMatchCountChange} />);
+			expect(onMatchCountChange).toHaveBeenCalledTimes(1);
+		});
+
+		it('counts every match, beyond the 500 that are marked', () => {
+			const onMatchCountChange = vi.fn();
+			renderPane({ lines: Array.from({ length: 1200 }, () => 'e e'), search: 'external', query: 'e', onMatchCountChange });
+			expect(onMatchCountChange.mock.calls).toEqual([[2400]]);
+		});
+
+		it('also reports the count of the built-in search', () => {
+			const onMatchCountChange = vi.fn();
+			renderPane({ lines: ['x', 'x', 'y'], search: true, onMatchCountChange });
+			type('x');
+			expect(onMatchCountChange.mock.calls).toEqual([[0], [2]]);
+		});
+
+		it('survives a callback that is not a function', () => {
+			renderPane({ lines: ['x'], search: 'external', query: 'x', onMatchCountChange: 'no' as unknown as () => void });
+			expect(markTexts()).toEqual(['x']);
+		});
+	});
+
+	describe('activeMatch and onActiveMatchChange', () => {
+		const lines = makeLines(30);
+
+		it('makes the match at that position the active one, among all the matches', () => {
+			const { rerender } = renderPane({ lines: ['x x', 'y', 'x'], search: 'external', query: 'x', activeMatch: 2 });
+			expect(activeMarks()).toHaveLength(1);
+			expect(activeIndex()).toBe(2);
+			expect(activeMarks()[0].closest('[data-log-line]')).toHaveTextContent('x');
+			expect(activeMarks()[0]).toHaveAttribute('aria-current', 'true');
+			rerender(<LogPane lines={['x x', 'y', 'x']} search="external" query="x" activeMatch={1} />);
+			expect(activeIndex()).toBe(1);
+		});
+
+		it('does not call onActiveMatchChange when the caller moves it', () => {
+			const onActiveMatchChange = vi.fn();
+			const { rerender } = renderPane({ lines: ['x', 'x', 'x'], search: 'external', query: 'x', activeMatch: 0, onActiveMatchChange });
+			rerender(<LogPane lines={['x', 'x', 'x']} search="external" query="x" activeMatch={1} onActiveMatchChange={onActiveMatchChange} />);
+			rerender(<LogPane lines={['x', 'x', 'x']} search="external" query="x" activeMatch={2} onActiveMatchChange={onActiveMatchChange} />);
+			expect(onActiveMatchChange).not.toHaveBeenCalled();
+		});
+
+		it('moves the pane itself to the match when the caller changes activeMatch, and stops following', () => {
+			const scrollIntoView = vi.fn();
+			Element.prototype.scrollIntoView = scrollIntoView;
+			const onFollowChange = vi.fn();
+			const props = { search: 'external' as const, query: 'line 2', onFollowChange };
+			const { rerender } = renderPane({ lines, activeMatch: 0, ...props });
+			const log = getLog();
+			const state = stubScroll(log, { scrollHeight: 2000, clientHeight: 200 });
+			mockLayout(log, state);
+			// "line 2", then "line 20" to "line 29": the second match is "line 20", the 20th row (380 to 400): its bottom edge goes to the bottom.
+			rerender(<LogPane lines={lines} activeMatch={1} {...props} />);
+			expect(state.scrollTop).toBe(200);
+			expect(scrollIntoView).not.toHaveBeenCalled();
+			expect(followButton()).toHaveAttribute('aria-pressed', 'false');
+			expect(onFollowChange.mock.calls).toEqual([[false]]);
+			// Back to "line 2", the 2nd row (20 to 40): its top edge goes to the top.
+			rerender(<LogPane lines={lines} activeMatch={0} {...props} />);
+			expect(state.scrollTop).toBe(20);
+		});
+
+		it('goes to the first match when the query changes, even when activeMatch stays at 0', () => {
+			const { rerender } = renderPane({ lines, search: 'external', query: 'line 29', activeMatch: 0, defaultFollow: false });
+			const log = getLog();
+			const state = stubScroll(log, { scrollHeight: 2000, clientHeight: 200 });
+			mockLayout(log, state);
+			rerender(<LogPane lines={lines} search="external" query="line 1" activeMatch={0} defaultFollow={false} />);
+			// The first match of "line 1" is the first row, in view: nothing moves.
+			expect(state.scrollTop).toBe(0);
+			rerender(<LogPane lines={lines} search="external" query="line 30" activeMatch={0} defaultFollow={false} />);
+			// "line 30" is the 30th row (580 to 600): its bottom edge goes to the bottom of the pane.
+			expect(state.scrollTop).toBe(400);
+		});
+
+		it('does not move the pane when lines are appended while a match is active', () => {
+			const { rerender } = renderPane({ lines: ['x'], search: 'external', query: 'x', activeMatch: 0, defaultFollow: false });
+			const log = getLog();
+			const state = stubScroll(log, { scrollHeight: 2000, clientHeight: 200 });
+			mockLayout(log, state);
+			state.scrollTop = 100;
+			rerender(<LogPane lines={['x', 'x']} search="external" query="x" activeMatch={0} defaultFollow={false} />);
+			expect(state.scrollTop).toBe(100);
+		});
+
+		it('clamps an index beyond the last match, and says so once', () => {
+			const onActiveMatchChange = vi.fn();
+			const props = { search: 'external' as const, query: 'x', onActiveMatchChange };
+			const { rerender } = renderPane({ lines: ['x', 'x', 'x'], activeMatch: 5, ...props });
+			expect(activeIndex()).toBe(2);
+			expect(onActiveMatchChange.mock.calls).toEqual([[2]]);
+			// Rendered again with the same request: nothing more to say.
+			rerender(<LogPane lines={['x', 'x', 'x']} activeMatch={5} {...props} />);
+			expect(onActiveMatchChange).toHaveBeenCalledTimes(1);
+			// The caller takes the answer: still nothing more.
+			rerender(<LogPane lines={['x', 'x', 'x']} activeMatch={2} {...props} />);
+			expect(onActiveMatchChange).toHaveBeenCalledTimes(1);
+		});
+
+		it('clamps when the matches shrink below the index, and asks for the last one', () => {
+			const onActiveMatchChange = vi.fn();
+			const props = { search: 'external' as const, query: 'x', onActiveMatchChange };
+			const { rerender } = renderPane({ lines: ['x', 'x', 'x'], activeMatch: 2, ...props });
+			expect(onActiveMatchChange).not.toHaveBeenCalled();
+			rerender(<LogPane lines={['x']} activeMatch={2} {...props} />);
+			expect(activeMarks()).toHaveLength(1);
+			expect(onActiveMatchChange.mock.calls).toEqual([[0]]);
+		});
+
+		it('has no active match, and asks for nothing, when there is no match', () => {
+			const onActiveMatchChange = vi.fn();
+			renderPane({ lines: ['y'], search: 'external', query: 'x', activeMatch: 3, onActiveMatchChange });
+			expect(activeMarks()).toHaveLength(0);
+			expect(onActiveMatchChange).not.toHaveBeenCalled();
+		});
+
+		it('uses the first match, with one warning, for an index that is not a position', () => {
+			const warn = spyWarn();
+			for (const odd of [-1, 1.5, Number.NaN, '2', null]) {
+				const { unmount } = renderPane({ lines: ['x', 'x', 'x'], search: 'external', query: 'x', activeMatch: odd as unknown as number });
+				expect(activeIndex()).toBe(0);
+				unmount();
+			}
+			// One per distinct message: the value is part of the sentence, so five odd values give five warnings.
+			const sentence = (received: string): string => `LogPane: activeMatch must be a non-negative integer (a 0-based position among the matches), received ${received}; it is ignored.`;
+			expect(paneWarnings(warn)).toEqual([sentence('-1'), sentence('1.5'), sentence('NaN'), sentence('string'), sentence('null')]);
+		});
+
+		it('warns once for the same odd index rendered again', () => {
+			const warn = spyWarn();
+			const { rerender } = renderPane({ lines: ['x'], search: 'external', query: 'x', activeMatch: -1 });
+			rerender(<LogPane lines={['x']} search="external" query="x" activeMatch={-1} />);
+			expect(paneWarnings(warn)).toHaveLength(1);
+		});
+
+		it('survives an onActiveMatchChange that is not a function', () => {
+			renderPane({ lines: ['x'], search: 'external', query: 'x', activeMatch: 4, onActiveMatchChange: 'no' as unknown as () => void });
+			expect(activeMarks()).toHaveLength(1);
+		});
+
+		it('lets the built-in search box report where it goes: the pane asks, a controlling caller decides', () => {
+			const onActiveMatchChange = vi.fn();
+			const { rerender } = renderPane({ lines: ['x', 'x', 'x'], search: true, activeMatch: 0, onActiveMatchChange });
+			type('x');
+			fireEvent.keyDown(searchInput(), { key: 'Enter' });
+			expect(onActiveMatchChange).toHaveBeenLastCalledWith(1);
+			// Controlled: it does not move until the caller passes the new index.
+			expect(status()).toHaveTextContent('1 of 3');
+			rerender(<LogPane lines={['x', 'x', 'x']} search activeMatch={1} onActiveMatchChange={onActiveMatchChange} />);
+			expect(status()).toHaveTextContent('2 of 3');
+			fireEvent.keyDown(searchInput(), { key: 'Enter', shiftKey: true });
+			expect(onActiveMatchChange).toHaveBeenLastCalledWith(0);
+		});
+
+		it('is also told about the moves of the built-in search when it is not controlled', () => {
+			const onActiveMatchChange = vi.fn();
+			renderPane({ lines: ['x', 'x', 'x'], search: true, onActiveMatchChange });
+			type('x');
+			fireEvent.keyDown(searchInput(), { key: 'Enter' });
+			expect(status()).toHaveTextContent('2 of 3');
+			expect(onActiveMatchChange.mock.calls).toEqual([[0], [1]]);
+		});
+	});
+
+	describe('query in the built-in search', () => {
+		it('is the text searched, and typing asks onQueryChange: the pane searches the new text when the caller passes it back', () => {
+			const onQueryChange = vi.fn();
+			const { rerender } = renderPane({ lines: ['x', 'y'], search: true, query: 'x', onQueryChange });
+			expect(searchInput()).toHaveValue('x');
+			expect(status()).toHaveTextContent('1 of 1');
+			type('xy');
+			expect(onQueryChange).toHaveBeenLastCalledWith('xy');
+			// Not passed back: the pane still searches "x".
+			expect(markTexts()).toEqual(['x']);
+			expect(status()).toHaveTextContent('1 of 1');
+			rerender(<LogPane lines={['x', 'y']} search query="y" onQueryChange={onQueryChange} />);
+			expect(searchInput()).toHaveValue('y');
+			expect(markTexts()).toEqual(['y']);
+		});
+
+		it('warns once that typing does nothing when the value is given without onQueryChange', () => {
+			const warn = spyWarn();
+			const { rerender } = renderPane({ lines: ['x'], search: true, query: 'x' });
+			rerender(<LogPane lines={['x']} search query="x" />);
+			expect(paneWarnings(warn)).toHaveLength(1);
+			expect(paneWarnings(warn)[0]).toContain('onQueryChange');
+		});
+
+		it('does not warn for onQueryChange alone, and the box keeps its own state', () => {
+			const warn = spyWarn();
+			const onQueryChange = vi.fn();
+			renderPane({ lines: ['x'], search: true, onQueryChange });
+			type('x');
+			expect(searchInput()).toHaveValue('x');
+			expect(onQueryChange).toHaveBeenLastCalledWith('x');
+			expect(paneWarnings(warn)).toHaveLength(0);
+		});
+	});
+});
+
+describe('LogPane: renderLineText', () => {
+	const sample = ['Error: disk full', 'all fine', 'warning: ERROR code 2'];
+
+	it('replaces the default rendering of the text of a line, and nothing else', () => {
+		renderPane({ lines: sample, renderLinePrefix: (_l, i) => `#${i} `, renderLineText: text => <b>{text.toUpperCase()}</b> });
+		expect(rowsText()).toEqual(['#0 ERROR: DISK FULL', '#1 ALL FINE', '#2 WARNING: ERROR CODE 2']);
+		expect(getLog().querySelectorAll('b')).toHaveLength(3);
+	});
+
+	it('gets the text without its escape sequences, and no range or active range without a search', () => {
+		const calls: unknown[][] = [];
+		renderPane({ lines: ['\u001b[31mred\u001b[0m text'], renderLineText: (...args) => (calls.push(args), args[0]) });
+		expect(calls).toEqual([['red text', [], null]]);
+	});
+
+	it('gives the ranges of the matches of the line, and the active one flagged, for the external search', () => {
+		const calls = new Map<string, unknown[]>();
+		const renderLineText = (text: string, ranges: ReadonlyArray<readonly [number, number]>, active?: readonly [number, number] | null) => {
+			calls.set(text, [ranges, active]);
+			return text;
+		};
+		const { rerender } = renderPane({ lines: sample, search: 'external', query: 'error', activeMatch: 1, renderLineText });
+		// Matches: "Error" (line 0), "ERROR" (line 2): the second one is active.
+		expect(calls.get(sample[0])).toEqual([[[0, 5]], null]);
+		expect(calls.get(sample[1])).toEqual([[], null]);
+		expect(calls.get(sample[2])).toEqual([[[9, 14]], [9, 14]]);
+		rerender(<LogPane lines={sample} search="external" query="error" activeMatch={0} renderLineText={renderLineText} />);
+		expect(calls.get(sample[0])).toEqual([[[0, 5]], [0, 5]]);
+		expect(calls.get(sample[2])).toEqual([[[9, 14]], null]);
+	});
+
+	it('gives the ranges to the built-in search too, in positions of the stripped text', () => {
+		const calls = new Map<string, unknown[]>();
+		renderPane({
+			lines: ['\u001b[31mab\u001b[0m ab'],
+			search: true,
+			renderLineText: (text, ranges, active) => (calls.set(text, [ranges, active]), text),
+		});
+		type('ab');
+		expect(calls.get('ab ab')).toEqual([[[0, 2], [3, 5]], [0, 2]]);
+	});
+
+	it('gives only the ranges that are highlighted: at most 500, around the active match', () => {
+		const lines = Array.from({ length: 1200 }, (_, i) => `e${i} e`);
+		const perLine = new Map<string, number>();
+		const renderLineText = (text: string, ranges: ReadonlyArray<readonly [number, number]>) => {
+			perLine.set(text, ranges.length);
+			return text;
+		};
+		const total = (): number => Array.from(perLine.values()).reduce((a, b) => a + b, 0);
+		const { rerender } = renderPane({ lines, search: 'external', query: 'e', activeMatch: 0, renderLineText });
+		expect(total()).toBe(500);
+		perLine.clear();
+		rerender(<LogPane lines={lines} search="external" query="e" activeMatch={2399} renderLineText={renderLineText} />);
+		expect(total()).toBe(500);
+		expect(perLine.get('e0 e')).toBe(0);
+	});
+
+	it('shows the line with the default rendering, with one warning, when the callback throws', () => {
+		const warn = spyWarn();
+		renderPane({
+			lines: sample,
+			search: 'external',
+			query: 'error',
+			renderLineText: () => {
+				throw new Error('boom');
+			},
+		});
+		expect(rowsText()).toEqual(sample);
+		expect(markTexts()).toEqual(['Error', 'ERROR']);
+		expect(paneWarnings(warn)).toHaveLength(1);
+		expect(paneWarnings(warn)[0]).toContain('renderLineText');
+		expect(paneWarnings(warn)[0]).toContain('boom');
+	});
+
+	it('ignores a callback that is not a function, with one warning', () => {
+		const warn = spyWarn();
+		renderPane({ lines: sample, renderLineText: 'x' as unknown as () => null });
+		expect(rowsText()).toEqual(sample);
+		expect(paneWarnings(warn)).toHaveLength(1);
+		expect(paneWarnings(warn)[0]).toContain('renderLineText');
+	});
+
+	it('is not applied to the prefix or the detail', () => {
+		renderPane({ lines: ['a'], renderLinePrefix: () => 'P', renderLineDetail: () => 'D', renderLineText: () => 'T' });
+		expect(rowsText()).toEqual(['PT']);
+	});
+});
+
+describe('LogPane: variant, textClassName and fillHeight', () => {
+	describe('variant', () => {
+		it('is bordered by default: border, rounded corners and the surface of the page', () => {
+			const { container } = renderPane();
+			expect(rootOf(container)).toHaveClass('border', 'border-border', 'rounded', 'bg-surface');
+			expect(getLog()).toHaveClass('bg-bg');
+		});
+
+		it('drops the border, the rounding and the surface when bare, and keeps the layout', () => {
+			const { container } = renderPane({ variant: 'bare', search: true });
+			const root = rootOf(container);
+			expect(root).not.toHaveClass('border');
+			expect(root).not.toHaveClass('border-border');
+			expect(root).not.toHaveClass('rounded');
+			expect(root).not.toHaveClass('bg-surface');
+			expect(root).toHaveClass('flex', 'min-h-0', 'flex-col');
+			expect(getLog()).not.toHaveClass('bg-bg');
+			expect(getLog()).toHaveClass('overflow-auto', 'text-content');
+			// The separation between the toolbar and the lines is not the frame.
+			expect(getLog().previousElementSibling).toHaveClass('border-b');
+		});
+
+		it('is bordered, with one warning, for any other value', () => {
+			const warn = spyWarn();
+			const { container } = renderPane({ variant: 'flat' as unknown as 'bare' });
+			expect(rootOf(container)).toHaveClass('border', 'rounded', 'bg-surface');
+			expect(paneWarnings(warn)).toHaveLength(1);
+			expect(paneWarnings(warn)[0]).toContain('variant');
+		});
+	});
+
+	describe('textClassName', () => {
+		it('is added to the text of every line, after the classes of the pane', () => {
+			renderPane({ lines: ['a', 'b'], textClassName: 'text-sm text-muted' });
+			const texts = Array.from(getLog().querySelectorAll('[data-log-line] .whitespace-pre'));
+			expect(texts).toHaveLength(2);
+			for (const t of texts) {
+				expect(t).toHaveClass('min-h-5', 'whitespace-pre', 'text-sm', 'text-muted');
+			}
+		});
+
+		it('is not applied to the prefix, and also wraps what renderLineText gives', () => {
+			renderPane({ lines: ['a'], textClassName: 'opacity-80', renderLinePrefix: () => 'P', renderLineText: () => <i>t</i> });
+			expect(getLog().querySelector('i')?.parentElement).toHaveClass('opacity-80');
+			expect(screen.getByText('P')).not.toHaveClass('opacity-80');
+		});
+
+		it('sits on the container of the text only: the marks keep their own classes, so their text colour tokens', () => {
+			renderPane({ lines: ['x x'], search: true, textClassName: 'text-muted opacity-50' });
+			type('x');
+			const marks = Array.from(getLog().querySelectorAll('mark'));
+			expect(marks).toHaveLength(2);
+			expect(marks[0].className).toBe(ACTIVE_MARK_CLASS);
+			expect(marks[1].className).toBe(MARK_CLASS);
+			// Exactly one element carries it: the text container of the line, which holds both marks. (What a container's opacity does to the marks inside it is not undone: see the doc.)
+			const carriers = Array.from(getLog().querySelectorAll('.opacity-50'));
+			expect(carriers).toEqual([marks[0].parentElement]);
+			expect(marks[1].parentElement).toBe(carriers[0]);
+			expect(getLog().querySelectorAll('.text-muted')).toHaveLength(1);
+		});
+
+		it('is ignored, with one warning, when it is not text', () => {
+			const warn = spyWarn();
+			renderPane({ lines: ['a'], textClassName: 5 as unknown as string });
+			expect(getLog().querySelector('[data-log-line] .whitespace-pre')?.className).toBe('min-h-5 whitespace-pre');
+			expect(paneWarnings(warn)).toHaveLength(1);
+			expect(paneWarnings(warn)[0]).toContain('textClassName');
+		});
+	});
+
+	describe('fillHeight "parent"', () => {
+		it('fills the box of its parent: full height, may shrink, no height of its own and no 75vh limit', () => {
+			const { container } = renderPane({ fillHeight: 'parent' });
+			const root = rootOf(container);
+			expect(root).toHaveClass('h-full', 'min-h-0');
+			expect(root.getAttribute('style')).toBeNull();
+			expect(root.className).not.toContain('max-h-');
+		});
+
+		it('leaves true as calc(100vh - fillOffset), and the default as 75vh', () => {
+			const { container, rerender } = renderPane({ fillHeight: true, fillOffset: '2rem' });
+			expect(rootOf(container).style.height).toBe('calc(100vh - 2rem)');
+			expect(rootOf(container)).not.toHaveClass('h-full');
+			rerender(<LogPane lines={makeLines(3)} />);
+			expect(rootOf(container)).toHaveClass('max-h-[75vh]');
+			expect(rootOf(container)).not.toHaveClass('h-full');
+		});
+
+		it('lets height win, with one warning', () => {
+			const warn = spyWarn();
+			const { container } = renderPane({ height: 200, fillHeight: 'parent' });
+			expect(rootOf(container).style.height).toBe('200px');
+			expect(rootOf(container)).not.toHaveClass('h-full');
+			expect(paneWarnings(warn)).toHaveLength(1);
+			expect(paneWarnings(warn)[0]).toContain('height');
+		});
+
+		it('says that fillOffset has no effect with it', () => {
+			const warn = spyWarn();
+			const { container } = renderPane({ fillHeight: 'parent', fillOffset: '2rem' });
+			expect(rootOf(container)).toHaveClass('h-full');
+			expect(rootOf(container).getAttribute('style')).toBeNull();
+			expect(paneWarnings(warn)).toHaveLength(1);
+			expect(paneWarnings(warn)[0]).toContain('fillOffset');
+		});
+
+		it('is not filling, with one warning, for any other value than true, false and "parent"', () => {
+			const warn = spyWarn();
+			const { container } = renderPane({ fillHeight: 'viewport' as unknown as 'parent' });
+			expect(rootOf(container)).toHaveClass('max-h-[75vh]');
+			expect(paneWarnings(warn)).toHaveLength(1);
+			expect(paneWarnings(warn)[0]).toContain('fillHeight');
+		});
+	});
+});
+
+describe('LogPane: emptyText', () => {
+	it('is shown for no lines at all in filter mode, even with a query: there is no line a filter could hide', () => {
+		renderPane({ lines: [], search: 'external', searchMode: 'filter', query: 'zzz', emptyText: 'Nothing yet' });
+		expect(getLog()).toHaveTextContent('Nothing yet');
+		expect(getLog()).not.toHaveTextContent('No matching lines.');
+	});
+
+	it('is the default "No lines." for no lines at all in filter mode, even with a query', () => {
+		renderPane({ lines: [], search: 'external', searchMode: 'filter', query: 'zzz' });
+		expect(getLog()).toHaveTextContent('No lines.');
+	});
+
+	it('is "No lines." by default', () => {
+		renderPane({ lines: [] });
+		expect(getLog()).toHaveTextContent('No lines.');
+	});
+
+	it('shows what it is given when there are no lines', () => {
+		renderPane({ lines: [], emptyText: <em>Waiting for output</em> });
+		expect(getLog()).toHaveTextContent('Waiting for output');
+		expect(getLog()).not.toHaveTextContent('No lines.');
+		expect(getLog().querySelector('em')).toBeInTheDocument();
+	});
+
+	it('is not shown when there are lines', () => {
+		renderPane({ lines: ['a'], emptyText: 'Nothing' });
+		expect(getLog()).not.toHaveTextContent('Nothing');
+	});
+
+	it('keeps "No matching lines." when a filter hides every line, whatever emptyText says', () => {
+		renderPane({ lines: ['a'], search: 'external', searchMode: 'filter', query: 'zzz', emptyText: 'Nothing yet' });
+		expect(getLog()).toHaveTextContent('No matching lines.');
+		expect(getLog()).not.toHaveTextContent('Nothing yet');
+	});
+
+	it('shows emptyText for an empty array even with a query', () => {
+		renderPane({ lines: [], search: 'external', query: 'x', emptyText: 'Nothing yet' });
+		expect(getLog()).toHaveTextContent('Nothing yet');
+	});
+
+	it('shows nothing for null, and the default again for undefined', () => {
+		const { rerender } = renderPane({ lines: [], emptyText: null });
+		expect(getLog().textContent).toBe('');
+		expect(getLog()).not.toHaveTextContent('No lines.');
+		rerender(<LogPane lines={[]} emptyText={undefined} />);
+		expect(getLog()).toHaveTextContent('No lines.');
+	});
+});
+
+/*
+ * Review round: the contract of renderLineText (data-active, what it may return, what it may throw), the silent no-ops that now warn,
+ * the moment the search box navigates, a clamp that is not a move, and the count at mount.
+ */
+
+describe('LogPane: renderLineText contract', () => {
+	const lines = makeLines(30);
+	const omitsActive: NonNullable<LogPaneProps['renderLineText']> = text => text;
+
+	it('warns once when the active match is not drawn in an element with data-active, as the pane could not scroll to it', () => {
+		const warn = spyWarn();
+		const props = { search: 'external' as const, query: 'line 2', renderLineText: omitsActive };
+		const { rerender } = renderPane({ lines, activeMatch: 0, ...props });
+		// Nothing was asked for yet: nothing to say.
+		expect(paneWarnings(warn)).toHaveLength(0);
+		rerender(<LogPane lines={lines} activeMatch={1} {...props} />);
+		expect(paneWarnings(warn)).toHaveLength(1);
+		expect(paneWarnings(warn)[0]).toContain('renderLineText');
+		expect(paneWarnings(warn)[0]).toContain('data-active');
+		rerender(<LogPane lines={lines} activeMatch={2} {...props} />);
+		expect(paneWarnings(warn)).toHaveLength(1);
+	});
+
+	it('does not warn when there is no match to go to', () => {
+		const warn = spyWarn();
+		const props = { search: 'external' as const, renderLineText: omitsActive };
+		const { rerender } = renderPane({ lines, query: 'line 2', activeMatch: 0, ...props });
+		rerender(<LogPane lines={lines} query="absent" activeMatch={0} {...props} />);
+		expect(paneWarnings(warn)).toHaveLength(0);
+	});
+
+	it('does not warn when the renderer draws data-active, and scrolls to that element, whatever its tag', () => {
+		const warn = spyWarn();
+		const draw: NonNullable<LogPaneProps['renderLineText']> = (text, _ranges, active) => (active === null || active === undefined ? text : <span data-active="true">{text}</span>);
+		const props = { search: 'external' as const, query: 'line 2', renderLineText: draw };
+		const { rerender } = renderPane({ lines, activeMatch: 0, ...props });
+		const log = getLog();
+		const state = stubScroll(log, { scrollHeight: 2000, clientHeight: 200 });
+		mockLayout(log, state);
+		rerender(<LogPane lines={lines} activeMatch={1} {...props} />);
+		// "line 20" is the 20th row (380 to 400): its bottom edge goes to the bottom of the pane.
+		expect(state.scrollTop).toBe(200);
+		expect(paneWarnings(warn)).toHaveLength(0);
+	});
+
+	it('does not warn for the default rendering, nor for the linkify example', () => {
+		const warn = spyWarn();
+		const { rerender } = renderPane({ lines, search: 'external', query: 'line 2', activeMatch: 0 });
+		rerender(<LogPane lines={lines} search="external" query="line 2" activeMatch={1} />);
+		rerender(<LogPane lines={lines} search="external" query="line 2" activeMatch={2} renderLineText={linkifyLine} />);
+		rerender(<LogPane lines={lines} search="external" query="line 2" activeMatch={3} renderLineText={linkifyLine} />);
+		expect(paneWarnings(warn)).toHaveLength(0);
+	});
+
+	describe('what it returns', () => {
+		const sample = ['one', 'two'];
+
+		it('draws the line the default way, with one warning, for undefined (return null to show nothing)', () => {
+			const warn = spyWarn();
+			renderPane({ lines: sample, search: 'external', query: 'o', renderLineText: (() => undefined) as unknown as () => null });
+			expect(rowsText()).toEqual(sample);
+			expect(markTexts()).toEqual(['o', 'o']);
+			expect(paneWarnings(warn)).toHaveLength(1);
+			expect(paneWarnings(warn)[0]).toContain('undefined');
+		});
+
+		it('draws the line the default way, with one warning, for what React cannot draw: an object, a function, a promise, a symbol', () => {
+			const warn = spyWarn();
+			for (const odd of [{ a: 1 }, () => 'x', Promise.resolve('x'), Symbol('s')]) {
+				const { unmount } = renderPane({ lines: sample, renderLineText: (() => odd) as unknown as () => null });
+				expect(rowsText()).toEqual(sample);
+				unmount();
+			}
+			// The plain object and the promise give the same sentence: one warning per kind of value.
+			expect(paneWarnings(warn)).toHaveLength(3);
+			expect(paneWarnings(warn).every(w => w.includes('renderLineText'))).toBe(true);
+		});
+
+		it('draws the same line the default way, with one warning, for a nested array holding an object', () => {
+			const warn = spyWarn();
+			renderPane({ lines: sample, renderLineText: (() => ['a', [{ a: 1 }]]) as unknown as () => null });
+			expect(rowsText()).toEqual(sample);
+			expect(paneWarnings(warn)).toHaveLength(1);
+		});
+
+		it('accepts null, text, a number, a boolean, an element and arrays of them, with no warning', () => {
+			const warn = spyWarn();
+			const outputs: Array<[unknown, string]> = [
+				[null, ''],
+				['text', 'text'],
+				[42, '42'],
+				[true, ''],
+				[false, ''],
+				[<b key="k">el</b>, 'el'],
+				[['a', 1, <i key="k">b</i>, ['c', null]], 'a1bc'],
+				[[], ''],
+			];
+			for (const [out, shown] of outputs) {
+				const { unmount } = renderPane({ lines: ['x'], renderLineText: (() => out) as unknown as () => null });
+				expect(rowsText()).toEqual([shown]);
+				unmount();
+			}
+			expect(paneWarnings(warn)).toHaveLength(0);
+		});
+	});
+
+	describe('an element that throws while React draws it', () => {
+		function Boom({ text }: { text: string }): React.ReactElement {
+			throw new Error(`boom ${text}`);
+		}
+
+		it('does not take the pane down: that line is drawn the default way, the others are not touched, one warning', () => {
+			vi.spyOn(console, 'error').mockImplementation(() => {});
+			const warn = spyWarn();
+			const renderLineText = (text: string) => (text.startsWith('bad') ? <Boom text={text} /> : <u>{text}</u>);
+			renderPane({ lines: ['bad 1', 'good', 'bad 2'], search: 'external', query: 'a', renderLineText });
+			expect(rowsText()).toEqual(['bad 1', 'good', 'bad 2']);
+			// The default drawing, marks included, for the line that threw; the custom one for the others.
+			expect(markTexts()).toEqual(['a', 'a']);
+			expect(getLog().querySelectorAll('u')).toHaveLength(1);
+			// The two lines have different messages ("boom bad 1", "boom bad 2"): the report is per message, once each.
+			expect(paneWarnings(warn).every(w => w.includes('renderLineText') && w.includes('boom'))).toBe(true);
+			expect(paneWarnings(warn)).toHaveLength(2);
+			expect(getLog()).toBeInTheDocument();
+		});
+
+		it('reports the same failure once, however many times the line is drawn again', () => {
+			vi.spyOn(console, 'error').mockImplementation(() => {});
+			const warn = spyWarn();
+			const props = { renderLineText: (text: string) => <Boom text={text} /> };
+			const { rerender } = renderPane({ lines: ['same'], ...props });
+			rerender(<LogPane lines={['same']} {...props} />);
+			rerender(<LogPane lines={['same', 'more']} {...props} />);
+			expect(paneWarnings(warn).filter(w => w.includes('boom same'))).toHaveLength(1);
+			expect(rowsText()).toEqual(['same', 'more']);
+		});
+	});
+});
+
+describe('LogPane: no silent no-op', () => {
+	it('warns once that Next, Previous and Enter change nothing when the built-in search gets activeMatch without onActiveMatchChange', () => {
+		const warn = spyWarn();
+		const { rerender } = renderPane({ lines: ['x', 'x'], search: true, activeMatch: 0 });
+		rerender(<LogPane lines={['x', 'x']} search activeMatch={0} />);
+		expect(paneWarnings(warn)).toHaveLength(1);
+		expect(paneWarnings(warn)[0]).toContain('activeMatch');
+		expect(paneWarnings(warn)[0]).toContain('onActiveMatchChange');
+	});
+
+	it('does not warn for activeMatch without onActiveMatchChange with search="external": the caller moves it', () => {
+		const warn = spyWarn();
+		renderPane({ lines: ['x', 'x'], search: 'external', query: 'x', activeMatch: 0 });
+		expect(paneWarnings(warn)).toHaveLength(0);
+	});
+
+	it('does not warn for activeMatch with onActiveMatchChange in the built-in search', () => {
+		const warn = spyWarn();
+		renderPane({ lines: ['x', 'x'], search: true, activeMatch: 0, onActiveMatchChange: () => {} });
+		expect(paneWarnings(warn)).toHaveLength(0);
+	});
+});
+
+describe('LogPane: the built-in search box with a query the caller applies', () => {
+	const lines = makeLines(30);
+
+	it('goes to the first match, and stops following, when the caller has applied the query, not when it was typed', () => {
+		const onFollowChange = vi.fn();
+		const onActiveMatchChange = vi.fn();
+		const props = { search: true as const, lines, onQueryChange: () => {}, onFollowChange, onActiveMatchChange };
+		const { rerender } = renderPane({ ...props, query: 'line 1' });
+		const log = getLog();
+		const state = stubScroll(log, { scrollHeight: 2000, clientHeight: 200 });
+		mockLayout(log, state);
+		type('line 30');
+		// The caller has not applied it (a debounce, a refusal): the pane still shows the matches of "line 1", and stays where it is.
+		expect(state.scrollTop).toBe(0);
+		expect(followButton()).toHaveAttribute('aria-pressed', 'true');
+		expect(onFollowChange).not.toHaveBeenCalled();
+		expect(onActiveMatchChange).not.toHaveBeenCalled();
+		rerender(<LogPane {...props} query="line 30" />);
+		// "line 30" is the 30th row (580 to 600): its bottom edge goes to the bottom of the pane.
+		expect(state.scrollTop).toBe(400);
+		expect(followButton()).toHaveAttribute('aria-pressed', 'false');
+		expect(onActiveMatchChange.mock.calls).toEqual([[0]]);
+	});
+
+	it('works the same for a caller that applies the query one tick later', async () => {
+		function Delayed() {
+			const [q, setQ] = useState('line 1');
+			return <LogPane lines={lines} search query={q} onQueryChange={v => setTimeout(() => setQ(v), 0)} />;
+		}
+		render(<Delayed />);
+		const log = getLog();
+		const state = stubScroll(log, { scrollHeight: 2000, clientHeight: 200 });
+		mockLayout(log, state);
+		type('line 30');
+		expect(state.scrollTop).toBe(0);
+		expect(followButton()).toHaveAttribute('aria-pressed', 'true');
+		await act(async () => {
+			await new Promise(resolve => setTimeout(resolve, 5));
+		});
+		expect(status()).toHaveTextContent('1 of 1');
+		expect(state.scrollTop).toBe(400);
+		expect(followButton()).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('does not move at all for a caller that refuses the query', () => {
+		const onFollowChange = vi.fn();
+		renderPane({ lines, search: true, query: 'line 1', onQueryChange: () => {}, onFollowChange });
+		const state = stubScroll(getLog(), { scrollHeight: 2000, clientHeight: 200 });
+		type('line 30');
+		type('line 29');
+		expect(state.scrollTop).toBe(0);
+		expect(onFollowChange).not.toHaveBeenCalled();
+		expect(followButton()).toHaveAttribute('aria-pressed', 'true');
+	});
+
+	it('still goes to the first match when the text is typed and the pane keeps it itself', () => {
+		const { state } = (() => {
+			renderPane({ lines, search: true });
+			const log = getLog();
+			const s = stubScroll(log, { scrollHeight: 2000, clientHeight: 200 });
+			mockLayout(log, s);
+			return { state: s };
+		})();
+		type('line 30');
+		expect(state.scrollTop).toBe(400);
+		expect(followButton()).toHaveAttribute('aria-pressed', 'false');
+	});
+});
+
+describe('LogPane: a clamp is not a move', () => {
+	it('does not scroll, nor stop following, when the caller takes the index the pane asked for', () => {
+		const onFollowChange = vi.fn();
+		const onActiveMatchChange = vi.fn();
+		const props = { search: 'external' as const, query: 'x', onFollowChange, onActiveMatchChange };
+		const { rerender } = renderPane({ lines: ['x', 'x', 'x'], activeMatch: 2, ...props });
+		const log = getLog();
+		const state = stubScroll(log, { scrollHeight: 2000, clientHeight: 200 });
+		mockLayout(log, state);
+		// The matches became fewer than the index (older lines were trimmed): the pane asks for the last one, and follows the stream.
+		rerender(<LogPane lines={['x']} activeMatch={2} {...props} />);
+		expect(onActiveMatchChange.mock.calls).toEqual([[0]]);
+		expect(state.scrollTop).toBe(2000);
+		rerender(<LogPane lines={['x']} activeMatch={0} {...props} />);
+		expect(state.scrollTop).toBe(2000);
+		expect(followButton()).toHaveAttribute('aria-pressed', 'true');
+		expect(onFollowChange).not.toHaveBeenCalled();
+	});
+
+	it('still goes to the match when the caller moves to another index than the one the pane asked for', () => {
+		const onFollowChange = vi.fn();
+		const props = { search: 'external' as const, query: 'x', onFollowChange };
+		const many = Array.from({ length: 40 }, () => 'x');
+		const { rerender } = renderPane({ lines: many, activeMatch: 39, ...props });
+		const log = getLog();
+		const state = stubScroll(log, { scrollHeight: 2000, clientHeight: 200 });
+		mockLayout(log, state);
+		rerender(<LogPane lines={many} activeMatch={30} {...props} />);
+		// The 31st row (600 to 620): its bottom edge goes to the bottom of the pane.
+		expect(state.scrollTop).toBe(420);
+		expect(followButton()).toHaveAttribute('aria-pressed', 'false');
+	});
+});
+
+describe('LogPane: onMatchCountChange timing', () => {
+	it('is called after the commit in which the count changed: the DOM already shows it', () => {
+		const seen: number[] = [];
+		const onMatchCountChange = (n: number): void => {
+			seen.push(n === getLog().querySelectorAll('mark').length ? n : -1);
+		};
+		const { rerender } = renderPane({ lines: ['x'], search: 'external', query: 'x', onMatchCountChange });
+		rerender(<LogPane lines={['x', 'x']} search="external" query="x" onMatchCountChange={onMatchCountChange} />);
+		expect(seen).toEqual([1, 2]);
 	});
 });

@@ -3,6 +3,8 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { ButtonAction } from '../controls/ButtonAction.js';
 import { ThemeScope } from '../layout/ThemeScope.js';
+import { SearchBar } from '../table/SearchBar.js';
+import { linkifyLine } from './linkifyLine.js';
 import { LogPane, type LogPaneLine } from './LogPane.js';
 
 const meta: Meta<typeof LogPane> = {
@@ -123,4 +125,94 @@ export const FillHeight: Story = {
 			<LogPane lines={SAMPLE} fillHeight fillOffset="4rem" search ariaLabel="Build output" />
 		</>
 	),
+};
+
+const LINKED: string[] = [
+	'fetching https://example.com/releases/42?tab=files (took 120 ms)',
+	'mirror: http://example.org/pub, then https://example.com/releases/43.',
+	'not a link: javascript:alert(1)',
+	'not a link either: file:///var/log/build.log',
+	'plain step 5 finished',
+];
+
+export const LinkedUrls: Story = {
+	decorators: [inLight],
+	args: { lines: LINKED, search: true, renderLineText: linkifyLine, height: '14rem', ariaLabel: 'Build output with links', defaultFollow: false },
+};
+
+function ExternalSearchDemo() {
+	const [query, setQuery] = useState('');
+	const [active, setActive] = useState(0);
+	const [count, setCount] = useState(0);
+	const [follow, setFollow] = useState(false);
+	const move = (delta: number): void => {
+		if (count > 0) {
+			setActive(i => (i + delta + count) % count);
+		}
+	};
+	return (
+		// The parent has a definite height and is a flex column: the pane (fillHeight "parent") takes what the toolbar leaves.
+		<div className="flex h-96 flex-col gap-2 rounded border border-border p-2">
+			<div className="flex flex-wrap items-center gap-2 text-sm text-content">
+				<SearchBar
+					value={query}
+					onChange={value => {
+						setQuery(value);
+						setActive(0);
+					}}
+					debounceMs={0}
+					size="sm"
+					ariaLabel="Search the output"
+					placeholder="Search"
+					onKeyDown={e => {
+						if (e.key === 'Enter') {
+							e.preventDefault();
+							move(e.shiftKey ? -1 : 1);
+						}
+					}}
+				/>
+				<ButtonAction label="Previous" variant="secondary" onClick={() => move(-1)} disabled={count === 0} />
+				<ButtonAction label="Next" variant="secondary" onClick={() => move(1)} disabled={count === 0} />
+				<span role="status">{query === '' ? '' : count === 0 ? 'no matches' : `${active + 1} of ${count}`}</span>
+				<ButtonAction label={follow ? 'Stop following' : 'Follow'} variant="secondary" onClick={() => setFollow(f => !f)} />
+			</div>
+			<div className="min-h-0 flex-1">
+				<LogPane
+					lines={SEARCHABLE}
+					ariaLabel="Requests"
+					search="external"
+					query={query}
+					activeMatch={active}
+					onActiveMatchChange={setActive}
+					onMatchCountChange={setCount}
+					showFollowToggle={false}
+					follow={follow}
+					onFollowChange={setFollow}
+					variant="bare"
+					fillHeight="parent"
+					textClassName="text-xs"
+					emptyText="Nothing logged yet."
+				/>
+			</div>
+		</div>
+	);
+}
+
+export const CallerOwnedToolbar: Story = {
+	decorators: [inLight],
+	render: () => <ExternalSearchDemo />,
+};
+
+export const BareInAFrame: Story = {
+	decorators: [inLight],
+	render: () => (
+		<div className="h-48 overflow-hidden rounded-lg border-2 border-border bg-surface">
+			<LogPane lines={SAMPLE.slice(0, 20)} variant="bare" fillHeight="parent" ariaLabel="Build output" />
+		</div>
+	),
+};
+
+export const EmptyText: Story = {
+	decorators: [inLight],
+	args: { lines: [], emptyText: 'Waiting for the first line of output.', height: '6rem', ariaLabel: 'Output' },
 };

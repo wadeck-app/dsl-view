@@ -8,6 +8,7 @@ export * from './FigureRow.js';
 export * from './JsonViewer.js';
 export * from './Markdown.js';
 export * from './LogPane.js';
+export * from './linkifyLine.js';
 export * from './Banner.js';
 export * from './InfoTip.js';
 export * from './VerticalTimeline.js';

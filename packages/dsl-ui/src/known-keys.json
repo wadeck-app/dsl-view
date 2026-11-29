@@ -1250,20 +1250,29 @@
 	},
 	"LogPane": {
 		"knownKeys": [
+			"activeMatch",
 			"ariaLabel",
 			"ariaLive",
 			"defaultFollow",
+			"emptyText",
 			"fillHeight",
 			"fillOffset",
 			"follow",
 			"height",
 			"lines",
 			"maxLines",
+			"onActiveMatchChange",
 			"onFollowChange",
+			"onMatchCountChange",
+			"onQueryChange",
+			"query",
 			"scrollToLine",
 			"search",
 			"searchMode",
-			"stripAnsi"
+			"showFollowToggle",
+			"stripAnsi",
+			"textClassName",
+			"variant"
 		],
 		"category": "composite",
 		"tags": [
