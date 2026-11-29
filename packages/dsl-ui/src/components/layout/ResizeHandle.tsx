@@ -21,6 +21,12 @@ export interface ResizeHandleProps {
 	max: number;
 	/** Called with the new size, only when it differs from `value`. */
 	onChange: (value: number) => void;
+	/**
+	 * Called with the final size once the user is done: when a drag ends (only if the size differs from where it started), and for each key
+	 * step, Home, End and double-click reset. Use it to save the size (a storage write on every pointer move is wasteful), while `onChange`
+	 * keeps the panel following the pointer.
+	 */
+	onCommit?: (value: number) => void;
 	/** The edge of the panel the handle sits on: dragging it away from the panel (left edge: to the left) widens the panel. */
 	edge: 'left' | 'right';
 	/** Size restored by a double-click; without it a double-click does nothing. Clamped to `min`..`max`. */
@@ -47,13 +53,14 @@ export function ResizeHandle({
 	min,
 	max,
 	onChange,
+	onCommit,
 	edge,
 	defaultValue,
 	step = DEFAULT_STEP,
 	unit = 'px',
 	className,
 }: ResizeHandleProps) {
-	const drag = useRef<{ pointerId: number; startX: number; startValue: number } | undefined>(undefined);
+	const drag = useRef<{ pointerId: number; startX: number; startValue: number; lastValue: number } | undefined>(undefined);
 	const finite = Number.isFinite(value) && Number.isFinite(min) && Number.isFinite(max);
 	const usable = finite && min < max;
 	const stepUsable = Number.isFinite(step) && step > 0;
@@ -86,20 +93,29 @@ export function ResizeHandle({
 			onChange(next);
 		}
 	};
+	// A key or a double-click is a complete gesture: change and commit at once.
+	const emitAndCommit = (next: number) => {
+		if (shown !== undefined && next !== shown) {
+			onChange(next);
+			onCommit?.(next);
+		}
+	};
 	const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
 		if (shown === undefined || event.button !== 0) {
 			return;
 		}
 		event.preventDefault();
 		event.currentTarget.setPointerCapture(event.pointerId);
-		drag.current = { pointerId: event.pointerId, startX: event.clientX, startValue: shown };
+		drag.current = { pointerId: event.pointerId, startX: event.clientX, startValue: shown, lastValue: shown };
 	};
 	const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
 		const current = drag.current;
 		if (current === undefined || event.pointerId !== current.pointerId) {
 			return;
 		}
-		emit(clamp(current.startValue + direction * (event.clientX - current.startX), min, max));
+		const next = clamp(current.startValue + direction * (event.clientX - current.startX), min, max);
+		current.lastValue = next;
+		emit(next);
 	};
 	const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
 		const current = drag.current;
@@ -109,6 +125,10 @@ export function ResizeHandle({
 		drag.current = undefined;
 		if (event.currentTarget.hasPointerCapture(current.pointerId)) {
 			event.currentTarget.releasePointerCapture(current.pointerId);
+		}
+		// Capture release also reports lostpointercapture: `drag.current` is already cleared, so this runs once per drag.
+		if (current.lastValue !== current.startValue) {
+			onCommit?.(current.lastValue);
 		}
 	};
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -128,12 +148,12 @@ export function ResizeHandle({
 		const target = targets[event.key];
 		if (target !== undefined) {
 			event.preventDefault();
-			emit(clamp(target, min, max));
+			emitAndCommit(clamp(target, min, max));
 		}
 	};
 	const onDoubleClick = () => {
 		if (defaultValue !== undefined && Number.isFinite(defaultValue)) {
-			emit(clamp(defaultValue, min, max));
+			emitAndCommit(clamp(defaultValue, min, max));
 		}
 	};
 	return (

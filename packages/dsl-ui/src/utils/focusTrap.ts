@@ -38,9 +38,10 @@ export function focusFirstIn(container: HTMLElement): void {
  *    an attribute, so the marker is the way to ask declaratively; a marked control that is disabled is skipped);
  * 2. an element inside the container that already has the focus (a field with React's `autoFocus`): it is left alone, the
  *    modal does not take the focus back from what asked for it;
- * 3. otherwise the first focusable element, or the container (see `focusFirstIn`).
+ * 3. otherwise the first focusable element of `preferred` when given (the body of a dialog: its first field, not the close button of
+ *    the header that comes first in the DOM), else the first focusable element of the container, or the container (see `focusFirstIn`).
  */
-export function focusInitialIn(container: HTMLElement): void {
+export function focusInitialIn(container: HTMLElement, preferred?: HTMLElement | null): void {
 	const marked = Array.from(container.querySelectorAll<HTMLElement>('[data-autofocus]')).find((el) => el.matches(FOCUSABLE_SELECTOR) || el.hasAttribute('tabindex'));
 	if (marked) {
 		marked.focus();
@@ -48,6 +49,11 @@ export function focusInitialIn(container: HTMLElement): void {
 	}
 	const active = document.activeElement;
 	if (active instanceof HTMLElement && active !== container && container.contains(active)) {
+		return;
+	}
+	const inPreferred = preferred ? getFocusableElements(preferred)[0] : undefined;
+	if (inPreferred) {
+		inPreferred.focus();
 		return;
 	}
 	focusFirstIn(container);

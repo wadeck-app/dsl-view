@@ -1,6 +1,7 @@
 import * as RadixPopover from '@radix-ui/react-popover';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { usePopupTrigger } from './usePopupTrigger.js';
 
 export interface PopoverProps {
@@ -14,6 +15,13 @@ export interface PopoverProps {
 	open?: boolean;
 	onOpenChange?: (open: boolean) => void;
 	className?: string;
+	/**
+	 * CSS selector of the element inside the panel that takes the focus when it opens (the first match), instead of the first focusable one. A selector
+	 * that matches nothing is reported and the default focus applies.
+	 */
+	focusOnOpen?: string;
+	/** Pads the panel (p-4). `false` for a panel whose content brings its own spacing (a list of rows that touch the edges). Default true. */
+	padded?: boolean;
 }
 
 /**
@@ -28,7 +36,10 @@ export function Popover({
 	open: controlledOpen,
 	onOpenChange,
 	className,
+	focusOnOpen,
+	padded = true,
 }: PopoverProps) {
+	const contentRef = useRef<HTMLDivElement>(null);
 	const isControlled = controlledOpen !== undefined;
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 	const isOpen = isControlled ? controlledOpen : uncontrolledOpen;
@@ -53,9 +64,28 @@ export function Popover({
 					side={side}
 					align={align}
 					sideOffset={8}
+					ref={contentRef}
+					onOpenAutoFocus={event => {
+						if (focusOnOpen === undefined) {
+							return;
+						}
+						let target: HTMLElement | null = null;
+						try {
+							target = contentRef.current?.querySelector<HTMLElement>(focusOnOpen) ?? null;
+						} catch {
+							// An invalid selector throws a SyntaxError: same report as no match.
+						}
+						if (target === null) {
+							reportAuthoringMistake(`[Popover] focusOnOpen "${focusOnOpen}" matches nothing in the panel (or is not a valid selector): the default focus applies.`);
+							return;
+						}
+						event.preventDefault();
+						target.focus();
+					}}
 					onCloseAutoFocus={popupTrigger.onCloseAutoFocus}
 					className={[
-						'z-50 rounded-lg border border-border bg-surface p-4 shadow-lg outline-none',
+						'z-50 rounded-lg border border-border bg-surface shadow-lg outline-none',
+						padded ? 'p-4' : undefined,
 						className,
 					]
 						.filter(Boolean)

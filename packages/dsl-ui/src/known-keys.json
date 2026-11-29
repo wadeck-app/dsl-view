@@ -631,6 +631,7 @@
 	"Dialog": {
 		"knownKeys": [
 			"actions",
+			"dismissible",
 			"items",
 			"onOpenChange",
 			"open",
@@ -1396,9 +1397,11 @@
 	"Popover": {
 		"knownKeys": [
 			"align",
+			"focusOnOpen",
 			"items",
 			"onOpenChange",
 			"open",
+			"padded",
 			"side",
 			"trigger"
 		],
@@ -1641,6 +1644,40 @@
 			"split",
 			"sidebar",
 			"responsive"
+		]
+	},
+	"SplitPane": {
+		"knownKeys": [
+			"defaultShare",
+			"detail",
+			"detailLabel",
+			"detailOpen",
+			"list",
+			"listLabel",
+			"maxShare",
+			"separatorLabel",
+			"storageKey"
+		],
+		"allowedChildren": {
+			"list": [
+				"atomic",
+				"composite",
+				"disposition"
+			],
+			"detail": [
+				"atomic",
+				"composite",
+				"disposition"
+			]
+		},
+		"category": "disposition",
+		"tags": [
+			"split",
+			"pane",
+			"list",
+			"detail",
+			"master",
+			"resizable"
 		]
 	},
 	"StatTile": {

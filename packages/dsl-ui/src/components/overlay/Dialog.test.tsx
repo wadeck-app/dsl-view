@@ -392,8 +392,18 @@ describe('Dialog initial focus', () => {
 		expect(document.activeElement).toBe(screen.getByLabelText('Second'));
 	});
 
-	it('still goes to the first control (the close button) when nothing asks for the focus', async () => {
-		await open(<input aria-label="Name" />);
+	it('goes to the first control of the body (not the close button of the header) when nothing asks for the focus', async () => {
+		await open(
+			<div>
+				<input aria-label="Name" />
+				<input aria-label="Other" />
+			</div>
+		);
+		expect(document.activeElement).toBe(screen.getByLabelText('Name'));
+	});
+
+	it('goes to the close button when the body has nothing to focus', async () => {
+		await open(<p>Only text</p>);
 		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close dialog' }));
 	});
 
@@ -421,5 +431,45 @@ describe('Dialog body text size', () => {
 		const body = screen.getByText('Body sentence').parentElement!;
 		expect(body).toHaveClass('text-sm');
 		expect(screen.getByRole('heading', { name: 'Sized' })).toHaveClass('text-base');
+	});
+});
+
+describe('Dialog dismissible', () => {
+	function Locked({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
+		return (
+			<Dialog title="Busy" open dismissible={false} onOpenChange={onOpenChange}>
+				<p>working</p>
+			</Dialog>
+		);
+	}
+
+	it('dismissible false: Escape, the backdrop and the header close button do not close it', async () => {
+		const user = userEvent.setup();
+		const onOpenChange = vi.fn();
+		render(<Locked onOpenChange={onOpenChange} />);
+		await user.keyboard('{Escape}');
+		fireEvent.click(screen.getByTestId('dialog-backdrop'));
+		fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
+		expect(onOpenChange).not.toHaveBeenCalled();
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+	});
+
+	it('dismissible false: the close button says why it is off', () => {
+		render(<Locked onOpenChange={() => undefined} />);
+		const close = screen.getByRole('button', { name: 'Close dialog' });
+		expect(close).toBeDisabled();
+		expect(close).toHaveAccessibleDescription(/\S/);
+	});
+
+	it('dismissible (default) still closes on Escape', async () => {
+		const user = userEvent.setup();
+		const onOpenChange = vi.fn();
+		render(
+			<Dialog title="Free" open onOpenChange={onOpenChange}>
+				<p>idle</p>
+			</Dialog>
+		);
+		await user.keyboard('{Escape}');
+		expect(onOpenChange).toHaveBeenCalledWith(false);
 	});
 });

@@ -26,6 +26,12 @@ export interface DialogProps {
 	/** @slot tag:action-bar-item */
 	actions?: React.ReactNode;
 	size?: 'sm' | 'md' | 'lg' | 'xl';
+	/**
+	 * Escape, a click on the backdrop and the header close button close the dialog. `false` locks it while an operation runs: none of them
+	 * does anything and the close button is off with its reason. Buttons you put in the body or in `actions` still close it themselves.
+	 * Default true.
+	 */
+	dismissible?: boolean;
 }
 
 // @formatter:off
@@ -53,12 +59,14 @@ export function Dialog({
 	children,
 	actions,
 	size = 'md',
+	dismissible = true,
 }: DialogProps) {
 	const isControlled = controlledOpen !== undefined;
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 	const isOpen = isControlled ? controlledOpen : uncontrolledOpen;
 	const titleId = useId();
 	const dialogRef = useRef<HTMLDivElement>(null);
+	const bodyRef = useRef<HTMLDivElement>(null);
 	const previousFocusRef = useRef<Element | null>(null);
 	const isOpenRef = useRef(isOpen);
 	// Read while rendering, before the commit: a field with React's `autoFocus` takes the focus during the commit, so by the time
@@ -90,8 +98,12 @@ export function Dialog({
 		setOpen(false);
 	}
 
+	// The key handler is registered once, like setOpen: it reads the latest value from a ref.
+	const dismissibleRef = useRef(dismissible);
+	dismissibleRef.current = dismissible;
+
 	function handleBackdropClick(e: React.MouseEvent<HTMLDivElement>) {
-		if (e.target === e.currentTarget) handleClose();
+		if (e.target === e.currentTarget && dismissible) handleClose();
 	}
 
 	// ESC key handler - uses refs so the stable callback never re-registers the DOM listener
@@ -99,7 +111,9 @@ export function Dialog({
 		if (!isOpenRef.current) return;
 		if (e.key === 'Escape') {
 			e.preventDefault();
-			setOpenRef.current(false);
+			if (dismissibleRef.current) {
+				setOpenRef.current(false);
+			}
 			return;
 		}
 		if (e.key === 'Tab') {
@@ -121,7 +135,7 @@ export function Dialog({
 			requestAnimationFrame(() => {
 				const dialog = dialogRef.current;
 				if (!dialog) return;
-				focusInitialIn(dialog);
+				focusInitialIn(dialog, bodyRef.current);
 			});
 		} else {
 			// Restore focus to the element that was focused before opening
@@ -163,6 +177,8 @@ export function Dialog({
 								size="sm"
 								onClick={handleClose}
 								aria-label="Close dialog"
+								disabled={!dismissible}
+								disabledReason={dismissible ? undefined : 'Not available while the operation runs'}
 							>
 								<X className="h-3.5 w-3.5" aria-hidden="true" />
 							</Button>
@@ -171,7 +187,7 @@ export function Dialog({
 						{/* Body and footer share the close context so action buttons can call handleClose */}
 						<DialogCloseContext.Provider value={handleClose}>
 							{/* Body */}
-							<div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 text-sm text-content">{children}</div>
+							<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-6 py-4 text-sm text-content">{children}</div>
 
 							{/* Footer */}
 							{actions && (

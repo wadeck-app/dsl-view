@@ -859,6 +859,18 @@ export const SplitLayoutNodeSchema = baseNode.extend({
 	sideFirstWhenStacked: dsl(z.boolean()).optional(),
 });
 
+export const SplitPaneNodeSchema = baseNode.extend({
+	list: dsl(z.array(z.unknown())).optional(),
+	detail: dsl(z.array(z.unknown())).optional(),
+	detailOpen: dsl(z.boolean()),
+	storageKey: z.string(),
+	defaultShare: dsl(z.number()).optional(),
+	maxShare: dsl(z.number()).optional(),
+	separatorLabel: z.string().optional(),
+	listLabel: z.string().optional(),
+	detailLabel: z.string().optional(),
+});
+
 const StatTileTrendSchema = z.object({
 	value: z.number(),
 	direction: z.enum(['up', 'down', 'neutral']),
@@ -1009,6 +1021,7 @@ export const DialogNodeSchema = baseNode.extend({
 	items: dsl(z.array(z.unknown())).optional(),
 	actions: dsl(z.array(z.unknown())).optional(),
 	size: dsl(z.enum(['sm', 'md', 'lg', 'xl'])).optional(),
+	dismissible: dsl(z.boolean()).optional(),
 });
 
 export const DialogButtonNodeSchema = baseNode.extend({
@@ -1048,6 +1061,8 @@ export const PopoverNodeSchema = baseNode.extend({
 	align: dsl(z.enum(['start', 'center', 'end'])).optional(),
 	open: dsl(z.boolean()).optional(),
 	className: z.string().optional(),
+	focusOnOpen: z.string().optional(),
+	padded: dsl(z.boolean()).optional(),
 });
 
 export const ToastProviderNodeSchema = baseNode.extend({

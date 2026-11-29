@@ -280,3 +280,51 @@ describe('Popover next to another popover', () => {
 		expect(document.activeElement).toBe(trigger);
 	});
 });
+
+describe('Popover focusOnOpen and padded', () => {
+	it('puts the focus on the first element of the panel matching focusOnOpen when it opens', async () => {
+		render(
+			<Popover trigger={<button>Open</button>} focusOnOpen="input[name=wanted]" open>
+				<button>first</button>
+				<input name="wanted" aria-label="Wanted" />
+			</Popover>
+		);
+		await waitFor(() => expect(screen.getByLabelText('Wanted')).toHaveFocus());
+	});
+
+	it('without focusOnOpen the focus goes where Radix puts it (the panel keeps its default)', async () => {
+		render(
+			<Popover trigger={<button>Open</button>} open>
+				<button>first</button>
+				<input name="wanted" aria-label="Wanted" />
+			</Popover>
+		);
+		await waitFor(() => expect(screen.getByLabelText('Wanted')).not.toHaveFocus());
+	});
+
+	it('names the problem and keeps the default focus when nothing matches focusOnOpen', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(
+			<Popover trigger={<button>Open</button>} focusOnOpen=".nothing-here-xyz" open>
+				<button>first</button>
+			</Popover>
+		);
+		await waitFor(() => expect(warn).toHaveBeenCalledWith(expect.stringContaining('focusOnOpen')));
+		warn.mockRestore();
+	});
+
+	it('padded false removes the panel padding, padded (default) keeps p-4', () => {
+		const { rerender } = render(
+			<Popover trigger={<button>Open</button>} open>
+				<p>Body</p>
+			</Popover>
+		);
+		expect(screen.getByTestId('popover-content')).toHaveClass('p-4');
+		rerender(
+			<Popover trigger={<button>Open</button>} open padded={false}>
+				<p>Body</p>
+			</Popover>
+		);
+		expect(screen.getByTestId('popover-content')).not.toHaveClass('p-4');
+	});
+});

@@ -17,6 +17,7 @@ export { UrlParamContext, useUrlParam, useOptionalUrlParam } from './context/Url
 export type { UrlParamService } from './context/UrlParamContext.js';
 export { opticalOffset, useOpticalCenter } from './hooks/useOpticalCenter.js';
 export { useTickingClock } from './hooks/useTickingClock.js';
+export { useFillContentArea } from './hooks/useFillContentArea.js';
 export type { UseTickingClockOptions } from './hooks/useTickingClock.js';
 export { formatDurationText, formatOverrunText, formatRemainingText, UNKNOWN_TEXT } from './utils/etaText.js';
 export { stripAnsi } from './utils/stripAnsi.js';

@@ -339,3 +339,48 @@ describe('ResizeHandle lifecycle', () => {
 		expect(onChange).not.toHaveBeenCalled();
 	});
 });
+
+describe('ResizeHandle onCommit', () => {
+	function setupCommit(props: Props = {}) {
+		const onCommit = vi.fn();
+		const view = setup({ ...props, onCommit });
+		return { ...view, onCommit };
+	}
+
+	it('is called once with the final size when a drag ends, not on every move', () => {
+		const { handle, onCommit } = setupCommit();
+		fireEvent.pointerDown(handle, { clientX: 500, pointerId: 1 });
+		fireEvent.pointerMove(handle, { clientX: 480, pointerId: 1 });
+		fireEvent.pointerMove(handle, { clientX: 460, pointerId: 1 });
+		expect(onCommit).not.toHaveBeenCalled();
+		fireEvent.pointerUp(handle, { clientX: 460, pointerId: 1 });
+		expect(onCommit).toHaveBeenCalledTimes(1);
+		expect(onCommit).toHaveBeenCalledWith(340);
+	});
+
+	it('is not called when the drag ends where it started', () => {
+		const { handle, onCommit } = setupCommit();
+		fireEvent.pointerDown(handle, { clientX: 500, pointerId: 1 });
+		fireEvent.pointerMove(handle, { clientX: 460, pointerId: 1 });
+		fireEvent.pointerMove(handle, { clientX: 500, pointerId: 1 });
+		fireEvent.pointerUp(handle, { clientX: 500, pointerId: 1 });
+		expect(onCommit).not.toHaveBeenCalled();
+	});
+
+	it('is called with every key step, with Home and End, and with the double-click reset', () => {
+		const { handle, onCommit } = setupCommit({ defaultValue: 250 });
+		fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+		expect(onCommit).toHaveBeenLastCalledWith(316);
+		fireEvent.keyDown(handle, { key: 'End' });
+		expect(onCommit).toHaveBeenLastCalledWith(500);
+		fireEvent.doubleClick(handle);
+		expect(onCommit).toHaveBeenLastCalledWith(250);
+		expect(onCommit).toHaveBeenCalledTimes(3);
+	});
+
+	it('is not called by a key that changes nothing (already at the limit)', () => {
+		const { handle, onCommit } = setupCommit({ value: 500 });
+		fireEvent.keyDown(handle, { key: 'End' });
+		expect(onCommit).not.toHaveBeenCalled();
+	});
+});
