@@ -1753,6 +1753,7 @@
 		"knownKeys": [
 			"ariaLabel",
 			"defaultTab",
+			"fill",
 			"onChange",
 			"tabs",
 			"value"

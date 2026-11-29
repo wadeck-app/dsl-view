@@ -971,6 +971,7 @@ export const TabsNodeSchema = baseNode.extend({
 	defaultTab: z.string().optional(),
 	value: z.string().optional(),
 	ariaLabel: z.string().optional(),
+	fill: dsl(z.boolean()).optional(),
 });
 
 const TreeNodeSchema = z.object({

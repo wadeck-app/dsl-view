@@ -159,3 +159,27 @@ describe('Tabs ariaLabel', () => {
 		expect(screen.getByRole('tablist')).not.toHaveAttribute('aria-label');
 	});
 });
+
+describe('Tabs fill', () => {
+	const tabs = [
+		{ key: 'a', label: 'A', children: <p>Panel A</p> },
+		{ key: 'b', label: 'B', children: <p>Panel B</p> },
+	];
+
+	it('fill: the strip keeps its height and only the panel scrolls, reachable by keyboard', () => {
+		render(<Tabs tabs={tabs} fill />);
+		const strip = screen.getByRole('tablist');
+		const panel = screen.getByRole('tabpanel');
+		expect(strip).toHaveClass('shrink-0');
+		expect(panel).toHaveClass('min-h-0', 'flex-1', 'overflow-auto');
+		expect(panel).toHaveAttribute('tabindex', '0');
+		expect(strip.parentElement).toHaveClass('flex', 'h-full', 'min-h-0', 'flex-col');
+	});
+
+	it('without fill nothing scrolls by itself and the panel is not a tab stop', () => {
+		render(<Tabs tabs={tabs} />);
+		const panel = screen.getByRole('tabpanel');
+		expect(panel).not.toHaveClass('overflow-auto');
+		expect(panel).not.toHaveAttribute('tabindex');
+	});
+});

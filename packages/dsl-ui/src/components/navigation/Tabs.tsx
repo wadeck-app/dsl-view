@@ -16,13 +16,18 @@ export interface TabsProps {
 	onChange?: (key: string) => void;
 	/** Accessible name of the tab strip ("Step sections"): give one when a page has several tab strips, so a screen reader can tell them apart. */
 	ariaLabel?: string;
+	/**
+	 * For a fixed-height area (a panel of a page that must not scroll as a whole): the tabs fill their parent, the strip keeps its height and
+	 * only the panel scrolls (it is then a tab stop, so the keyboard can scroll it). The parent must give a height. Default false.
+	 */
+	fill?: boolean;
 }
 
 /**
  * @registryCategory disposition
  * @registryTags tabs layout
  */
-export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel }: TabsProps) {
+export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false }: TabsProps) {
 	const [internalActive, setInternalActive] = useState(defaultTab ?? tabs[0]?.key ?? '');
 	const active = controlledValue ?? internalActive;
 	const idBase = useId();
@@ -52,8 +57,8 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 	}
 
 	return (
-		<div>
-			<div role="tablist" aria-label={ariaLabel} className="mb-5 flex gap-1 border-b border-border">
+		<div className={fill ? 'flex h-full min-h-0 flex-col' : undefined}>
+			<div role="tablist" aria-label={ariaLabel} className={`mb-5 flex gap-1 border-b border-border${fill ? ' shrink-0' : ''}`}>
 				{tabs.map(({ key, label }, index) => (
 					<Button
 						key={key}
@@ -84,7 +89,8 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 				role="tabpanel"
 				id={`${idBase}-panel`}
 				aria-labelledby={activeTab ? `${idBase}-tab-${activeTab.key}` : undefined}
-				className="space-y-4"
+				className={fill ? 'min-h-0 flex-1 space-y-4 overflow-auto' : 'space-y-4'}
+				tabIndex={fill ? 0 : undefined}
 			>
 				{activeTab?.children}
 			</div>
