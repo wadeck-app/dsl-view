@@ -9,4 +9,5 @@ export * from './Drawer.js';
 export * from './DialogForm.js';
 export * from './Popover.js';
 export * from './Toast.js';
+export * from './toastFlash.js';
 export * from './Tooltip.js';

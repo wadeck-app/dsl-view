@@ -9,6 +9,8 @@ interface ToastItem {
 	variant: ToastVariant;
 	/** How many identical toasts in a row this one stands for. */
 	count: number;
+	/** Leaves by itself after `TOAST_DURATION_MS`. */
+	auto: boolean;
 }
 
 interface ToastContextValue {
@@ -80,17 +82,18 @@ export function ToastProvider({ children }: ToastProviderProps) {
 	const add = useCallback(
 		(message: string, variant: ToastVariant, autoDismiss = false) => {
 			const id = ++nextId;
+			const auto = variant !== 'error' || autoDismiss;
 			const current = toastsRef.current;
 			const last = current[current.length - 1];
 			// An identical toast right after the previous one folds into it (x2, x3...) and restarts its timer.
 			if (last && last.message === message && last.variant === variant) {
 				clearTimeout(timers.current.get(last.id));
 				timers.current.delete(last.id);
-				commit([...current.slice(0, -1), { ...last, id, count: last.count + 1 }]);
+				commit([...current.slice(0, -1), { ...last, id, count: last.count + 1, auto }]);
 			} else {
-				commit([...current, { id, message, variant, count: 1 }]);
+				commit([...current, { id, message, variant, count: 1, auto }]);
 			}
-			if (variant !== 'error' || autoDismiss) {
+			if (auto) {
 				timers.current.set(
 					id,
 					setTimeout(() => dismiss(id), TOAST_DURATION_MS)
@@ -100,10 +103,24 @@ export function ToastProvider({ children }: ToastProviderProps) {
 		[dismiss, commit]
 	);
 
+	// StrictMode (development) runs this cleanup and then the setup again on the same provider: the cleanup must forget the
+	// timers it cleared, and the setup must re-arm the toasts still on screen, or a toast added from a mount effect would
+	// never leave.
 	useEffect(() => {
 		const t = timers.current;
-		return () => t.forEach(clearTimeout);
-	}, []);
+		for (const toast of toastsRef.current) {
+			if (toast.auto && !t.has(toast.id)) {
+				t.set(
+					toast.id,
+					setTimeout(() => dismiss(toast.id), TOAST_DURATION_MS)
+				);
+			}
+		}
+		return () => {
+			t.forEach(clearTimeout);
+			t.clear();
+		};
+	}, [dismiss]);
 
 	// Stable across renders: a consumer of useToast must not re-render each time a toast comes or goes.
 	const ctx = useMemo<ToastContextValue>(

@@ -44,8 +44,6 @@ function formatNumber(n: number, format: unknown): string {
 }
 
 /**
- * @dsl-view-candidate status: incubating
- *
  * A figure that is flagged when it goes over a limit, for table cells and key-value lists. The flag is never colour alone:
  * a warning icon (hidden from assistive technology) and the words of `label` (read by it, hidden on screen) go with the
  * warning colour and the heavier weight. A value within the limit is shown in the muted colour with no marker. The limit is

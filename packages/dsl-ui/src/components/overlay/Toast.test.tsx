@@ -1,3 +1,4 @@
+import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -322,5 +323,51 @@ describe('error toast with autoDismiss', () => {
 		expect(screen.queryByText('transient one')).not.toBeInTheDocument();
 		expect(screen.getByText('sticky one')).toBeInTheDocument();
 		vi.useRealTimers();
+	});
+});
+
+describe('ToastProvider under StrictMode', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	// StrictMode mounts, cleans up and mounts again: a toast added from a mount effect used to lose its timer in between.
+	function AddOnMount({ autoDismiss }: { autoDismiss: boolean }) {
+		const toast = useToast();
+		// A ref survives the StrictMode remount: the toast is added once, in the first mount only.
+		const added = React.useRef(false);
+		React.useEffect(() => {
+			if (added.current) {
+				return;
+			}
+			added.current = true;
+			if (autoDismiss) {
+				toast.error('from a mount effect', { autoDismiss: true });
+			} else {
+				toast.success('from a mount effect');
+			}
+		}, [toast, autoDismiss]);
+		return null;
+	}
+
+	it.each([
+		['a success toast', false],
+		['an error toast with autoDismiss', true],
+	])('%s added from a mount effect still leaves by itself', (_name, autoDismiss) => {
+		render(
+			<React.StrictMode>
+				<ToastProvider>
+					<AddOnMount autoDismiss={autoDismiss} />
+				</ToastProvider>
+			</React.StrictMode>
+		);
+		expect(screen.getAllByText(/from a mount effect/).length).toBeGreaterThan(0);
+		act(() => {
+			vi.advanceTimersByTime(6000);
+		});
+		expect(screen.queryByText(/from a mount effect/)).not.toBeInTheDocument();
 	});
 });

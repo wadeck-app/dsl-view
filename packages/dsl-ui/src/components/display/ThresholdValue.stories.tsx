@@ -3,7 +3,6 @@ import { ThemeScope } from '@wadeck-app/dsl-ui';
 import { ThresholdValue } from './ThresholdValue.js';
 
 /**
- * @dsl-view-candidate status: incubating
  */
 const meta: Meta<typeof ThresholdValue> = {
 	title: 'Display/ThresholdValue',
