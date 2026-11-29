@@ -50,7 +50,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Row of buttons with a gap and top margin whose buttons default to size sm; pick it for a page-level action row, not a dialog or card."
+        text: "Row of buttons with a gap and top margin whose buttons default to size sm; pick it for a page-level action row, not a dialog or card.  Its `items` take only action-bound buttons (tag `action-bar-item`, never a plain `ButtonAction`)."
       - $type: "ActionBar"
       - $type: "Markdown"
         text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |"
