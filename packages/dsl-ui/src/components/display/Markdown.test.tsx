@@ -249,9 +249,9 @@ describe('Markdown maxChars', () => {
 	});
 
 	it('does not cut a surrogate pair in two', () => {
-		render(<Markdown maxChars={1} text={'😀 tail'} />);
+		render(<Markdown maxChars={1} text={'\u{1F600} tail'} />);
 		expect(screen.getByRole('button', { name: /Show more/ })).toBeInTheDocument();
-		expect(document.body.textContent).not.toContain('�');
+		expect(document.body.textContent).not.toContain(String.fromCharCode(0xfffd));
 	});
 
 	it('names the problem and shows everything when the limit is not a positive number', () => {

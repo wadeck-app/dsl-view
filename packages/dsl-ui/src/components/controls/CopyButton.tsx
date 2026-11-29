@@ -24,6 +24,7 @@ export interface CopyButtonProps {
 }
 
 function describeFailure(error: unknown): string {
+	// violations-suppress: ts/no-err-message-direct dsl-ui cannot import the renderer internal getErrorMessage
 	return error instanceof Error ? error.message : String(error);
 }
 

@@ -354,6 +354,14 @@ export const TextNodeSchema = baseNode.extend({
 	mono: dsl(z.boolean()).optional(),
 });
 
+export const ThresholdValueNodeSchema = baseNode.extend({
+	value: dsl(z.union([z.string(), z.number()])).nullable().optional(),
+	limit: dsl(z.number()).nullable().optional(),
+	exceeded: dsl(z.boolean()).optional(),
+	label: z.string().optional(),
+	title: z.string().optional(),
+});
+
 export const TimeBrushNodeSchema = baseNode.extend({
 	data: dsl(z.array(z.unknown())).optional(),
 	xKey: z.string().default('t'),

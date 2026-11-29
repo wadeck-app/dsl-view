@@ -1758,6 +1758,25 @@
 			"surface"
 		]
 	},
+	"ThresholdValue": {
+		"knownKeys": [
+			"exceeded",
+			"format",
+			"label",
+			"limit",
+			"title",
+			"value"
+		],
+		"category": "atomic",
+		"tags": [
+			"threshold",
+			"value",
+			"limit",
+			"exceeded",
+			"warning",
+			"figure"
+		]
+	},
 	"TimeBrush": {
 		"knownKeys": [
 			"data",
