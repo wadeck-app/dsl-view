@@ -1227,6 +1227,7 @@
 		"knownKeys": [
 			"allowImages",
 			"collapsed",
+			"maxChars",
 			"maxHeight",
 			"text"
 		],

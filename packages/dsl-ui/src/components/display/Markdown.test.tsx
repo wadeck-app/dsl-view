@@ -222,3 +222,38 @@ describe('Markdown layout', () => {
 		expect(screen.getAllByRole('listitem')).toHaveLength(2);
 	});
 });
+
+describe('Markdown maxChars', () => {
+	it('shows everything when the text fits, with no control', () => {
+		render(<Markdown maxChars={50} text={'short text'} />);
+		expect(screen.getByText('short text')).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: /Show more/ })).toBeNull();
+	});
+
+	it('cuts a longer text and offers the count of hidden characters', () => {
+		render(<Markdown maxChars={10} text={'a'.repeat(10) + 'b'.repeat(25)} />);
+		expect(screen.getByText('a'.repeat(10))).toBeInTheDocument();
+		expect(screen.queryByText(/b/)).toBeNull();
+		expect(screen.getByRole('button', { name: 'Show more (25 more characters)' })).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	it('the control reveals the whole text and folds it back', () => {
+		render(<Markdown maxChars={3} text={'abcdef'} />);
+		fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
+		expect(screen.getByText('abcdef')).toBeInTheDocument();
+		fireEvent.click(screen.getByRole('button', { name: 'Show less' }));
+		expect(screen.getByText('abc')).toBeInTheDocument();
+	});
+
+	it('does not cut a surrogate pair in two', () => {
+		render(<Markdown maxChars={1} text={'😀 tail'} />);
+		expect(screen.getByRole('button', { name: /Show more/ })).toBeInTheDocument();
+		expect(document.body.textContent).not.toContain('�');
+	});
+
+	it('names the problem and shows everything when the limit is not a positive number', () => {
+		render(<Markdown maxChars={-5} text={'unlimited when the limit is odd, report-marker-1'} />);
+		expect(screen.getByText(/report-marker-1/)).toBeInTheDocument();
+		expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('maxChars'));
+	});
+});

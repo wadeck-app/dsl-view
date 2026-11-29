@@ -285,6 +285,7 @@ export const MarkdownNodeSchema = baseNode.extend({
 	maxHeight: z.string().optional(),
 	collapsed: dsl(z.boolean()).optional(),
 	allowImages: dsl(z.boolean()).optional(),
+	maxChars: dsl(z.number()).optional(),
 });
 
 export const NoticeNodeSchema = baseNode.extend({

@@ -262,7 +262,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Safe markdown renderer (raw HTML as text, http/https/mailto links only, images off by default) with GFM tables, optional collapsed preview and max height."
+        text: "Safe markdown renderer (raw HTML as text, http/https/mailto links only, images off by default) with GFM tables, optional collapsed preview, max height and `maxChars` (long logs or model output: first N characters plus \"Show more (N more characters)\")."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -276,7 +276,7 @@ items:
         collapsed: "$vars.Markdown__collapsed"
         allowImages: "$vars.Markdown__allowImages"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | no |\n| `maxHeight` | string | no |\n| `collapsed` | boolean | no |\n| `allowImages` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | no |\n| `maxHeight` | string | no |\n| `collapsed` | boolean | no |\n| `allowImages` | boolean | no |\n| `maxChars` | number | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

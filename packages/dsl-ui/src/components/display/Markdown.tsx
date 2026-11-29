@@ -20,6 +20,12 @@ export interface MarkdownProps {
 	 * Off renders the alt text instead.
 	 */
 	allowImages?: boolean;
+	/**
+	 * Shows only the first N characters of a longer text, with a "Show more (N more characters)" control that reveals the
+	 * rest (and "Show less" to cut again). Meant for logs and model output of unbounded size. A text that fits shows no control;
+	 * a value that is not a positive whole number is reported and the whole text is shown.
+	 */
+	maxChars?: number;
 }
 
 // Only these schemes become links or images. react-markdown's default also lets irc/xmpp and relative URLs through.
@@ -92,8 +98,25 @@ function sourceOf(text: unknown): string {
 	return '';
 }
 
+function limitOf(maxChars: unknown): number | undefined {
+	if (maxChars === undefined) {
+		return undefined;
+	}
+	if (typeof maxChars === 'number' && Number.isInteger(maxChars) && maxChars > 0) {
+		return maxChars;
+	}
+	reportOnce(`[Markdown] \`maxChars\` must be a positive whole number, got ${JSON.stringify(maxChars)}: the whole text is shown.`, console.error);
+	return undefined;
+}
+
+// Never between the two halves of a surrogate pair (an emoji cut in two shows as a replacement character).
+function cutAt(source: string, limit: number): number {
+	const code = source.charCodeAt(limit - 1);
+	return code >= 0xd800 && code <= 0xdbff ? limit - 1 : limit;
+}
+
 /**
- * Renders markdown safely: raw HTML is shown as text (never parsed), links open in a new tab with
+ *Renders markdown safely: raw HTML is shown as text (never parsed), links open in a new tab with
  * `noopener noreferrer` and only for http, https and mailto, images are not loaded unless `allowImages`, code
  * blocks get a copy button, GFM tables and task lists work.
  *
@@ -101,10 +124,15 @@ function sourceOf(text: unknown): string {
  * @registryTags markdown text
  * @registryLazy
  */
-export function Markdown({ text, maxHeight, collapsed = false, allowImages = false }: MarkdownProps) {
+export function Markdown({ text, maxHeight, collapsed = false, allowImages = false, maxChars }: MarkdownProps) {
 	const [folded, setFolded] = useState(collapsed);
+	const [expanded, setExpanded] = useState(false);
 	const contentId = useId();
-	const source = sourceOf(text);
+	const full = sourceOf(text);
+	const limit = limitOf(maxChars);
+	const cut = limit !== undefined && !expanded && full.length > limit ? cutAt(full, limit) : undefined;
+	const source = cut === undefined ? full : full.slice(0, cut);
+	const hidden = full.length - source.length;
 	const components = useMemo(() => buildComponents(allowImages), [allowImages]);
 	const scrolls = !folded && Boolean(maxHeight);
 
@@ -123,16 +151,26 @@ export function Markdown({ text, maxHeight, collapsed = false, allowImages = fal
 		</div>
 	);
 
-	if (!collapsed) {
+	const lengthToggle =
+		limit !== undefined && full.length > limit ? (
+			<button type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-controls={contentId} className={TOGGLE_CLASS}>
+				{expanded ? <ChevronDown className="h-3 w-3" aria-hidden /> : <ChevronRight className="h-3 w-3" aria-hidden />}
+				{expanded ? 'Show less' : `Show more (${hidden} more characters)`}
+			</button>
+		) : null;
+	if (!collapsed && lengthToggle === null) {
 		return body;
 	}
 	return (
 		<div>
 			{body}
-			<button type="button" onClick={() => setFolded(value => !value)} aria-expanded={!folded} aria-controls={contentId} className={TOGGLE_CLASS}>
-				{folded ? <ChevronRight className="h-3 w-3" aria-hidden /> : <ChevronDown className="h-3 w-3" aria-hidden />}
-				{folded ? 'Show more' : 'Show less'}
-			</button>
+			{collapsed && (
+				<button type="button" onClick={() => setFolded(value => !value)} aria-expanded={!folded} aria-controls={contentId} className={TOGGLE_CLASS}>
+					{folded ? <ChevronRight className="h-3 w-3" aria-hidden /> : <ChevronDown className="h-3 w-3" aria-hidden />}
+					{folded ? 'Show more' : 'Show less'}
+				</button>
+			)}
+			{lengthToggle}
 		</div>
 	);
 }
