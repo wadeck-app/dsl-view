@@ -2013,5 +2013,19 @@
 		"tags": [
 			"layout"
 		]
+	},
+	"VerticalTimeline": {
+		"knownKeys": [
+			"ariaLabel",
+			"infoLabel",
+			"statusLabels",
+			"steps"
+		],
+		"category": "atomic",
+		"tags": [
+			"timeline",
+			"steps",
+			"progress"
+		]
 	}
 }

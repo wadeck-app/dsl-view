@@ -464,6 +464,20 @@ export const TimeSeriesChartNodeSchema = baseNode.extend({
 	yRightAxisWidth: dsl(z.number()).default(56),
 });
 
+const TimelineStepSchema = z.object({
+	id: z.string(),
+	title: z.string(),
+	status: z.enum(['done', 'current', 'todo']),
+	description: z.string().optional(),
+	info: z.string().optional(),
+});
+
+export const VerticalTimelineNodeSchema = baseNode.extend({
+	steps: z.unknown(),
+	ariaLabel: z.string().optional(),
+	statusLabels: z.unknown().optional(),
+});
+
 export const ButtonCancelNodeSchema = baseNode.extend({
 	label: z.string().optional(),
 	disabled: dsl(z.boolean()).optional(),

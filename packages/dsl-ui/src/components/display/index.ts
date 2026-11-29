@@ -8,6 +8,8 @@ export * from './FigureRow.js';
 export * from './JsonViewer.js';
 export * from './Markdown.js';
 export * from './LogPane.js';
+export * from './InfoTip.js';
+export * from './VerticalTimeline.js';
 export * from './ThresholdValue.js';
 export * from './Notice.js';
 export * from './PageHeader.js';

@@ -4,5 +4,6 @@
   "Skeleton": { "defaults": { "count": 3 }, "controls": ["count", "width", "height"] },
   "Spinner": { "defaults": { "label": "Loading" } },
   "SearchBar": { "props": { "urlParam": "q" } },
-  "Avatar": { "defaults": { "alt": "Ada Lovelace", "fallback": "AL" }, "controls": ["fallback"] }
+  "Avatar": { "defaults": { "alt": "Ada Lovelace", "fallback": "AL" }, "controls": ["fallback"] },
+  "VerticalTimeline": { "props": { "steps": [{ "id": "a", "title": "Prepared", "status": "done" }, { "id": "b", "title": "Running", "status": "current", "description": "Step two of three", "info": "What this step does" }, { "id": "c", "title": "Verified", "status": "todo" }] } }
 }
