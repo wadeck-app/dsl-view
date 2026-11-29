@@ -106,6 +106,14 @@ export const CompactSelectNodeSchema = baseNode.extend({
 	storageKey: z.string().optional(),
 });
 
+export const CopyButtonNodeSchema = baseNode.extend({
+	text: z.string(),
+	label: z.string().default('Copy'),
+	copiedLabel: z.string().default('Copied'),
+	resetAfterMs: dsl(z.number()).default(2000),
+	failureLabel: z.string().default('Copy failed'),
+});
+
 export const IconButtonNodeSchema = baseNode.extend({
 	icon: dsl(z.array(z.unknown())).optional(),
 	'aria-label': z.string(),

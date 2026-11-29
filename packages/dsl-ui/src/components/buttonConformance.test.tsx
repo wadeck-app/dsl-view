@@ -10,6 +10,7 @@ import manifest from '../known-keys.json' with { type: 'json' };
 import { ActionButton } from './controls/ActionButton.js';
 import { ButtonAction } from './controls/ButtonAction.js';
 import { ChipButton } from './controls/ChipButton.js';
+import { CopyButton } from './controls/CopyButton.js';
 import { IconButton } from './controls/IconButton.js';
 import { RefreshButton } from './controls/RefreshButton.js';
 import { ButtonCancel } from './form/ButtonCancel.js';
@@ -49,6 +50,7 @@ const ROWS: Row[] = [
 	},
 	{ name: 'ButtonSave', off: () => <ButtonSave onClick={noop} hasChanges disabledReason={REASON} isPending />, bare: () => <ButtonSave onClick={noop} /> },
 	{ name: 'ButtonSubmit', off: () => <ButtonSubmit label="Go" />, bare: () => <ButtonSubmit label="Go" /> },
+	{ name: 'CopyButton', off: () => <CopyButton text="" />, bare: () => <CopyButton text="x" /> },
 	{ name: 'ChipButton', off: () => <ChipButton onClick={noop} disabled disabledReason={REASON}>Go</ChipButton>, bare: () => <ChipButton onClick={noop}>Go</ChipButton> },
 	{ name: 'DialogButton', off: () => <DialogButton label="Go" disabled disabledReason={REASON} />, bare: () => <DialogButton label="Go" /> },
 	{ name: 'IconButton', off: () => <IconButton icon={<span>+</span>} aria-label="Go" disabled disabledReason={REASON} />, bare: () => <IconButton icon={<span>+</span>} aria-label="Go" /> },

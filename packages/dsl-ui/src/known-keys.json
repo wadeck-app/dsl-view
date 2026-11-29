@@ -431,6 +431,21 @@
 			"overlay"
 		]
 	},
+	"CopyButton": {
+		"knownKeys": [
+			"copiedLabel",
+			"failureLabel",
+			"label",
+			"resetAfterMs",
+			"text"
+		],
+		"category": "atomic",
+		"tags": [
+			"button",
+			"copy",
+			"clipboard"
+		]
+	},
 	"CronBuilder": {
 		"knownKeys": [
 			"onChange",
