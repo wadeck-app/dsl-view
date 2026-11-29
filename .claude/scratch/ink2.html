@@ -1,0 +1,32 @@
+<!doctype html>
+<html><body>
+<style>
+  .b { padding: 8px; color: var(--ink); background: var(--fill); }
+  .dark { color-scheme: dark; }
+  .light { color-scheme: light; }
+</style>
+<div id="host"></div>
+<pre id="out"></pre>
+<script>
+  const lum = 'calc(0.2126 * r + 0.7152 * g + 0.0722 * b)';
+  const ch = 'clamp(0, calc((0.179 - ' + lum + ') * 1000), 1)';
+  const inkOf = f => 'color(from ' + f + ' srgb-linear ' + ch + ' ' + ch + ' ' + ch + ')';
+  const fills = { amber: '#d97706', blue: '#2563eb', yellow: '#eab308' };
+  const host = document.getElementById('host');
+  const out = [];
+  for (const theme of ['light', 'dark']) {
+    for (const [name, solid] of Object.entries(fills)) {
+      const mix = 'color-mix(in srgb, ' + solid + ' 60%, white)';
+      const b = document.createElement('button');
+      b.className = 'b ' + theme;
+      b.textContent = name;
+      b.style.setProperty('--fill', 'light-dark(' + solid + ', ' + mix + ')');
+      b.style.setProperty('--ink', 'light-dark(' + inkOf(solid) + ', ' + inkOf(mix) + ')');
+      host.appendChild(b);
+      const c = getComputedStyle(b);
+      out.push(theme + ' ' + name + ' ink=' + c.color + ' fill=' + c.backgroundColor);
+    }
+  }
+  document.getElementById('out').textContent = out.join('\n');
+</script>
+</body></html>

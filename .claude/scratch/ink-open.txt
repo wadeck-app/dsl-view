@@ -1,0 +1,3 @@
+[agent-browser] launched browser
+✓ 
+  file:///C:/Workspace_Tooling/dsl-view/.claude/scratch/ink2.html

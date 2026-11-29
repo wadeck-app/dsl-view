@@ -74,3 +74,7 @@
 ## State a host must be able to set
 
 A component that keeps state a user can reach (open, selected step, expanded row, current tab) takes it as a prop, controlled (`open` + `onOpenChange`) and, when it has a sensible start, `defaultOpen`-style. A host that shows scenarios (a page opened with a dialog already open) and a screenshot test then set it without clicking. A component with state that only its own clicks can reach cannot be shown in a scenario: treat it as a defect. In a YAML page the state is a `$vars` key or an action `resultKey`; `GenericPageRunner` `scenarioState` seeds both.
+
+## Button conformance
+
+Every button component joins the table of `buttonConformance.test.tsx`: off means disabled AND a described reason, outside its scope it renders without a provider. The last test fails when `known-keys.json` lists a `button`-tagged component without a row. Found by it: `ButtonSubmit` outside a Form stayed disabled with no reason.

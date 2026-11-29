@@ -40,7 +40,7 @@ export function ButtonSubmit({ label = 'Save', variant = 'primary', pendingLabel
 	}, [form]);
 	if (form === null) {
 		return (
-			<Button variant={variant} disabled>
+			<Button variant={variant} disabled disabledReason="Not inside a Form: there is nothing to submit">
 				{label}
 			</Button>
 		);
