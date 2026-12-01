@@ -473,3 +473,84 @@ describe('Dialog dismissible', () => {
 		expect(onOpenChange).toHaveBeenCalledWith(false);
 	});
 });
+
+describe('Dialog mounted already open', () => {
+	function Host({ show }: { show: boolean }) {
+		return (
+			<div>
+				<button>Opener</button>
+				{show ? (
+					<Dialog title="Fork" open onOpenChange={() => undefined}>
+						<p>body</p>
+					</Dialog>
+				) : null}
+			</div>
+		);
+	}
+
+	it('gives the focus back to the opener when it unmounts while open', async () => {
+		const { rerender } = render(<Host show={false} />);
+		const opener = screen.getByRole('button', { name: 'Opener' });
+		opener.focus();
+		rerender(<Host show />);
+		await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
+		rerender(<Host show={false} />);
+		expect(opener).toHaveFocus();
+	});
+});
+
+describe('Dialog Escape', () => {
+	it('is handled before the page: a document bubble listener does not see it', () => {
+		const pageShortcut = vi.fn();
+		document.addEventListener('keydown', pageShortcut);
+		render(
+			<Dialog title="Confirm" open onOpenChange={() => undefined}>
+				<button>Cancel</button>
+			</Dialog>
+		);
+		screen.getByRole('button', { name: 'Cancel' }).focus();
+		fireEvent.keyDown(screen.getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
+		document.removeEventListener('keydown', pageShortcut);
+		expect(pageShortcut).not.toHaveBeenCalled();
+	});
+
+	it('ignores an Escape whose target is outside the dialog (a popover portaled elsewhere)', () => {
+		const onOpenChange = vi.fn();
+		render(
+			<div>
+				<button>Outside</button>
+				<Dialog title="Confirm" open onOpenChange={onOpenChange}>
+					<p>body</p>
+				</Dialog>
+			</div>
+		);
+		fireEvent.keyDown(screen.getByRole('button', { name: 'Outside' }), { key: 'Escape' });
+		expect(onOpenChange).not.toHaveBeenCalled();
+	});
+});
+
+describe('Dialog backdrop press', () => {
+	it('does not close when the press started inside the dialog and was released on the backdrop', () => {
+		const onOpenChange = vi.fn();
+		render(
+			<Dialog title="Confirm" open onOpenChange={onOpenChange}>
+				<p>body</p>
+			</Dialog>
+		);
+		fireEvent.pointerDown(screen.getByText('body'));
+		fireEvent.click(screen.getByTestId('dialog-backdrop'));
+		expect(onOpenChange).not.toHaveBeenCalled();
+	});
+
+	it('closes when the press started and ended on the backdrop', () => {
+		const onOpenChange = vi.fn();
+		render(
+			<Dialog title="Confirm" open onOpenChange={onOpenChange}>
+				<p>body</p>
+			</Dialog>
+		);
+		fireEvent.pointerDown(screen.getByTestId('dialog-backdrop'));
+		fireEvent.click(screen.getByTestId('dialog-backdrop'));
+		expect(onOpenChange).toHaveBeenCalledWith(false);
+	});
+});

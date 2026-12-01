@@ -68,7 +68,8 @@ export function Dialog({
 	const dialogRef = useRef<HTMLDivElement>(null);
 	const bodyRef = useRef<HTMLDivElement>(null);
 	const previousFocusRef = useRef<Element | null>(null);
-	const isOpenRef = useRef(isOpen);
+	// Starts false even when the dialog mounts already open (a caller that renders it conditionally): that first render counts as "just opened".
+	const isOpenRef = useRef(false);
 	// Read while rendering, before the commit: a field with React's `autoFocus` takes the focus during the commit, so by the time
 	// an effect runs `activeElement` is already inside the dialog and focus would never go back to the trigger.
 	if (isOpen && !isOpenRef.current) {
@@ -77,6 +78,15 @@ export function Dialog({
 	useEffect(() => {
 		isOpenRef.current = isOpen;
 	}, [isOpen]);
+
+	// Unmounted while still open (the caller stopped rendering it): the open-to-closed effect below never runs, so give the focus back here.
+	useEffect(() => {
+		return () => {
+			if (isOpenRef.current && previousFocusRef.current instanceof HTMLElement && previousFocusRef.current.isConnected) {
+				previousFocusRef.current.focus();
+			}
+		};
+	}, []);
 
 	function setOpen(next: boolean) {
 		if (!isControlled) setUncontrolledOpen(next);
@@ -102,14 +112,31 @@ export function Dialog({
 	const dismissibleRef = useRef(dismissible);
 	dismissibleRef.current = dismissible;
 
+	// Where the last press started: a press that began inside the dialog (selecting text) and ends on the backdrop must not close it. Null: no press seen (a keyboard-synthesised click), the click alone decides.
+	const pressStartedOnBackdropRef = useRef<boolean | null>(null);
+
+	function handleBackdropPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+		pressStartedOnBackdropRef.current = e.target === e.currentTarget;
+	}
+
 	function handleBackdropClick(e: React.MouseEvent<HTMLDivElement>) {
-		if (e.target === e.currentTarget && dismissible) handleClose();
+		const startedOnBackdrop = pressStartedOnBackdropRef.current !== false;
+		pressStartedOnBackdropRef.current = null;
+		if (e.target === e.currentTarget && startedOnBackdrop && dismissible) handleClose();
 	}
 
 	// ESC key handler - uses refs so the stable callback never re-registers the DOM listener
 	const handleKeyDown = useCallback((e: KeyboardEvent) => {
 		if (!isOpenRef.current) return;
 		if (e.key === 'Escape') {
+			// A target outside the dialog (a popover portaled elsewhere) has its own Escape: leave it alone. No target element (the document, the body) is the dialog's.
+			const target = e.target;
+			const dialog = dialogRef.current;
+			if (target instanceof Node && dialog && target !== document && target !== document.body && target !== document.documentElement && !dialog.contains(target)) {
+				return;
+			}
+			// Capture phase: the dialog is modal, so a page shortcut on Escape (close the selected item) must not also fire.
+			e.stopPropagation();
 			e.preventDefault();
 			if (dismissibleRef.current) {
 				setOpenRef.current(false);
@@ -124,8 +151,8 @@ export function Dialog({
 	}, []);
 
 	useEffect(() => {
-		document.addEventListener('keydown', handleKeyDown);
-		return () => document.removeEventListener('keydown', handleKeyDown);
+		document.addEventListener('keydown', handleKeyDown, true);
+		return () => document.removeEventListener('keydown', handleKeyDown, true);
 	}, [handleKeyDown]);
 
 	// Focus management: trap focus when open, restore when closed
@@ -151,6 +178,7 @@ export function Dialog({
 		? ReactDOM.createPortal(
 				<div
 					className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+					onPointerDown={handleBackdropPointerDown}
 					onClick={handleBackdropClick}
 					data-testid="dialog-backdrop"
 				>
