@@ -60,4 +60,16 @@ describe('toolbar height scale', () => {
 		expect(vertical(screen.getByRole('button', { name: 'Lock' }))).toEqual({ py: 'py-0.5', text: 'text-xs' });
 		expect(vertical(screen.getByRole('button', { name: 'Save' }))).toEqual({ py: 'py-1', text: 'text-xs' });
 	});
+
+	// Text button height: border 2 + py + a text-xs line (16): xs = 2 + 4 + 16 = 22px, sm = 2 + 8 + 16 = 26px.
+	it('icon-xs is 22px (beside Button xs) and icon-sm is 26px (beside Button sm)', () => {
+		render(
+			<>
+				<Button size="icon-xs" aria-label="xs">x</Button>
+				<Button size="icon-sm" aria-label="sm">x</Button>
+			</>
+		);
+		expect(screen.getByRole('button', { name: 'xs' })).toHaveClass('h-[1.375rem]', 'w-[1.375rem]');
+		expect(screen.getByRole('button', { name: 'sm' })).toHaveClass('h-[1.625rem]', 'w-[1.625rem]');
+	});
 });

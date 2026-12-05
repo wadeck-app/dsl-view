@@ -63,12 +63,12 @@ describe('Button', () => {
 
 	it('applies icon-sm size classes', () => {
 		render(<Button size="icon-sm">X</Button>);
-		expect(screen.getByRole('button')).toHaveClass('h-7', 'w-7', 'p-0');
+		expect(screen.getByRole('button')).toHaveClass('h-[1.625rem]', 'w-[1.625rem]', 'p-0');
 	});
 
 	it('applies icon-xs size classes', () => {
 		render(<Button size="icon-xs">X</Button>);
-		expect(screen.getByRole('button')).toHaveClass('h-5', 'w-5', 'p-0');
+		expect(screen.getByRole('button')).toHaveClass('h-[1.375rem]', 'w-[1.375rem]', 'p-0');
 	});
 
 	it('applies link variant classes', () => {

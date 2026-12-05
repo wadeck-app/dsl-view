@@ -42,7 +42,7 @@ describe('IconButton', () => {
 	it('honours an explicit size and variant', () => {
 		render(<IconButton icon={<span />} aria-label="Act" size="icon-xs" variant="danger" />);
 		const btn = screen.getByRole('button', { name: 'Act' });
-		expect(btn).toHaveClass('h-5', 'w-5', 'bg-danger');
+		expect(btn).toHaveClass('h-[1.375rem]', 'w-[1.375rem]', 'bg-danger');
 		expect(btn).not.toHaveClass('h-9');
 	});
 

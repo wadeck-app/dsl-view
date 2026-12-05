@@ -97,8 +97,9 @@ const SIZE_CLASSES: Record<Size, string> = {
 	// 2.375rem is 38px: the height a Field* control renders at (py-2 + text-sm line + border).
 	// A trailing icon button beside a field has to match it, and none of the other icon sizes did.
 	'icon-field': 'h-[2.375rem] w-[2.375rem] p-0',
-	'icon-sm': 'h-7 w-7 p-0',
-	'icon-xs': 'h-5 w-5 p-0',
+	// icon-sm and icon-xs are as tall as the text buttons they sit beside: sm is 26px (py-1 text-xs), xs is 22px (the toolbar scale).
+	'icon-sm': 'h-[1.625rem] w-[1.625rem] p-0',
+	'icon-xs': 'h-[1.375rem] w-[1.375rem] p-0',
 	// Opt-out for a caller that supplies its own full geometry via className (chip, tab, swatch).
 	none: '',
 };
