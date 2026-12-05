@@ -16,6 +16,8 @@ const OPTIONS = [{ value: 'a', label: 'A' }];
 const vertical = (el: Element) => ({
 	py: el.className.split(/\s+/).find(c => /^py-/.test(c)),
 	text: el.className.split(/\s+/).find(c => /^text-(xs|sm|base)$/.test(c)),
+	// Pinned, so a host that redefines the line height of `text-xs` (a density scope) does not change a control height.
+	leading: el.className.split(/\s+/).find(c => /^leading-/.test(c)),
 });
 
 describe('toolbar height scale', () => {
@@ -35,13 +37,13 @@ describe('toolbar height scale', () => {
 			screen.getByRole('combobox', { name: 'Pick' }),
 		].map(vertical);
 		for (const g of geometries) {
-			expect(g).toEqual({ py: 'py-0.5', text: 'text-xs' });
+			expect(g).toEqual({ py: 'py-0.5', text: 'text-xs', leading: 'leading-4' });
 		}
 	});
 
 	it('CompactSelect keeps its current size by default', () => {
 		render(<CompactSelect ariaLabel="Pick" options={OPTIONS} value="a" onChange={vi.fn()} />);
-		expect(vertical(screen.getByRole('combobox'))).toEqual({ py: 'py-1', text: 'text-sm' });
+		expect(vertical(screen.getByRole('combobox'))).toEqual({ py: 'py-1', text: 'text-sm', leading: undefined });
 	});
 
 	it('CompactSelect sm uses a smaller chevron and a tighter right padding', () => {
@@ -57,8 +59,8 @@ describe('toolbar height scale', () => {
 				<Button size="sm">Save</Button>
 			</>
 		);
-		expect(vertical(screen.getByRole('button', { name: 'Lock' }))).toEqual({ py: 'py-0.5', text: 'text-xs' });
-		expect(vertical(screen.getByRole('button', { name: 'Save' }))).toEqual({ py: 'py-1', text: 'text-xs' });
+		expect(vertical(screen.getByRole('button', { name: 'Lock' }))).toEqual({ py: 'py-0.5', text: 'text-xs', leading: 'leading-4' });
+		expect(vertical(screen.getByRole('button', { name: 'Save' }))).toEqual({ py: 'py-1', text: 'text-xs', leading: 'leading-4' });
 	});
 
 	// Text button height: border 2 + py + a text-xs line (16): xs = 2 + 4 + 16 = 22px, sm = 2 + 8 + 16 = 26px.

@@ -90,8 +90,8 @@ const VARIANT_CLASSES: Record<Variant, string> = {
 
 const SIZE_CLASSES: Record<Size, string> = {
 	// xs is the 22px toolbar scale (SearchBar sm, ChipButton, RefreshButton, CompactSelect sm): a text action beside them.
-	xs: 'px-2 py-0.5 text-xs gap-1',
-	sm: 'px-3 py-1 text-xs gap-1.5',
+	xs: 'px-2 py-0.5 text-xs leading-4 gap-1',
+	sm: 'px-3 py-1 text-xs leading-4 gap-1.5',
 	md: 'px-4 py-2 text-sm gap-2',
 	icon: 'h-9 w-9 p-0',
 	// 2.375rem is 38px: the height a Field* control renders at (py-2 + text-sm line + border).

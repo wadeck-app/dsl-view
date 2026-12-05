@@ -16,7 +16,7 @@ const SIZE_CLASSES = {
 	},
 	sm: {
 		icon: 'h-3 w-3',
-		input: 'px-2 py-0.5 pl-6 text-xs',
+		input: 'px-2 py-0.5 pl-6 text-xs leading-4',
 	},
 } as const;
 const focusExpandClass = 'transition-all duration-200 focus:w-64';

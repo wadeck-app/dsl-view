@@ -113,3 +113,7 @@ The bar's size depends on the scroll state and on keyboard focus (`:focus-visibl
 The menu column also has a backdrop (`data-testid="shell-menu-backdrop"`, `aria-hidden`, `pointer-events-none`): `surface` colour and right border, from the top of the shell down, width `--app-shell-menu-width`, painted below the bar and the menu. It fills the strip between a bar shorter than 2.75rem (animating, or scrolled under 44px) and the menu, which starts at its column's top.
 
 The bar height is written frame by frame from JS (`useBarHeight`), not animated by CSS: a plain custom property cannot transition, and `@property` would give each element declaring it its own clock.
+
+## Control heights under a density scope
+
+A host that redefines `.text-xs` (font size and line height) must not change control heights: the toolbar scale (Button xs 22px, sm 26px, SearchBar sm, ChipButton, RefreshButton, CompactSelect sm) pins `leading-4`, so only the font size follows the host. If the host's rule is more specific than `.leading-4` (a scoped selector), it still wins: pin the line height there too, and measure.

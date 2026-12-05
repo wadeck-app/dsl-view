@@ -32,7 +32,7 @@ export interface ChipButtonProps {
 	disabledReason?: string;
 }
 
-const chipBaseClass = 'border px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer';
+const chipBaseClass = 'border px-2.5 py-0.5 text-xs leading-4 font-medium transition-colors cursor-pointer';
 
 // Reuses the same token as the primary button, so a selected chip and a primary action cannot
 // drift to different blues.
