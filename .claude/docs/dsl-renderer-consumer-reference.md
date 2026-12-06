@@ -406,6 +406,18 @@ Components without `@registryCategory` are silently skipped — no warning.
 
 ---
 
+## Hooks: `useElementWidth`, `useDocumentTitle`, `useIsStuck`
+
+Plain React hooks from `@wadeck-app/dsl-ui`. They are not registry components: no YAML node, no `@registryCategory`.
+
+| Hook | Use |
+|---|---|
+| `useElementWidth<T>({ fallback = 600, min = 0 })` | Returns `[ref, width]`. `width` is the floor of the element's box width in px, updated by a `ResizeObserver`. Use it for something that draws at its real size (an SVG chart) instead of scaling a fixed viewBox. `min` stops a collapsed element from giving a 0 px canvas. Without `ResizeObserver` the width is measured once on mount. |
+| `useDocumentTitle(title)` | Sets `document.title` while mounted; the previous title comes back on unmount or when `title` changes. `null`, `undefined`, `''` and whitespace leave the tab as it is. Compose the app suffix in the caller. |
+| `useIsStuck<T>(topOffset = 0)` | Returns `{ sentinel, stuck }`. Put `sentinel` on an empty element just above a `position: sticky` element; `stuck` is true once the page has scrolled past it, under a fixed header of `topOffset` px. Without `IntersectionObserver` it stays false. `isStuck(entry, topOffset)` is the pure test, exported too. |
+
+---
+
 ## URL-param-backed components
 
 `$sources` reactively refetches when a `params` value references `$urlParam.<key>` or `$route.<key>` (see `useSourceLoader`'s `searchParams`/`routeParams` watch) — but only a real react-router URL change triggers it, not a `$vars`/`$outputs` change. A component makes a click actually cause that refetch by writing the URL itself, via `useUrlParam`/`useOptionalUrlParam` from `@wadeck-app/dsl-ui`:
