@@ -11,7 +11,7 @@ import type { TimeWindow } from './timeSeriesMath.js';
 import { recordRows } from './timeSeriesProps.js';
 import type { TimeBrushSettings } from './timeSeriesProps.js';
 import { useSyncWindow } from './timeSeriesSync.js';
-import { useElementWidth } from './useElementWidth.js';
+import { useElementWidth } from '../../hooks/useElementWidth.js';
 
 const HANDLE = 7;
 const ZOOM_IN_FACTOR = 0.6;

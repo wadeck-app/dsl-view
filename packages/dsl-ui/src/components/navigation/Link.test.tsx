@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetReportedMessages } from '../dev/reportOnce.js';
 import { Link } from './Link.js';
 
 describe('Link', () => {
@@ -23,5 +24,23 @@ describe('Link', () => {
 	it('does not set target when not external', () => {
 		render(<Link href="/internal" label="Internal" />);
 		expect(screen.getByRole('link')).not.toHaveAttribute('target');
+	});
+});
+
+describe('Link target safety', () => {
+	beforeEach(() => resetReportedMessages());
+
+	it.each(['javascript:alert(1)', 'data:text/html,x', '//evil.example/x', ' https://example.com'])('shows the label as plain text and reports once for the target %s', target => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		render(<Link href={target} label="Go" />);
+		expect(screen.queryByRole('link')).toBeNull();
+		expect(screen.getByText('Go')).toBeInTheDocument();
+		expect(error.mock.calls.some(call => String(call[0]).includes('[Link] href ignored'))).toBe(true);
+		error.mockRestore();
+	});
+
+	it('keeps http, https and mailto working when external', () => {
+		render(<Link href="mailto:a@b.example" label="Mail" external />);
+		expect(screen.getByRole('link')).toHaveAttribute('href', 'mailto:a@b.example');
 	});
 });

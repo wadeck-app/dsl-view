@@ -32,7 +32,7 @@ import type { TimeWindow } from './timeSeriesMath.js';
 import { recordRows } from './timeSeriesProps.js';
 import type { SeriesSettings, TimeSeriesChartSettings } from './timeSeriesProps.js';
 import { useSyncWindow } from './timeSeriesSync.js';
-import { useElementWidth } from './useElementWidth.js';
+import { useElementWidth } from '../../hooks/useElementWidth.js';
 
 const MARGIN_TOP = 8;
 const X_AXIS_HEIGHT = 24;

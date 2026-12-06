@@ -1,6 +1,7 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { usableLinkTarget } from './AppLink.js';
 
 type LinkVariant = 'default' | 'muted' | 'danger';
 
@@ -20,13 +21,20 @@ const VARIANT_CLASSES: Record<LinkVariant, string> = {
 // @formatter:on
 
 /**
+ * A target that is not usable (`javascript:`, `data:`, a protocol-relative `//host`, a leading space, a non-http scheme when `external`) is reported once
+ * and the label is shown as plain text, like every other link-capable component: a bad target never becomes a dangerous or dead anchor.
+ *
  * @registryCategory atomic
  * @registryTags link anchor navigation
  */
 export function Link({ href, label, external = false, variant = 'default' }: LinkProps) {
+	const target = usableLinkTarget(href, external, 'Link');
+	if (target === undefined) {
+		return <span className="inline-flex items-center text-sm text-muted">{label}</span>;
+	}
 	return (
 		<a
-			href={href}
+			href={target}
 			className={`inline-flex items-center text-sm transition-colors ${classFor('Link', 'variant', variant, VARIANT_CLASSES, 'default')}`}
 			{...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 		>

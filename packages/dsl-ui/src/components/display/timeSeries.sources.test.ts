@@ -21,7 +21,6 @@ const SOURCES = [
 	'timeSeriesProps.ts',
 	'timeSeriesSync.ts',
 	'timeSeriesA11y.ts',
-	'useElementWidth.ts',
 ];
 
 /** Source without comments (a comment may quote what the code must not do). */
@@ -56,7 +55,7 @@ describe.each(SOURCES)('%s', file => {
 
 describe('the list is complete', () => {
 	it('every non-test source of this feature is checked', () => {
-		const present = fs.readdirSync(here).filter(name => /^(_?TimeSeries|_?TimeBrush|_ChartSwatch|timeSeries|useElementWidth)/.test(name) && !/\.(test|stories)\./.test(name));
+		const present = fs.readdirSync(here).filter(name => /^(_?TimeSeries|_?TimeBrush|_ChartSwatch|timeSeries)/.test(name) && !/\.(test|stories)\./.test(name));
 		expect(present.sort()).toStrictEqual([...SOURCES].sort());
 	});
 });

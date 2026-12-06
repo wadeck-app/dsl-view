@@ -117,7 +117,7 @@ items:
         label: "navigation"
     items:
       - $type: "Markdown"
-        text: "Plain text anchor with default, muted or danger style and optional new-tab external icon; pick it for an inline link, not a router navigation."
+        text: "Plain text anchor with default, muted or danger style and optional new-tab external icon; pick it for an inline link, not a router navigation. A target that is not usable (`javascript:`, `data:`, `//host`, a leading space, a non-http scheme when external) shows the label as plain text and is reported once."
       - $type: "HorizontalStack"
         wrap: true
         items:
