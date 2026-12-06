@@ -54,7 +54,7 @@
 		"@radix-ui/react-switch": "^1.0.0",
 		"@wadeck-app/dsl-renderer": "latest",
 		"date-fns": "^3.6.0",
-		"lucide-react": "^0.511.0",
+		"lucide-react": "^1.88.0",
 		"react-markdown": "^10.1.0",
 		"react-router-dom": "^7.0.0",
 		"recharts": "^2.12.0",
