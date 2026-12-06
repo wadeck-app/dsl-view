@@ -477,6 +477,14 @@ export const TimeSeriesChartNodeSchema = baseNode.extend({
 	yRightAxisWidth: dsl(z.number()).default(56),
 });
 
+export const TopRibbonNodeSchema = baseNode.extend({
+	label: z.string(),
+	icon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
+	variant: dsl(z.enum(['default', 'primary', 'success', 'warning', 'danger', 'info'])).optional(),
+	className: z.string().optional(),
+	title: z.string().optional(),
+});
+
 const TimelineStepSchema = z.object({
 	id: z.string(),
 	title: z.string(),

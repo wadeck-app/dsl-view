@@ -2040,6 +2040,23 @@
 			"details"
 		]
 	},
+	"TopRibbon": {
+		"knownKeys": [
+			"icon",
+			"label",
+			"title",
+			"variant"
+		],
+		"category": "atomic",
+		"tags": [
+			"ribbon",
+			"label",
+			"badge",
+			"edge",
+			"tag",
+			"kind"
+		]
+	},
 	"TreeView": {
 		"knownKeys": [
 			"defaultExpandedIds",
