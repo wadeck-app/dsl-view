@@ -1,24 +1,17 @@
 import React from 'react';
-import { createPortal } from 'react-dom';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
-import { FLOATING_TOOLTIP, portalHost } from './_tooltipCard.js';
-
-/** Where the tooltip sits and what it says. The first line is the title. */
-export interface ChartTipData {
-	/** Position in the viewport (`clientX` and `clientY` of the pointer, or the corner of the focused mark). */
-	x: number;
-	y: number;
-	lines: string[];
-}
+import { ChartTip, type ChartTipData } from './_ChartTip.js';
 
 /** The column under the pointer or the focus, and the tooltip that follows it. One per chart. */
 export interface ChartHover {
 	/** Index of the lit column, or null. */
 	hi: number | null;
 	tip: ChartTipData | null;
-	/** Id of the tooltip: a mark points to it with `chartMarkProps({ describedBy })`. */
+	/** Id of the tooltip, read by `stop`; only `ChartFrame` needs it. */
 	tipId: string;
+	/** Everything an element needs to be a stop of this chart: a focus stop (tabIndex 0), described by the tooltip, lighting its column and opening the tooltip on hover and on focus. Spread it on the mark; the one way to wire a tooltip, so no id is passed by hand. */
+	stop: (index: number, lines: string[]) => React.HTMLAttributes<Element>;
 	/** Pointer props for a column: lights it and opens its tooltip. */
 	over: (index: number, lines: string[]) => { onMouseMove: (e: React.MouseEvent) => void };
 	/** Focus props for a mark: lights its column and, with `lines`, opens the same tooltip under the mark while it has the keyboard focus. */
@@ -30,7 +23,7 @@ export function useChartHover(): ChartHover {
 	const [hi, setHi] = React.useState<number | null>(null);
 	const [tip, setTip] = React.useState<ChartTipData | null>(null);
 	const tipId = React.useId();
-	return {
+	const self: ChartHover = {
 		hi,
 		tip,
 		tipId,
@@ -54,38 +47,13 @@ export function useChartHover(): ChartHover {
 				setTip(null);
 			},
 		}),
+		stop: (index, lines) => ({ tabIndex: 0, 'aria-describedby': tipId, ...self.over(index, lines), ...self.focus(index, lines) }),
 		leave: () => {
 			setHi(null);
 			setTip(null);
 		},
 	};
-}
-
-/**
- * The tooltip of a chart, drawn in a portal so no chart clips it. It sits in the nearest theme scope of `host` (the body without one), so it wears
- * the palette of the chart. Renders nothing for `null` or no line.
- */
-export function ChartTip({ tip, id, host = null }: { tip: ChartTipData | null; id?: string; host?: Element | null }) {
-	if (!tip || tip.lines.length === 0 || typeof document === 'undefined') {
-		return null;
-	}
-	const flip = typeof window !== 'undefined' && tip.x > window.innerWidth / 2;
-	return createPortal(
-		<div
-			id={id}
-			role="tooltip"
-			// Viewport position computed from the pointer: the only inline style.
-			style={{ left: tip.x + (flip ? -14 : 14), top: tip.y + 14, transform: flip ? 'translateX(-100%)' : undefined }}
-			className={`${FLOATING_TOOLTIP} py-1`}
-		>
-			{tip.lines.map((line, i) => (
-				<div key={i} className={i === 0 ? 'font-medium' : 'text-muted'}>
-					{line}
-				</div>
-			))}
-		</div>,
-		portalHost(host)
-	);
+	return self;
 }
 
 export interface ChartFrameProps {
@@ -137,15 +105,13 @@ type MarkProps = {
 	/** Makes a mark focusable without `onOpen`, to read it or to show its tooltip. @default true when `onOpen` is given */
 	focusable?: boolean;
 	role?: 'link' | 'img';
-	/** Id of the tooltip of the mark (`ChartHover.tipId`), so its text is read with the name. */
-	describedBy?: string;
 };
 
 /**
  * Props that make a mark reachable without a mouse. With `onOpen` it is a link; otherwise it is focusable only when `focusable` says so.
  * A mark that is neither is not given the props of a control: it only keeps its `label`.
  */
-export function chartMarkProps({ onOpen, label, focusable = !!onOpen, role, describedBy }: MarkProps): React.SVGProps<SVGGElement> {
+export function chartMarkProps({ onOpen, label, focusable = !!onOpen, role }: MarkProps): React.SVGProps<SVGGElement> {
 	if ((focusable || onOpen) && (typeof label !== 'string' || label.trim() === '')) {
 		reportAuthoringMistakeByKey('chartMarkProps.label', () => 'chartMarkProps: a focusable mark needs a label (a screen reader would stop on it and say nothing), received ' + (JSON.stringify(label) ?? String(label)) + '.');
 	}
@@ -154,7 +120,6 @@ export function chartMarkProps({ onOpen, label, focusable = !!onOpen, role, desc
 		tabIndex: focusable ? 0 : undefined,
 		role: role ?? (onOpen ? 'link' : focusable ? 'img' : undefined),
 		'aria-label': label,
-		'aria-describedby': describedBy,
 		onClick: onOpen ? () => onOpen() : undefined,
 		onKeyDown: onOpen ? e => (e.key === 'Enter' ? onOpen() : undefined) : undefined,
 	};

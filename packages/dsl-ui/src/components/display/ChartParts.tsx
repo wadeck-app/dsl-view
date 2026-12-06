@@ -97,24 +97,31 @@ export function ChartHoverBand({ x, width, top, height }: { x: number; width: nu
 	return <rect x={x} y={top} width={width} height={height} rx={4} className="pointer-events-none fill-primary/10" />;
 }
 
-/** The list under a chart. Its items are `ChartLegendItem` or free text. */
-export function ChartLegend({ className = '', label, children }: { className?: string; label?: string; children: React.ReactNode }) {
-	return (
-		<ul aria-label={label} className={`m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted ${className}`.trim()}>
-			{children}
-		</ul>
-	);
+/** One entry of a `ChartLegend`: a marker and its words. */
+export interface ChartLegendEntry {
+	/** The words of the entry. */
+	text: React.ReactNode;
+	/** Any CSS colour of the marker. Without it the entry has no marker. */
+	color?: string;
+	/** The marker the charts of dsl-ui draw (`ChartSwatch`): bar, area, line, dot or range. @default 'bar' */
+	shape?: SwatchShape;
+	/** A hint for the mouse: what must be read goes in `text`. */
+	title?: string;
 }
 
 /**
- * A legend entry: a marker and its words. The marker is the one the charts of dsl-ui draw (`ChartSwatch`): `shape` picks bar, area, line, dot or range,
- * `color` is any CSS colour. Without a `color` there is no marker. The `title` is a hint for the mouse: what must be read goes in the children.
+ * The list under a chart. It owns its entries (data, not children), so an entry cannot be placed outside a legend: each one is drawn with the marker of the
+ * charts of dsl-ui (`ChartSwatch`).
  */
-export function ChartLegendItem({ color, shape = 'bar', title, children }: { color?: string; shape?: SwatchShape; title?: string; children: React.ReactNode }) {
+export function ChartLegend({ items, className = '', label }: { items: ChartLegendEntry[]; className?: string; label?: string }) {
 	return (
-		<li title={title} className="inline-flex items-center gap-1.5">
-			{color !== undefined ? <ChartSwatch shape={shape} color={color} /> : null}
-			{children}
-		</li>
+		<ul aria-label={label} className={`m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted ${className}`.trim()}>
+			{items.map((item, i) => (
+				<li key={i} title={item.title} className="inline-flex items-center gap-1.5">
+					{item.color !== undefined ? <ChartSwatch shape={item.shape ?? 'bar'} color={item.color} /> : null}
+					{item.text}
+				</li>
+			))}
+		</ul>
 	);
 }

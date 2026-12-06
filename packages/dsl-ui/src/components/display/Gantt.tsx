@@ -233,7 +233,7 @@ export function Gantt({
 				const reach = closing === undefined ? undefined : x(closing.end);
 				const lines = [name, ...bars.map(b => describeBar(b, formatValue))];
 				return (
-					<g key={name} data-row={name} {...hover.over(i, lines)} {...hover.focus(i, lines)} {...chartMarkProps({ label: `${name}: ${lines.slice(1).join('; ')}`, focusable: true, describedBy: hover.tipId })}>
+					<g key={name} data-row={name} {...hover.stop(i, lines)} {...chartMarkProps({ label: `${name}: ${lines.slice(1).join('; ')}`, focusable: true })}>
 						{hover.hi === i ? <ChartHoverBand x={0} width={drawnWidth} top={top} height={rowHeight} /> : null}
 						<ChartHitArea x={0} y={top} width={drawnWidth} height={rowHeight} />
 						<ChartAxisText x={labelWidth - 10} y={mid + 4} anchor="end" strong>

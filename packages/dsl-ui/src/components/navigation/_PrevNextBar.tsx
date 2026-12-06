@@ -8,18 +8,16 @@ export interface PrevNextBarProps {
 	previousText: string;
 	/** Visible text of the second button ("Next"). */
 	nextText: string;
-	/** Accessible name of the first button when it must say more than its text ("Previous week"); it must contain the text. */
-	previousName?: string;
-	/** Accessible name of the second button; it must contain the text. */
-	nextName?: string;
+	/** What one step moves by ("week"): the accessible names become "Previous week" and "Next week", which contain the visible texts by construction. */
+	noun?: string;
 	atStart: boolean;
 	atEnd: boolean;
 	onPrevious: () => void;
 	onNext: () => void;
-	/** Why the first button is off, shown when it is disabled. */
-	previousReason?: string;
-	/** Why the second button is off, shown when it is disabled. */
-	nextReason?: string;
+	/** Why the first button is off, shown when it is disabled. Required: a disabled button must say why. */
+	previousReason: string;
+	/** Why the second button is off. Required. */
+	nextReason: string;
 	/** Toolbar scale of the buttons: `xs` (22px) or `sm` (26px). */
 	size: 'xs' | 'sm';
 	/** The middle: the page or the range shown. */
@@ -38,8 +36,7 @@ export interface PrevNextBarProps {
 export function PrevNextBar({
 	previousText,
 	nextText,
-	previousName,
-	nextName,
+	noun,
 	atStart,
 	atEnd,
 	onPrevious,
@@ -54,12 +51,12 @@ export function PrevNextBar({
 }: PrevNextBarProps) {
 	return (
 		<div role={ariaLabel === undefined ? undefined : 'group'} aria-label={ariaLabel} className={`flex items-center gap-2 text-sm text-muted${className === undefined ? '' : ` ${className}`}`}>
-			<Button variant="secondary" size={size} onClick={onPrevious} disabled={atStart} disabledReason={atStart ? previousReason : undefined} aria-label={previousName}>
+			<Button variant="secondary" size={size} onClick={onPrevious} disabled={atStart} disabledReason={atStart ? previousReason : undefined} aria-label={noun === undefined ? undefined : `${previousText} ${noun}`}>
 				<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
 				{previousText}
 			</Button>
 			{children}
-			<Button variant="secondary" size={size} onClick={onNext} disabled={atEnd} disabledReason={atEnd ? nextReason : undefined} aria-label={nextName}>
+			<Button variant="secondary" size={size} onClick={onNext} disabled={atEnd} disabledReason={atEnd ? nextReason : undefined} aria-label={noun === undefined ? undefined : `${nextText} ${noun}`}>
 				{nextText}
 				<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
 			</Button>

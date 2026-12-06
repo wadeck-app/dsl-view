@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
-import { ChartAxisText, ChartHitArea, ChartHoverBand, ChartLegend, ChartLegendItem, ChartSvg, ChartYGrid } from './ChartParts.js';
+import { ChartAxisText, ChartHitArea, ChartHoverBand, ChartLegend, ChartSvg, ChartYGrid } from './ChartParts.js';
 
 beforeEach(() => resetReportedMessages());
 
@@ -138,36 +138,18 @@ describe('ChartHitArea and ChartHoverBand', () => {
 });
 
 describe('ChartLegend', () => {
-	it('is a labelled list of its items', () => {
-		render(
-			<ChartLegend label="Series">
-				<ChartLegendItem color="red">Red</ChartLegendItem>
-				<ChartLegendItem>Plain</ChartLegendItem>
-			</ChartLegend>
-		);
+	it('is a labelled list of its entries', () => {
+		render(<ChartLegend label="Series" items={[{ text: 'Red', color: 'red' }, { text: 'Plain' }]} />);
 		expect(screen.getByRole('list', { name: 'Series' })).toBeInTheDocument();
 		expect(screen.getAllByRole('listitem')).toHaveLength(2);
 	});
 	it('adds the class to the list', () => {
-		render(
-			<ChartLegend className="mt-4" label="L">
-				<li>x</li>
-			</ChartLegend>
-		);
+		render(<ChartLegend className="mt-4" label="L" items={[{ text: 'x' }]} />);
 		expect(screen.getByRole('list')).toHaveClass('mt-4', 'flex');
 	});
 	it('draws the swatch the charts of dsl-ui draw, in the colour given: no inline style, hidden from a screen reader', () => {
-		const { container } = render(
-			<ChartLegend>
-				<ChartLegendItem color="rgb(1, 2, 3)">Bar</ChartLegendItem>
-				<ChartLegendItem color="red" shape="dot">
-					Dot
-				</ChartLegendItem>
-				<ChartLegendItem>None</ChartLegendItem>
-			</ChartLegend>
-		);
-		const items = Array.from(container.querySelectorAll('li'));
-		const swatches = items.map(i => i.querySelector('svg'));
+		const { container } = render(<ChartLegend items={[{ text: 'Bar', color: 'rgb(1, 2, 3)' }, { text: 'Dot', color: 'red', shape: 'dot' }, { text: 'None' }]} />);
+		const swatches = Array.from(container.querySelectorAll('li')).map(i => i.querySelector('svg'));
 		expect(swatches[0]!.querySelector('rect')).toHaveAttribute('fill', 'rgb(1, 2, 3)');
 		expect(swatches[1]!.querySelector('circle')).toHaveAttribute('fill', 'red');
 		expect(swatches[0]).toHaveAttribute('aria-hidden', 'true');
@@ -175,11 +157,7 @@ describe('ChartLegend', () => {
 		expect(swatches[2]).toBeNull();
 	});
 	it('keeps a title as a hint for the mouse, not as a focus stop', () => {
-		render(
-			<ChartLegend>
-				<ChartLegendItem title="Explains">With</ChartLegendItem>
-			</ChartLegend>
-		);
+		render(<ChartLegend items={[{ text: 'With', title: 'Explains' }]} />);
 		const item = screen.getByRole('listitem');
 		expect(item).toHaveAttribute('title', 'Explains');
 		expect(item).not.toHaveAttribute('tabindex');

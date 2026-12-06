@@ -50,8 +50,7 @@ export function RangeNav({ label, atStart, atEnd, onShift, onLatest, noun: given
 		<PrevNextBar
 			previousText="Previous"
 			nextText="Next"
-			previousName={`Previous ${noun}`}
-			nextName={`Next ${noun}`}
+			noun={noun}
 			atStart={start}
 			atEnd={end}
 			onPrevious={() => onShift?.(-1)}

@@ -5,7 +5,7 @@ import { useElementWidth } from '../../hooks/useElementWidth.js';
 import { BoxGlyph } from './BoxGlyph.js';
 import { CHART_PALETTE } from './chartFormat.js';
 import { ChartFrame, chartMarkProps, useChartHover } from './ChartFrame.js';
-import { ChartAxisText, ChartHitArea, ChartHoverBand, ChartLegend, ChartLegendItem, ChartSvg, ChartYGrid } from './ChartParts.js';
+import { ChartAxisText, ChartHitArea, ChartHoverBand, ChartLegend, ChartSvg, ChartYGrid } from './ChartParts.js';
 
 const meta: Meta<typeof ChartFrame> = {
 	title: 'Display/ChartFrame',
@@ -34,12 +34,7 @@ function BarsDemo() {
 			className="relative w-full max-w-xl"
 			note={<p className="mb-1 text-xs text-muted">Hover a column, or Tab to it.</p>}
 			legend={
-				<ChartLegend label="Series" className="mt-2">
-					<ChartLegendItem color={CHART_PALETTE[0]}>Orders</ChartLegendItem>
-					<ChartLegendItem color={CHART_PALETTE[1]} shape="line" title="A second kind of marker">
-						Target
-					</ChartLegendItem>
-				</ChartLegend>
+				<ChartLegend label="Series" className="mt-2" items={[{ text: 'Orders', color: CHART_PALETTE[0] }, { text: 'Target', color: CHART_PALETTE[1], shape: 'line', title: 'A second kind of marker' }]} />
 			}
 		>
 			<ChartSvg width={measured} height={H} label="Orders by month" role="group">
@@ -47,7 +42,7 @@ function BarsDemo() {
 				{months.map((m, i) => {
 					const lines = [m, `${values[i]} orders`];
 					return (
-						<g key={m} {...hover.over(i, lines)} {...hover.focus(i, lines)} {...chartMarkProps({ label: lines.join(': '), focusable: true, describedBy: hover.tipId })}>
+						<g key={m} {...hover.stop(i, lines)} {...chartMarkProps({ label: lines.join(': '), focusable: true })}>
 							{hover.hi === i ? <ChartHoverBand x={LEFT + i * colW} width={colW} top={4} height={H - BOTTOM} /> : null}
 							<rect x={LEFT + i * colW + 8} y={y(values[i]!)} width={Math.max(colW - 16, 1)} height={H - BOTTOM - y(values[i]!)} fill={CHART_PALETTE[0]} />
 							<ChartHitArea x={LEFT + i * colW} y={4} width={colW} height={H - BOTTOM} />

@@ -249,7 +249,7 @@ export function HeatGrid({
 			return {};
 		}
 		const index = stop++;
-		return { tabIndex: 0, 'aria-describedby': hover.tipId, ...hover.over(index, [...lines, title]), ...hover.focus(index, [...lines, title]) };
+		return hover.stop(index, [...lines, title]);
 	};
 	return (
 		<ChartFrame hover={hover} className="relative overflow-x-auto">

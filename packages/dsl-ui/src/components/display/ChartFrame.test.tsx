@@ -3,7 +3,8 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
-import { ChartFrame, ChartTip, chartMarkProps, useChartHover } from './ChartFrame.js';
+import { ChartTip } from './_ChartTip.js';
+import { ChartFrame, chartMarkProps, useChartHover } from './ChartFrame.js';
 
 const move = (el: Element, x: number, y: number) => fireEvent.mouseMove(el, { clientX: x, clientY: y });
 
@@ -44,6 +45,18 @@ describe('useChartHover', () => {
 		expect(result.current.tip).toStrictEqual({ x: 120, y: 186, lines: ['Mar', '22 orders'] });
 		act(() => result.current.focus(1, ['Mar']).onBlur());
 		expect(result.current.tip).toBeNull();
+	});
+});
+
+describe('useChartHover stop', () => {
+	it('gives a mark everything it needs: a focus stop described by the tooltip, with the hover and focus handlers', () => {
+		const { result } = renderHook(() => useChartHover());
+		const props = result.current.stop(3, ['Title']);
+		expect(props.tabIndex).toBe(0);
+		expect(props['aria-describedby']).toBe(result.current.tipId);
+		expect(typeof props.onMouseMove).toBe('function');
+		expect(typeof props.onFocus).toBe('function');
+		expect(typeof props.onBlur).toBe('function');
 	});
 });
 
@@ -205,10 +218,9 @@ describe('chartMarkProps', () => {
 		expect(props.className).toContain('focus-visible:outline');
 	});
 
-	it('lets the caller pick the role and point to the tooltip', () => {
+	it('lets the caller pick the role', () => {
 		expect(chartMarkProps({ label: 'x', role: 'img' }).role).toBe('img');
 		expect(chartMarkProps({ label: 'x', onOpen: () => undefined, role: 'img' }).role).toBe('img');
-		expect(chartMarkProps({ label: 'x', focusable: true, describedBy: 'tip' })['aria-describedby']).toBe('tip');
 	});
 
 	it('reports a focusable mark without a name once', () => {

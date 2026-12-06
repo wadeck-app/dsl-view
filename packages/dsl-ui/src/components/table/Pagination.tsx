@@ -46,6 +46,8 @@ export function Pagination({ urlParam, page, onPageChange, total, size }: Pagina
 			atEnd={activePage + 1 >= totalPages}
 			onPrevious={() => changePage(activePage - 1)}
 			onNext={() => changePage(activePage + 1)}
+			previousReason="This is the first page."
+			nextReason="This is the last page."
 			size="sm"
 			className="mt-3"
 		>

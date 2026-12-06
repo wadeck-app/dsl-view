@@ -235,11 +235,10 @@ export function Treemap({
 					const lines = linesOf(item);
 					const buttonProps = interactive
 						? {
+								...hover.stop(index, lines),
 								role: 'button' as const,
-								tabIndex: 0,
 								'aria-label': nameOf(item),
 								'aria-pressed': on,
-								'aria-describedby': hover.tipId,
 								className: FOCUS_RING,
 								onClick: () => onRowClick(item.row),
 								onKeyDown: (e: React.KeyboardEvent) => {
@@ -248,7 +247,6 @@ export function Treemap({
 										onRowClick(item.row);
 									}
 								},
-								...hover.focus(index, lines),
 							}
 						: {};
 					return (
