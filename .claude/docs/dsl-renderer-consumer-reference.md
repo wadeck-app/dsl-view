@@ -746,6 +746,14 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 - Outside a `GenericPageRunner` it logs an error and stays disabled. The legacy `onClick` / `loading` props still work (wdrive's `$outputs: onClick`).
 - Needs dsl-ui and dsl-renderer from the same release; with an older generated registry the button has nothing to call (the error above).
 
+## RangeNav
+
+React-only control (not in the YAML registry: it takes callbacks). Import `RangeNav`, `rangeKeyHandler`, `rangeKeyStep` and the type `RangeNavData` from `@wadeck-app/dsl-ui`. It is built like `Pagination` (secondary small buttons, chevrons) and holds no state.
+
+- `RangeNavData`: `{ label, atStart, atEnd }`. `label` is the range shown, already formatted.
+- `onShift(-1 | 1)` is called by Previous and Next; `onLatest` shows and handles the Latest button (it is not drawn without it). A button that cannot act is greyed out with a reason in a tooltip ("This is the first week."); `noun` (default "range") fills the reason and the group name.
+- `rangeKeyHandler(range, onShift)` returns an `onKeyDown` for a chart that moves with the left and right arrows; a step that would leave the range is swallowed, and modified keys are left alone.
+
 ## Behaviour changes by version
 
 First published version containing the change (`dsl-ui` and `dsl-renderer` share the version number). Regenerate `entries.tsx` and restart the dev server fully after upgrading.

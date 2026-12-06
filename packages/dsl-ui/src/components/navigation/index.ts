@@ -5,6 +5,7 @@ export * from './ButtonLink.js';
 export * from './Breadcrumb.js';
 export * from './Link.js';
 export * from './PageTabs.js';
+export * from './RangeNav.js';
 export * from './RouterProvider.js';
 export * from './Stepper.js';
 export * from './Tabs.js';
