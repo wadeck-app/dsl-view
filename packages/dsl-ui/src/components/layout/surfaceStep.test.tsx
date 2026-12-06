@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
-import { clampSurfaceStep, DEFAULT_SURFACE_STEP, MAX_SURFACE_STEP, surfaceStepVariables, useRootSurfaceStep } from './surfaceStep.js';
+import { clampSurfaceStep, DEFAULT_SURFACE_STEP, MAX_SURFACE_STEP, READABLE_SURFACE_STEP, surfaceStepVariables, useRootSurfaceStep } from './surfaceStep.js';
 
 beforeEach(() => {
 	resetReportedMessages();
@@ -21,14 +21,25 @@ function reports(run: () => void): string[] {
 
 describe('clampSurfaceStep', () => {
 	it('keeps a step inside 0..max as it is, bounds included', () => {
-		expect([0, 4, 8, MAX_SURFACE_STEP].map(clampSurfaceStep)).toStrictEqual([0, 4, 8, MAX_SURFACE_STEP]);
+		expect([0, 4, 8, READABLE_SURFACE_STEP].map(clampSurfaceStep)).toStrictEqual([0, 4, 8, READABLE_SURFACE_STEP]);
 	});
 	it('caps a step above the maximum and floors a negative one, and says so', () => {
 		const messages = reports(() => {
-			expect(clampSurfaceStep(25)).toBe(MAX_SURFACE_STEP);
+			expect(clampSurfaceStep(40)).toBe(MAX_SURFACE_STEP);
 			expect(clampSurfaceStep(-3)).toBe(0);
 		});
-		expect(messages.some(m => m.includes('outside 0..10%'))).toBe(true);
+		expect(messages.some(m => m.includes('outside 0..24%'))).toBe(true);
+	});
+	// The range goes up to 24 (the user setting), but only 0..10 keeps the text readable on every level: past it the value is applied and reported once.
+	it('applies a step between 10 and 24 as it is and warns that the text on the deepest levels may fall under 4.5:1', () => {
+		const messages = reports(() => {
+			expect(clampSurfaceStep(16)).toBe(16);
+			expect(clampSurfaceStep(MAX_SURFACE_STEP)).toBe(MAX_SURFACE_STEP);
+		});
+		expect(messages.some(m => m.includes('past 10%') && m.includes('4.5:1'))).toBe(true);
+	});
+	it('does not warn up to the readable step', () => {
+		expect(reports(() => clampSurfaceStep(READABLE_SURFACE_STEP))).toStrictEqual([]);
 	});
 	it('replaces a value that is not a finite number by the default and says so', () => {
 		const messages = reports(() => {
@@ -63,6 +74,6 @@ describe('useRootSurfaceStep', () => {
 	});
 	it('caps a step above the maximum', () => {
 		reports(() => renderHook(() => useRootSurfaceStep(40)));
-		expect(document.documentElement.style.getPropertyValue('--surface-step')).toBe('10%');
+		expect(document.documentElement.style.getPropertyValue('--surface-step')).toBe('24%');
 	});
 });

@@ -9,20 +9,26 @@ export const SURFACE_STEP_VARIABLE = '--surface-step';
 export const DEFAULT_SURFACE_STEP = 8;
 
 /**
- * The largest step. Level 4 is four steps deep: past 10% the content text on it falls under 4.5:1 in the light theme and the muted text under 4.5:1 from level 3
- * (`surfaceLevels.test.ts` computes both).
+ * The largest step for which the text stays readable on every level. Level 4 is four steps deep: past 10% the content text on it falls under 4.5:1 in the light theme and
+ * the muted text under 4.5:1 from level 3 (`surfaceLevels.test.ts` computes both).
  */
-export const MAX_SURFACE_STEP = 10;
+export const READABLE_SURFACE_STEP = 10;
 
-/** The step in percent kept inside 0..MAX_SURFACE_STEP. A value that is not a finite number is reported and replaced by the default, one above the maximum is reported and capped. */
+/** The largest step the setting accepts (the user asked for up to 24%). Between READABLE_SURFACE_STEP and this the step is applied and reported once: the tokens do not flip the ink. */
+export const MAX_SURFACE_STEP = 24;
+
+/** The step in percent kept inside 0..MAX_SURFACE_STEP. A value that is not a finite number is reported and replaced by the default, one outside the range is reported and capped, one past READABLE_SURFACE_STEP is applied and reported once. */
 export function clampSurfaceStep(percent: number): number {
 	if (typeof percent !== 'number' || !Number.isFinite(percent)) {
 		reportAuthoringMistakeByKey('surfaceStep.invalid', () => `surface step must be a finite number of percent, received ${JSON.stringify(percent) ?? String(percent)}; using ${DEFAULT_SURFACE_STEP}.`);
 		return DEFAULT_SURFACE_STEP;
 	}
 	if (percent < 0 || percent > MAX_SURFACE_STEP) {
-		reportAuthoringMistakeByKey('surfaceStep.range', () => `surface step ${percent}% is outside 0..${MAX_SURFACE_STEP}%: past ${MAX_SURFACE_STEP}% the text on level 4 is under 4.5:1; using ${Math.min(MAX_SURFACE_STEP, Math.max(0, percent))}%.`);
+		reportAuthoringMistakeByKey('surfaceStep.range', () => `surface step ${percent}% is outside 0..${MAX_SURFACE_STEP}%; using ${Math.min(MAX_SURFACE_STEP, Math.max(0, percent))}%.`);
 		return Math.min(MAX_SURFACE_STEP, Math.max(0, percent));
+	}
+	if (percent > READABLE_SURFACE_STEP) {
+		reportAuthoringMistakeByKey('surfaceStep.readable', () => `surface step ${percent}% is applied, but past ${READABLE_SURFACE_STEP}% the text on the deepest levels may fall under 4.5:1 (the ink does not flip).`);
 	}
 	return percent;
 }

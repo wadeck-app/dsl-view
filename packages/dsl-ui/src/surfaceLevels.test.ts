@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_SURFACE_STEP, MAX_SURFACE_STEP } from './components/layout/surfaceStep.js';
+import { DEFAULT_SURFACE_STEP, READABLE_SURFACE_STEP } from './components/layout/surfaceStep.js';
 
 // @ts-expect-error - plain JS preset, no type declarations
 import preset from '../tailwind-preset.js';
@@ -109,7 +109,7 @@ describe('contrast on every level', () => {
 		['light', lightBody],
 		['dark', darkBody],
 	];
-	const cases = themes.flatMap(([name, body]) => [DEFAULT_SURFACE_STEP, MAX_SURFACE_STEP].flatMap(step => LEVELS.map(level => [name, body, step, level] as const)));
+	const cases = themes.flatMap(([name, body]) => [DEFAULT_SURFACE_STEP, READABLE_SURFACE_STEP].flatMap(step => LEVELS.map(level => [name, body, step, level] as const)));
 
 	it.each(cases)('%s, step %i%%, level %i: content text and muted text keep 4.5:1', (_name, body, step, level) => {
 		const surface = hexOf(body, '--color-surface');
