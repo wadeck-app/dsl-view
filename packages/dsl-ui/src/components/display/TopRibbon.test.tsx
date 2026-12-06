@@ -59,3 +59,13 @@ describe('TopRibbon', () => {
 		error.mockRestore();
 	});
 });
+
+describe('TopRibbon odd icon values', () => {
+	it('shows no icon and reports once for a value that is neither a name nor a component', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const { container } = render(<TopRibbon label="A" icon={{} as never} />);
+		expect(container.querySelector('svg')).toBeNull();
+		expect(error.mock.calls.some(call => String(call[0]).includes('icon expects'))).toBe(true);
+		error.mockRestore();
+	});
+});

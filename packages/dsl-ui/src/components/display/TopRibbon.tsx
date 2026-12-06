@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { iconComponentByName } from './iconByName.js';
 import type { IconComponent, IconName } from './iconByName.js';
@@ -34,6 +35,21 @@ const VARIANT_CLASS: Record<TopRibbonVariant, string> = {
 // h-4 with a pinned leading-4: the ribbon is exactly 16px high whatever the host does to `text-xs`.
 const RIBBON_CLASS = 'absolute top-0 left-1/2 -translate-x-1/2 inline-flex h-4 items-center gap-1 rounded-b px-1.5 text-xs leading-4 font-medium whitespace-nowrap';
 
+// A TSX caller passes a component, a YAML node an icon name. Anything else (a map, a number) would reach React as an invalid element type and crash the page.
+function resolveIcon(icon: unknown): IconComponent | undefined {
+	if (icon === undefined || icon === null || icon === '') {
+		return undefined;
+	}
+	if (typeof icon === 'string') {
+		return iconComponentByName(icon, 'TopRibbon.icon');
+	}
+	if (typeof icon === 'function' || (typeof icon === 'object' && '$$typeof' in icon)) {
+		return icon as IconComponent;
+	}
+	reportAuthoringMistake(`[TopRibbon] icon expects an icon name or an icon component but received ${Array.isArray(icon) ? 'a list' : typeof icon === 'object' ? 'a map' : typeof icon}: no icon is shown.`, console.error);
+	return undefined;
+}
+
 /**
  * A small label that hangs, centred, from the top border of its container. The container must be `relative` and leave 16px (`pt-4`) of top
  * padding free: the ribbon is 16px high, so the first row of the container starts right under it and nothing is covered. The ribbon is
@@ -43,7 +59,7 @@ const RIBBON_CLASS = 'absolute top-0 left-1/2 -translate-x-1/2 inline-flex h-4 i
  * @registryTags ribbon label badge edge tag kind
  */
 export function TopRibbon({ label, icon, variant = 'default', className, title }: TopRibbonProps) {
-	const Icon = typeof icon === 'string' ? iconComponentByName(icon, 'TopRibbon.icon') : icon;
+	const Icon = resolveIcon(icon);
 	return (
 		<span
 			data-top-ribbon=""
