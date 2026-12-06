@@ -68,16 +68,21 @@ describe('Switch', () => {
 
     // Size is a geometry contract: the thumb travel must equal track width - thumb width - 2px gap.
     it.each([
-        ['sm', 'w-9', 'translate-x-[18px]'],
-        ['md', 'w-11', 'translate-x-[22px]'],
-    ] as const)('%s size: track %s and the thumb travels %s when on, 0.5 when off', (size, track, travel) => {
-        const { container, rerender } = render(<Switch checked={false} onChange={vi.fn()} size={size} />);
-        expect(container.querySelector('[role="switch"]')).toHaveClass(track);
-        const thumb = () => container.querySelector('[role="switch"] > span');
-        expect(thumb()).toHaveClass('translate-x-0.5');
-        expect(thumb()).not.toHaveClass(travel);
-        rerender(<Switch checked={true} onChange={vi.fn()} size={size} />);
-        expect(thumb()).toHaveClass(travel);
-        expect(thumb()).not.toHaveClass('translate-x-0.5');
+        ['sm', 'h-6'],
+        ['md', 'h-7'],
+    ] as const)('%s size: the icon is %s', (size, height) => {
+        const { container } = render(<Switch checked={false} onChange={vi.fn()} size={size} />);
+        expect(container.querySelector('[role="switch"]')).toHaveClass(height);
+        expect(container.querySelector('[role="switch"] svg')).toHaveClass(height);
+    });
+
+    // One icon per state, no CSS-drawn track and thumb.
+    it('draws ToggleLeft when off and ToggleRight when on, in the accent colour when on', () => {
+        const { container, rerender } = render(<Switch checked={false} onChange={vi.fn()} />);
+        const icon = () => container.querySelector('[role="switch"] svg')!;
+        expect(icon()).toHaveClass('lucide-toggle-left', 'text-muted');
+        rerender(<Switch checked={true} onChange={vi.fn()} />);
+        expect(icon()).toHaveClass('lucide-toggle-right', 'text-[var(--color-primary-solid)]');
+        expect(icon()).toHaveAttribute('aria-hidden', 'true');
     });
 });

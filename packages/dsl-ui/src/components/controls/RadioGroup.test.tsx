@@ -108,7 +108,7 @@ describe('RadioGroup option description', () => {
 		render(<RadioGroup options={options} value="a" onChange={vi.fn()} />);
 		const iconOf = (name: string) => screen.getByRole('radio', { name }).querySelector('svg')!;
 		expect(iconOf('Option A')).toHaveClass('lucide-circle-dot', 'text-[var(--color-primary-solid)]');
-		expect(iconOf('Option B')).toHaveClass('lucide-circle', 'text-border');
+		expect(iconOf('Option B')).toHaveClass('lucide-circle', 'text-muted');
 		expect(iconOf('Option A')).toHaveAttribute('aria-hidden', 'true');
 	});
 

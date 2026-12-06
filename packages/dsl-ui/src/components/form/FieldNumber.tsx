@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { Checkbox } from '../controls/Checkbox.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 const narrowInputClass =
@@ -66,21 +67,17 @@ export function FieldNumber({
 				/>
 				{suffix && <span className="text-sm text-muted">{suffix}</span>}
 				{unlimited && (
-					<label className="flex items-center gap-1 text-sm text-muted">
-						<input
-							type="checkbox"
-							checked={unlimitedValue}
-							onChange={e => {
-								onUnlimitedChange?.(e.target.checked);
-								if (e.target.checked) {
-										// Clear the number so "unlimited" leaves no stale bound behind.
-										onChange('');
-									}
-							}}
-							className="h-4 w-4"
-						/>
-						Unlimited
-					</label>
+					<Checkbox
+						label="Unlimited"
+						checked={unlimitedValue}
+						onChange={e => {
+							onUnlimitedChange?.(e.target.checked);
+							if (e.target.checked) {
+								// Clear the number so "unlimited" leaves no stale bound behind.
+								onChange('');
+							}
+						}}
+					/>
 				)}
 			</div>
 			)}

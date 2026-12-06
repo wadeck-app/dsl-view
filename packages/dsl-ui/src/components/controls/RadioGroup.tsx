@@ -21,8 +21,8 @@ export interface RadioGroupProps {
 
 // The radio is drawn by an icon, one per state (Circle, CircleDot): an SVG has a size and is centred by its own viewBox, so it holds at any browser zoom (the CSS ring with a dot span did not).
 const ITEM_BASE_CLASS =
-	'appearance-none h-4 w-4 rounded-full bg-transparent p-0 border-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-solid)] focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center flex-shrink-0 cursor-pointer';
-const ICON_CLASS = 'h-4 w-4';
+	'appearance-none h-5 w-5 rounded-full bg-transparent p-0 border-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-solid)] focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center flex-shrink-0 cursor-pointer';
+const ICON_CLASS = 'h-5 w-5';
 
 const LEGEND_CLASS = 'text-sm font-medium text-content mb-2';
 
@@ -63,7 +63,7 @@ export function RadioGroup({
 								aria-describedby={opt.description ? `${legendId}-${opt.value}-description` : undefined}
 								className={ITEM_BASE_CLASS}
 							>
-								{value === opt.value ? <CircleDot className={`${ICON_CLASS} text-[var(--color-primary-solid)]`} aria-hidden="true" /> : <Circle className={`${ICON_CLASS} text-border`} aria-hidden="true" />}
+								{value === opt.value ? <CircleDot className={`${ICON_CLASS} text-[var(--color-primary-solid)]`} aria-hidden="true" /> : <Circle className={`${ICON_CLASS} text-muted`} aria-hidden="true" />}
 							</RadixRadioGroup.Item>
 							{opt.description ? (
 								<span className="flex flex-col">
