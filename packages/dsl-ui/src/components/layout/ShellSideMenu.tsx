@@ -56,7 +56,7 @@ const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outli
 const TRANSITION = 'transition-colors motion-reduce:transition-none';
 // The "rail" look: neutral text on a grey fill and a 3px bar in --color-primary on the left edge. No rounded class on a row,
 // current or not, so the bar is square.
-const ROW_CURRENT = 'bg-muted-bg font-medium text-content shadow-[inset_3px_0_0_0_var(--color-primary)]';
+const ROW_CURRENT = 'bg-surface-deeper font-medium text-content shadow-[inset_3px_0_0_0_var(--color-primary)]';
 const ROW_OTHER = 'text-muted hover:bg-muted-bg hover:text-content';
 const ITEM = `flex items-center gap-2 px-3 py-2 text-sm ${TRANSITION}`;
 // Same size as a link (a smaller caption read as an afterthought); weight and the content colour (links are muted) tell it apart.
@@ -336,7 +336,7 @@ export function ShellSideMenu({
 	}, [missingLabel, menu.label]);
 
 	return (
-		<aside ref={asideRef} data-testid="shell-menu" style={{ top: 'var(--app-shell-bar-height)', width: 'var(--app-shell-menu-width)' }} className={FRAME}>
+		<aside ref={asideRef} data-testid="shell-menu" data-surface-level="0" style={{ top: 'var(--app-shell-bar-height)', width: 'var(--app-shell-menu-width)' }} className={FRAME}>
 			{/* overflow-x-hidden: scrolls vertically only. A label is cut by `truncate`, so nothing may ask for a horizontal scrollbar. */}
 			<div data-menu-scroller="" className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden ${iconsOnly ? 'p-1.5' : 'p-3'}`}>
 				<h2 className="sr-only">{menu.title}</h2>

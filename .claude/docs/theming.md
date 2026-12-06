@@ -52,7 +52,7 @@ Level N is the surface darkened by N steps of black: `--color-surface-0` (= `--c
 - **Code blocks** are `bg-surface-deeper`: the level after the container's (level 4 keeps itself). Never a fixed colour.
 - **Muted text.** `--color-muted` inside a level becomes `--color-on-surface-muted-N`: on light it moves toward the content ink by 2.4 x step per level (the grey fails 4.5:1 from level 2 otherwise); dark keeps its muted (gain 0). `bg-muted-bg` inside a level is the content ink at 5% over it, and `bg-bg-secondary` (hover) sits 3% (light) or 50% (dark) of black under it.
 - **Setting.** The host sets `--surface-step` on `<html>`: `useRootSurfaceStep(percent)`, or `surfaceStepVariables(percent)` for a `ThemeScope` `tokens`. Out of range is reported and capped. `surfaceLevels.test.ts` computes content and muted contrast at levels 0 to 4, in both themes, at 8% and 10%.
-- Not done: the shell top nav and its page header take a level in the shell (app-core), not here.
+- `AppShell` uses it: the top bar is level 1 and the side menu level 0, and the current tab or row is `bg-surface-deeper` (one level under its container). A page header or sticky row of the host takes its own level in the host.
 
 ## Nesting
 

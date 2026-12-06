@@ -20,7 +20,7 @@ export { MENU_VARIANT_AB_OPTIONS, type ShellMenuVariant } from './shellMenuVaria
  * `<a href>`. Routing stays in the host (see out-of-scope.md).
  *
  * The look is fixed: a 44px borderless top bar with a soft shadow, tabs as tall as the bar, and a 15rem side menu. The
- * current entry (the "rail" look, the same for a tab and a row) has neutral text on the grey `muted-bg` fill and a 3px bar
+ * current entry (the "rail" look, the same for a tab and a row) has neutral text on the `bg-surface-deeper` fill (one surface level under its container: the bar is level 1, the side menu level 0) and a 3px bar
  * in the accent on its inner edge: under a tab, on the left of a row. Tabs and rows have square corners, current or not.
  * All colors are theme tokens, so it follows the theme and nests in a `ThemeScope`; the bar is `--color-primary`, which
  * follows `AccentScope` / `useRootAccent`.
@@ -315,6 +315,7 @@ export function AppShell({ brand, tabs, tabsLabel, menu, actions, renderLink = d
 			    text size animate with the same 200ms ease-out. */}
 			<header
 				ref={headerRef}
+				data-surface-level="1"
 				className={`sticky top-0 z-30 flex items-center bg-surface ${compact ? 'gap-3 px-2' : 'gap-6 px-4'} ${hidden ? '' : 'shadow-sm'} ${animated ? BAR_TRANSITION : ''}`}
 				style={{
 					height: mode === 'hide' ? APP_SHELL_BAR_HEIGHT : `var(${APP_SHELL_BAR_HEIGHT_VAR})`,

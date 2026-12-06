@@ -152,14 +152,25 @@ describe('AppShell side menu', () => {
 		expect(menu().className.split(/\s+/)).toContain('border-border');
 	});
 
+	it('paints the top bar at surface level 1, so the current entry (bg-surface-deeper) is one level under it and the tabs follow the level', () => {
+		shell();
+		expect(screen.getByRole('banner').getAttribute('data-surface-level')).toBe('1');
+	});
+
+	// Outside any level --color-surface-deeper falls back to the surface itself (no fill): the menu is level 0 so its current row is level 1.
+	it('paints the side menu at surface level 0, so its current row (bg-surface-deeper) has a fill', () => {
+		shell();
+		expect(screen.getByTestId('shell-menu').getAttribute('data-surface-level')).toBe('0');
+	});
+
 	it('highlights the current entry with the grey fill and neutral text (the accent is the bar, see AppShellRail.test.tsx)', () => {
 		shell();
 		const current = screen.getByRole('link', { name: 'Overview' }).className.split(/\s+/);
-		expect(current).toContain('bg-muted-bg');
+		expect(current).toContain('bg-surface-deeper');
 		expect(current).toContain('text-content');
 		const other = screen.getByRole('link', { name: 'Reports' }).className.split(/\s+/);
 		expect(other).toContain('text-muted');
-		expect(other).not.toContain('bg-muted-bg');
+		expect(other).not.toContain('bg-surface-deeper');
 	});
 });
 
@@ -222,7 +233,7 @@ describe('AppShell renderLink slot', () => {
 		expect(screen.getByRole('link', { name: 'Alpha' })).toHaveAttribute('href', '#/a');
 		// The host gets what it needs to render the link correctly.
 		const home = seen.find((p) => p.href === '/' && p['aria-current'] === 'page' && p.className.includes('self-stretch'))!;
-		expect(home.className).toContain('bg-muted-bg');
+		expect(home.className).toContain('bg-surface-deeper');
 		expect(home.style).toBeUndefined();
 		const reports = seen.find((p) => p.href === '/reports')!;
 		expect(reports['aria-current']).toBeUndefined();

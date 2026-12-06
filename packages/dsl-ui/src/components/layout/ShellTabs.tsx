@@ -31,7 +31,7 @@ export type TabDensity = 'normal' | 'small' | 'icons';
 // The "rail" look: the current tab has neutral text on a grey fill and a 3px bar under it, inside its bottom edge, in
 // --color-primary (the host sets it to the module colour through useRootAccent / AccentScope). No rounded class anywhere
 // so the bar is square; the same weight as the other tabs, so a label does not change width when its tab becomes current.
-const TAB_CURRENT = 'bg-muted-bg font-medium text-content shadow-[inset_0_-3px_0_0_var(--color-primary)]';
+const TAB_CURRENT = 'bg-surface-deeper font-medium text-content shadow-[inset_0_-3px_0_0_var(--color-primary)]';
 const TAB_OTHER = 'font-medium text-muted hover:bg-muted-bg hover:text-content';
 
 const MORE_BUTTON =

@@ -61,7 +61,7 @@ describe('rail look: top-bar tabs', () => {
 	it('the current tab has neutral text, the grey fill, weight 500 and the bar under it in the primary colour', () => {
 		shell();
 		const current = classes(tab('Queue'));
-		expect(current).toEqual(expect.arrayContaining(['text-content', 'bg-muted-bg', 'font-medium', TAB_BAR]));
+		expect(current).toEqual(expect.arrayContaining(['text-content', 'bg-surface-deeper', 'font-medium', TAB_BAR]));
 		expect(current).not.toContain('font-semibold');
 		expect(current).not.toContain('text-muted');
 	});
@@ -70,7 +70,7 @@ describe('rail look: top-bar tabs', () => {
 		shell();
 		const other = classes(tab('Audit log'));
 		expect(other).toEqual(expect.arrayContaining(['text-muted', 'font-medium', 'hover:bg-muted-bg', 'hover:text-content']));
-		expect(other).not.toContain('bg-muted-bg');
+		expect(other).not.toContain('bg-surface-deeper');
 		expect(other).not.toContain(TAB_BAR);
 	});
 
@@ -111,7 +111,7 @@ describe('rail look: side-menu rows', () => {
 	it('the current row has neutral text, the grey fill, weight 500 and the bar on its left in the primary colour', () => {
 		shell();
 		const current = classes(row('Overview'));
-		expect(current).toEqual(expect.arrayContaining(['text-content', 'bg-muted-bg', 'font-medium', ROW_BAR]));
+		expect(current).toEqual(expect.arrayContaining(['text-content', 'bg-surface-deeper', 'font-medium', ROW_BAR]));
 		expect(current).not.toContain('bg-primary-light');
 		expect(current).not.toContain('text-primary');
 		expect(current).not.toContain('text-muted');
@@ -121,7 +121,7 @@ describe('rail look: side-menu rows', () => {
 		shell();
 		const other = classes(row('Jobs, 3'));
 		expect(other).toEqual(expect.arrayContaining(['text-muted', 'hover:bg-muted-bg', 'hover:text-content']));
-		expect(other).not.toContain('bg-muted-bg');
+		expect(other).not.toContain('bg-surface-deeper');
 		expect(other).not.toContain(ROW_BAR);
 	});
 
@@ -150,7 +150,7 @@ describe('rail look: the icons-only side menu (resizable under 6rem)', () => {
 	it('the current row keeps the fill and the bar on the left, square', () => {
 		shell({ menuVariant: 'resizable', resizeLabel: 'Resize the menu' });
 		const current = classes(row('Overview'));
-		expect(current).toEqual(expect.arrayContaining(['text-content', 'bg-muted-bg', 'font-medium', ROW_BAR]));
+		expect(current).toEqual(expect.arrayContaining(['text-content', 'bg-surface-deeper', 'font-medium', ROW_BAR]));
 		expect(current.filter((c) => /(^|:)rounded/.test(c))).toEqual([]);
 		expect(classes(row('Jobs, 3'))).not.toContain(ROW_BAR);
 	});
@@ -161,7 +161,7 @@ describe('rail look: barOnScroll states keep the bar', () => {
 		shell({ barOnScroll });
 		scrollTo(100);
 		const current = classes(tab('Queue'));
-		expect(current).toEqual(expect.arrayContaining(['text-content', 'bg-muted-bg', 'font-medium', TAB_BAR]));
+		expect(current).toEqual(expect.arrayContaining(['text-content', 'bg-surface-deeper', 'font-medium', TAB_BAR]));
 		expect(classes(tab('Audit log'))).not.toContain(TAB_BAR);
 		expect(tab('Queue')).not.toHaveAttribute('style', expect.stringContaining('gradient'));
 	});
@@ -190,15 +190,15 @@ describe('rail look: barOnScroll states keep the bar', () => {
 
 	it('the bar is back at the top of the page with the same classes (no state-dependent look)', () => {
 		shell({ barOnScroll: 'shrink' });
-		const before = classes(tab('Queue')).filter((c) => c === TAB_BAR || c === 'bg-muted-bg');
+		const before = classes(tab('Queue')).filter((c) => c === TAB_BAR || c === 'bg-surface-deeper');
 		scrollTo(100);
 		scrollTo(0);
-		expect(classes(tab('Queue')).filter((c) => c === TAB_BAR || c === 'bg-muted-bg')).toEqual(before);
+		expect(classes(tab('Queue')).filter((c) => c === TAB_BAR || c === 'bg-surface-deeper')).toEqual(before);
 	});
 });
 
 describe('rail look: the badge pill on a current entry', () => {
-	// The row is bg-muted-bg now: the pill must not be the same fill. Surface fill; the accent belongs to the bar only, so neutral ink and edge.
+	// The row is bg-surface-deeper now: the pill must not be the same fill. Surface fill; the accent belongs to the bar only, so neutral ink and edge.
 	it('a current row pill is drawn on the surface with the content ink and the border edge, no accent, not on the grey of its row', () => {
 		shell({ menu: { ...MENU, items: [{ id: 'jobs', label: 'Jobs', href: '/jobs', badge: 3, current: 'page' }] } });
 		const pill = row('Jobs, 3').querySelector('[data-menu-badge]')!;

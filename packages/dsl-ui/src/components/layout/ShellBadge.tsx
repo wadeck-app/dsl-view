@@ -163,7 +163,7 @@ const PILL_TONE: Record<ShellBadgeTone, string> = {
 	warning: 'bg-warning-bg text-warning-text ring-warning-text/30',
 	danger: 'bg-danger-bg text-danger-text ring-danger-text/30',
 };
-// The current entry is `muted-bg` too (rail look), so a neutral pill is on the `surface`: a fill that differs from the
+// The current entry is `surface-deeper` (a darker fill) (rail look), so a neutral pill is on the `surface`: a fill that differs from the
 // entry (1.1:1 light, 1.4:1 dark), the content ink on it (14.6:1 light, 13.4:1 dark) and the border edge. The accent
 // belongs to the bar, not to the pill.
 const PILL_NEUTRAL_CURRENT = 'bg-surface text-content ring-border';
