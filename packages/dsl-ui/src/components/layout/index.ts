@@ -20,6 +20,7 @@ export * from './DialogFooter.js';
 export * from './PageSection.js';
 export * from './ScrollArea.js';
 export * from './ThemeScope.js';
+export * from './SurfaceLevel.js';
 export * from './accent.js';
 export * from './AccentScope.js';
 export * from './useRootAccent.js';

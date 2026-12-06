@@ -1,0 +1,87 @@
+# Depth: surface levels 0 to 4 (SurfaceLevel), what follows a level (bg-surface components, muted text, tags), nesting, and a dark scope.
+# Components used - SurfaceLevel, Markdown, Badge, FieldText, ThemeScope, Card. The step is the user setting --surface-step (8% by default).
+$vars:
+  sample: ""
+
+$type: VerticalStack
+items:
+  - $type: PageHeader
+    title: Depth
+    subtitle: Surface levels, one attribute, no colour chosen by the page.
+  - $type: Markdown
+    text: A `SurfaceLevel` paints level 0 to 4. A `bg-surface` component inside it (the field below) follows the level, the muted text stays readable (4.5:1 at every level in both themes), and a nested level is absolute, so the nearest container wins.
+  - $type: SurfaceLevel
+    level: 0
+    className: rounded-lg p-4
+    items:
+      - $type: Markdown
+        text: "**Level 0** - the surface itself. _Muted-looking text_ keeps its normal grey."
+      - $type: FieldText
+        label: A field on level 0
+        bind: sample
+  - $type: SurfaceLevel
+    level: 1
+    className: rounded-lg p-4
+    items:
+      - $type: Markdown
+        text: "**Level 1** - one step deeper."
+      - $type: FieldText
+        label: A field on level 1
+        bind: sample
+      - $type: Badge
+        label: info badge
+        variant: info
+  - $type: SurfaceLevel
+    level: 2
+    className: rounded-lg p-4
+    items:
+      - $type: Markdown
+        text: "**Level 2** - the light theme's muted grey fails 4.5:1 here without the level's own muted token."
+      - $type: FieldText
+        label: A field on level 2
+        bind: sample
+  - $type: SurfaceLevel
+    level: 3
+    className: rounded-lg p-4
+    items:
+      - $type: Markdown
+        text: "**Level 3**"
+      - $type: FieldText
+        label: A field on level 3
+        bind: sample
+  - $type: SurfaceLevel
+    level: 4
+    className: rounded-lg p-4
+    items:
+      - $type: Markdown
+        text: "**Level 4** - the deepest. Nested below, a level 1 container: the nearest container wins."
+      - $type: SurfaceLevel
+        level: 1
+        className: rounded-lg p-4
+        items:
+          - $type: Markdown
+            text: "**Level 1 inside level 4** - lighter than its parent."
+  - $type: ThemeScope
+    theme: dark
+    items:
+      - $type: SurfaceLevel
+        level: 0
+        className: rounded-lg p-4
+        items:
+          - $type: Markdown
+            text: "**Dark, level 0** - black scales the channels, the slate hue stays."
+      - $type: SurfaceLevel
+        level: 2
+        className: rounded-lg p-4
+        items:
+          - $type: Markdown
+            text: "**Dark, level 2**"
+          - $type: FieldText
+            label: A field on dark level 2
+            bind: sample
+      - $type: SurfaceLevel
+        level: 4
+        className: rounded-lg p-4
+        items:
+          - $type: Markdown
+            text: "**Dark, level 4**"

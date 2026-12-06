@@ -5,7 +5,6 @@ $sources:
     url: GET /api/modules/showcase/slow
   broken:
     url: GET /api/modules/showcase/fail/long
-    inlineErrors: true
   nothing:
     url: GET /api/modules/showcase/assets
 
@@ -50,10 +49,10 @@ items:
         label: Source failure
     items:
       - $type: Markdown
-        text: A source that fails is answered as data (`inlineErrors`), so the page keeps rendering and shows the message where it belongs.
+        text: A source that fails is reported through the notifier and listed in `$ctx.$sourceErrors` (source name to message), so the page keeps rendering and can show the message where it belongs.
       - $type: Badge
-        $if: $sources.broken.error
-        label: $sources.broken.error
+        $if: $ctx.$sourceErrors.broken.message
+        label: $ctx.$sourceErrors.broken.message
         variant: danger
   - $type: Card
     header:

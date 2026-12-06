@@ -1753,6 +1753,19 @@
 			"wizard"
 		]
 	},
+	"SurfaceLevel": {
+		"knownKeys": [
+			"items",
+			"level"
+		],
+		"category": "disposition",
+		"tags": [
+			"surface",
+			"depth",
+			"level",
+			"container"
+		]
+	},
 	"Switch": {
 		"knownKeys": [
 			"bind",

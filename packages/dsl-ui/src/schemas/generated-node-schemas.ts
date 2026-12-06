@@ -909,6 +909,12 @@ export const StatTileNodeSchema = baseNode.extend({
 	fill: dsl(z.boolean()).default(false),
 });
 
+export const SurfaceLevelNodeSchema = baseNode.extend({
+	level: dsl(z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)])).default(1),
+	className: z.string().optional(),
+	items: dsl(z.array(z.unknown())).optional(),
+});
+
 export const TableRowActionsNodeSchema = baseNode.extend({
 	items: dsl(z.array(z.unknown())).optional(),
 	className: z.string().optional(),
