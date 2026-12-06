@@ -746,6 +746,16 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 - Outside a `GenericPageRunner` it logs an error and stays disabled. The legacy `onClick` / `loading` props still work (wdrive's `$outputs: onClick`).
 - Needs dsl-ui and dsl-renderer from the same release; with an older generated registry the button has nothing to call (the error above).
 
+## Treemap
+
+React-only view (not in the YAML registry). Import `Treemap`, `layoutTreemap`, `fitTreemapLabel` and the types `TreemapData`, `TreemapItem`, `TreemapBox` from `@wadeck-app/dsl-ui`.
+
+- `items`: `{ id, label, value, color?, opacity?, title? }`. Box area follows `weight(value)`, default `Math.sqrt`. Items with a value that is not a positive finite number get no box. No box at all renders `emptyText`.
+- `color` is any CSS colour, preferably a theme variable (`var(--color-hue-blue-text)`). The caller maps its records to items and picks the colours.
+- A box shows its label and `formatValue(value)` when it is wider than 70 px and taller than 40 px; the tooltip (`<title>`) always has them.
+- `onSelect` makes each box a button (click, Enter, Space); `selectedId` draws a heavy outline and sets `aria-pressed`.
+- `width` is the drawing width in px; measure the container with `useElementWidth`.
+
 ## Behaviour changes by version
 
 First published version containing the change (`dsl-ui` and `dsl-renderer` share the version number). Regenerate `entries.tsx` and restart the dev server fully after upgrading.
