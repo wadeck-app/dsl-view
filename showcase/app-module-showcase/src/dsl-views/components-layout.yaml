@@ -549,7 +549,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Container painted one step deeper than the surface (level 0 to 4, an enum the page compiler checks): bg-surface components, muted text and hover tints inside follow it, nest it to go deeper. The way to give a region depth without choosing a colour; a code block inside is `bg-surface-deeper`. Not a theme: put it inside a `ThemeScope`, never on it. The step is the user setting `--surface-step` (see theming.md)."
+        text: "Container painted one step deeper than the surface (level 0 to 4, an enum the page compiler checks), with its own padding, rounding and column gap (a YAML page cannot set a class): bg-surface components, muted text and hover tints inside follow it, nest it to go deeper. The way to give a region depth without choosing a colour; a code block inside is `bg-surface-deeper`. Not a theme: put it inside a `ThemeScope`, never on it. The step is the user setting `--surface-step` (see theming.md)."
       - $type: "SurfaceLevel"
       - $type: "Markdown"
         text: "| Prop | Type | Required |\n|---|---|---|\n| `level` | literal | no |\n| `items` | array | no |"

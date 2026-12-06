@@ -12,7 +12,6 @@ items:
     text: A `SurfaceLevel` paints level 0 to 4. A `bg-surface` component inside it (the field below) follows the level, the muted text stays readable (4.5:1 at every level in both themes), and a nested level is absolute, so the nearest container wins.
   - $type: SurfaceLevel
     level: 0
-    className: rounded-lg p-4
     items:
       - $type: Markdown
         text: "**Level 0** - the surface itself. _Muted-looking text_ keeps its normal grey."
@@ -21,7 +20,6 @@ items:
         bind: sample
   - $type: SurfaceLevel
     level: 1
-    className: rounded-lg p-4
     items:
       - $type: Markdown
         text: "**Level 1** - one step deeper."
@@ -33,7 +31,6 @@ items:
         variant: info
   - $type: SurfaceLevel
     level: 2
-    className: rounded-lg p-4
     items:
       - $type: Markdown
         text: "**Level 2** - the light theme's muted grey fails 4.5:1 here without the level's own muted token."
@@ -42,7 +39,6 @@ items:
         bind: sample
   - $type: SurfaceLevel
     level: 3
-    className: rounded-lg p-4
     items:
       - $type: Markdown
         text: "**Level 3**"
@@ -51,13 +47,11 @@ items:
         bind: sample
   - $type: SurfaceLevel
     level: 4
-    className: rounded-lg p-4
     items:
       - $type: Markdown
         text: "**Level 4** - the deepest. Nested below, a level 1 container: the nearest container wins."
       - $type: SurfaceLevel
         level: 1
-        className: rounded-lg p-4
         items:
           - $type: Markdown
             text: "**Level 1 inside level 4** - lighter than its parent."
@@ -66,13 +60,11 @@ items:
     items:
       - $type: SurfaceLevel
         level: 0
-        className: rounded-lg p-4
         items:
           - $type: Markdown
             text: "**Dark, level 0** - black scales the channels, the slate hue stays."
       - $type: SurfaceLevel
         level: 2
-        className: rounded-lg p-4
         items:
           - $type: Markdown
             text: "**Dark, level 2**"
@@ -81,7 +73,6 @@ items:
             bind: sample
       - $type: SurfaceLevel
         level: 4
-        className: rounded-lg p-4
         items:
           - $type: Markdown
             text: "**Dark, level 4**"

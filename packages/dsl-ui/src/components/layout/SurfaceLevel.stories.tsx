@@ -16,7 +16,7 @@ type Story = StoryObj<typeof SurfaceLevel>;
 
 function Sample({ level }: { level: 0 | 1 | 2 | 3 | 4 }) {
 	return (
-		<SurfaceLevel level={level} className="mb-2 flex flex-col gap-2 rounded-lg p-4">
+		<SurfaceLevel level={level} className="mb-2">
 			<div className="text-sm font-medium text-content">Level {level}</div>
 			<div className="text-sm text-muted">Muted text keeps 4.5:1 on this level.</div>
 			<div className="flex items-center gap-2">
@@ -43,9 +43,9 @@ export const Levels: Story = {
 // A nested container takes its own absolute level: the nearest one wins.
 export const Nested: Story = {
 	render: () => (
-		<SurfaceLevel level={4} className="rounded-lg p-4">
+		<SurfaceLevel level={4}>
 			<div className="mb-2 text-sm text-content">Level 4</div>
-			<SurfaceLevel level={1} className="rounded-lg p-4">
+			<SurfaceLevel level={1}>
 				<div className="text-sm text-content">Level 1 inside level 4: lighter than its parent</div>
 			</SurfaceLevel>
 		</SurfaceLevel>

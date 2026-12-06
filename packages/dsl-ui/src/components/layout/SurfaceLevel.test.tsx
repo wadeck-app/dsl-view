@@ -64,12 +64,22 @@ describe('SurfaceLevel', () => {
 
 	it('passes a layout class through and sets no background class of its own', () => {
 		render(
-			<SurfaceLevel className="p-4 rounded">
+			<SurfaceLevel className="mb-2 rounded">
 				<p>x</p>
 			</SurfaceLevel>
 		);
 		const box = screen.getByText('x').parentElement!;
-		expect(box).toHaveClass('p-4', 'rounded');
+		expect(box).toHaveClass('mb-2', 'rounded');
 		expect(box.className).not.toMatch(/\bbg-/);
+	});
+
+	// A YAML page cannot set a class (className is not a registry key), so the container carries its own padding, rounding and gap.
+	it('owns its padding, rounding and a column gap, so a YAML page needs no class', () => {
+		render(
+			<SurfaceLevel>
+				<p>y</p>
+			</SurfaceLevel>
+		);
+		expect(screen.getByText('y').parentElement).toHaveClass('flex', 'flex-col', 'gap-3', 'rounded-lg', 'p-4');
 	});
 });
