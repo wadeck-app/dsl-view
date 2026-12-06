@@ -748,13 +748,12 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 
 ## Treemap
 
-React-only view (not in the YAML registry). Import `Treemap`, `layoutTreemap`, `fitTreemapLabel` and the types `TreemapData`, `TreemapItem`, `TreemapBox` from `@wadeck-app/dsl-ui`.
+React-only view (not in the YAML registry: its data is an array of records). Import `Treemap`, `layoutTreemap`, `fitTreemapLabel` and the types `TreemapData` and `TreemapRecord` from `@wadeck-app/dsl-ui`. It follows `Chart`: `data` is an array of records read through key props, `undefined` means loading (skeleton), an empty array shows `emptyMessage` (default "No data"), a colour is any CSS colour.
 
-- `items`: `{ id, label, value, color?, opacity?, title? }`. Box area follows `weight(value)`, default `Math.sqrt`. Items with a value that is not a positive finite number get no box. No box at all renders `emptyText`.
-- `color` is any CSS colour, preferably a theme variable (`var(--color-hue-blue-text)`). The caller maps its records to items and picks the colours.
-- A box shows its label and `formatValue(value)` when it is wider than 70 px and taller than 40 px; the tooltip (`<title>`) always has them.
-- `onSelect` makes each box a button (click, Enter, Space); `selectedId` draws a heavy outline and sets `aria-pressed`.
-- `width` is the drawing width in px; measure the container with `useElementWidth`.
+- One record per box: `{ label, value, color?, title? }`. `labelKey` and `valueKey` name the fields when yours differ. A record whose value is not a positive finite number gets no box. Without `color` a box takes the next colour of the theme palette.
+- Box area follows `weight(value)`, default `Math.sqrt`. A box shows its label and `formatValue(value)` when it is wider than 70 px and taller than 40 px; the tooltip (`<title>`) always has them.
+- `onRowClick(record)` makes each box a button (click, Enter, Space); `selected` is the label of the box drawn with a heavy outline (`aria-pressed`).
+- `width` is the drawing width in px (default 640): measure the container with `useElementWidth`. `height` defaults to 240.
 
 ## Behaviour changes by version
 

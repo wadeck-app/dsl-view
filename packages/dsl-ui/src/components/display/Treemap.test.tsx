@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { fitTreemapLabel, layoutTreemap, Treemap, type TreemapItem } from './Treemap.js';
+import { fitTreemapLabel, layoutTreemap, Treemap, type TreemapData } from './Treemap.js';
 
 const identity = (n: number): number => n;
 const area = (b: { w: number; h: number }): number => b.w * b.h;
@@ -54,87 +54,108 @@ describe('fitTreemapLabel', () => {
     });
 });
 
-const items: TreemapItem[] = [
-    { id: 'a', label: 'Alpha', value: 90 },
-    { id: 'b', label: 'Beta', value: 10, color: 'var(--color-hue-blue-text)', opacity: 0.5, title: 'Custom title' },
-    { id: 'c', label: 'Gamma', value: 0 },
+const data: TreemapData = [
+    { label: 'Alpha', value: 90 },
+    { label: 'Beta', value: 10, color: 'rgb(1, 2, 3)', title: 'Custom title' },
+    { label: 'Gamma', value: 0 },
 ];
-const boxEl = (c: HTMLElement, id: string) => c.querySelector(`[data-box="${id}"]`)!;
+const boxEl = (c: HTMLElement, label: string) => c.querySelector(`[data-box="${label}"]`)!;
+const fillOf = (c: HTMLElement, label: string) => boxEl(c, label).querySelector('rect')!.getAttribute('fill');
 
-describe('Treemap', () => {
-    it('shows the empty text when nothing can be drawn', () => {
-        const none = render(<Treemap items={[]} emptyText="No data" />);
-        expect(screen.getByText('No data')).toBeInTheDocument();
-        none.unmount();
-        const zeros = render(<Treemap items={[{ id: 'z', label: 'Z', value: 0 }]} />);
-        expect(screen.getByText('Nothing to show.')).toBeInTheDocument();
-        expect(zeros.container.querySelector('svg')).toBeNull();
+describe('Treemap states', () => {
+    it('shows a skeleton while the data is undefined', () => {
+        const { container } = render(<Treemap data={undefined} />);
+        expect(screen.getByRole('status')).toBeInTheDocument();
+        expect(container.querySelector('svg')).toBeNull();
     });
 
-    it('draws one box per drawable item, in order, with a default name and tooltip', () => {
-        const { container } = render(<Treemap items={items} ariaLabel="Sizes" formatValue={(n) => `${n} units`} />);
+    it('shows the empty message for an empty array, and when nothing can be drawn', () => {
+        const a = render(<Treemap data={[]} emptyMessage="Nothing here" />);
+        expect(screen.getByText('Nothing here')).toBeInTheDocument();
+        a.unmount();
+        const b = render(<Treemap data={[{ label: 'Z', value: 0 }, { label: 'N', value: 'x' }]} />);
+        expect(screen.getByText('No data')).toBeInTheDocument();
+        expect(b.container.querySelector('svg')).toBeNull();
+        expect(screen.queryByRole('status')).toBeNull();
+    });
+});
+
+describe('Treemap', () => {
+    it('draws one box per drawable record, in order, with a default tooltip', () => {
+        const { container } = render(<Treemap data={data} ariaLabel="Sizes" formatValue={(n) => `${n} units`} />);
         expect(screen.getByRole('group', { name: 'Sizes' })).toBeInTheDocument();
-        expect(Array.from(container.querySelectorAll('[data-box]')).map((e) => e.getAttribute('data-box'))).toStrictEqual(['a', 'b']);
+        expect(Array.from(container.querySelectorAll('[data-box]')).map((e) => e.getAttribute('data-box'))).toStrictEqual(['Alpha', 'Beta']);
         expect(screen.getByText('Alpha: 90 units').tagName.toLowerCase()).toBe('title');
         expect(screen.getByText('Custom title')).toBeInTheDocument();
     });
 
-    it('uses the default aria-label and the default colour and opacity', () => {
-        const { container } = render(<Treemap items={items} />);
+    it('uses the default accessible name', () => {
+        render(<Treemap data={data} />);
         expect(screen.getByRole('group', { name: 'Boxes sized by value' })).toBeInTheDocument();
-        const a = boxEl(container, 'a').querySelector('rect')!;
-        expect(a.getAttribute('fill')).toBe('var(--color-primary)');
-        expect(a.getAttribute('opacity')).toBe('0.9');
-        const b = boxEl(container, 'b').querySelector('rect')!;
-        expect(b.getAttribute('fill')).toBe('var(--color-hue-blue-text)');
-        expect(b.getAttribute('opacity')).toBe('0.5');
+    });
+
+    it('reads the fields named by labelKey and valueKey', () => {
+        const { container } = render(<Treemap data={[{ name: 'N', size: 5 }]} labelKey="name" valueKey="size" />);
+        expect(boxEl(container, 'N')).toBeTruthy();
+    });
+
+    it('colours a box with its color, and otherwise cycles the theme palette by drawn box', () => {
+        const { container } = render(<Treemap data={[{ label: 'Skipped', value: 0 }, { label: 'A', value: 1 }, { label: 'B', value: 1, color: 'rgb(1, 2, 3)' }, { label: 'C', value: 1, color: '' }]} />);
+        expect(fillOf(container, 'A')).toBe('var(--color-primary-solid)');
+        expect(fillOf(container, 'B')).toBe('rgb(1, 2, 3)');
+        expect(fillOf(container, 'C')).toBe('var(--color-warning)');
     });
 
     it('writes the label and value in a box big enough and only the tooltip in a small one', () => {
-        const { container } = render(<Treemap items={items} width={400} height={200} formatValue={(n) => `${n}!`} />);
-        expect(boxEl(container, 'a').querySelectorAll('text')).toHaveLength(2);
-        expect(boxEl(container, 'a').textContent).toContain('Alpha');
-        expect(boxEl(container, 'a').textContent).toContain('90!');
-        const tiny = render(<Treemap items={items} width={60} height={30} />);
+        const { container } = render(<Treemap data={data} width={400} height={200} formatValue={(n) => `${n}!`} />);
+        expect(boxEl(container, 'Alpha').querySelectorAll('text')).toHaveLength(2);
+        expect(boxEl(container, 'Alpha').textContent).toContain('Alpha');
+        expect(boxEl(container, 'Alpha').textContent).toContain('90!');
+        const tiny = render(<Treemap data={data} width={60} height={30} />);
         expect(tiny.container.querySelectorAll('text')).toHaveLength(0);
     });
 
-    it('is not interactive without onSelect', () => {
-        const { container } = render(<Treemap items={items} />);
-        expect(boxEl(container, 'a').getAttribute('role')).toBeNull();
+    it('is not interactive without onRowClick', () => {
+        const { container } = render(<Treemap data={data} />);
+        expect(boxEl(container, 'Alpha').getAttribute('role')).toBeNull();
         expect(screen.queryAllByRole('button')).toHaveLength(0);
     });
 
-    it('calls onSelect with the item on click, Enter and Space, and not on other keys', () => {
-        const onSelect = vi.fn();
-        render(<Treemap items={items} onSelect={onSelect} />);
+    it('calls onRowClick with the record on click, Enter and Space, and not on other keys', () => {
+        const onRowClick = vi.fn();
+        render(<Treemap data={data} onRowClick={onRowClick} />);
         const a = screen.getByRole('button', { name: 'Alpha: 90' });
         fireEvent.click(a);
         fireEvent.keyDown(a, { key: 'Enter' });
         fireEvent.keyDown(a, { key: ' ' });
         fireEvent.keyDown(a, { key: 'Tab' });
-        expect(onSelect).toHaveBeenCalledTimes(3);
-        expect(onSelect).toHaveBeenNthCalledWith(1, items[0]);
+        expect(onRowClick).toHaveBeenCalledTimes(3);
+        expect(onRowClick).toHaveBeenNthCalledWith(1, data[0]);
         expect(screen.getAllByRole('button')).toHaveLength(2);
     });
 
     it('marks the selected box with a heavy outline and aria-pressed', () => {
-        const { container } = render(<Treemap items={items} onSelect={() => undefined} selectedId="b" />);
+        const { container } = render(<Treemap data={data} onRowClick={() => undefined} selected="Beta" />);
         expect(screen.getByRole('button', { name: 'Custom title' })).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByRole('button', { name: 'Alpha: 90' })).toHaveAttribute('aria-pressed', 'false');
-        expect(boxEl(container, 'b').querySelector('rect')!.getAttribute('stroke-width')).toBe('3');
-        expect(boxEl(container, 'a').querySelector('rect')!.getAttribute('stroke-width')).toBe('1');
+        expect(boxEl(container, 'Beta').querySelector('rect')!.getAttribute('stroke-width')).toBe('3');
+        expect(boxEl(container, 'Alpha').querySelector('rect')!.getAttribute('stroke-width')).toBe('1');
     });
 
     it('uses the weight prop for the layout', () => {
-        const linear = render(<Treemap items={items} width={100} height={50} weight={(n) => n} />);
-        const sqrt = render(<Treemap items={items} width={100} height={50} />);
-        const w = (c: HTMLElement) => Number(boxEl(c, 'a').querySelector('rect')!.getAttribute('width'));
+        const linear = render(<Treemap data={data} width={100} height={50} weight={(n) => n} />);
+        const sqrt = render(<Treemap data={data} width={100} height={50} />);
+        const w = (c: HTMLElement) => Number(boxEl(c, 'Alpha').querySelector('rect')!.getAttribute('width'));
         expect(w(linear.container)).toBeGreaterThan(w(sqrt.container));
     });
 
+    it('keeps two records with the same label as two boxes', () => {
+        const { container } = render(<Treemap data={[{ label: 'Same', value: 1 }, { label: 'Same', value: 1 }]} />);
+        expect(container.querySelectorAll('[data-box="Same"]')).toHaveLength(2);
+    });
+
     it('never writes NaN or a negative size for odd inputs', () => {
-        const { container } = render(<Treemap items={[{ id: 'a', label: 'A', value: 1 }, { id: 'b', label: 'B', value: 1 }]} width={1} height={1} />);
+        const { container } = render(<Treemap data={[{ label: 'A', value: 1 }, { label: 'B', value: 1 }]} width={1} height={1} />);
         expect(container.innerHTML).not.toContain('NaN');
         expect(container.innerHTML).not.toContain('width="-');
     });
