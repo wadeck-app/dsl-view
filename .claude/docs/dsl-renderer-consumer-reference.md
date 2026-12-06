@@ -746,6 +746,16 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 - Outside a `GenericPageRunner` it logs an error and stays disabled. The legacy `onClick` / `loading` props still work (wdrive's `$outputs: onClick`).
 - Needs dsl-ui and dsl-renderer from the same release; with an older generated registry the button has nothing to call (the error above).
 
+## HeatGrid
+
+React-only view (not in the YAML registry). Import `HeatGrid`, `heatShade` and the types `HeatGridData`, `HeatGridColumn`, `HeatGridRow`, `HeatGridCell`, `HeatGridHue` from `@wadeck-app/dsl-ui`.
+
+- A real `<table>`: `columns` (`id`, `label`, `note?`, `title?`, `muted?`) and `rows` (`id`, `label`, `note?`, `title?`, `cells`). `cells` has one entry per column; `null` or a missing entry is an empty cell.
+- A cell is `{ value, text?, note?, hue?, title? }`. `value` drives the shade only: 0 or less, and a value that is not finite, are not shaded. `text` defaults to `String(value)`; the caller formats it.
+- Shade: `hue` (`primary`, `success`, `warning`, `danger`, from the theme variables) mixed into transparent, from `minShade` percent (default 15) just above 0 to 100 percent at `max`. `max` defaults to the largest finite value.
+- `muted` columns shade their header and their unshaded cells with `bg-muted-bg`.
+- No row or no column renders `emptyText`.
+
 ## Behaviour changes by version
 
 First published version containing the change (`dsl-ui` and `dsl-renderer` share the version number). Regenerate `entries.tsx` and restart the dev server fully after upgrading.
