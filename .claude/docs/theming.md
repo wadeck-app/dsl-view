@@ -44,6 +44,16 @@ makes the browser paint scrollbars, native select dropdowns, checkboxes and numb
 any; on the rest the prop would be inert — an option that appears to work and does nothing.
 `ScrollArea` keeps a `scheme` prop because a scroll surface is exactly the case where it matters.
 
+## Surface levels (depth)
+
+Level N is the surface darkened by N steps of black: `--color-surface-0` (= `--color-surface`) to `--color-surface-4`, Tailwind `bg-surface-N`. The step is a user setting, `--surface-step` (default 8%, at most 10%: past it the text on level 4 is under 4.5:1).
+
+- **One attribute.** `<div data-surface-level="2">` paints level 2 and re-points `--color-surface` inside it, so every `bg-surface` component (sticky header, button, footer, input) follows. Levels are absolute and the nearest container wins. Put it below the element that carries the theme class (`html.dark`), never on it.
+- **Code blocks** are `bg-surface-deeper`: the level after the container's (level 4 keeps itself). Never a fixed colour.
+- **Muted text.** `--color-muted` inside a level becomes `--color-on-surface-muted-N`: on light it moves toward the content ink by 2.4 x step per level (the grey fails 4.5:1 from level 2 otherwise); dark keeps its muted (gain 0). `bg-muted-bg` inside a level is the content ink at 5% over it, and `bg-bg-secondary` (hover) sits 3% (light) or 50% (dark) of black under it.
+- **Setting.** The host sets `--surface-step` on `<html>`: `useRootSurfaceStep(percent)`, or `surfaceStepVariables(percent)` for a `ThemeScope` `tokens`. Out of range is reported and capped. `surfaceLevels.test.ts` computes content and muted contrast at levels 0 to 4, in both themes, at 8% and 10%.
+- Not done: the shell top nav and its page header take a level in the shell (app-core), not here.
+
 ## Nesting
 
 Nests to any depth, alternating freely. Custom properties inherit, so a descendant takes its value

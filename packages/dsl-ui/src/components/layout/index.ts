@@ -23,5 +23,6 @@ export * from './ThemeScope.js';
 export * from './accent.js';
 export * from './AccentScope.js';
 export * from './useRootAccent.js';
+export * from './surfaceStep.js';
 export * from './AppShell.js';
 export * from './ShellBadge.js';

@@ -85,6 +85,23 @@
 	--color-content: #1e293b;
 	--color-muted: #64748b;
 	--color-muted-bg: #f1f5f9;
+
+	/* Surface depth: level N is the surface darkened by N steps of black. The step is the user setting --surface-step (default 8%, set on <html> by the host, kept at 10% at most so the text keeps 4.5:1 at level 4: see theme.test.ts).
+	   Declared here, not on :root alone, because color-mix reads --color-surface of THIS scope. Level 0 is --color-surface itself. */
+	/* The muted grey fails 4.5:1 from level 2 on the light theme: inside a level the muted text moves toward the content ink by gain x step per level. */
+	--surface-muted-gain: 2.4;
+	/* How far --color-bg-secondary (the hover and sunken tint) sits below the surface, in percent of black: light #f8fafc on #ffffff is about 3%. */
+	--surface-secondary-depth: 3%;
+	--color-surface-0: color-mix(in srgb, black calc(0 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-1: color-mix(in srgb, black calc(1 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-2: color-mix(in srgb, black calc(2 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-3: color-mix(in srgb, black calc(3 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-4: color-mix(in srgb, black calc(4 * var(--surface-step, 8%)), var(--color-surface));
+	--color-on-surface-muted-0: color-mix(in srgb, var(--color-content) min(100%, calc(0 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
+	--color-on-surface-muted-1: color-mix(in srgb, var(--color-content) min(100%, calc(1 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
+	--color-on-surface-muted-2: color-mix(in srgb, var(--color-content) min(100%, calc(2 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
+	--color-on-surface-muted-3: color-mix(in srgb, var(--color-content) min(100%, calc(3 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
+	--color-on-surface-muted-4: color-mix(in srgb, var(--color-content) min(100%, calc(4 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
 	--color-bg-secondary: #f8fafc;
 	--color-danger: #dc2626;
 	--color-danger-bg: #fef2f2;
@@ -139,6 +156,21 @@
 	--color-content: #f1f5f9;
 	--color-muted: #94a3b8;
 	--color-muted-bg: #334155;
+
+	/* Surface depth, same formulas. Black scales the channels of the slate surface, so the dark theme keeps its hue; the muted text already reads on every level, so the gain is 0. */
+	--surface-muted-gain: 0;
+	/* Dark #0f172a under #1e293b is about 50% of black. */
+	--surface-secondary-depth: 50%;
+	--color-surface-0: color-mix(in srgb, black calc(0 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-1: color-mix(in srgb, black calc(1 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-2: color-mix(in srgb, black calc(2 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-3: color-mix(in srgb, black calc(3 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-4: color-mix(in srgb, black calc(4 * var(--surface-step, 8%)), var(--color-surface));
+	--color-on-surface-muted-0: color-mix(in srgb, var(--color-content) min(100%, calc(0 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
+	--color-on-surface-muted-1: color-mix(in srgb, var(--color-content) min(100%, calc(1 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
+	--color-on-surface-muted-2: color-mix(in srgb, var(--color-content) min(100%, calc(2 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
+	--color-on-surface-muted-3: color-mix(in srgb, var(--color-content) min(100%, calc(3 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
+	--color-on-surface-muted-4: color-mix(in srgb, var(--color-content) min(100%, calc(4 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
 	--color-bg-secondary: #0f172a;
 	--color-danger: #f87171;
 	--color-danger-bg: #450a0a;
@@ -170,4 +202,50 @@
 	--color-hue-purple-text: #d8b4fe;
 	--color-hue-cyan-bg: rgb(22 78 99 / 0.4);
 	--color-hue-cyan-text: #67e8f9;
+}
+
+/* ─── Surface levels ─────────────────────────────────────────────
+   <div data-surface-level="2"> paints level 2 and re-points the surface tokens for everything inside it: bg-surface components (sticky headers, buttons,
+   footers, inputs) follow the level, the muted text takes the level's readable grey, bg-muted-bg (selected rows) and bg-bg-secondary (hover) stay one tint away from the
+   level, and --color-surface-deeper is the NEXT level (a code block inside a container is bg-surface-deeper, never a fixed colour). Absolute levels, so
+   nesting is fine: the nearest container wins. Level 4 has no deeper level: it keeps itself. */
+[data-surface-level='0'] { --color-surface-deeper: var(--color-surface-1); }
+[data-surface-level='1'] { --color-surface-deeper: var(--color-surface-2); }
+[data-surface-level='2'] { --color-surface-deeper: var(--color-surface-3); }
+[data-surface-level='3'] { --color-surface-deeper: var(--color-surface-4); }
+[data-surface-level='4'] { --color-surface-deeper: var(--color-surface-4); }
+[data-surface-level='0'] {
+	background-color: var(--color-surface-0);
+	--color-surface: var(--color-surface-0);
+	--color-muted: var(--color-on-surface-muted-0);
+	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-0));
+	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-0));
+}
+[data-surface-level='1'] {
+	background-color: var(--color-surface-1);
+	--color-surface: var(--color-surface-1);
+	--color-muted: var(--color-on-surface-muted-1);
+	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-1));
+	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-1));
+}
+[data-surface-level='2'] {
+	background-color: var(--color-surface-2);
+	--color-surface: var(--color-surface-2);
+	--color-muted: var(--color-on-surface-muted-2);
+	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-2));
+	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-2));
+}
+[data-surface-level='3'] {
+	background-color: var(--color-surface-3);
+	--color-surface: var(--color-surface-3);
+	--color-muted: var(--color-on-surface-muted-3);
+	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-3));
+	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-3));
+}
+[data-surface-level='4'] {
+	background-color: var(--color-surface-4);
+	--color-surface: var(--color-surface-4);
+	--color-muted: var(--color-on-surface-muted-4);
+	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-4));
+	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-4));
 }
