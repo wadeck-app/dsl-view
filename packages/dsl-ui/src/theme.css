@@ -94,6 +94,7 @@
 	--surface-secondary-depth: 3%;
 	--color-surface-0: color-mix(in srgb, black calc(0 * var(--surface-step, 8%)), var(--color-surface));
 	--color-surface-1: color-mix(in srgb, black calc(1 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-deeper: color-mix(in srgb, black calc(1 * var(--surface-step, 8%)), var(--color-surface));
 	--color-surface-2: color-mix(in srgb, black calc(2 * var(--surface-step, 8%)), var(--color-surface));
 	--color-surface-3: color-mix(in srgb, black calc(3 * var(--surface-step, 8%)), var(--color-surface));
 	--color-surface-4: color-mix(in srgb, black calc(4 * var(--surface-step, 8%)), var(--color-surface));
@@ -163,6 +164,7 @@
 	--surface-secondary-depth: 50%;
 	--color-surface-0: color-mix(in srgb, black calc(0 * var(--surface-step, 8%)), var(--color-surface));
 	--color-surface-1: color-mix(in srgb, black calc(1 * var(--surface-step, 8%)), var(--color-surface));
+	--color-surface-deeper: color-mix(in srgb, black calc(1 * var(--surface-step, 8%)), var(--color-surface));
 	--color-surface-2: color-mix(in srgb, black calc(2 * var(--surface-step, 8%)), var(--color-surface));
 	--color-surface-3: color-mix(in srgb, black calc(3 * var(--surface-step, 8%)), var(--color-surface));
 	--color-surface-4: color-mix(in srgb, black calc(4 * var(--surface-step, 8%)), var(--color-surface));

@@ -90,6 +90,12 @@ describe('surface level attribute', () => {
 		expect(rule![1]).toContain(`--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-${n}));`);
 	});
 
+	// A portaled dialog has no data-surface-level ancestor: without a default, bg-surface-deeper fell back to the surface and a code block lost its fill.
+	it('--color-surface-deeper defaults to level 1 in both themes, outside any container', () => {
+		const declared = css.match(/--color-surface-1: ([^;]+);\s+--color-surface-deeper: \1;/g) ?? [];
+		expect(declared).toHaveLength(2);
+	});
+
 	it('--color-surface-deeper is the next level, and level 4 keeps itself', () => {
 		for (const n of LEVELS) {
 			const deeper = Math.min(4, n + 1);
