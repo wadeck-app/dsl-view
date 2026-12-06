@@ -4,6 +4,9 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { Button } from './_Button.js';
 import { LOADING_MIN_VISIBLE_MS, LOADING_SHOW_DELAY_MS, LOADING_STYLES } from './buttonLoading.js';
 
@@ -60,7 +63,10 @@ describe.each(LOADING_STYLES.filter(style => style !== 'spinner'))('style %s', s
 		advance(LOADING_SHOW_DELAY_MS + 1);
 		expect(button()).toHaveAttribute('data-loading', style);
 		expect(button()).toHaveTextContent('Save');
-		expect(button().querySelector('svg')).toBeNull();
+		// No icon of the wait is announced or in the flow: an svg (the ring) lives only inside an aria-hidden layer.
+		for (const svg of Array.from(button().querySelectorAll('svg'))) {
+			expect(svg.closest('[aria-hidden="true"]')).not.toBeNull();
+		}
 		// Nothing animated takes room in the flow: layers are absolutely placed.
 		for (const layer of Array.from(button().querySelectorAll('[aria-hidden="true"]'))) {
 			expect(layer.className).toContain('absolute');
@@ -83,5 +89,35 @@ describe('spinner (default)', () => {
 		expect(button().querySelector('svg')).toBeNull();
 		advance(LOADING_SHOW_DELAY_MS + 1);
 		expect(button().querySelector('svg')).not.toBeNull();
+	});
+});
+
+describe('fill', () => {
+	it('is a tint that grows from the left edge and never completes by itself', () => {
+		render(<Button loading loadingStyle="fill">Save</Button>);
+		advance(LOADING_SHOW_DELAY_MS + 1);
+		const layer = button().querySelector('[data-loading-fill]')!;
+		expect(layer.className).toContain('origin-left');
+		expect(layer.className).toContain('animate-dsl-fill');
+		expect(layer.className).toContain('motion-reduce:hidden');
+	});
+});
+
+describe('ring', () => {
+	it('fades the label out and shows one aria-hidden ring at the centre', () => {
+		render(<Button loading loadingStyle="ring">Save</Button>);
+		advance(LOADING_SHOW_DELAY_MS + 1);
+		expect(button().querySelectorAll('svg')).toHaveLength(1);
+		expect(button().querySelector('svg')!.closest('[aria-hidden="true"]')!.className).toContain('justify-center');
+		expect(screen.getByText('Save').className).toContain('animate-dsl-fade-out');
+	});
+});
+
+// The three registered buttons restate the union in their own file (the schema generator reads each file alone), so the lists are compared here.
+describe('the registered buttons list every loading style', () => {
+	it.each(['ActionButton.tsx', '../form/ButtonSave.tsx', '../form/ButtonSubmit.tsx'])('%s', file => {
+		const source = readFileSync(resolve(__dirname, file), 'utf8');
+		const union = /loadingStyle\?: ([^;]+);/.exec(source)![1]!.split('|').map(part => part.trim().replace(/'/g, ''));
+		expect(union).toStrictEqual([...LOADING_STYLES]);
 	});
 });

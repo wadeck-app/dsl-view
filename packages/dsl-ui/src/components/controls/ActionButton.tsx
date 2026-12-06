@@ -54,11 +54,11 @@ export interface ActionButtonProps {
 	 */
 	actionPending?: Record<string, boolean>;
 	/**
-	 * How the wait is shown while the action runs: spinner (default), sweep, dots, bar, pulse, orbit. Every style but `spinner` keeps the
+	 * How the wait is shown while the action runs: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring. Every style but `spinner` keeps the
 	 * button the size it has at rest (and keeps its icon).
 	 * @default 'spinner'
 	 */
-	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit';
+	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring';
 }
 
 /**

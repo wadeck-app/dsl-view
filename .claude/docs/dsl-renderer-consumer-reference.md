@@ -950,6 +950,43 @@ items: $sources.stats.figures
 - `@registryLazy`: generated entries load it in its own chunk, because `react-markdown` + `remark-gfm` weigh about 154 kB minified (48 kB gzip). A static `import { Markdown } from '@wadeck-app/dsl-ui'` bypasses that: the package has no `sideEffects` flag, so use the registry for the lazy chunk.
 - Registries generated before this version do not know the node: regenerate `entries.tsx` and restart the dev server fully.
 
+## A button that answers while its request runs
+
+`ActionButton`, `ButtonSave` and `ButtonSubmit` are busy from the click until the request ends, with no code: not clickable, `aria-busy`, and an animation chosen by `loadingStyle`. The animation shows after 150 ms and stays 500 ms, so a fast request does not flash it.
+
+| `loadingStyle` | Looks like | Button size |
+|---|---|---|
+| `spinner` (default) | arc before the label | grows by the arc |
+| `sweep` | band of light crosses | unchanged |
+| `dots` | label gives way to three waving dots | unchanged |
+| `bar` | thin line slides along the bottom edge | unchanged |
+| `pulse` | button breathes, a ring ripples out | unchanged |
+| `orbit` | a point of light runs around the border | unchanged |
+| `fill` | a tint fills from the left, fast then ever slower, never completes | unchanged |
+| `ring` | label fades out, a ring spins at the centre | unchanged |
+
+```yaml
+- $type: ActionButton
+  label: Push test event
+  action: pushTest
+  loadingStyle: fill
+```
+
+Pick the style with the A/B dock: wrap the button in an `AbTest` with one variant per style (the Asset page of the showcase does).
+
+In TSX, `Button` takes `loading` and `loadingStyle`; the state is yours, set before the call and cleared in `finally`:
+
+```tsx
+const [pending, setPending] = useState(false);
+const run = () => {
+	setPending(true);
+	void save().finally(() => setPending(false));
+};
+return <Button loading={pending} loadingStyle="ring" onClick={run}>Save</Button>;
+```
+
+Under `prefers-reduced-motion` the moving layers are hidden or frozen; `aria-busy` still says the button waits.
+
 ## Loading, refreshing and failed loads
 
 A component must not say "empty" before its data has arrived. No YAML is needed:
@@ -1148,6 +1185,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.11.27-400` | `@requiresOneOf` props (SearchBar: `urlParam` or `value`): the compiler reports `missing-prop-group` instead of a render-time failure. |
 | `2026.11.27-401` | `@requiresContextWhen`, `providedContexts` and `HOST_CONTEXTS` (dsl-ui): `missing-host-context` for a prop value the host cannot serve (`PageHeader` `placement: trail`). |
 | `2026.11.27-403` | `Button` `loadingStyle` (sweep, dots, bar, pulse, orbit; also on `ButtonSave`, `ButtonSubmit`, `ActionButton`): the wait animation shows after 150 ms, stays 500 ms, keeps the button look and size. A button that only waits no longer takes the muted "off" look. `ConfirmProvider` (dsl-renderer) + `useConfirmDialog` (dsl-ui) replace the native confirm of `$actions.<n>.confirm` when the host mounts them. ActionBar, CardActions, DialogFooter, NavBar, TableRowActions own the size of their buttons (a different `size` is ignored and reported). A padded `Card` body spaces its children. Clicking a row action no longer also triggers the row click. The `DatePicker` calendar stays open when its input is clicked. `Switch` focus is one outline on and off. |
+| next | `Button` `loadingStyle` gains `fill` (a tint creeping from the left) and `ring` (label fades, centred ring); on `ActionButton`, `ButtonSave`, `ButtonSubmit` too. |
 | next | `ButtonAction` and `ActionButton` take `sizeOverrideReason`: inside a bar that owns the button size (ActionBar, CardActions, DialogFooter, NavBar, TableRowActions) a button keeps its own `size` only when it gives a reason; without one the bar wins and the author is told, as before. `ButtonSubmit` outside a Form is off with the reason "Not inside a Form". |
 | next | `ActionBar.items` and `Dialog.actions` accept only buttons bound to something (tag `action-bar-item`: `ActionButton`, `DialogButton`, `ButtonLink`, `ButtonCancel`, `RefreshButton`, `IconButton`); a plain `ButtonAction` there is `slot-tag-mismatch` (error, or warning with `placement: warning` while a module migrates). Replace it by `ActionButton` (runs a `$actions` entry) or `DialogButton`. Counted before shipping on the views of app-core, queue, machine, project, orchestrator, flow, agent-manager and task: 0 affected. React code (`<DialogFooter>`, `<Dialog actions={...}>` written in TSX) is not checked. |
 | next | The compiler (and, in development, the console of `GenericPageRunner`) reports `unknown-source-key` and `unresolved-source-placeholder` for `$sources` entries. `NativeControlGuard` reads `color(srgb-linear ...)` (how a browser serialises the accent ink) and, on a dsl-ui `Button`, never advises "use a dsl-ui component". |

@@ -10,8 +10,10 @@ import React, { useEffect, useRef, useState } from 'react';
  * - `bar`: a thin line slides along the bottom edge, label slightly dimmed.
  * - `pulse`: the button breathes and a ring ripples out of it.
  * - `orbit`: a point of light travels around the border (best on a filled button).
+ * - `fill`: a tint fills the button from the left, fast then ever slower (it never reaches the end by itself), like the progress line of a page load.
+ * - `ring`: the label fades out and a ring spins at the centre (the button keeps its width), like a payment button.
  */
-export const LOADING_STYLES = ['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit'] as const;
+export const LOADING_STYLES = ['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring'] as const;
 export type LoadingStyle = (typeof LOADING_STYLES)[number];
 
 /** A request shorter than this never shows the animation: an instant action would only flash it. */
@@ -56,6 +58,8 @@ export const LOADING_BUTTON_CLASSES: Record<Exclude<LoadingStyle, 'spinner'>, st
 	bar: 'relative overflow-hidden',
 	pulse: 'relative animate-dsl-pulse motion-reduce:animate-none',
 	orbit: 'relative overflow-hidden',
+	fill: 'relative overflow-hidden',
+	ring: 'relative overflow-hidden',
 };
 
 /** Classes of the wrapper around the label while a style is on screen (the label stays in the flow, above the layer). */
@@ -65,6 +69,9 @@ export const LOADING_LABEL_CLASSES: Record<Exclude<LoadingStyle, 'spinner'>, str
 	bar: 'opacity-80',
 	pulse: 'animate-dsl-breathe motion-reduce:animate-none',
 	orbit: '',
+	fill: '',
+	// Fades out as the ring arrives; with reduced motion it is simply gone.
+	ring: 'animate-dsl-fade-out motion-reduce:animate-none motion-reduce:opacity-0',
 };
 
 const DOT_DELAYS = ['0ms', '160ms', '320ms'] as const;
@@ -102,6 +109,26 @@ export function LoadingLayer({ style }: { style: Exclude<LoadingStyle, 'spinner'
 						style={{ background: 'conic-gradient(from 0deg, transparent 0 62%, currentColor 100%)' }}
 					/>
 					<span className="absolute inset-[2px] rounded-[inherit] bg-inherit" />
+				</span>
+			);
+		case 'fill':
+			return (
+				<span
+					aria-hidden="true"
+					data-loading-fill=""
+					className="pointer-events-none absolute inset-0 origin-left animate-dsl-fill motion-reduce:hidden"
+					style={{ background: 'color-mix(in srgb, currentColor 24%, transparent)' }}
+				/>
+			);
+		case 'ring':
+			return (
+				<span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+					<svg viewBox="0 0 24 24" fill="none" strokeWidth="3" strokeLinecap="round" className="h-4 w-4 animate-dsl-ring-in motion-reduce:animate-none">
+						<circle cx="12" cy="12" r="9" stroke="currentColor" opacity="0.25" />
+						<g className="origin-center animate-spin motion-reduce:animate-none">
+							<path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" />
+						</g>
+					</svg>
 				</span>
 			);
 		case 'pulse':

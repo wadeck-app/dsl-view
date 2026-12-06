@@ -16,11 +16,11 @@ export interface ButtonSubmitProps {
 	 */
 	requireChanges?: boolean;
 	/**
-	 * How the wait is shown while the request runs: spinner (default), sweep, dots, bar, pulse, orbit. Every style but `spinner` keeps the
+	 * How the wait is shown while the request runs: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring. Every style but `spinner` keeps the
 	 * button the size it has at rest and keeps its label (no `pendingLabel`).
 	 * @default 'spinner'
 	 */
-	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit';
+	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring';
 }
 
 /**

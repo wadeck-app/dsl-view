@@ -129,6 +129,28 @@ items:
                 id: $route.id
               variant: secondary
               loadingStyle: orbit
+          fill:
+            label: Fill
+            hint: A tint fills the button from the left, fast then ever slower, like a page-load line.
+            view:
+              $type: ActionButton
+              label: Simulate another user saving
+              action: simulateOtherUser
+              params:
+                id: $route.id
+              variant: secondary
+              loadingStyle: fill
+          ring:
+            label: Ring
+            hint: The label fades out and a ring spins at the centre; the button keeps its width.
+            view:
+              $type: ActionButton
+              label: Simulate another user saving
+              action: simulateOtherUser
+              params:
+                id: $route.id
+              variant: secondary
+              loadingStyle: ring
       - $type: ActionButton
         label: Reload
         action: reloadAsset

@@ -10,11 +10,11 @@ export interface ButtonSaveProps {
 	hasChanges?: boolean;
 	disabledReason?: string;
 	/**
-	 * How the wait is shown while the save runs: spinner (default), sweep, dots, bar, pulse, orbit. Every style but `spinner` keeps the
+	 * How the wait is shown while the save runs: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring. Every style but `spinner` keeps the
 	 * button the size it has at rest and keeps its label (no "Saving...").
 	 * @default 'spinner'
 	 */
-	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit';
+	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring';
 }
 
 /**

@@ -67,7 +67,7 @@ const preset = {
 			spacing: {
 				'shell-bar': 'var(--app-shell-bar-height, 0px)',
 			},
-			// The wait animations of a loading Button (`loadingStyle`): `animate-dsl-sweep`, `-dot`, `-bar`, `-pulse`, `-breathe`, `-orbit`.
+			// The wait animations of a loading Button (`loadingStyle`): `animate-dsl-sweep`, `-dot`, `-bar`, `-pulse`, `-breathe`, `-orbit`, `-fill`, `-ring-in`, `-fade-out`.
 			keyframes: {
 				'dsl-sweep': { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(200%)' } },
 				'dsl-dot': {
@@ -81,6 +81,9 @@ const preset = {
 				},
 				'dsl-breathe': { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.6' } },
 				'dsl-orbit': { to: { transform: 'rotate(360deg)' } },
+				'dsl-fill': { '0%': { transform: 'scaleX(0.04)' }, '100%': { transform: 'scaleX(0.92)' } },
+				'dsl-ring-in': { '0%': { transform: 'scale(0.5)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+				'dsl-fade-out': { '0%': { opacity: '1' }, '100%': { opacity: '0' } },
 			},
 			animation: {
 				'dsl-sweep': 'dsl-sweep 1.3s ease-in-out infinite',
@@ -89,6 +92,10 @@ const preset = {
 				'dsl-pulse': 'dsl-pulse 1.4s ease-out infinite',
 				'dsl-breathe': 'dsl-breathe 1.4s ease-in-out infinite',
 				'dsl-orbit': 'dsl-orbit 1.2s linear infinite',
+				// Fast then ever slower and never complete: the wait has no known length. forwards keeps the last frame instead of snapping back.
+				'dsl-fill': 'dsl-fill 9s cubic-bezier(0.1, 0.7, 0.2, 1) forwards',
+				'dsl-ring-in': 'dsl-ring-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both',
+				'dsl-fade-out': 'dsl-fade-out 140ms ease-out forwards',
 			},
 			colors: {
 				primary: 'var(--color-primary)',
