@@ -746,6 +746,14 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 - Outside a `GenericPageRunner` it logs an error and stays disabled. The legacy `onClick` / `loading` props still work (wdrive's `$outputs: onClick`).
 - Needs dsl-ui and dsl-renderer from the same release; with an older generated registry the button has nothing to call (the error above).
 
+## ExternalSvgLink
+
+React-only (not in the YAML registry: it only exists inside an `<svg>` you draw). Import `ExternalSvgLink` from `@wadeck-app/dsl-ui`. For a link in text, use `Link` with `external`.
+
+- Wraps a shape (a mark of a chart) in an anchor that opens an `http:`, `https:` or `mailto:` URL in a new tab with `noopener noreferrer`. It is built on `AppLink`.
+- `label` is the accessible name; " (opens an external page)" is added, because a mark cannot hold an icon.
+- Any other target (`javascript:`, an app path, a relative path) is reported once in the console and the shape is drawn without a link. An empty `href` draws the shape without a link and reports nothing.
+
 ## Behaviour changes by version
 
 First published version containing the change (`dsl-ui` and `dsl-renderer` share the version number). Regenerate `entries.tsx` and restart the dev server fully after upgrading.
