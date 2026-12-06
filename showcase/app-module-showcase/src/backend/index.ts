@@ -36,6 +36,10 @@ export default function setup(ctx: ModuleContext): void {
     reply.send({ ok: true, checks: [{ name: 'backend answers', ok: true }] })
   );
 
+  // The figures next to the "Assets" and "Reservations" menu entries (manifest "count": route + field). Under /counts so they never meet /assets/:id.
+  ctx.registerRoute('GET', '/counts/loaned', (_req, reply) => reply.send({ loaned: store.list({ status: 'loaned' }).length }));
+  ctx.registerRoute('GET', '/counts/reservations', (_req, reply) => reply.send({ total: reservations.list().length }));
+
   ctx.registerRoute('GET', '/ping',(_req, reply) => reply.send({ ok: true, at: new Date().toISOString() }));
 
   // Routes that fail on demand, to show how errors reach the user (toasts, source errors) and a slow one for loading states.
