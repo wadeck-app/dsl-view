@@ -7,6 +7,7 @@ import { Tabs } from '../components/navigation/Tabs.js';
 import { PageTabs } from '../components/navigation/PageTabs.js';
 import { FilterBar, type FilterBarFilter } from '../components/table/FilterBar.js';
 import { BulkActionsToolbar } from '../components/table/BulkActionsToolbar.js';
+import { RangeNav } from '../components/navigation/RangeNav.js';
 import { Pagination } from '../components/table/Pagination.js';
 
 // Every "row of small controls" component in dsl-ui, stacked so size drift
@@ -68,6 +69,14 @@ function ToolbarConsistencyPage() {
 			<div>
 				<RowLabel>Pagination (Button size=&quot;sm&quot;, 14px icon)</RowLabel>
 				<Pagination page={page} onPageChange={setPage} total={100} size={10} />
+			</div>
+
+			<div>
+				<RowLabel>RangeNav (same bar as Pagination, size=&quot;sm&quot;; size=&quot;xs&quot; on the 22px toolbar scale)</RowLabel>
+				<div className="flex flex-wrap items-center gap-4">
+					<RangeNav label="Mar 3 - Mar 9" atStart={false} atEnd={false} onShift={() => undefined} onLatest={() => undefined} noun="week" />
+					<RangeNav label="Mar 3 - Mar 9" atStart={false} atEnd={false} onShift={() => undefined} noun="week" size="xs" />
+				</div>
 			</div>
 
 			<div>

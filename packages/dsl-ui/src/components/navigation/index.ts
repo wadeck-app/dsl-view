@@ -2,6 +2,7 @@
 // violations-suppress-start: ts/no-export-star published package barrel uses export* intentionally
 export * from './AppLink.js';
 export * from './ExternalSvgLink.js';
+export * from './RangeNav.js';
 export * from './BackLink.js';
 export * from './ButtonLink.js';
 export * from './Breadcrumb.js';

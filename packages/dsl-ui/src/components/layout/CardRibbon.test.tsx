@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
 import type { BadgeVariant } from '../display/Badge.js';
+import { ribbonColourClasses } from './_CardRibbon.js';
 import { Card } from './Card.js';
 
 beforeEach(() => resetReportedMessages());
@@ -54,6 +55,34 @@ describe('Card ribbon', () => {
 		expect(ribbonOf({ ribbonLabel: 'A', ribbonVariant: 'danger' }).ribbon!.className).toContain('bg-danger-bg');
 		expect(ribbonOf({ ribbonLabel: 'A' }).ribbon!.className).toContain('bg-muted-bg');
 		expect(ribbonOf({ ribbonLabel: 'A', ribbonClassName: 'bg-tag-cron-bg text-tag-cron' }).ribbon!.className).toContain('bg-tag-cron-bg text-tag-cron');
+	});
+
+	it('a host background and text colour REPLACE the variant colours, they are not added after them (Tailwind order of the stylesheet decides, not the attribute)', () => {
+		const classes = ribbonOf({ ribbonLabel: 'A', ribbonClassName: 'bg-tag-cron-bg text-tag-cron' }).ribbon!.className.split(' ');
+		expect(classes).toEqual(expect.arrayContaining(['bg-tag-cron-bg', 'text-tag-cron']));
+		expect(classes).not.toContain('bg-muted-bg');
+		expect(classes).not.toContain('text-muted');
+	});
+
+	it('a host class that is not a colour keeps the variant colours', () => {
+		const classes = ribbonOf({ ribbonLabel: 'A', ribbonVariant: 'danger', ribbonClassName: 'uppercase text-sm' }).ribbon!.className.split(' ');
+		expect(classes).toEqual(expect.arrayContaining(['bg-danger-bg', 'text-danger-text', 'uppercase', 'text-sm']));
+	});
+
+	it('only the group the host repaints is replaced: a background alone keeps the text colour', () => {
+		const classes = ribbonOf({ ribbonLabel: 'A', ribbonVariant: 'danger', ribbonClassName: 'bg-tag-cron-bg' }).ribbon!.className.split(' ');
+		expect(classes).toContain('bg-tag-cron-bg');
+		expect(classes).toContain('text-danger-text');
+		expect(classes).not.toContain('bg-danger-bg');
+	});
+
+	it('ribbonColourClasses leaves the variant alone for no className, a state variant or a size', () => {
+		const variant = 'bg-muted-bg text-muted';
+		expect(ribbonColourClasses(variant, undefined)).toBe(variant);
+		expect(ribbonColourClasses(variant, 'hover:bg-primary-light')).toBe(variant);
+		expect(ribbonColourClasses(variant, 'text-xs')).toBe(variant);
+		expect(ribbonColourClasses(variant, 'bg-x')).toBe('text-muted');
+		expect(ribbonColourClasses(variant, 'text-x')).toBe('bg-muted-bg');
 	});
 
 	it('reports an unknown variant once and falls back to neutral', () => {

@@ -11,6 +11,7 @@ import {
 	XAxis,
 	YAxis,
 } from 'recharts';
+import { CHART_CARD, CHART_EMPTY_STATE } from './_chartStates.js';
 import { formatXTick, formatYTick, seriesColor } from './chartFormat.js';
 import type { ChartXFormat, ChartYFormat } from './chartFormat.js';
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
@@ -22,8 +23,6 @@ const FILL_FALLBACK_HEIGHT = 64;
 const DEFAULT_HEIGHT = 300;
 
 // @formatter:off
-const emptyStateClass = 'flex items-center justify-center rounded-lg border border-border bg-surface text-sm text-muted';
-const containerClass = 'rounded-lg border border-border bg-surface p-4';
 const compactContainerClass = 'rounded-lg border border-border bg-surface p-2';
 // @formatter:on
 
@@ -141,7 +140,7 @@ export function Chart({
 	if (data.length === 0) {
 		return (
 			<div
-				className={joinClasses(emptyStateClass, fillClasses(fill))}
+				className={joinClasses(CHART_EMPTY_STATE, fillClasses(fill))}
 				style={boxStyle}
 			>
 				No data
@@ -208,7 +207,7 @@ export function Chart({
 	);
 
 	return (
-		<div className={joinClasses(sparkline ? compactContainerClass : containerClass, fill && 'flex flex-col', fillClasses(fill))}>
+		<div className={joinClasses(sparkline ? compactContainerClass : CHART_CARD, fill && 'flex flex-col', fillClasses(fill))}>
 			{fill ? (
 				// The plot's own box: it takes what the card leaves (`flex-1 min-h-0`) but never less than the floor, and gives the
 				// ResponsiveContainer the definite height it needs to measure (a percentage of an auto-height parent is 0).

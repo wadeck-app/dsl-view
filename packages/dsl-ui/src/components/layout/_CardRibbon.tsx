@@ -21,6 +21,32 @@ const RIBBON_HEIGHT = 'h-4';
 const ROW_CLASS = `relative ${RIBBON_HEIGHT} shrink-0`;
 const RIBBON_CLASS = `absolute top-0 left-1/2 -translate-x-1/2 inline-flex ${RIBBON_HEIGHT} items-center gap-1 rounded-b px-1.5 text-xs leading-4 font-medium whitespace-nowrap`;
 
+// The text- classes that are not a colour (size, alignment, wrapping): a className that carries one of them does not replace the variant's text colour.
+const TEXT_NOT_A_COLOUR = /^text-(xs|sm|base|lg|[2-9]?xl|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$/;
+const isBackground = (token: string): boolean => /^bg-/.test(token.replace(/^[^:]*:/, ''));
+const isTextColour = (token: string): boolean => {
+	const bare = token.replace(/^[^:]*:/, '');
+	return bare.startsWith('text-') && !TEXT_NOT_A_COLOUR.test(bare);
+};
+
+/**
+ * The variant's colour classes without the ones the caller's `className` replaces. With Tailwind the order of the class names in the attribute
+ * decides nothing (the stylesheet order does, and it differs between a dev server and a built shell), so a colour the caller gives must be the only one:
+ * a `bg-` class replaces the variant's background, a `text-` colour replaces its text colour. Variants and states (`hover:`) are not looked at.
+ */
+export function ribbonColourClasses(variantClasses: string, className: string | undefined): string {
+	if (className === undefined) {
+		return variantClasses;
+	}
+	const given = className.split(/\s+/).filter(token => token !== '');
+	const dropBackground = given.some(token => !token.includes(':') && isBackground(token));
+	const dropText = given.some(token => !token.includes(':') && isTextColour(token));
+	return variantClasses
+		.split(/\s+/)
+		.filter(token => !(dropBackground && isBackground(token)) && !(dropText && isTextColour(token)))
+		.join(' ');
+}
+
 /**
  * The row of a Card that holds its ribbon: positioned, 16px high, above the content, so the ribbon covers nothing and needs no padding from
  * the caller. Nothing when the card has no `ribbonLabel`.
@@ -43,7 +69,7 @@ export function CardRibbonRow({ label, icon, variant, className, title }: CardRi
 			<span
 				data-top-ribbon=""
 				title={title}
-				className={`${RIBBON_CLASS} ${classFor('Card', 'ribbonVariant', variant ?? 'default', BADGE_SUBTLE_CLASSES, 'default')}${className === undefined ? '' : ` ${className}`}`}
+				className={`${RIBBON_CLASS} ${ribbonColourClasses(classFor('Card', 'ribbonVariant', variant ?? 'default', BADGE_SUBTLE_CLASSES, 'default'), className)}${className === undefined ? '' : ` ${className}`}`}
 			>
 				{Icon && <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />}
 				<span>{label}</span>

@@ -23,7 +23,7 @@ export interface CardProps {
     ribbonVariant?: 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
     /** Native tooltip of the ribbon. Needs `ribbonLabel`. */
     ribbonTitle?: string;
-    /** Colour classes of the host added after the variant, for a palette the variants do not cover. Code only. Needs `ribbonLabel`. */
+    /** Classes of the host for a palette the variants do not cover. A `bg-` class replaces the background of the variant and a `text-` colour its text colour (the order of class names decides nothing in Tailwind), so give both to repaint it. Code only. Needs `ribbonLabel`. */
     ribbonClassName?: string;
     footer?: React.ReactNode;
     onClick?: () => void;

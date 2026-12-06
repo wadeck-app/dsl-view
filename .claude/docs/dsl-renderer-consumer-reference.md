@@ -857,6 +857,49 @@ Not in the YAML registry: it only exists inside an `<svg>` you draw. Import `Ext
 - `label` is the accessible name (required); " (opens an external page)" is added, because a mark cannot hold an icon.
 - Any other target (`javascript:`, an app path, a relative path) or a missing label is reported once and the shape is drawn without a link. An empty `href` draws the shape without a link and reports nothing.
 
+### Chart building blocks (React only)
+
+Primitives for drawing a chart yourself, with the look and the tooltip of `Chart`, `TimeSeriesChart` and `SparklineView` (same card, same layer, same palette scope). Not in the YAML registry. Import from `@wadeck-app/dsl-ui`. Colours are CSS colours or theme variables; the caller formats every text.
+
+- `ChartFrame`: the box around a drawing. Props: `hover` (from `useChartHover()`), `note` (above), `legend` (under), `frameRef`, `className`, `style`. It clears the hover when the pointer leaves and shows the tooltip (`ChartTip`, a portal in the theme scope of the frame). It does not measure itself: give `frameRef` the ref of `useElementWidth` and pass the width to the drawing.
+- `useChartHover()`: `{ hi, tip, tipId, over(index, lines), focus(index, lines?), leave }`. Spread `over(i, ['Title', 'Detail'])` on a column to light it and open its tooltip (first line is the title); spread `focus(i, lines)` on the same mark and Tab opens that tooltip under it. Without `lines`, focus only lights the column.
+- `chartMarkProps({ label, onOpen, focusable, role, describedBy })`: props that make an SVG mark reachable without a mouse. `label` is required (a focus stop with no name says nothing; an empty one is reported). `onOpen` makes a link (Enter opens it); `focusable` makes an image; `describedBy: hover.tipId` reads the tooltip with the name.
+- `ChartSvg`: the `<svg>`. With `label` it is an image (`role="group"` on request); without, it is hidden from a screen reader. `decorative` overrides.
+- `ChartAxisText`, `ChartYGrid`, `ChartHitArea`, `ChartHoverBand`, `ChartLegend`, `ChartLegendItem`: axis label, grid lines with labels (`ticks` that is not a list is reported), invisible hover rectangle, hover band, legend list and entry. `ChartLegendItem` draws the same marker as the charts (`shape`: bar, area, line, dot, range; `color`); without a `color` there is no marker.
+- `BoxGlyph`: a box-and-whisker glyph for an `<svg>`. `stats` is `{ p10, p25, median, p75, p90 }`, finite and in order (else nothing is drawn and the cause is reported); the caller gives `scale` (value to pixel), `orientation`, `center` and `thickness`. Optional: `outliers`, `dashed`, `className` (Tailwind fill and stroke classes written in full), `title`, `format` + `subject` (one tooltip per part for the mouse; the glyph is named with the five numbers, so the keyboard reads the same), `minLen`.
+
+## `Gantt`
+
+React-only (not in the YAML registry: its data is an array of records). Import `Gantt` and the types `GanttData` and `GanttRecord` from `@wadeck-app/dsl-ui`. It follows `Chart`: `data` is an array of records read through key props, `undefined` means loading (skeleton), an empty array shows `emptyMessage` (default "No data"), it is drawn in the card of `Chart`.
+
+- One record per bar: `{ row, start, end, variant?, tone?, color?, endText?, title? }`. `rowKey`, `startKey` and `endKey` name the fields when yours differ. Rows are listed in the order their first record appears.
+- `variant: 'outline'` is a dashed reference span behind the solid bars of its row. `tone: 'danger'` paints the bar in the danger colour. Without `color` a bar takes the first colour of the theme palette.
+- The solid bar that ends last closes its row: only it writes its `endText`, and a cross before it when it is `danger`. Another `endText` in the row is reported and not drawn.
+- The axis is a number: `min` (default 0), `max` (default: the largest end), `ticks: [{ value, label }]`. For dates give timestamps (ms) in `start`, `end`, `min`, `max` and the ticks, and write the tick labels and `formatValue` yourself; a `Date` object or an ISO string is not read (it is reported). `formatValue(value)` writes a value in the tooltip and in the accessible name.
+- Start and end are numbers or texts that are numbers. `null`, `''`, a boolean or a list is not 0: the record is skipped. Every skipped record, odd `variant`/`tone`, bad `min`/`max`/`width`/tick is reported once with the field name to fix.
+- Without `width` the drawing follows the width of its box (never under `labelWidth` + `endRoom` + 80); `width` fixes it. `rowHeight` sizes the rows; a long row name is cut with "…".
+- Each row is a focus stop named with its spans ("Test: 40 s to 100 s (failed)") and opens the chart tooltip on hover or focus.
+- For a time series with a continuous axis use `TimeSeriesChart`; `Gantt` is for one row per name with spans.
+
+## `HeatGrid`
+
+React-only (not in the YAML registry: its data is an array of records plus header objects). Import `HeatGrid` and the types `HeatGridData`, `HeatGridRecord`, `HeatGridHeader`, `HeatGridHue` from `@wadeck-app/dsl-ui`. Same contract as `Chart`: `undefined` is loading (skeleton), an empty array shows `emptyMessage`.
+
+- A real `<table>`: one record per cell `{ row, column, value, text?, note?, hue?, title? }`, read through `rowKey`, `columnKey`, `valueKey`. The value is always written in the cell (`text` or the value), the shade only helps to scan; a later record for the same row and column replaces the earlier one.
+- `rows` and `columns` (`{ key, label?, note?, title?, muted? }`) fix the order and the labels; without them they come from the records in order of first appearance.
+- Shade: `hue` (primary, success, warning, danger) mixed into the background from `minShade` (15) at a value just above 0 to 45% at `max` (default: the largest value). 45% is the darkest on which the cell text keeps 4.5:1 in every hue and both themes (a test reads `theme.css`). `hue` and `muted` are decoration: put what they mean in `text`, `note` or the label.
+- A cell or header with a `title` is a focus stop and opens the chart tooltip (with its row / column) on hover or focus; the native `title` attribute is not used.
+- A value is a number or a text that is a number; anything else is shown empty without a shade. Skipped records, a missing value, an unknown hue, a bad `rows` / `columns` entry, `minShade` or `max` are reported once with the field to fix.
+
+## `Treemap`
+
+React-only (not in the YAML registry: `weight`, `formatValue` and `onRowClick` are functions). Import `Treemap` and the types `TreemapData`, `TreemapRecord` from `@wadeck-app/dsl-ui`. Same contract as `Chart`: `undefined` is loading (skeleton), an empty array shows `emptyMessage`.
+
+- One record per box `{ label, value, color?, title? }`, read through `labelKey` and `valueKey` (a number, or a text that is a number). The area follows `weight(value)` (default `Math.sqrt`); `weight` must return a positive finite number. Boxes keep the order of the records and are not squarified: a skewed list gives long thin boxes.
+- A colour (`color` or the next palette colour) tints the box at 35% over the surface; the text stays in the normal ink (a test checks 4.5:1 for every palette colour in both themes).
+- Hover or focus opens the chart tooltip: `title`, or the label, the formatted value and its share. Without `onRowClick` the drawing is hidden from a screen reader and a visually hidden list of the same texts is read instead; with it each box is a button (Enter, Space) named with that text, `selected` (a label) sets `aria-pressed`.
+- Without `width` the drawing follows the width of its box. At most 200 boxes: the smallest values beyond that are dropped and reported (group them in the data). A record without a positive value, a weight that is not positive, a bad `width`/`height` is reported once with the field to fix.
+
 ## `FigureRow` and `SparklineView`
 
 A row of figures that share the full width. Pick it over a row of `StatTile` when a unit must stay beside the value (`120 ms`) or when each figure carries a trend; `StatTile` stays the choice for one boxed metric.

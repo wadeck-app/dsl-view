@@ -1,11 +1,12 @@
 import React from 'react';
 
 import { ChartSwatch } from './_ChartSwatch.js';
+import { TOOLTIP_CARD } from './_tooltipCard.js';
 import { numberAt } from './timeSeriesMath.js';
 import type { SeriesSettings } from './timeSeriesProps.js';
 
 // @formatter:off
-const TOOLTIP_CLASS = 'pointer-events-none absolute z-10 min-w-[180px] max-w-[260px] rounded-md border border-border bg-surface px-2 py-1.5 text-xs text-content shadow-md';
+const TOOLTIP_CLASS = `absolute z-10 min-w-[180px] max-w-[260px] py-1.5 ${TOOLTIP_CARD}`;
 // @formatter:on
 
 export interface TimeSeriesTooltipProps {

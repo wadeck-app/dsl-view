@@ -2,6 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { FLOATING_TOOLTIP, portalHost } from './_tooltipCard.js';
 import { bridgeY, layoutSpark, nearestIndex, placeTooltip, pointAnnouncement, pointsProblem, pointText, SPARK_H, SPARK_W, stepIndex, xOf, type Size, type SparkPoint } from './sparkline.js';
 
 export type { SparkPoint } from './sparkline.js';
@@ -28,14 +29,8 @@ interface Active {
 // @formatter:off
 // The padding enlarges the hit area, the negative margin cancels it: the sparkline takes no more room than its drawing.
 const WRAP_CLASS = 'inline-block shrink-0 -m-1 p-1 rounded cursor-crosshair touch-pan-y focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-solid)]';
-// z-[9999] as the other floating layers of dsl-ui; fixed + portal, so no ancestor clips it.
-const TOOLTIP_CLASS = 'fixed z-[9999] pointer-events-none max-w-xs whitespace-nowrap rounded-md border border-border bg-surface px-2 py-1 text-xs leading-snug text-content shadow-md';
+const TOOLTIP_CLASS = `${FLOATING_TOOLTIP} whitespace-nowrap py-1 leading-snug`;
 // @formatter:on
-
-/** The nearest themed ancestor, so the tooltip is painted in the palette of the scope it belongs to; the body otherwise. */
-function portalHost(el: Element | null): Element {
-	return el?.closest('[data-theme-scope]') ?? document.body;
-}
 
 /**
  * Small line chart with an inspection tooltip that follows the pointer (also touch) or the keyboard. Absent points are a

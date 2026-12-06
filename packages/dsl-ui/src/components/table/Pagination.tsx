@@ -1,8 +1,7 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import React from 'react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
-import { Button } from '../controls/_Button.js';
+import { PrevNextBar } from '../navigation/_PrevNextBar.js';
 
 export interface PaginationProps {
 	/**
@@ -40,30 +39,19 @@ export function Pagination({ urlParam, page, onPageChange, total, size }: Pagina
 		return null;
 	}
 	return (
-		<div className="mt-3 flex items-center gap-2 text-sm text-muted">
-			<Button
-				variant="secondary"
-				size="sm"
-				onClick={() => changePage(activePage - 1)}
-				disabled={activePage === 0}
-				className="disabled:opacity-30"
-			>
-				<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-				Prev
-			</Button>
+		<PrevNextBar
+			previousText="Prev"
+			nextText="Next"
+			atStart={activePage === 0}
+			atEnd={activePage + 1 >= totalPages}
+			onPrevious={() => changePage(activePage - 1)}
+			onNext={() => changePage(activePage + 1)}
+			size="sm"
+			className="mt-3"
+		>
 			<span>
 				Page {activePage + 1} / {totalPages}
 			</span>
-			<Button
-				variant="secondary"
-				size="sm"
-				onClick={() => changePage(activePage + 1)}
-				disabled={activePage + 1 >= totalPages}
-				className="disabled:opacity-30"
-			>
-				Next
-				<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-			</Button>
-		</div>
+		</PrevNextBar>
 	);
 }
