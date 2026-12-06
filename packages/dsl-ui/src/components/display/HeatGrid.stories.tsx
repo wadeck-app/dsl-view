@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { HeatGrid, type HeatGridColumn, type HeatGridRow } from './HeatGrid.js';
+import { HeatGrid, type HeatGridData, type HeatGridHeader } from './HeatGrid.js';
 
 const meta: Meta<typeof HeatGrid> = {
     title: 'Display/HeatGrid',
@@ -11,7 +11,7 @@ export default meta;
 type Story = StoryObj<typeof HeatGrid>;
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const columns: HeatGridColumn[] = days.map((d, i) => ({ id: d, label: d, muted: i >= 5 }));
+const columns: HeatGridHeader[] = days.map((d, i) => ({ key: d, muted: i >= 5 }));
 const counts = [
     [0, 0, 0, 0, 0, 0, 0],
     [2, 3, 1, 2, 4, 0, 0],
@@ -19,13 +19,11 @@ const counts = [
     [25, 31, 28, 30, 22, 2, 1],
     [9, 12, 15, 11, 8, 0, 0],
 ];
-const rows: HeatGridRow[] = counts.map((line, h) => ({
-    id: `h${h}`,
-    label: `${String(h + 8).padStart(2, '0')}:00`,
-    cells: line.map((n, i) => ({ value: n, text: n > 0 ? String(n) : '', title: `${days[i]} ${String(h + 8).padStart(2, '0')}:00: ${n}` })),
-}));
+const hours: HeatGridData = counts.flatMap((line, h) =>
+    line.map((n, i) => ({ row: `${String(h + 8).padStart(2, '0')}:00`, column: days[i]!, value: n, text: n > 0 ? String(n) : '', title: `${days[i]} ${String(h + 8).padStart(2, '0')}:00: ${n}` })),
+);
 
-export const Default: Story = { render: () => <HeatGrid columns={columns} rows={rows} ariaLabel="Counts by weekday and hour" /> };
+export const Default: Story = { render: () => <HeatGrid data={hours} columns={columns} ariaLabel="Counts by day and hour" /> };
 
 const groups = ['Alpha', 'Beta', 'Gamma'];
 const matrix = [
@@ -33,19 +31,12 @@ const matrix = [
     [1.1, 4.8, 0.9],
     [0.4, 0.9, 7.5],
 ];
+const pairs: HeatGridData = groups.flatMap((g, i) => groups.map((h, j) => ({ row: g, column: h, value: matrix[i]![j]!, text: matrix[i]![j]!.toFixed(1), hue: (i === j ? 'primary' : 'warning') as 'primary' | 'warning' })));
+
 export const Matrix: Story = {
-    render: () => (
-        <HeatGrid
-            ariaLabel="Average between groups"
-            columns={groups.map((g) => ({ id: g, label: g, note: '(4)' }))}
-            rows={groups.map((g, i) => ({
-                id: g,
-                label: g,
-                note: '(4)',
-                cells: groups.map((_, j) => ({ value: matrix[i]![j]!, text: matrix[i]![j]!.toFixed(1), hue: i === j ? 'primary' : 'warning' })),
-            }))}
-        />
-    ),
+    render: () => <HeatGrid data={pairs} ariaLabel="Average between groups" rows={groups.map((key) => ({ key, note: '(4)' }))} columns={groups.map((key) => ({ key, note: '(4)' }))} />,
 };
 
-export const Empty: Story = { render: () => <HeatGrid columns={[]} rows={[]} emptyText="No group." /> };
+export const CustomKeys: Story = { render: () => <HeatGrid data={[{ line: 'A', slot: 'AM', n: 3 }, { line: 'A', slot: 'PM', n: 6 }, { line: 'B', slot: 'AM', n: 1 }]} rowKey="line" columnKey="slot" valueKey="n" /> };
+export const Loading: Story = { render: () => <HeatGrid data={undefined} /> };
+export const Empty: Story = { render: () => <HeatGrid data={[]} emptyMessage="No group." /> };

@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { HeatGrid, heatShade, type HeatGridColumn, type HeatGridRow } from './HeatGrid.js';
+import { HeatGrid, heatShade, type HeatGridData, type HeatGridHeader } from './HeatGrid.js';
 
 describe('heatShade', () => {
     it('has no shade for a value that is zero, negative or not finite', () => {
@@ -33,50 +33,76 @@ describe('heatShade', () => {
     });
 });
 
-const columns: HeatGridColumn[] = [
-    { id: 'c1', label: 'North', note: '(3)' },
-    { id: 'c2', label: 'South', muted: true, title: 'Closed' },
+const data: HeatGridData = [
+    { row: 'Red', column: 'North', value: 8, text: '8.0', note: 'total 16', title: 'Red/North' },
+    { row: 'Red', column: 'South', value: 0 },
+    { row: 'Blue', column: 'South', value: 4, hue: 'warning' },
 ];
-const rows: HeatGridRow[] = [
-    { id: 'r1', label: 'Red', note: '(5)', cells: [{ value: 8, text: '8.0', note: 'total 16', title: 'Red/North' }, { value: 0 }] },
-    { id: 'r2', label: 'Blue', cells: [null, { value: 4, hue: 'warning' }] },
-];
+const columns: HeatGridHeader[] = [{ key: 'North', note: '(3)' }, { key: 'South', muted: true, title: 'Closed' }];
+const rows: HeatGridHeader[] = [{ key: 'Red', note: '(5)' }, { key: 'Blue' }];
 
-describe('HeatGrid', () => {
-    it('shows the empty text with no row or no column', () => {
-        const a = render(<HeatGrid columns={columns} rows={[]} emptyText="Empty" />);
+describe('HeatGrid states', () => {
+    it('shows a skeleton while the data is undefined', () => {
+        const { container } = render(<HeatGrid data={undefined} />);
+        expect(screen.getByRole('status')).toBeInTheDocument();
+        expect(container.querySelector('table')).toBeNull();
+    });
+    it('shows the empty message for an empty array, and when no record has a row and a column', () => {
+        const a = render(<HeatGrid data={[]} emptyMessage="Empty" />);
         expect(screen.getByText('Empty')).toBeInTheDocument();
         expect(a.container.querySelector('table')).toBeNull();
         a.unmount();
-        render(<HeatGrid columns={[]} rows={rows} />);
-        expect(screen.getByText('Nothing to show.')).toBeInTheDocument();
+        render(<HeatGrid data={[{ row: 'A', value: 1 }, { column: 'B', value: 1 }, { row: null, column: 'B', value: 1 }]} />);
+        expect(screen.getByText('No data')).toBeInTheDocument();
+        expect(screen.queryByRole('status')).toBeNull();
     });
+});
 
-    it('is a table with the column and row headers', () => {
-        render(<HeatGrid columns={columns} rows={rows} ariaLabel="Counts" cornerLabel="Group" />);
+describe('HeatGrid', () => {
+    it('derives rows and columns from the records in order of first appearance', () => {
+        render(<HeatGrid data={data} cornerLabel="Group" ariaLabel="Counts" />);
         expect(screen.getByRole('table', { name: 'Counts' })).toBeInTheDocument();
-        expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toStrictEqual(['Group', 'North(3)', 'South']);
-        expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toStrictEqual(['Red(5)', 'Blue']);
-        expect(screen.getByRole('table')).toBeInTheDocument();
+        expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toStrictEqual(['Group', 'North', 'South']);
+        expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toStrictEqual(['Red', 'Blue']);
     });
 
     it('uses the default accessible name', () => {
-        render(<HeatGrid columns={columns} rows={rows} />);
+        render(<HeatGrid data={data} />);
         expect(screen.getByRole('table', { name: 'Values by row and column' })).toBeInTheDocument();
     });
 
+    it('takes the order, label, note and title of the headers from columns and rows', () => {
+        render(<HeatGrid data={data} rows={[{ key: 'Blue', label: 'Bleu' }, { key: 'Red', note: '(5)' }]} columns={[{ key: 'South', label: 'Sud', title: 'Closed' }, { key: 'North' }]} />);
+        expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toStrictEqual(['', 'Sud', 'North']);
+        expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toStrictEqual(['Bleu', 'Red(5)']);
+        expect(screen.getByRole('columnheader', { name: 'Sud' })).toHaveAttribute('title', 'Closed');
+    });
+
+    it('draws the columns and rows it is told even when no record mentions them', () => {
+        render(<HeatGrid data={data} columns={[{ key: 'North' }, { key: 'Far' }]} rows={[{ key: 'Red' }, { key: 'Ghost' }]} />);
+        expect(screen.getAllByRole('cell')).toHaveLength(4);
+        expect(screen.getAllByRole('cell').map((c) => c.textContent)).toStrictEqual(['8.0total 16', '', '', '']);
+    });
+
+    it('does not draw a record whose row or column is not in the given headers', () => {
+        render(<HeatGrid data={data} columns={[{ key: 'North' }]} rows={[{ key: 'Red' }]} />);
+        expect(screen.getAllByRole('cell')).toHaveLength(1);
+    });
+
+    it('reads the fields named by rowKey, columnKey and valueKey', () => {
+        render(<HeatGrid data={[{ line: 'T', day: 'Mon', n: 3 }]} rowKey="line" columnKey="day" valueKey="n" />);
+        expect(screen.getByRole('rowheader')).toHaveTextContent('T');
+        expect(screen.getByRole('cell')).toHaveTextContent('3');
+    });
+
     it('writes the text of a cell, defaults it to the value, and writes its note', () => {
-        render(<HeatGrid columns={columns} rows={rows} />);
+        render(<HeatGrid data={data} columns={columns} rows={rows} />);
         const cells = screen.getAllByRole('cell');
-        expect(cells).toHaveLength(4);
-        expect(cells[0]!.textContent).toBe('8.0total 16');
-        expect(cells[1]!.textContent).toBe('0');
-        expect(cells[2]!.textContent).toBe('');
-        expect(cells[3]!.textContent).toBe('4');
+        expect(cells.map((c) => c.textContent)).toStrictEqual(['8.0total 16', '0', '', '4']);
     });
 
     it('shades a cell by value against the largest one, with the hue of the cell', () => {
-        render(<HeatGrid columns={columns} rows={rows} />);
+        render(<HeatGrid data={data} columns={columns} rows={rows} />);
         const cells = screen.getAllByRole('cell');
         expect(cells[0]!.getAttribute('style')).toContain('var(--color-primary-solid) 100%');
         expect(cells[3]!.getAttribute('style')).toContain('var(--color-warning) 58%');
@@ -84,41 +110,48 @@ describe('HeatGrid', () => {
         expect(cells[2]).toHaveAttribute('data-shaded', 'false');
     });
 
+    it('falls back to the primary hue for an unknown hue', () => {
+        render(<HeatGrid data={[{ row: 'A', column: 'B', value: 1, hue: 'pink' }]} />);
+        expect(screen.getByRole('cell').getAttribute('style')).toContain('var(--color-primary-solid)');
+    });
+
     it('uses the max prop, and minShade', () => {
-        render(<HeatGrid columns={columns} rows={rows} max={16} minShade={0} />);
+        render(<HeatGrid data={data} max={16} minShade={0} />);
         expect(screen.getAllByRole('cell')[0]!.getAttribute('style')).toContain(' 50%');
     });
 
-    it('does not shade anything when every value is 0 or the max is 0', () => {
-        render(<HeatGrid columns={columns} rows={[{ id: 'z', label: 'Z', cells: [{ value: 0 }, { value: 0 }] }]} />);
+    it('does not shade anything when every value is 0', () => {
+        render(<HeatGrid data={[{ row: 'Z', column: 'A', value: 0 }, { row: 'Z', column: 'B', value: 0 }]} />);
         screen.getAllByRole('cell').forEach((c) => expect(c).toHaveAttribute('data-shaded', 'false'));
     });
 
-    it('treats a missing cell entry as an empty cell', () => {
-        render(<HeatGrid columns={columns} rows={[{ id: 'short', label: 'Short', cells: [{ value: 1 }] }]} />);
-        const cells = screen.getAllByRole('cell');
-        expect(cells).toHaveLength(2);
-        expect(cells[1]!.textContent).toBe('');
+    it('lets a later record replace an earlier one for the same row and column', () => {
+        render(<HeatGrid data={[{ row: 'A', column: 'B', value: 1 }, { row: 'A', column: 'B', value: 2 }]} />);
+        expect(screen.getAllByRole('cell')).toHaveLength(1);
+        expect(screen.getByRole('cell')).toHaveTextContent('2');
     });
 
-    it('exposes the titles of headers and cells', () => {
-        render(<HeatGrid columns={columns} rows={rows} />);
-        expect(screen.getByRole('columnheader', { name: 'South' })).toHaveAttribute('title', 'Closed');
+    it('exposes the titles of cells and rows', () => {
+        render(<HeatGrid data={data} rows={[{ key: 'Red', title: 'Row tip' }, { key: 'Blue' }]} />);
         expect(screen.getAllByRole('cell')[0]).toHaveAttribute('title', 'Red/North');
+        expect(screen.getByRole('rowheader', { name: 'Red' })).toHaveAttribute('title', 'Row tip');
         expect(within(screen.getAllByRole('row')[1]!).getAllByRole('cell')).toHaveLength(2);
     });
 
-    it('marks a muted column on its header and on its unshaded cells only', () => {
-        render(<HeatGrid columns={columns} rows={rows} />);
+    it('marks a muted column or row on its header and on its unshaded cells only', () => {
+        render(<HeatGrid data={data} columns={columns} rows={[{ key: 'Red' }, { key: 'Blue', muted: true }]} />);
         expect(screen.getByRole('columnheader', { name: 'South' })).toHaveClass('bg-muted-bg');
         expect(screen.getByRole('columnheader', { name: /North/ })).not.toHaveClass('bg-muted-bg');
+        expect(screen.getByRole('rowheader', { name: 'Blue' })).toHaveClass('bg-muted-bg');
         const cells = screen.getAllByRole('cell');
         expect(cells[1]).toHaveClass('bg-muted-bg');
+        expect(cells[2]).toHaveClass('bg-muted-bg');
         expect(cells[3]).not.toHaveClass('bg-muted-bg');
+        expect(cells[0]).not.toHaveClass('bg-muted-bg');
     });
 
     it('survives non-finite values', () => {
-        const { container } = render(<HeatGrid columns={columns} rows={[{ id: 'x', label: 'X', cells: [{ value: Number.NaN }, { value: Number.POSITIVE_INFINITY, text: 'inf' }] }]} />);
+        const { container } = render(<HeatGrid data={[{ row: 'X', column: 'A', value: Number.NaN }, { row: 'X', column: 'B', value: Number.POSITIVE_INFINITY, text: 'inf' }]} />);
         expect(container.innerHTML).not.toContain('NaN%');
         screen.getAllByRole('cell').forEach((c) => expect(c).toHaveAttribute('data-shaded', 'false'));
     });

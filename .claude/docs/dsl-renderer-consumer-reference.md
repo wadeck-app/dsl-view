@@ -748,13 +748,13 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 
 ## HeatGrid
 
-React-only view (not in the YAML registry). Import `HeatGrid`, `heatShade` and the types `HeatGridData`, `HeatGridColumn`, `HeatGridRow`, `HeatGridCell`, `HeatGridHue` from `@wadeck-app/dsl-ui`.
+React-only view (not in the YAML registry: its data is an array of records). Import `HeatGrid`, `heatShade` and the types `HeatGridData`, `HeatGridRecord`, `HeatGridHeader`, `HeatGridHue` from `@wadeck-app/dsl-ui`. It follows `Chart` and `DataTable`: `data` is an array of records read through key props, `undefined` means loading (skeleton), an empty array shows `emptyMessage` (default "No data"), headers are `{ key, label?, ... }` like table columns.
 
-- A real `<table>`: `columns` (`id`, `label`, `note?`, `title?`, `muted?`) and `rows` (`id`, `label`, `note?`, `title?`, `cells`). `cells` has one entry per column; `null` or a missing entry is an empty cell.
-- A cell is `{ value, text?, note?, hue?, title? }`. `value` drives the shade only: 0 or less, and a value that is not finite, are not shaded. `text` defaults to `String(value)`; the caller formats it.
+- One record per cell: `{ row, column, value, text?, note?, hue?, title? }`. `rowKey`, `columnKey` and `valueKey` name the fields when yours differ. A later record for the same row and column replaces the earlier one. A pair without a record is an empty cell.
+- Rows and columns are listed in order of first appearance. `rows` and `columns` (`{ key, label?, note?, title?, muted? }`) fix the order, add labels and add lines no record mentions; a record outside them is not drawn. `muted` shades the header and the unshaded cells of the line.
+- `value` drives the shade only: 0 or less, and a value that is not finite, are not shaded. `text` defaults to `String(value)`; the caller formats it.
 - Shade: `hue` (`primary`, `success`, `warning`, `danger`, from the theme variables) mixed into transparent, from `minShade` percent (default 15) just above 0 to 100 percent at `max`. `max` defaults to the largest finite value.
-- `muted` columns shade their header and their unshaded cells with `bg-muted-bg`.
-- No row or no column renders `emptyText`.
+- A real `<table>`: `cornerLabel` is the top-left cell, `ariaLabel` its name.
 
 ## Behaviour changes by version
 
