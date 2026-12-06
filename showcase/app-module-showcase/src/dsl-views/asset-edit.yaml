@@ -52,54 +52,9 @@ items:
         bind: quantity
         min: 0
     actions:
-      # A/B (dev dock): how a button shows that its request is running. See ButtonSave.loadingStyle.
-      - $type: AbTest
-        id: save-wait
-        label: Save button wait
-        initial: spinner
-        variants:
-          spinner:
-            label: Spinner
-            hint: "Reference: the arc before the label (widens the button)."
-            view:
-              $type: ButtonSave
-              label: Save
-              loadingStyle: spinner
-          sweep:
-            label: Sweep
-            hint: A soft band of light crosses the button; the label stays.
-            view:
-              $type: ButtonSave
-              label: Save
-              loadingStyle: sweep
-          dots:
-            label: Dots
-            hint: The label gives way to three waving dots.
-            view:
-              $type: ButtonSave
-              label: Save
-              loadingStyle: dots
-          bar:
-            label: Bar
-            hint: A thin line slides along the bottom edge.
-            view:
-              $type: ButtonSave
-              label: Save
-              loadingStyle: bar
-          pulse:
-            label: Pulse
-            hint: The button breathes and a ring ripples out of it.
-            view:
-              $type: ButtonSave
-              label: Save
-              loadingStyle: pulse
-          orbit:
-            label: Orbit
-            hint: A point of light travels around the border.
-            view:
-              $type: ButtonSave
-              label: Save
-              loadingStyle: orbit
+      # The ButtonSave loading-style A/B was dropped from here: an AbTest is a layout and the Form actions slot does not take one (the ActionButton A/B below stays).
+      - $type: ButtonSave
+        label: Save
       - $type: UnsavedBadge
   - $type: HorizontalStack
     items:
