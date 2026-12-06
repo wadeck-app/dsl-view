@@ -102,4 +102,18 @@ describe('RadioGroup option description', () => {
 		expect(radio.getAttribute('aria-describedby')).toBe(note.id);
 		expect(screen.getByRole('radio', { name: /Safe/ })).not.toHaveAttribute('aria-describedby');
 	});
+
+	// One icon per state, no CSS-drawn dot: an SVG has its own size and centring, so it holds at any browser zoom.
+	it('draws the selected radio as a CircleDot icon and the others as a Circle icon', () => {
+		render(<RadioGroup options={options} value="a" onChange={vi.fn()} />);
+		const iconOf = (name: string) => screen.getByRole('radio', { name }).querySelector('svg')!;
+		expect(iconOf('Option A')).toHaveClass('lucide-circle-dot', 'text-[var(--color-primary-solid)]');
+		expect(iconOf('Option B')).toHaveClass('lucide-circle', 'text-border');
+		expect(iconOf('Option A')).toHaveAttribute('aria-hidden', 'true');
+	});
+
+	it('draws no span for the dot', () => {
+		render(<RadioGroup options={options} value="a" onChange={vi.fn()} />);
+		expect(screen.getByRole('radio', { name: 'Option A' }).querySelector('span')).toBeNull();
+	});
 });
