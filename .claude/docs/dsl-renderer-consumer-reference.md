@@ -746,6 +746,15 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 - Outside a `GenericPageRunner` it logs an error and stays disabled. The legacy `onClick` / `loading` props still work (wdrive's `$outputs: onClick`).
 - Needs dsl-ui and dsl-renderer from the same release; with an older generated registry the button has nothing to call (the error above).
 
+## Gantt
+
+React-only view (not in the YAML registry: its props are arrays of objects). Import `Gantt` and the types `GanttData`, `GanttRow`, `GanttBar` from `@wadeck-app/dsl-ui`.
+
+- One row per item; each row holds bars `{ start, end }` on one axis. `variant: 'outline'` draws a dashed reference span behind the solid bars. `tone: 'danger'` paints a bar in the danger colour and adds a cross before its `endText`.
+- The caller maps its records to `GanttData` (`rows`, optional `min`, `max`, `ticks`), formats every text and picks `fillClass` (a full Tailwind `fill-*` class name).
+- `width` is the drawing width in px. Measure the container with `useElementWidth` and pass it.
+- A bar is drawn at least 2 px wide. Bars and ticks with a non-finite value are dropped. No row renders `emptyText`.
+
 ## Behaviour changes by version
 
 First published version containing the change (`dsl-ui` and `dsl-renderer` share the version number). Regenerate `entries.tsx` and restart the dev server fully after upgrading.

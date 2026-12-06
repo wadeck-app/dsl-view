@@ -4,6 +4,7 @@ export * from './Avatar.js';
 export * from './Badge.js';
 export * from './Chart.js';
 export * from './FetchSpinner.js';
+export * from './Gantt.js';
 export * from './JsonViewer.js';
 export * from './Markdown.js';
 export * from './PageHeader.js';
