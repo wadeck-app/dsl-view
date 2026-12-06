@@ -7,6 +7,10 @@ import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
 
+/**
+ * The one list of variant names, as a literal union (the schema generator reads this form, a derived type becomes `unknown` and loses the check).
+ * Every component that speaks the Badge palette (Notice, Banner, Card ribbon, a DataTable badge column) uses or narrows this type.
+ */
 export type BadgeVariant = 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
 
 export interface BadgeProps {
@@ -55,7 +59,8 @@ const SOLID_CLASSES: Record<BadgeVariant, string> = {
     info:     'bg-info-bg text-info-text',
 };
 
-const SUBTLE_CLASSES: Record<BadgeVariant, string> = {
+/** The subtle look of each variant (tinted background, coloured text): shared with the components that wear a badge colour (TopRibbon). */
+export const BADGE_SUBTLE_CLASSES: Record<BadgeVariant, string> = {
     default:  'bg-muted-bg text-muted',
     primary:  'bg-primary-light text-primary',
     success:  'bg-success-bg text-success-text',
@@ -63,6 +68,9 @@ const SUBTLE_CLASSES: Record<BadgeVariant, string> = {
     danger:   'bg-danger-bg text-danger-text',
     info:     'bg-info-bg text-info-text',
 };
+
+/** The variant names at run time, from the exhaustive table above: the compiler fails this file when a union member has no row, so the list cannot drift from the type. */
+export const BADGE_VARIANTS = Object.keys(BADGE_SUBTLE_CLASSES) as BadgeVariant[];
 
 // A removable badge is outlined in its own colour by an INSET ring, not a border: a border would make it 2px taller than the
 // other badges of the row.
@@ -106,7 +114,7 @@ const LINK_CLASSES =
 export function Badge({ label, variant = 'default', tone = 'solid', size = 'sm', href, external = false, onRemove, removeLabel, title }: BadgeProps) {
     // Only the solid fills of these variants paint text-on-solid.
     useWarnMissingOnSolidToken(tone !== 'subtle' && (variant === 'primary' || variant === 'success' || variant === 'danger'));
-    const baseClasses = classFor('Badge', 'variant', variant, tone === 'subtle' ? SUBTLE_CLASSES : SOLID_CLASSES, 'default');
+    const baseClasses = classFor('Badge', 'variant', variant, tone === 'subtle' ? BADGE_SUBTLE_CLASSES : SOLID_CLASSES, 'default');
     const target = usableLinkTarget(href, external, 'Badge');
     const removable = onRemove !== undefined && !target;
     if (onRemove && target) {

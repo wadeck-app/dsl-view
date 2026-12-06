@@ -3,6 +3,7 @@ $vars:
   Card__padding: "none"
   Card__shadow: false
   Card__border: false
+  Card__ribbonVariant: "default"
   Card__fill: false
   Collapsible__defaultOpen: false
   Collapsible__open: false
@@ -66,7 +67,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Bordered surface with optional header, footer and padding, clickable when onClick is set; pick it over Section for a visually boxed group. A padded body puts a space between its children (`padding: none` stays edge to edge)."
+        text: "Bordered surface with optional header, footer, a ribbon (`ribbonLabel` + optional icon, variant (the Badge names), title: a small label hanging from its top edge, drawn in the card's own 16px row; the other ribbon props need the label) and padding, clickable when onClick is set; pick it over Section for a visually boxed group. A padded body puts a space between its children (`padding: none` stays edge to edge)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -88,6 +89,22 @@ items:
           - $type: "Switch"
             label: "border"
             bind: "Card__border"
+          - $type: "FieldSelect"
+            label: "ribbonVariant"
+            bind: "Card__ribbonVariant"
+            options:
+              - value: "default"
+                label: "default"
+              - value: "primary"
+                label: "primary"
+              - value: "success"
+                label: "success"
+              - value: "warning"
+                label: "warning"
+              - value: "danger"
+                label: "danger"
+              - value: "info"
+                label: "info"
           - $type: "Switch"
             label: "fill"
             bind: "Card__fill"
@@ -95,9 +112,10 @@ items:
         padding: "$vars.Card__padding"
         shadow: "$vars.Card__shadow"
         border: "$vars.Card__border"
+        ribbonVariant: "$vars.Card__ribbonVariant"
         fill: "$vars.Card__fill"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `padding` | none / sm / md / lg | no |\n| `shadow` | boolean | no |\n| `border` | boolean | no |\n| `header` | array | no |\n| `footer` | array | no |\n| `fill` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `padding` | none / sm / md / lg | no |\n| `shadow` | boolean | no |\n| `border` | boolean | no |\n| `header` | array | no |\n| `ribbonLabel` | string | no |\n| `ribbonIcon` | unknown | no |\n| `ribbonVariant` | default / primary / success / warning / danger / info | no |\n| `ribbonTitle` | string | no |\n| `ribbonClassName` | string | no |\n| `footer` | array | no |\n| `fill` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

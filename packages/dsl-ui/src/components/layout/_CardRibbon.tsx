@@ -1,0 +1,53 @@
+import React from 'react';
+
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { BADGE_SUBTLE_CLASSES } from '../display/Badge.js';
+import type { BadgeVariant } from '../display/Badge.js';
+import { resolveIconProp } from '../display/iconByName.js';
+import type { IconComponent, IconName } from '../display/iconByName.js';
+
+/** The fields of a Card ribbon, as they are props of the card (`ribbonLabel`...): flat, so the page compiler checks each one. */
+export interface CardRibbonFields {
+	label: string | undefined;
+	icon: IconComponent | IconName | undefined;
+	variant: BadgeVariant | undefined;
+	className: string | undefined;
+	title: string | undefined;
+}
+
+// The ribbon is exactly 16px high (h-4 with a pinned leading-4, whatever the host does to `text-xs`) and the row it hangs in is h-4 too: one constant.
+const RIBBON_HEIGHT = 'h-4';
+const ROW_CLASS = `relative ${RIBBON_HEIGHT} shrink-0`;
+const RIBBON_CLASS = `absolute top-0 left-1/2 -translate-x-1/2 inline-flex ${RIBBON_HEIGHT} items-center gap-1 rounded-b px-1.5 text-xs leading-4 font-medium whitespace-nowrap`;
+
+/**
+ * The row of a Card that holds its ribbon: positioned, 16px high, above the content, so the ribbon covers nothing and needs no padding from
+ * the caller. Nothing when the card has no `ribbonLabel`.
+ */
+export function CardRibbonRow({ label, icon, variant, className, title }: CardRibbonFields): React.ReactElement | null {
+	if (label === undefined) {
+		// The other ribbon props only decorate the label: given alone they would silently draw nothing.
+		if (icon !== undefined || variant !== undefined || className !== undefined || title !== undefined) {
+			reportAuthoringMistake('[Card] ribbonIcon, ribbonVariant, ribbonTitle and ribbonClassName need a ribbonLabel: no ribbon is shown.', console.error);
+		}
+		return null;
+	}
+	if (typeof label !== 'string' || label.trim() === '') {
+		reportAuthoringMistake('[Card] ribbonLabel must be a non-empty text: no ribbon is shown.', console.error);
+		return null;
+	}
+	const Icon = resolveIconProp(icon, 'Card.ribbonIcon');
+	return (
+		<div className={ROW_CLASS}>
+			<span
+				data-top-ribbon=""
+				title={title}
+				className={`${RIBBON_CLASS} ${classFor('Card', 'ribbonVariant', variant ?? 'default', BADGE_SUBTLE_CLASSES, 'default')}${className === undefined ? '' : ` ${className}`}`}
+			>
+				{Icon && <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />}
+				<span>{label}</span>
+			</span>
+		</div>
+	);
+}

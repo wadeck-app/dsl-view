@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import type { BadgeVariant } from './Badge.js';
 import { Banner } from './Banner.js';
+import type { BannerVariant } from './Banner.js';
 
 describe('Banner', () => {
 	it('announces an error at once (role alert)', () => {
@@ -71,5 +73,12 @@ describe('Banner variant', () => {
 	it('uses the danger look for a danger banner', () => {
 		render(<Banner variant="danger">Broken</Banner>);
 		expect(screen.getByRole('alert')).toHaveClass('bg-danger-bg', 'border-danger');
+	});
+});
+
+// Banner names a subset of the Badge palette: a literal union of its own (the schema generator reads that form), checked here to stay inside BadgeVariant.
+describe('Banner variant names', () => {
+	it('are all Badge variant names', () => {
+		expectTypeOf<BannerVariant>().toExtend<BadgeVariant>();
 	});
 });

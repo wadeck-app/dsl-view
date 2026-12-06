@@ -3,6 +3,9 @@ import React from 'react';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 
+import type { IconComponent, IconName } from '../display/iconByName.js';
+import { CardRibbonRow } from './_CardRibbon.js';
+
 export interface CardProps {
     /** @slot tag:atomic, tag:composite, tag:disposition */
     children: React.ReactNode;
@@ -11,6 +14,17 @@ export interface CardProps {
     shadow?: boolean;
     border?: boolean;
     header?: React.ReactNode;
+    /** A small label hanging, centred, from the top edge of the card (the kind of the item: "Cron"). The card draws it in its own 16px row above the content, so it covers nothing. */
+    ribbonLabel?: string;
+    /** Drawn before the ribbon label; decorative: a Lucide component, or an icon name when written in YAML. Needs `ribbonLabel`. */
+    ribbonIcon?: IconComponent | IconName;
+    /** Colour of the ribbon, same names as `Badge.variant` (subtle look). Default `default`. Needs `ribbonLabel`. */
+    // A literal union on purpose: the schema generator reads each file alone and turns an imported type into `unknown`. CardRibbon.test checks it equals BadgeVariant.
+    ribbonVariant?: 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
+    /** Native tooltip of the ribbon. Needs `ribbonLabel`. */
+    ribbonTitle?: string;
+    /** Colour classes of the host added after the variant, for a palette the variants do not cover. Code only. Needs `ribbonLabel`. */
+    ribbonClassName?: string;
     footer?: React.ReactNode;
     onClick?: () => void;
     /**
@@ -52,6 +66,11 @@ export function Card({
     shadow = true,
     border = true,
     header,
+    ribbonLabel,
+    ribbonIcon,
+    ribbonVariant,
+    ribbonTitle,
+    ribbonClassName,
     footer,
     onClick,
     fill: fillProp = false,
@@ -81,6 +100,7 @@ export function Card({
             // card bubble up here, and handling them would swallow the space in the field and click the card behind it.
             onKeyDown={isClickable ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onClick?.(); } } : undefined}
         >
+            <CardRibbonRow label={ribbonLabel} icon={ribbonIcon} variant={ribbonVariant} className={ribbonClassName} title={ribbonTitle} />
             {header && (
                 <div className={joinClasses('border-b border-border', classFor('Card', 'padding', padding, PADDING_CLASSES, 'md'), fill && 'shrink-0')}>
                     {header}

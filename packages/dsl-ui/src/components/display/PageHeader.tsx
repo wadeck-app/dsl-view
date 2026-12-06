@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { iconComponentByName } from './iconByName.js';
+import { resolveIconProp } from './iconByName.js';
 import type { IconComponent, IconName } from './iconByName.js';
 import { HeaderActions, useHasHeaderActionsSlot } from '../layout/HeaderActions.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
@@ -51,7 +51,7 @@ function TrailPlacement(props: PageHeaderProps) {
 
 // One flex row: icon, the h1, the subtitle, then the actions pushed to the end. No margins: the host owns the spacing.
 function TrailRow({ title, subtitle, icon, headerActions }: PageHeaderProps) {
-	const Icon = resolveHeaderIcon(icon);
+	const Icon = resolveIconProp(icon, 'PageHeader');
 	return (
 		<div className="flex min-w-0 flex-1 items-center gap-2">
 			{Icon && <Icon className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />}
@@ -63,7 +63,7 @@ function TrailRow({ title, subtitle, icon, headerActions }: PageHeaderProps) {
 }
 
 function InPlaceHeader({ title, subtitle, icon, headerActions, size = 'default' }: PageHeaderProps) {
-	const Icon = resolveHeaderIcon(icon);
+	const Icon = resolveIconProp(icon, 'PageHeader');
 	if (size === 'sm') {
 		warnIgnored('size "sm"', [Icon && 'icon', subtitle && 'subtitle', headerActions && 'headerActions'].filter((x): x is string => Boolean(x)));
 		return <h2 className="text-base font-semibold text-content">{title}</h2>;
@@ -93,25 +93,4 @@ function InPlaceHeader({ title, subtitle, icon, headerActions, size = 'default' 
 			{subtitle && <p className="mb-6 text-sm text-muted">{subtitle}</p>}
 		</>
 	);
-}
-
-// React component types are functions, or objects tagged with $$typeof (memo, forwardRef, Lucide icons).
-function isComponentType(value: unknown): value is IconComponent {
-	return typeof value === 'function' || (typeof value === 'object' && value !== null && '$$typeof' in value);
-}
-
-// A TSX caller passes a component; a YAML node can only pass an icon name. Anything else (a map from a source that has
-// not loaded, a number) used to reach React as an invalid element type and crash the page.
-function resolveHeaderIcon(icon: unknown): IconComponent | undefined {
-	if (icon === undefined || icon === null || icon === '') {
-		return undefined;
-	}
-	if (typeof icon === 'string') {
-		return iconComponentByName(icon, 'PageHeader.icon');
-	}
-	if (isComponentType(icon)) {
-		return icon;
-	}
-	reportAuthoringMistake(`[PageHeader] icon expects an icon name or an icon component but received ${Array.isArray(icon) ? 'a list' : typeof icon === 'object' ? 'a map' : typeof icon}: no icon is shown.`, console.error);
-	return undefined;
 }

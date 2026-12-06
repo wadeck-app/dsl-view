@@ -477,14 +477,6 @@ export const TimeSeriesChartNodeSchema = baseNode.extend({
 	yRightAxisWidth: dsl(z.number()).default(56),
 });
 
-export const TopRibbonNodeSchema = baseNode.extend({
-	label: z.string(),
-	icon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
-	variant: dsl(z.enum(['default', 'primary', 'success', 'warning', 'danger', 'info'])).optional(),
-	className: z.string().optional(),
-	title: z.string().optional(),
-});
-
 const TimelineStepSchema = z.object({
 	id: z.string(),
 	title: z.string(),
@@ -800,6 +792,11 @@ export const CardNodeSchema = baseNode.extend({
 	shadow: dsl(z.boolean()).optional(),
 	border: dsl(z.boolean()).optional(),
 	header: dsl(z.array(z.unknown())).optional(),
+	ribbonLabel: z.string().optional(),
+	ribbonIcon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
+	ribbonVariant: dsl(z.enum(['default', 'primary', 'success', 'warning', 'danger', 'info'])).optional(),
+	ribbonTitle: z.string().optional(),
+	ribbonClassName: z.string().optional(),
 	footer: dsl(z.array(z.unknown())).optional(),
 	fill: dsl(z.boolean()).default(false),
 });

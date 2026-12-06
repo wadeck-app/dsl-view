@@ -24,6 +24,7 @@ import { IconButton } from '../controls/IconButton.js';
 import { Checkbox } from '../controls/Checkbox.js';
 import { Badge } from '../display/Badge.js';
 import { Skeleton } from '../display/Skeleton.js';
+import { BADGE_VARIANTS } from '../display/Badge.js';
 import type { BadgeVariant } from '../display/Badge.js';
 import { iconByName } from '../display/iconByName.js';
 import { AppLink } from '../navigation/AppLink.js';
@@ -176,7 +177,7 @@ function applyFilters<T extends Record<string, unknown>>(
 // derives the unknown-key check from them (@itemKeys on DataTableProps.columns), so a key added here is
 // accepted by the compiler and a key not listed here is an error instead of a silent no-op.
 
-const BADGE_VARIANTS: readonly BadgeVariant[] = ['default', 'primary', 'success', 'warning', 'danger', 'info'];
+
 const COLUMN_FORMATS: readonly ColumnFormat[] = ['datetime', 'date', 'time', 'bytes', 'ms'];
 
 /** A data column authored in YAML. */

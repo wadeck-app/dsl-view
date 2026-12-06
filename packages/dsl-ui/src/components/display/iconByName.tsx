@@ -89,3 +89,27 @@ export function iconComponentByName(name: string, where: string): IconComponent 
 	}
 	return Icon;
 }
+
+// React component types are functions, or objects tagged with $$typeof (memo, forwardRef, Lucide icons).
+function isComponentType(value: unknown): value is IconComponent {
+	return typeof value === 'function' || (typeof value === 'object' && value !== null && '$$typeof' in value);
+}
+
+/**
+ * The icon component for an `icon` prop of a component (`component` names it in reports): a TSX caller passes a component, a YAML node an icon name.
+ * Nothing (`undefined`, `null`, an empty string) is no icon. Anything else (a map from a source that has not loaded, a number) used to reach React as
+ * an invalid element type and crash the page: it shows no icon and is reported once.
+ */
+export function resolveIconProp(icon: unknown, component: string): IconComponent | undefined {
+	if (icon === undefined || icon === null || icon === '') {
+		return undefined;
+	}
+	if (typeof icon === 'string') {
+		return iconComponentByName(icon, `${component}.icon`);
+	}
+	if (isComponentType(icon)) {
+		return icon;
+	}
+	reportAuthoringMistake(`[${component}] icon expects an icon name or an icon component but received ${Array.isArray(icon) ? 'a list' : typeof icon === 'object' ? 'a map' : typeof icon}: no icon is shown.`, console.error);
+	return undefined;
+}
