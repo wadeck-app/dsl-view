@@ -746,6 +746,17 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 - Outside a `GenericPageRunner` it logs an error and stays disabled. The legacy `onClick` / `loading` props still work (wdrive's `$outputs: onClick`).
 - Needs dsl-ui and dsl-renderer from the same release; with an older generated registry the button has nothing to call (the error above).
 
+## Chart building blocks
+
+React-only primitives for drawing a chart yourself (not in the YAML registry). They follow `Chart`: colours are CSS colours or theme variables, and the caller formats every text. Import from `@wadeck-app/dsl-ui`.
+
+- `ChartFrame`: the box around a drawing. Props: `hover` (from `useChartHover()`), `note` (above), `legend` (under), `frameRef`, `className`, `style`. It clears the hover when the pointer leaves and shows the pointer tooltip (`ChartTip`, drawn in the body). It does not measure itself: give `frameRef` the ref of a width hook and pass the width to the drawing.
+- `useChartHover()`: `{ hi, tip, over(index, lines), focus(index), leave }`. Spread `over(i, ['Title', 'Detail'])` on a column to light it and open its tooltip; the first line is the title.
+- `ChartSvg`: the `<svg>`. With `label` it is an image (`role="group"` on request); without, it is hidden from a screen reader. `decorative` overrides.
+- `ChartAxisText`, `ChartYGrid`, `ChartHitArea`, `ChartHoverBand`, `ChartLegend`, `ChartLegendItem`: axis label, grid lines with labels, invisible hover rectangle, hover band, legend list and entry.
+- `chartMarkProps({ onOpen, label, focusable, role })`: props that make an SVG mark keyboard reachable (Enter opens).
+- `BoxGlyph`: a box-and-whisker glyph for an `<svg>`. `stats` is `{ p10, p25, median, p75, p90 }`; the caller gives `scale` (value to pixel), `orientation`, `center` and `thickness`. Optional: `outliers`, `dashed`, `className` (Tailwind fill and stroke classes written in full), `title`, `format` + `subject` (one tooltip per part), `minLen`.
+
 ## Behaviour changes by version
 
 First published version containing the change (`dsl-ui` and `dsl-renderer` share the version number). Regenerate `entries.tsx` and restart the dev server fully after upgrading.

@@ -1,0 +1,128 @@
+import React from 'react';
+
+/** The summary of a distribution: the box is the middle half, the whiskers run from `p10` to `p90`. */
+export interface BoxStats {
+    p10: number;
+    p25: number;
+    median: number;
+    p75: number;
+    p90: number;
+}
+
+export interface BoxZone {
+    id: string;
+    from: number;
+    to: number;
+    text: (format: (v: number) => string) => string;
+}
+
+/** The parts of a box from the low end to the high end, with what each one says. */
+export function boxZones(s: BoxStats): BoxZone[] {
+    return [
+        { id: 'whisker-low', from: s.p10, to: s.p25, text: (f) => `Whisker, 10th to 25th percentile: ${f(s.p10)} to ${f(s.p25)}. The next 15% of the values.` },
+        { id: 'box-low', from: s.p25, to: s.median, text: (f) => `Box, lower half: ${f(s.p25)} to ${f(s.median)}. A quarter of the values.` },
+        { id: 'box-high', from: s.median, to: s.p75, text: (f) => `Box, upper half: ${f(s.median)} to ${f(s.p75)}. A quarter of the values.` },
+        { id: 'whisker-high', from: s.p75, to: s.p90, text: (f) => `Whisker, 75th to 90th percentile: ${f(s.p75)} to ${f(s.p90)}. The next 15% of the values.` },
+    ];
+}
+
+export interface BoxGlyphProps {
+    stats: BoxStats;
+    /** Value to pixel on the value axis. */
+    scale: (v: number) => number;
+    orientation: 'vertical' | 'horizontal';
+    /** Pixel of the glyph on the other axis. */
+    center: number;
+    /** Width of the box on the other axis, in px. */
+    thickness: number;
+    /** Tailwind classes of the box (fill and stroke), written out in full. Default `fill-content/15 stroke-content`. */
+    className?: string;
+    /** Tailwind class of the outlier points. Default `fill-muted`. */
+    outlierClassName?: string;
+    /** Draws the outline dashed: few data. */
+    dashed?: boolean;
+    /** Values beyond the whiskers, drawn as points. */
+    outliers?: number[];
+    /** Accessible name and tooltip of the whole glyph, when `format` is not given. */
+    title?: string;
+    /** With a formatter each part of the glyph (each whisker, each half of the box, the median, each outlier) gets its own tooltip and highlight. */
+    format?: (v: number) => string;
+    /** Names whose glyph it is; prefixes the tooltips of the parts. */
+    subject?: string;
+    /** Smallest length of the box on the value axis, in px: a box whose quartiles are almost the same stays visible, centred on its real place. */
+    minLen?: number;
+}
+
+const CAP = 5;
+const OUTLINE = 'stroke-content';
+
+/**
+ * A box-and-whisker glyph: the box is the middle half (25th to 75th percentile), the line inside is the median, the
+ * whiskers run from the 10th to the 90th percentile. It goes inside an `<svg>`. The caller gives the scale and the
+ * centre of the glyph on the other axis.
+ */
+export function BoxGlyph({ stats, scale, orientation, center, thickness, className = 'fill-content/15 stroke-content', outlierClassName = 'fill-muted', dashed = false, outliers = [], title, format, subject, minLen }: BoxGlyphProps) {
+    const half = thickness / 2;
+    const vertical = orientation === 'vertical';
+    const dash = dashed ? '3 2' : undefined;
+    const along = (a: number, b: number): React.ReactElement =>
+        vertical ? (
+            <line x1={center} x2={center} y1={scale(a)} y2={scale(b)} className={OUTLINE} strokeWidth={1.5} strokeDasharray={dash} />
+        ) : (
+            <line x1={scale(a)} x2={scale(b)} y1={center} y2={center} className={OUTLINE} strokeWidth={1.5} strokeDasharray={dash} />
+        );
+    const across = (v: number, size: number, width: number, dashPattern?: string): React.ReactElement =>
+        vertical ? (
+            <line x1={center - size} x2={center + size} y1={scale(v)} y2={scale(v)} className={OUTLINE} strokeWidth={width} strokeDasharray={dashPattern} />
+        ) : (
+            <line x1={scale(v)} x2={scale(v)} y1={center - size} y2={center + size} className={OUTLINE} strokeWidth={width} strokeDasharray={dashPattern} />
+        );
+    const q1 = scale(stats.p25);
+    const q3 = scale(stats.p75);
+    const actual = Math.abs(q3 - q1);
+    const len = Math.max(minLen ?? 2, actual);
+    const lo = Math.min(q1, q3) - (minLen === undefined ? 0 : (len - actual) / 2);
+    const lead = subject ? `${subject}: ` : '';
+    const hit = Math.max(thickness, 14);
+    const zoneClass = 'fill-transparent stroke-transparent hover:fill-primary/20 hover:stroke-primary/60';
+    // An invisible band over [a, b] on the value axis, as wide as the glyph, that carries the tooltip and lights the part on hover.
+    const zone = (key: string, a: number, b: number, text: string): React.ReactElement => {
+        const start = Math.min(scale(a), scale(b));
+        const length = Math.max(4, Math.abs(scale(b) - scale(a)));
+        const pad = length === 4 ? 2 : 0;
+        return vertical ? (
+            <rect key={key} data-zone={key} x={center - hit / 2} y={start - pad} width={hit} height={length} className={zoneClass}>
+                <title>{`${lead}${text}`}</title>
+            </rect>
+        ) : (
+            <rect key={key} data-zone={key} x={start - pad} y={center - hit / 2} width={length} height={hit} className={zoneClass}>
+                <title>{`${lead}${text}`}</title>
+            </rect>
+        );
+    };
+    return (
+        <g data-glyph="box" tabIndex={title ? 0 : undefined} aria-label={title}>
+            {title && !format ? <title>{title}</title> : null}
+            {along(stats.p10, stats.p90)}
+            {across(stats.p10, CAP, 1.5, dash)}
+            {across(stats.p90, CAP, 1.5, dash)}
+            {vertical ? (
+                <rect data-part="box" x={center - half} y={lo} width={thickness} height={len} strokeWidth={1.5} strokeDasharray={dash} className={className} />
+            ) : (
+                <rect data-part="box" x={lo} y={center - half} width={len} height={thickness} strokeWidth={1.5} strokeDasharray={dash} className={className} />
+            )}
+            {across(stats.median, half + 2, 3)}
+            {outliers.map((v, i) => (
+                <circle key={i} data-part="outlier" cx={vertical ? center : scale(v)} cy={vertical ? scale(v) : center} r={2.2} className={outlierClassName}>
+                    {format ? <title>{`${lead}one value beyond the whiskers: ${format(v)}.`}</title> : null}
+                </circle>
+            ))}
+            {format ? (
+                <>
+                    {boxZones(stats).map((z) => zone(z.id, z.from, z.to, z.text(format)))}
+                    {zone('median', stats.median, stats.median, `Median: ${format(stats.median)}. Half of the values are below it.`)}
+                </>
+            ) : null}
+        </g>
+    );
+}
