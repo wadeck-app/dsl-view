@@ -8,6 +8,7 @@ export * from './JsonViewer.js';
 export * from './Markdown.js';
 export * from './PageHeader.js';
 export * from './Progress.js';
+export * from './Ghost.js';
 export * from './Skeleton.js';
 export * from './Spinner.js';
 export * from './Tag.js';

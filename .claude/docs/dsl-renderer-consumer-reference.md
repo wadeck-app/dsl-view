@@ -746,6 +746,15 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 - Outside a `GenericPageRunner` it logs an error and stays disabled. The legacy `onClick` / `loading` props still work (wdrive's `$outputs: onClick`).
 - Needs dsl-ui and dsl-renderer from the same release; with an older generated registry the button has nothing to call (the error above).
 
+## Ghost
+
+React-only (not in the YAML registry: it takes nodes and a context). Import `Ghost`, `GhostScope`, `useGhost`, `useGhostRows` and the type `GhostShape` from `@wadeck-app/dsl-ui`. It sits next to `Skeleton`: the same pulse and `bg-muted-bg` tint, and `Ghost` is one `role="status"` for the whole block.
+
+- `Ghost`: `what` ("the orders") gives the text "Loading the orders..." and the accessible name. `shape` is `panel` (default), `table`, `cards`, `chart`, `lines` or `bar`; `rows` sizes `table`, `cards` (at least 3) and `lines` (default 5). `layout` replaces the grey shape with your own placeholder.
+- `GhostScope`: everything under it is a ghost. It wraps its children in an `aria-hidden` and `inert` box; a nested scope adds no second box; `on={false}` switches it off.
+- `useGhost()`: true under a scope. A component that reads it draws a grey bar where its data goes and keeps its structure.
+- `useGhostRows(rows, count = 5)`: the rows a table draws, `count` placeholder rows (`{ id: 'ghost-0' }`...) when it is a ghost with no row.
+
 ## Behaviour changes by version
 
 First published version containing the change (`dsl-ui` and `dsl-renderer` share the version number). Regenerate `entries.tsx` and restart the dev server fully after upgrading.
