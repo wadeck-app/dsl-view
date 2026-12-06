@@ -748,12 +748,13 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 
 ## Gantt
 
-React-only view (not in the YAML registry: its props are arrays of objects). Import `Gantt` and the types `GanttData`, `GanttRow`, `GanttBar` from `@wadeck-app/dsl-ui`.
+React-only view (not in the YAML registry: its data is an array of records). Import `Gantt` and the types `GanttData` and `GanttRecord` from `@wadeck-app/dsl-ui`. It follows `Chart`: `data` is an array of records read through key props, `undefined` means loading (skeleton), an empty array shows `emptyMessage` (default "No data"), a colour is any CSS colour.
 
-- One row per item; each row holds bars `{ start, end }` on one axis. `variant: 'outline'` draws a dashed reference span behind the solid bars. `tone: 'danger'` paints a bar in the danger colour and adds a cross before its `endText`.
-- The caller maps its records to `GanttData` (`rows`, optional `min`, `max`, `ticks`), formats every text and picks `fillClass` (a full Tailwind `fill-*` class name).
-- `width` is the drawing width in px. Measure the container with `useElementWidth` and pass it.
-- A bar is drawn at least 2 px wide. Bars and ticks with a non-finite value are dropped. No row renders `emptyText`.
+- One record per bar: `{ row, start, end, variant?, tone?, color?, endText?, title? }`. `rowKey`, `startKey` and `endKey` name the fields when yours differ (defaults `row`, `start`, `end`). Rows are listed in the order their first record appears; a row can hold several bars.
+- `variant: 'outline'` draws a dashed reference span behind the solid bars of its row. `tone: 'danger'` paints the bar in the danger colour and adds a cross before its `endText`. Without `color` a bar takes the first colour of the theme palette.
+- Axis: `min` (default 0), `max` (default: the largest `end`), `ticks: [{ value, label }]`.
+- `width` is the drawing width in px (default 640): measure the container with `useElementWidth` and pass it. `labelWidth`, `endRoom` and `rowHeight` size the parts.
+- A bar is drawn at least 2 px wide. A record whose row, start or end is missing or not finite is dropped; ticks with a non-finite value are dropped.
 
 ## Behaviour changes by version
 
