@@ -266,7 +266,7 @@ export function DatePicker({
 										className={`
 											h-8 rounded text-sm font-medium transition-colors
 											${!isCurrentMonth ? 'text-muted' : 'text-content'}
-											${isSelected ? 'bg-primary text-primary-text' : ''}
+											${isSelected ? 'bg-primary text-on-primary' : ''}
 											${isFocused && !isSelected ? 'ring-2 ring-primary' : ''}
 											${isDateDisabledState ? 'opacity-50 cursor-not-allowed' : ''}
 											${!isSelected && !isDateDisabledState && isCurrentMonth ? 'hover:bg-muted-bg cursor-pointer' : ''}

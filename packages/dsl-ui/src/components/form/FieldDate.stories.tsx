@@ -16,7 +16,7 @@ function Controlled(args: React.ComponentProps<typeof FieldDate>) {
 	return (
 		<div className="w-96">
 			<FieldDate {...args} value={value} onChange={setValue} />
-			<p className="mt-4 text-sm text-muted-foreground">
+			<p className="mt-4 text-sm text-muted">
 				{value ? `Selected: ${value.toDateString()}` : 'Nothing selected'}
 			</p>
 		</div>

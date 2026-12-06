@@ -14,7 +14,7 @@ type Story = StoryObj<typeof ContextMenu>;
 
 const KebabTrigger = () => (
 	<button
-		className="rounded p-1.5 hover:bg-surface-subtle text-content-subtle hover:text-content transition-colors"
+		className="rounded p-1.5 hover:bg-muted-bg text-muted hover:text-content transition-colors"
 		aria-label="Open menu"
 	>
 		<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">

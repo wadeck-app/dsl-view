@@ -16,7 +16,7 @@ function Controlled(args: React.ComponentProps<typeof FieldTime>) {
 	return (
 		<div className="w-72">
 			<FieldTime {...args} value={value} onChange={setValue} />
-			<p className="mt-4 text-sm text-muted-foreground">
+			<p className="mt-4 text-sm text-muted">
 				{value ? `Selected: ${value}` : 'Nothing selected'}
 			</p>
 		</div>

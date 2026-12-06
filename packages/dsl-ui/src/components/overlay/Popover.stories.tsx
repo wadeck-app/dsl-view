@@ -47,7 +47,7 @@ export const WithFormContent: Story = {
 			<div className="flex flex-col gap-3 w-56">
 				<h3 className="text-sm font-semibold text-content">Quick Settings</h3>
 				<label className="flex flex-col gap-1">
-					<span className="text-xs text-content-subtle">Display name</span>
+					<span className="text-xs text-muted">Display name</span>
 					<input
 						type="text"
 						defaultValue="Alice Martin"
@@ -55,7 +55,7 @@ export const WithFormContent: Story = {
 					/>
 				</label>
 				<label className="flex flex-col gap-1">
-					<span className="text-xs text-content-subtle">Theme</span>
+					<span className="text-xs text-muted">Theme</span>
 					<select className="rounded border border-border bg-surface px-2 py-1 text-sm text-content">
 						<option>Light</option>
 						<option>Dark</option>
@@ -75,7 +75,7 @@ export const ControlledMode: Story = {
 		const [open, setOpen] = useState(false);
 		return (
 			<div className="flex flex-col items-center gap-4">
-				<p className="text-sm text-content-subtle">Popover is {open ? 'open' : 'closed'}</p>
+				<p className="text-sm text-muted">Popover is {open ? 'open' : 'closed'}</p>
 				<div className="flex gap-2">
 					<Button onClick={() => setOpen(true)}>Open externally</Button>
 					<Button variant="ghost" onClick={() => setOpen(false)}>Close externally</Button>

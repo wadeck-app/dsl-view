@@ -270,7 +270,7 @@ export function TimePicker({
 								<button
 									type="button"
 									onClick={togglePeriod}
-									className="px-2 py-1 rounded bg-muted-bg text-content text-sm font-medium hover:bg-primary hover:text-primary-text transition-colors"
+									className="px-2 py-1 rounded bg-muted-bg text-content text-sm font-medium hover:bg-primary hover:text-on-primary transition-colors"
 									aria-label={`Toggle period, currently ${period}`}
 									aria-pressed={period === 'PM'}
 								>

@@ -29,9 +29,9 @@ export interface ContextMenuProps {
 
 // @formatter:off
 const itemBaseClass = 'flex w-full items-center gap-2 rounded px-3 py-2 text-sm text-left transition-colors focus:outline-none';
-const itemEnabledClass = 'hover:bg-surface-subtle focus:bg-surface-subtle text-content cursor-pointer';
+const itemEnabledClass = 'hover:bg-muted-bg focus:bg-muted-bg text-content cursor-pointer';
 const itemDangerClass = 'hover:bg-danger/10 focus:bg-danger/10 text-danger cursor-pointer';
-const itemDisabledClass = 'opacity-50 cursor-not-allowed text-content-subtle pointer-events-none';
+const itemDisabledClass = 'opacity-50 cursor-not-allowed text-muted pointer-events-none';
 const panelClass = 'z-50 min-w-[10rem] rounded-lg border border-border bg-surface p-1 shadow-lg outline-none';
 // @formatter:on
 

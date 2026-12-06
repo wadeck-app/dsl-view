@@ -266,7 +266,7 @@ export function DateRangePicker({
 								className={`
 									text-left text-sm px-3 py-1.5 rounded transition-colors font-medium
 									${activePreset === key
-										? 'bg-primary text-primary-text'
+										? 'bg-primary text-on-primary'
 										: 'text-content hover:bg-muted-bg'
 									}
 								`}
@@ -426,7 +426,7 @@ function CalendarPanel({
 								className={`
 									w-8 h-8 rounded-full text-sm font-medium transition-colors
 									${!isCurrentMonth ? 'text-muted' : 'text-content'}
-									${rangeStart || rangeEnd ? 'bg-primary text-primary-text' : ''}
+									${rangeStart || rangeEnd ? 'bg-primary text-on-primary' : ''}
 									${isSingleDay ? 'rounded-full' : ''}
 									${outOfBounds ? 'opacity-40 cursor-not-allowed' : ''}
 									${!rangeStart && !rangeEnd && !outOfBounds && isCurrentMonth ? 'hover:bg-muted-bg cursor-pointer' : ''}

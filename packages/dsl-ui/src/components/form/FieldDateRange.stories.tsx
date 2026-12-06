@@ -17,7 +17,7 @@ function Controlled(args: React.ComponentProps<typeof FieldDateRange>) {
 	return (
 		<div className="w-96">
 			<FieldDateRange {...args} value={value} onChange={setValue} />
-			<p className="mt-4 text-sm text-muted-foreground">
+			<p className="mt-4 text-sm text-muted">
 				From: {value.from?.toDateString() ?? 'none'} | To: {value.to?.toDateString() ?? 'none'}
 			</p>
 		</div>

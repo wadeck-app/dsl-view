@@ -167,7 +167,7 @@ export const DataTableDetail: Story = {
 				<h1 className="text-lg font-semibold text-content mb-4">Users</h1>
 				<table className="w-full border-collapse border border-border text-sm">
 					<thead>
-						<tr className="bg-surface-subtle">
+						<tr className="bg-muted-bg">
 							<th className="border border-border px-4 py-2 text-left text-content">Name</th>
 							<th className="border border-border px-4 py-2 text-left text-content">Email</th>
 							<th className="border border-border px-4 py-2 text-left text-content">Role</th>
@@ -176,7 +176,7 @@ export const DataTableDetail: Story = {
 					</thead>
 					<tbody>
 						{USERS.map(user => (
-							<tr key={user.id} className="hover:bg-surface-subtle">
+							<tr key={user.id} className="hover:bg-muted-bg">
 								<td className="border border-border px-4 py-2 text-content">{user.name}</td>
 								<td className="border border-border px-4 py-2 text-content">{user.email}</td>
 								<td className="border border-border px-4 py-2 text-content">{user.role}</td>
@@ -201,15 +201,15 @@ export const DataTableDetail: Story = {
 					{selected && (
 						<dl className="space-y-4">
 							<div>
-								<dt className="text-sm font-medium text-content-subtle">Name</dt>
+								<dt className="text-sm font-medium text-muted">Name</dt>
 								<dd className="text-base text-content">{selected.name}</dd>
 							</div>
 							<div>
-								<dt className="text-sm font-medium text-content-subtle">Email</dt>
+								<dt className="text-sm font-medium text-muted">Email</dt>
 								<dd className="text-base text-content">{selected.email}</dd>
 							</div>
 							<div>
-								<dt className="text-sm font-medium text-content-subtle">Role</dt>
+								<dt className="text-sm font-medium text-muted">Role</dt>
 								<dd className="text-base text-content">{selected.role}</dd>
 							</div>
 						</dl>
