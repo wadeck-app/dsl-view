@@ -437,7 +437,8 @@
 		"tags": [
 			"select",
 			"compact",
-			"toolbar"
+			"toolbar",
+			"filter"
 		]
 	},
 	"ConfirmDialog": {

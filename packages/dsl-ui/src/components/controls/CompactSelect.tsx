@@ -90,7 +90,7 @@ export interface CompactSelectProps {
  * which is how the orchestrator's log run selector ended up unstyled and unnamed.
  *
  * @registryCategory atomic
- * @registryTags select compact toolbar
+ * @registryTags select compact toolbar filter
  * @registryBind formData onChange
  */
 export function CompactSelect({ urlParam, resetUrlParams, value: valueProp, options, onChange: onChangeProp, ariaLabel, placeholder, disabled, defaultValue: defaultProp, storageKey: storageKeyProp, size = 'md', tooltip }: CompactSelectProps) {
