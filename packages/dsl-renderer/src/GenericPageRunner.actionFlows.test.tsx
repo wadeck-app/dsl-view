@@ -14,7 +14,7 @@ function Probe({ node, ctx }: RegistryRenderProps) {
 	const [result, setResult] = React.useState<string>('(none)');
 	const handler = ctx[node['handler'] as string] as ((body?: Record<string, unknown>) => Promise<unknown>) | undefined;
 	const onAction = ctx['onAction'] as (action: string, row: Record<string, unknown>) => Promise<void>;
-	const onBatchAction = ctx['onBatchAction'] as (action: string, rows: Record<string, unknown>[]) => Promise<void>;
+	const onBatchAction = ctx['onBatchAction'] as (action: string, rows: Record<string, unknown>[], info?: { optionId?: string }) => Promise<void>;
 	const action = (node['action'] as string | undefined) ?? (node['handler'] as string);
 	const body = node['body'] as Record<string, unknown> | undefined;
 	const row = (node['row'] as Record<string, unknown> | undefined) ?? { id: 'r1' };
@@ -26,6 +26,7 @@ function Probe({ node, ctx }: RegistryRenderProps) {
 			<button onClick={() => void onAction(action, { id: 'r2' })}>row-b</button>
 			<button onClick={() => void onAction('nope', row)}>row-unknown</button>
 			<button onClick={() => void onBatchAction(action, [{ id: 'b1' }, { id: 'b2' }])}>batch</button>
+			<button onClick={() => void onBatchAction(action, [{ id: 'b1' }, { id: 'b2' }], { optionId: '15m' })}>batch-option</button>
 			<button onClick={() => void onBatchAction('nope', [])}>batch-unknown</button>
 			<span data-testid="result">{result}</span>
 			<span data-testid="items">{JSON.stringify(ctx['items'] ?? null)}</span>
@@ -466,6 +467,14 @@ action: bulk
 		fireEvent.click(screen.getByText('batch'));
 		await waitFor(() => expect(posts(fetcher)).toHaveLength(1));
 		expect(confirm).toHaveBeenCalledTimes(2);
+	});
+
+	// A batch action with options (a duration chosen in the bar): the chosen id travels with the ids, under `option`. Without one the body is unchanged.
+	it('sends the chosen option next to the ids', async () => {
+		vi.spyOn(window, 'confirm').mockReturnValue(true);
+		const { fetcher } = renderPage(PAGE);
+		fireEvent.click(screen.getByText('batch-option'));
+		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('POST /api/dlq', undefined, { ids: ['b1', 'b2'], option: '15m' }, undefined));
 	});
 
 	it('sends the request with the selected ids once the confirmation is accepted', async () => {

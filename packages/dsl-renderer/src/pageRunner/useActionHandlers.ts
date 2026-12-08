@@ -39,7 +39,7 @@ export function useActionHandlers(params: {
 	namedHandlers: Record<string, (payload?: unknown) => Promise<unknown>>;
 	/** `options.body` is the request body (a page-level button sends page state; a table row sends none). */
 	onAction: (actionName: string, row: Record<string, unknown>, options?: { body?: unknown }) => Promise<boolean>;
-	onBatchAction: (actionName: string, rows: Record<string, unknown>[]) => Promise<void>;
+	onBatchAction: (actionName: string, rows: Record<string, unknown>[], info?: { optionId?: string }) => Promise<void>;
 	extras: Record<string, unknown>;
 	/** `<actionName>: true` while at least one call of that action is in flight. Exposed to YAML as `$ctx.$actionPending.<name>`. */
 	actionPending: Record<string, boolean>;
@@ -370,7 +370,7 @@ export function useActionHandlers(params: {
 	);
 
 	const onBatchAction = useCallback(
-		async (actionName: string, rows: unknown[]) => {
+		async (actionName: string, rows: unknown[], info?: { optionId?: string }) => {
 			let spec: ActionSpec | undefined;
 			let started = false;
 			try {
@@ -396,7 +396,9 @@ export function useActionHandlers(params: {
 				const batchUrl = spec.url.replace(/\{[^}]+\}/g, '').replace(/\/+$/, '');
 				const ids = rows.map(r => (r as Record<string, unknown>)['id']);
 				const authHeaders = await resolveAuthHeaders(getToken);
-				const result = await fetcher(batchUrl, undefined, { ids }, authHeaders);
+				// An option chosen in the bar (a duration, a scope) travels next to the ids; without one the body is exactly what it was.
+				const body = info?.optionId === undefined ? { ids } : { ids, option: info.optionId };
+				const result = await fetcher(batchUrl, undefined, body, authHeaders);
 				notifySuccess(notifyRef.current, actionName, spec, result);
 				await reloadAfterAction(spec.reloadSources, true);
 			} catch (error) {

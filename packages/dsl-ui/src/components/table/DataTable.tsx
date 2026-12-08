@@ -39,6 +39,7 @@ import { fillClasses } from '@dsl-ui/utils/fillClasses.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { useOverflowsY } from '@dsl-ui/utils/useOverflowsY.js';
 
+import { BATCH_BAR_FLOATING, BATCH_BAR_INLINE, BatchActionsBar } from './_BatchActionsBar.js';
 import { getColumnFormat, registeredColumnFormatNames } from './columnFormats.js';
 import type { ColumnFormatRenderer } from './columnFormats.js';
 
@@ -602,10 +603,6 @@ interface NumberOptions {
 
 // @formatter:off
 const filtersTopRowClass = 'flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-2';
-const batchToolbarClass = 'flex items-center gap-3 border-b border-primary bg-primary-light px-3 py-2';
-const floatingBatchToolbarClass =
-	// `--floating-bottom-offset` is set by the A/B dock (dev) to the room it takes at the bottom, so this bar sits above it.
-	'fixed bottom-[calc(1.5rem+var(--floating-bottom-offset,0px))] left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 rounded-lg border border-primary bg-primary-light px-4 py-2.5 shadow-lg';
 const theadRowClass = 'border-b border-border text-left text-sm text-muted';
 // `fill`: the header cells stay on screen while the rows scroll under them. A row border does not travel with a sticky
 // cell, so the line under the header is drawn as an inset shadow of the cell itself. z-10 sits above the rows and below
@@ -766,13 +763,20 @@ export interface DataTableProps<T extends Record<string, unknown>> {
 		mode?: 'all' | 'some';
 		/** Replaces the default reason shown while the action is off because of `appliesTo`. */
 		disabledReason?: string;
+		/**
+		 * A choice made in the bar itself (a duration, a scope): the action then shows as a group of one button per option, `label` naming the group.
+		 * Choosing one calls the handler with its `id` as `info.optionId`. Without options the action is one button.
+		 */
+		options?: Array<{ id: string; label: string }>;
+		/** More choices of the same action, in a "More..." menu after the buttons. Needs `options`; ids are unique across both lists. */
+		moreOptions?: Array<{ id: string; label: string }>;
 	}>;
 	/**
 	 * Called when a batch action is triggered with the selected rows.
 	 * Defaults to the page's `$actions` batch handler (ctx.onBatchAction).
 	 * @ctxDefault
 	 */
-	onBatchAction?: (actionName: string, rows: T[], info?: { skipped: T[] }) => void;
+	onBatchAction?: (actionName: string, rows: T[], info?: { skipped: T[]; optionId?: string }) => void;
 	/**
 	 * Actions currently running, by action name. Defaults to the page's `$ctx.$actionPending`: while an action runs,
 	 * its batch button is disabled and busy. Row buttons follow `actionPendingRows` when it lists the action, and fall
@@ -1039,50 +1043,15 @@ export function DataTable<T extends Record<string, unknown>>({
 	// regardless of where in the DOM it renders - 'bottom' stays in flow, after </table>.
 	const selectedRows = rows.filter(r => selectedIds.includes(idOf(r)));
 	const batchToolbar = selectable && selectedIds.length > 0 && batchActions.length > 0 && (
-		<div
-			className={batchActionsPosition === 'floating' ? floatingBatchToolbarClass : fills ? `${batchToolbarClass} shrink-0` : batchToolbarClass}
-			role="toolbar"
-			aria-label="Batch actions"
-		>
-			<span className="text-xs font-medium text-primary">
-				{selectedIds.length} selected
-			</span>
-			{batchActions.map(action => {
-				const { applicable, skipped } = splitByApplicability(selectedRows, action.appliesTo);
-				const some = action.mode === 'some';
-				const unavailable = skipped.length > 0 && (some ? applicable.length === 0 : true);
-				const reason = unavailable
-					? (action.disabledReason ?? (applicable.length === 0 && some
-						? `None of the ${selectedRows.length} selected can be handled by "${action.label}"`
-						: `${skipped.length} of ${selectedRows.length} selected cannot be handled by "${action.label}"`))
-					: undefined;
-				return (
-					<Button
-						key={action.action}
-						type="button"
-						variant={action.variant ?? 'secondary'}
-						size="sm"
-						disabled={unavailable}
-						disabledReason={reason}
-						loading={actionPending?.[action.action] === true}
-						aria-busy={actionPending?.[action.action] === true || undefined}
-						onClick={() => {
-							// The third argument exists only for an action that declares `appliesTo`: the others keep their two arguments.
-							if (action.appliesTo === undefined || action.appliesTo === '') {
-								onBatchAction?.(action.action, selectedRows);
-							} else {
-								onBatchAction?.(action.action, some ? applicable : selectedRows, { skipped: some ? skipped : [] });
-							}
-							if (action.keepSelection !== true) {
-								clearSelection();
-							}
-						}}
-					>
-						{some && skipped.length > 0 && applicable.length > 0 ? `${action.label} (${applicable.length} of ${selectedRows.length})` : action.label}
-					</Button>
-				);
-			})}
-		</div>
+		<BatchActionsBar
+			actions={batchActions}
+			selectedRows={selectedRows}
+			count={selectedIds.length}
+			onBatchAction={onBatchAction}
+			actionPending={actionPending}
+			clearSelection={clearSelection}
+			className={batchActionsPosition === 'floating' ? BATCH_BAR_FLOATING : fills ? `${BATCH_BAR_INLINE} shrink-0` : BATCH_BAR_INLINE}
+		/>
 	);
 
 	return (
@@ -1413,21 +1382,6 @@ export function DataTable<T extends Record<string, unknown>>({
 			</DataTableFilterCtx.Provider>
 		</DataTableSelectionCtx.Provider>
 	);
-}
-
-/** Splits the selected rows by a batch action's `appliesTo`: a row field (or its negation with "!"), or a function. */
-function splitByApplicability<T extends Record<string, unknown>>(selected: T[], appliesTo: string | ((row: T) => boolean) | undefined): { applicable: T[]; skipped: T[] } {
-	if (appliesTo === undefined || appliesTo === '') {
-		return { applicable: selected, skipped: [] };
-	}
-	const holds = (row: T): boolean => {
-		if (typeof appliesTo === 'function') {
-			return appliesTo(row);
-		}
-		const negate = appliesTo.startsWith('!');
-		return Boolean(row[negate ? appliesTo.slice(1) : appliesTo]) !== negate;
-	};
-	return { applicable: selected.filter(holds), skipped: selected.filter(row => !holds(row)) };
 }
 
 /** A row field read as a condition: "field" holds when truthy, "!field" when falsy. */

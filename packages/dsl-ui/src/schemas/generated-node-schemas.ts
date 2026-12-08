@@ -1186,6 +1186,14 @@ export const DataTableNodeSchema = baseNode.extend({
 		appliesTo: z.string().optional(),
 		mode: z.enum(['all', 'some']).optional(),
 		disabledReason: z.string().optional(),
+		options: z.array(z.object({
+			id: z.string(),
+			label: z.string(),
+		})).optional(),
+		moreOptions: z.array(z.object({
+			id: z.string(),
+			label: z.string(),
+		})).optional(),
 	}))).optional(),
 	actionPending: dsl(z.record(z.string(), z.boolean())).optional(),
 	actionPendingRows: dsl(z.record(z.string(), z.array(z.string()))).optional(),
