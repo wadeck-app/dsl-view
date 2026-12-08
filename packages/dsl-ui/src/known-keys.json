@@ -1613,6 +1613,23 @@
 			"content"
 		]
 	},
+	"SegmentedControl": {
+		"knownKeys": [
+			"ariaLabel",
+			"bind",
+			"disabled",
+			"options",
+			"size"
+		],
+		"category": "atomic",
+		"tags": [
+			"segmented",
+			"control",
+			"choice",
+			"radio",
+			"field"
+		]
+	},
 	"Skeleton": {
 		"knownKeys": [
 			"count",
@@ -1800,12 +1817,6 @@
 			"boolean",
 			"field"
 		]
-	},
-	"TabButton": {
-		"knownKeys": [
-			"active"
-		],
-		"category": "atomic"
 	},
 	"TableRowActions": {
 		"knownKeys": [
@@ -2050,6 +2061,20 @@
 		],
 		"providesContext": [
 			"ToastContext"
+		]
+	},
+	"ToggleButton": {
+		"knownKeys": [
+			"bind",
+			"disabled",
+			"disabledReason",
+			"label",
+			"size"
+		],
+		"category": "atomic",
+		"tags": [
+			"toggle",
+			"boolean"
 		]
 	},
 	"Tooltip": {

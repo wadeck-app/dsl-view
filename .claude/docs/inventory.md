@@ -32,7 +32,8 @@ Maintenance: add a row here in the same change that adds, renames or removes a c
 | `RefreshButton` | atomic | source, label, onRefresh, onClick, loading, disabled, disabledReason | Small 'Refresh' button that re-fetches one named source or all page sources via the page's `$refresh`, with a spinning icon while running. |
 | `Slider` | atomic | value, onChange, min, max, step, label, showValue | Radix single-thumb slider for a number with min, max and step, optional label and displayed value; use to pick a number in a range. |
 | `Switch` | atomic | checked, onChange, label, size, disabled | Radix on/off switch with optional label and sm or md size; use for an immediately-applied boolean setting, Checkbox for form-style booleans. |
-| `TabButton` | atomic | active, children, onClick, variant, className | Ghost button that draws an underline and aria-current when active; use for hand-built tab strips. |
+| `ToggleButton` | atomic | label, checked, onChange, size, disabled, disabledReason | A button that is on or off (a log filter, a mode): `aria-pressed`, filled when on, outlined when off, so it reads as a button in both states. One choice among several: SegmentedControl; a compact chip in a toolbar: ChipButton; a setting in a form: Switch. |
+| `SegmentedControl` | atomic | options, value, onChange, ariaLabel, size, disabled | One choice among 2 to 5 as one joined bar (a priority, a mode): radio group semantics, arrow keys move the choice, the chosen one filled. More than 5: RadioGroup or FieldSelect; page sections: Tabs. There is no TabButton any more: the tab look lives inside Tabs only. |
 | `ThemePicker` | composite | label, options, value, onChange | Labelled group of icon-and-text buttons (Sun, Moon) choosing the theme, which also updates the global ThemeContext when present. |
 
 ### dev

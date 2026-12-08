@@ -167,6 +167,19 @@ export const RefreshButtonNodeSchema = baseNode.extend({
 	disabledReason: z.string().optional(),
 });
 
+const SegmentedControlOptionSchema = z.object({
+	value: z.string(),
+	label: z.string(),
+});
+
+export const SegmentedControlNodeSchema = baseNode.extend({
+	bind: z.string().optional(),
+	options: dsl(z.array(SegmentedControlOptionSchema)),
+	ariaLabel: z.string(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
+	disabled: dsl(z.boolean()).optional(),
+});
+
 export const SliderNodeSchema = baseNode.extend({
 	bind: z.string().optional(),
 	min: dsl(z.number()).optional(),
@@ -184,10 +197,6 @@ export const SwitchNodeSchema = baseNode.extend({
 	size: dsl(z.enum(['sm', 'md'])).optional(),
 });
 
-export const TabButtonNodeSchema = baseNode.extend({
-	active: dsl(z.boolean()).optional(),
-});
-
 const ThemeOptionSchema = z.object({
 	value: z.string(),
 	label: z.string(),
@@ -198,6 +207,14 @@ export const ThemePickerNodeSchema = baseNode.extend({
 	bind: z.string().optional(),
 	label: z.string(),
 	options: dsl(z.array(ThemeOptionSchema)),
+});
+
+export const ToggleButtonNodeSchema = baseNode.extend({
+	bind: z.string().optional(),
+	label: z.string(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
+	disabled: dsl(z.boolean()).optional(),
+	disabledReason: z.string().optional(),
 });
 
 const AbVariantSpecSchema = z.object({
