@@ -399,6 +399,26 @@
 			"picker"
 		]
 	},
+	"CompactMultiSelect": {
+		"knownKeys": [
+			"ariaLabel",
+			"bind",
+			"disabled",
+			"options",
+			"placeholder",
+			"resetUrlParams",
+			"size",
+			"urlParam"
+		],
+		"category": "atomic",
+		"tags": [
+			"select",
+			"multi-select",
+			"compact",
+			"toolbar",
+			"filter"
+		]
+	},
 	"CompactSelect": {
 		"knownKeys": [
 			"ariaLabel",

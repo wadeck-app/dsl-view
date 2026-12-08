@@ -59,10 +59,12 @@ export class AssetStore {
     return asset;
   }
 
+  // `status` is one status or several, comma-separated (the CompactMultiSelect filter of the Assets page writes `status=available,loaned`).
   list(query: { search?: string; status?: string }): Asset[] {
     const search = query.search?.trim().toLowerCase();
+    const statuses = query.status ? query.status.split(',') : [];
     return [...this.assets.values()].filter(
-      a => (!search || a.name.toLowerCase().includes(search)) && (!query.status || a.status === query.status)
+      a => (!search || a.name.toLowerCase().includes(search)) && (statuses.length === 0 || statuses.includes(a.status))
     );
   }
 

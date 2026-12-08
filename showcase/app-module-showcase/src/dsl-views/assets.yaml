@@ -3,6 +3,8 @@
 $sources:
   assets:
     url: GET /api/modules/showcase/assets
+    params:
+      status: $urlParam.status
 
 $actions:
   openCreate:
@@ -31,7 +33,7 @@ $type: VerticalStack
 items:
   - $type: PageHeader
     title: Assets
-    subtitle: Equipment-loan demo. Components used - DataTable, DialogForm, FieldText, FieldNumber, FieldSelect, FieldTags, FieldDate.
+    subtitle: Equipment-loan demo. Components used - DataTable, CompactMultiSelect, DialogForm, FieldText, FieldNumber, FieldSelect, FieldTags, FieldDate.
     headerActions:
       - $type: ButtonAction
         label: New asset
@@ -39,6 +41,16 @@ items:
   - $type: DataTable
     rows: $sources.assets.items
     emptyMessage: No asset matches
+    filtersTop:
+      - $type: CompactMultiSelect
+        urlParam: status
+        size: sm
+        ariaLabel: Status
+        placeholder: All statuses
+        options:
+          - { value: available, label: Available }
+          - { value: loaned, label: Loaned }
+          - { value: maintenance, label: Maintenance }
     navigateTo: /modules/showcase/assets/{id}
     columns:
       - field: name

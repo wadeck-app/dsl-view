@@ -9,6 +9,7 @@ export * from './CheckboxGroup.js';
 export * from './ChipButton.js';
 export * from './ColorPicker.js';
 export * from './CopyButton.js';
+export * from './CompactMultiSelect.js';
 export * from './CompactSelect.js';
 export * from './IconButton.js';
 export * from './LiveToggle.js';

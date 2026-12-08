@@ -522,6 +522,19 @@ Omit `urlParam` to use either component in plain controlled mode (`page`/`onPage
 - **Other tabs.** A `storage` event storing an option updates the select and the URL.
 - **Failures.** A stored text that is not an option is ignored, reported once in development naming the key, and left in place. A localStorage that throws (private mode, quota, disabled) is reported once in development and the select keeps working from the URL alone. No `window`/`localStorage`: nothing is read or written. `storageKey` must be a non-empty text; another type is ignored and reported (`null` means no value).
 
+**Several values: `CompactMultiSelect`.** A `filtersTop` filter that takes several values (same `sm` toolbar scale as `CompactSelect`). With `urlParam: status` the URL holds `?status=available,loaned` (absent or empty means no filter), so a source filters with `params: { status: $urlParam.status }` and the server splits on the comma. An option value must not contain a comma (reported). A value in the URL that no option carries stays in the list as a checked `Unknown: <value>` row, so it can be removed. No `storageKey`.
+
+```yaml
+filtersTop:
+  - $type: CompactMultiSelect
+    urlParam: status
+    resetUrlParams: [page]
+    size: sm
+    ariaLabel: Status
+    placeholder: All statuses
+    options: [{ value: available, label: Available }, { value: loaned, label: Loaned }]
+```
+
 ---
 
 ## Generated files
@@ -1185,6 +1198,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.11.27-400` | `@requiresOneOf` props (SearchBar: `urlParam` or `value`): the compiler reports `missing-prop-group` instead of a render-time failure. |
 | `2026.11.27-401` | `@requiresContextWhen`, `providedContexts` and `HOST_CONTEXTS` (dsl-ui): `missing-host-context` for a prop value the host cannot serve (`PageHeader` `placement: trail`). |
 | `2026.11.27-403` | `Button` `loadingStyle` (sweep, dots, bar, pulse, orbit; also on `ButtonSave`, `ButtonSubmit`, `ActionButton`): the wait animation shows after 150 ms, stays 500 ms, keeps the button look and size. A button that only waits no longer takes the muted "off" look. `ConfirmProvider` (dsl-renderer) + `useConfirmDialog` (dsl-ui) replace the native confirm of `$actions.<n>.confirm` when the host mounts them. ActionBar, CardActions, DialogFooter, NavBar, TableRowActions own the size of their buttons (a different `size` is ignored and reported). A padded `Card` body spaces its children. Clicking a row action no longer also triggers the row click. The `DatePicker` calendar stays open when its input is clicked. `Switch` focus is one outline on and off. |
+| next | New `CompactMultiSelect`: a toolbar filter taking several values (popover of checkboxes, `urlParam` as a comma-separated list, `resetUrlParams`, size `sm`/`md`), accepted in `DataTable.filtersTop`. |
 | next | `Button` `loadingStyle` gains `fill` (a tint creeping from the left) and `ring` (label fades, centred ring); on `ActionButton`, `ButtonSave`, `ButtonSubmit` too. |
 | next | `ButtonAction` and `ActionButton` take `sizeOverrideReason`: inside a bar that owns the button size (ActionBar, CardActions, DialogFooter, NavBar, TableRowActions) a button keeps its own `size` only when it gives a reason; without one the bar wins and the author is told, as before. `ButtonSubmit` outside a Form is off with the reason "Not inside a Form". |
 | next | `ActionBar.items` and `Dialog.actions` accept only buttons bound to something (tag `action-bar-item`: `ActionButton`, `DialogButton`, `ButtonLink`, `ButtonCancel`, `RefreshButton`, `IconButton`); a plain `ButtonAction` there is `slot-tag-mismatch` (error, or warning with `placement: warning` while a module migrates). Replace it by `ActionButton` (runs a `$actions` entry) or `DialogButton`. Counted before shipping on the views of app-core, queue, machine, project, orchestrator, flow, agent-manager and task: 0 affected. React code (`<DialogFooter>`, `<Dialog actions={...}>` written in TSX) is not checked. |

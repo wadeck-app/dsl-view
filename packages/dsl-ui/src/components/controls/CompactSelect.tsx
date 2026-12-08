@@ -6,20 +6,8 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import type { FieldSelectOption } from '../form/FieldSelect.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { Tooltip } from '../overlay/Tooltip.js';
+import { COMPACT_CHEVRON_BASE, COMPACT_CONTROL_BASE, COMPACT_CONTROL_SIZES } from './_compactControl.js';
 import { useStoredUrlChoice } from './useStoredUrlChoice.js';
-
-// pr-8 reserves the chevron's column. A native select draws its own arrow inside the box, so the
-// arrow is suppressed with appearance-none and drawn here instead, the same treatment FieldSelect
-// gives it -- at the tighter padding a toolbar row needs, and sized to its content rather than w-full.
-// @formatter:off
-const selectBase   = 'appearance-none rounded border border-border bg-surface text-content pl-2 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
-const chevronBase  = 'pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted';
-// sm is the toolbar scale shared with SearchBar sm, ChipButton and RefreshButton (22px); it is also the one that fits inside a chip.
-const SIZES = {
-	md: { select: 'pr-8 py-1 text-sm', chevron: 'right-2 h-3.5 w-3.5' },
-	sm: { select: 'pr-6 py-0.5 text-xs leading-4', chevron: 'right-1.5 h-3 w-3' },
-} as const;
-// @formatter:on
 
 export interface CompactSelectProps {
 	/**
@@ -106,8 +94,8 @@ export interface CompactSelectProps {
  * @registryBind formData onChange
  */
 export function CompactSelect({ urlParam, resetUrlParams, value: valueProp, options, onChange: onChangeProp, ariaLabel, placeholder, disabled, defaultValue: defaultProp, storageKey: storageKeyProp, size = 'md', tooltip }: CompactSelectProps) {
-	warnUnknownChoice('CompactSelect', 'size', size, SIZES);
-	const sizeClasses = SIZES[size] ?? SIZES.md;
+	warnUnknownChoice('CompactSelect', 'size', size, COMPACT_CONTROL_SIZES);
+	const sizeClasses = COMPACT_CONTROL_SIZES[size] ?? COMPACT_CONTROL_SIZES.md;
 	const hintId = React.useId();
 	const [rawUrlValue, setUrlValue] = useOptionalUrlParam(urlParam, { resetUrlParams });
 	// Without a placeholder no option can represent the empty text, so `?name=` is not a choice: it counts as absent for
@@ -144,7 +132,7 @@ export function CompactSelect({ urlParam, resetUrlParams, value: valueProp, opti
 			<select
 				value={value}
 				onChange={e => onChange(e.target.value)}
-				className={`${selectBase} ${sizeClasses.select}`}
+				className={`${COMPACT_CONTROL_BASE} ${sizeClasses.select}`}
 				aria-label={ariaLabel}
 				aria-describedby={tooltip ? hintId : undefined}
 				disabled={disabled}
@@ -161,7 +149,7 @@ export function CompactSelect({ urlParam, resetUrlParams, value: valueProp, opti
 					</option>
 				))}
 			</select>
-			<ChevronDown className={`${chevronBase} ${sizeClasses.chevron}`} aria-hidden="true" />
+			<ChevronDown className={`${COMPACT_CHEVRON_BASE} ${sizeClasses.chevron}`} aria-hidden="true" />
 		</span>
 	);
 	// The tooltip wraps a span, not the select: the description is wired to the select here instead.

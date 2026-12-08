@@ -65,6 +65,7 @@ const INTENDED_ERRORS: Record<string, RegExp> = {
 	'SearchBar.urlParam': /^\[SearchBar\] needs either "urlParam" or both "value" and "onChange"/,
 	'SearchBar.resetUrlParams': /^resetUrlParams must be an array of non-empty URL param names/,
 	'CompactSelect.resetUrlParams': /^resetUrlParams must be an array of non-empty URL param names/,
+	'CompactMultiSelect.resetUrlParams': /^resetUrlParams must be an array of non-empty URL param names/,
 	'PageSizeSelect.resetUrlParams': /^resetUrlParams must be an array of non-empty URL param names/,
 };
 
