@@ -1261,7 +1261,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.12.9-478` | Button wait effect: the default `loadingStyle` is `sweep` (was `spinner`), so no button changes size while it waits: `ButtonSave` and `ButtonSubmit` keep their label (`pendingLabel` only shows with `loadingStyle: spinner`). New styles `sparkle`, `shimmer`, `glow`, `stripes`. `ButtonSubmit` takes `size`. |
 | `2026.12.9-478` | `Form` messages: an error with `blocks: false` reports the last attempt (a refused PIN) and no longer blocks the submit; `FormMessages` draws it. |
 | `2026.12.9-478` | `BulkActionsToolbar` takes only buttons (`@slot tag:button, tag:action-bar-item`, also inline) and has a `floating` pill (`minSelected`, `insetStart`, `reserveVariable`). New `NoticeList`/`NoticeRow`, `VerticalTimeline` status `failed` + `titleContent` + `live`, `HorizontalStack` `columns` (grid tracks) and `data-*`. |
-| `2026.12.9-479` | `Text`: `maxWidth` gains `4xs` 96px, `3xs` 128px, `2xs` 160px (table cells); `items` takes child `Text`s after `text` (a sentence of plain words and monospace names, tag `inline-text`); with `truncate` the whole run is cut and the tooltip is its plain text. No change for a `Text` without children. |
+| `2026.12.9-480` | `Text`: `maxWidth` gains `4xs` 96px, `3xs` 128px, `2xs` 160px (table cells); `items` takes child `Text`s after `text` (a sentence of plain words and monospace names, tag `inline-text`); with `truncate` the whole run is cut and the tooltip is its plain text. No change for a `Text` without children. |
 
 ## Pitfalls
 
