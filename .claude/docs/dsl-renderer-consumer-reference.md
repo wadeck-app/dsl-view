@@ -472,7 +472,7 @@ Rules of the `violations` runner, shipped by `@wadeck-app/dsl-renderer`, active 
 
 An older renderer does not export these keys: the runner then stops with the command to update it.
 
-`app-core-cli check` (so `package`, 2026.12.9-305 and later) runs the three rules itself for a module that has `.violations/config.ts`, with the dsl-renderer installed in the module (the `dslLibRules` export). It reads the severity from the config (`true`, or `{ $severity: 'error' | 'warning' | 'info' | false }`; only `$severity` is honoured, not `$exclude` or `$scopeAdd`). The default is the rule's own, `info`: one warning line per rule with files and counts, the module is never stopped. At `error` each finding fails the check. To enforce a rule in a module, set it to `error` in that module's config.
+`app-core-cli check` (so `package`, 2026.12.9-306 and later) runs the three rules itself on every module that has components, with no `.violations/config.ts` needed, using the dsl-renderer installed in the module (the `dslLibRules` export; `no-duplicate-of-dsl-ui` also reads its dsl-ui). A finding fails the check (decision of the user: blocking is what makes agents write clean code). The module config can only soften a rule, per rule: `{ $severity: 'warning' | 'info' }` or `false` (only `$severity` is honoured, not `$exclude` or `$scopeAdd`); softened, the check prints one warning line per rule with files and counts and does not stop. A module with styled business components fails until it is fixed (a business component without markup, or a fork in `forks/` with a `@fork` block) or softened. Source: app-core-cli `module-authoring.md`, "Rules about the components" (reported by app-core-owner, not re-run here).
 
 ### Manifest and dependency tree of a dsl-lib
 
@@ -1264,7 +1264,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.12.9-478` | `Form` messages: an error with `blocks: false` reports the last attempt (a refused PIN) and no longer blocks the submit; `FormMessages` draws it. |
 | `2026.12.9-478` | `BulkActionsToolbar` takes only buttons (`@slot tag:button, tag:action-bar-item`, also inline) and has a `floating` pill (`minSelected`, `insetStart`, `reserveVariable`). New `NoticeList`/`NoticeRow`, `VerticalTimeline` status `failed` + `titleContent` + `live`, `HorizontalStack` `columns` (grid tracks) and `data-*`. |
 | `2026.12.9-480` | `Text`: `maxWidth` gains `4xs` 96px, `3xs` 128px, `2xs` 160px (table cells); `items` takes child `Text`s after `text` (a sentence of plain words and monospace names, tag `inline-text`); with `truncate` the whole run is cut and the tooltip is its plain text. No change for a `Text` without children. |
-| `2026.12.9-481` | `Text` takes `live` (a polite status region, same meaning as `live` on `VerticalTimeline`). Off by default: no change for existing uses. |
+| `2026.12.9-485` | `Text` takes `live` (a polite status region, same meaning as `live` on `VerticalTimeline`). Off by default: no change for existing uses. |
 
 ## Pitfalls
 
