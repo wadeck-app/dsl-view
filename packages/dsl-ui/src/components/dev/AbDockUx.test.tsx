@@ -45,7 +45,7 @@ describe('AbDock narrow windows', () => {
 	it('gives the label column no minimum width below 640px, 10rem from there up (no wide empty label on a phone)', () => {
 		render(<AbDock tests={[testWith('a')]} enabled />);
 		const classes = screen.getByTestId('ab-dock').className.split(' ');
-		expect(classes).toContain('grid-cols-[minmax(0,max-content)_minmax(0,1fr)]');
+		expect(classes).toContain('max-sm:grid-cols-[minmax(0,max-content)_minmax(0,1fr)]');
 		expect(classes).toContain('sm:grid-cols-[minmax(10rem,max-content)_minmax(0,1fr)]');
 		expect(screen.getByTestId('ab-dock').style.gridTemplateColumns).toBe('');
 	});

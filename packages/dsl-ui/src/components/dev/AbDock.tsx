@@ -40,7 +40,7 @@ const HINT_CLASS = 'pointer-events-none absolute bottom-full left-1/2 mb-4 w-max
 export const DOCK_INSET_LEFT = 'var(--ab-dock-inset-left, var(--app-shell-menu-width, 0px))';
 // Track 1: the label of every row, as wide as the longest label (no minimum below 640px, 10rem from there up; the label caps
 // itself at 6rem, then 20rem / 40vw). Track 2: the options. Classes, not an inline style: a media query decides.
-const LABEL_AND_OPTIONS_TRACKS = 'grid-cols-[minmax(0,max-content)_minmax(0,1fr)] sm:grid-cols-[minmax(10rem,max-content)_minmax(0,1fr)]';
+const LABEL_AND_OPTIONS_TRACKS = 'max-sm:grid-cols-[minmax(0,max-content)_minmax(0,1fr)] sm:grid-cols-[minmax(10rem,max-content)_minmax(0,1fr)]';
 const DOCK_CLASS = 'gap-1.5 rounded-[1.75rem] border border-border bg-surface p-1.5 shadow-2xl';
 const CHIP_CLASS = 'flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface py-1 pl-3 pr-2 text-xs text-muted hover:text-content';
 // The collapse tab sits on the top edge of the dock, so it costs no row height.

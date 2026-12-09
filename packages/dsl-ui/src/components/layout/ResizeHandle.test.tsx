@@ -65,8 +65,8 @@ describe('ResizeHandle semantics', () => {
 	});
 
 	it('takes the caller placement classes and the side from edge', () => {
-		const left = setup({ className: 'hidden lg:block' });
-		expect(left.handle).toHaveClass('hidden', 'lg:block', 'left-0');
+		const left = setup({ className: 'max-lg:hidden' });
+		expect(left.handle).toHaveClass('max-lg:hidden', 'left-0');
 		expect(left.handle).not.toHaveClass('right-0');
 		cleanup();
 		const right = setup({ edge: 'right' });

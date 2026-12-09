@@ -35,7 +35,7 @@ export interface ResizeHandleProps {
 	step?: number;
 	/** Unit announced after the value ("320px"). Pointer movement is always in px, so keep px unless `value` is scaled by the caller. @default 'px' */
 	unit?: string;
-	/** Placement classes from the caller, such as `hidden lg:block` to hide the handle where the panel is not docked. */
+	/** Placement classes from the caller, such as `max-lg:hidden` (never `hidden lg:block`: a base utility plus a breakpoint override can lose across module stylesheets) to hide the handle where the panel is not docked. */
 	className?: string;
 }
 

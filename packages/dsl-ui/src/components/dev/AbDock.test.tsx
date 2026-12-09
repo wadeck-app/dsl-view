@@ -103,7 +103,7 @@ describe('AbDock rows', () => {
 		render(<AbDock tests={[manyOptionsTest(2, 'a', 'Policy scorecard layout, a very long name'), manyOptionsTest(2, 'b', 'Gap')]} enabled />);
 		const dock = screen.getByTestId('ab-dock');
 		// First track: as wide as the longest label (at least 10rem from 640px up). Second track takes the rest.
-		expect(dock.className.split(' ')).toContain('grid-cols-[minmax(0,max-content)_minmax(0,1fr)]');
+		expect(dock.className.split(' ')).toContain('max-sm:grid-cols-[minmax(0,max-content)_minmax(0,1fr)]');
 		expect(dock.className.split(' ')).toContain('sm:grid-cols-[minmax(10rem,max-content)_minmax(0,1fr)]');
 		expect(dock.className).toContain('grid');
 	});

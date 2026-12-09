@@ -79,13 +79,13 @@ describe('SplitPane', () => {
 
 	it('stacks below the breakpoint: the first pane hides when the detail is open', () => {
 		const { container } = render(<SplitPane {...panes} detailOpen storageKey={KEY} />);
-		expect(container.querySelector('[data-pane=list]')?.className).toContain('hidden lg:flex');
+		expect(container.querySelector('[data-pane=list]')?.className).toContain('max-lg:hidden lg:flex');
 		expect(container.querySelector('[data-pane=detail]')?.className).toContain('flex');
 	});
 
 	it('shows the first pane and hides the second below the breakpoint when nothing is open', () => {
 		const { container } = render(<SplitPane {...panes} detailOpen={false} storageKey={KEY} />);
-		expect(container.querySelector('[data-pane=detail]')?.className).toContain('hidden lg:flex');
+		expect(container.querySelector('[data-pane=detail]')?.className).toContain('max-lg:hidden lg:flex');
 	});
 
 	it('names the panes as regions only when labels are given', () => {

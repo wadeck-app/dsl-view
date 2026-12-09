@@ -147,7 +147,7 @@ export function SplitPane({
 				data-pane="list"
 				role={listLabel === undefined ? undefined : 'region'}
 				aria-label={listLabel}
-				className={`${detailOpen ? 'hidden lg:flex' : 'flex'} relative min-h-0 w-full shrink-0 flex-col border-r border-border lg:w-[var(--split-pane-first-w)]`}
+				className={`${detailOpen ? 'max-lg:hidden lg:flex' : 'flex'} relative min-h-0 w-full shrink-0 flex-col border-r border-border lg:w-[var(--split-pane-first-w)]`}
 			>
 				{list}
 				{maxWidth > SPLIT_MIN_WIDTH && (
@@ -163,7 +163,7 @@ export function SplitPane({
 								saveWidth(saveKey, width);
 							}
 						}}
-						className="hidden lg:block"
+						className="max-lg:hidden"
 					/>
 				)}
 			</div>
@@ -171,7 +171,7 @@ export function SplitPane({
 				data-pane="detail"
 				role={detailLabel === undefined ? undefined : 'region'}
 				aria-label={detailLabel}
-				className={`${detailOpen ? 'flex' : 'hidden lg:flex'} min-h-0 min-w-0 flex-1 flex-col`}
+				className={`${detailOpen ? 'flex' : 'max-lg:hidden lg:flex'} min-h-0 min-w-0 flex-1 flex-col`}
 			>
 				{detail}
 			</div>
