@@ -1271,7 +1271,8 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 
 ## Pitfalls
 
-- `@registryCategory` missing -> component silently excluded from registry.
+- `@registryCategory` missing -> component silently excluded from registry. (Since 487 the entries generator also fails the build on a `@registryCategory` placed on an exported const such as `export const X = React.forwardRef(...)`: write `export function X`, `ref` is a prop.)
+- Responsive pair across module stylesheets: in the real shell several modules load their own stylesheet, each repeating the dsl-ui utilities it uses, and at equal specificity the sheet loaded LAST wins. A base utility plus a breakpoint override (`hidden xl:grid`, `grid-cols-[a] xl:grid-cols-[b]`) can then lose to another module's later base `.hidden` (seen by task on 2026.12.9-264 at 1440 px). Until the shell fixes the order, write responsive layout with `max-xl:` classes only (no base utility plus `xl:` override). Reported to app-core-owner.
 - `__baseUrl` not stripped when merging `defineRoutes` results -> TypeScript errors on the merged object.
 - YAML files require `?raw` Vite suffix — no plugin needed, just the suffix.
 - `dsl.config.yaml` must be adjacent to `vite.config.ts` — `entriesGenerator` auto-discovers it there.
