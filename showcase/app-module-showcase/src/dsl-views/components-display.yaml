@@ -64,6 +64,7 @@ $vars:
   Text__inlineCode: false
   Text__truncate: false
   Text__maxWidth: "4xs"
+  Text__live: false
   Tag__label: "Tag"
   Tag__color: "default"
   TimeBrush__valueKey: "sample"
@@ -740,7 +741,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Inline run of text: muted/danger/success tone, xs/sm size, monospace for ids, hashes and paths; `inlineCode` shows the `backtick` pieces of the text in monospace (code-only helper: `renderInlineCode`). `truncate` keeps it on one line cut with an ellipsis, the full text in a tooltip only when it is actually cut; `maxWidth` (`4xs` 96px, `3xs` 128px, `2xs` 160px for table cells, `xs` to `xl` 320 to 576px) caps how far a truncated run grows (reported and ignored without `truncate`; in a container narrower than the cap it overflows, so omit it to fill and shrink). Child `Text`s (`items`, only `Text` fits: tag `inline-text`) follow `text` in the same run, for a sentence mixing plain words and monospace names (`text` stays required, an empty string starts the sentence with a child); with `truncate` the whole run is cut and the tooltip is its plain text. Adds no block or padding when not truncated; use it inside a sentence, a table cell or a key list instead of a hand-rolled span."
+        text: "Inline run of text: muted/danger/success tone, xs/sm size, monospace for ids, hashes and paths; `inlineCode` shows the `backtick` pieces of the text in monospace (code-only helper: `renderInlineCode`). `truncate` keeps it on one line cut with an ellipsis, the full text in a tooltip only when it is actually cut; `maxWidth` (`4xs` 96px, `3xs` 128px, `2xs` 160px for table cells, `xs` to `xl` 320 to 576px) caps how far a truncated run grows (reported and ignored without `truncate`; in a container narrower than the cap it overflows, so omit it to fill and shrink). Child `Text`s (`items`, only `Text` fits: tag `inline-text`) follow `text` in the same run, for a sentence mixing plain words and monospace names (`text` stays required, an empty string starts the sentence with a child); with `truncate` the whole run is cut and the tooltip is its plain text. `live` makes the run a polite status region (`role=\"status\"`, a sentence announced when it changes; put it on a Text already on the page). Adds no block or padding when not truncated; use it inside a sentence, a table cell or a key list instead of a hand-rolled span."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -798,6 +799,9 @@ items:
                 label: "lg"
               - value: "xl"
                 label: "xl"
+          - $type: "Switch"
+            label: "live"
+            bind: "Text__live"
       - $type: "Text"
         text: "$vars.Text__text"
         tone: "$vars.Text__tone"
@@ -806,8 +810,9 @@ items:
         inlineCode: "$vars.Text__inlineCode"
         truncate: "$vars.Text__truncate"
         maxWidth: "$vars.Text__maxWidth"
+        live: "$vars.Text__live"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success | no |\n| `size` | inherit / xs / sm | no |\n| `mono` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success | no |\n| `size` | inherit / xs / sm | no |\n| `mono` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |\n| `live` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

@@ -486,6 +486,7 @@ export const TextNodeSchema = baseNode.extend({
 	truncate: dsl(z.boolean()).optional(),
 	maxWidth: dsl(z.enum(['4xs', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl'])).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
+	live: dsl(z.boolean()).optional(),
 });
 
 export const ThresholdValueNodeSchema = baseNode.extend({

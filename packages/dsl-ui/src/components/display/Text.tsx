@@ -36,6 +36,12 @@ export interface TextProps {
 	 * @slot tag:inline-text
 	 */
 	children?: React.ReactNode;
+	/**
+	 * Makes the run a polite status region (`role="status"`, `aria-live="polite"`): a change of the text is announced without taking
+	 * the focus (a sentence that appears after a failed refresh, a result line). Put it on a Text that is on the page before its text
+	 * changes: a region added together with its text is often not announced. Same meaning as `live` on `VerticalTimeline`. Default false.
+	 */
+	live?: boolean;
 }
 
 const TONE_CLASSES: Record<NonNullable<TextProps['tone']>, string> = {
@@ -72,7 +78,7 @@ const MAX_WIDTH_CLASSES: Record<NonNullable<TextProps['maxWidth']>, string> = {
  * @registryCategory atomic
  * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, children, tone = 'default', size = 'inherit', mono = false, inlineCode = false, truncate = false, maxWidth }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', mono = false, inlineCode = false, truncate = false, maxWidth, live = false }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
@@ -119,7 +125,7 @@ export function Text({ text, children, tone = 'default', size = 'inherit', mono 
 		.filter(Boolean)
 		.join(' ');
 	const run = (
-		<span ref={truncate ? setElement : undefined} className={classes}>
+		<span ref={truncate ? setElement : undefined} className={classes} role={live ? 'status' : undefined} aria-live={live ? 'polite' : undefined}>
 			{inlineCode ? renderInlineCode(words) : words}
 			{children}
 		</span>
