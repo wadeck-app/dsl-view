@@ -508,6 +508,17 @@ function collectContextHookWrappers(pkgDirs: string[]): Map<string, string[]> {
 	return wrapperToContexts;
 }
 
+/**
+ * The components a component's render calls: its JSX tags that are components (a capital letter, or a namespaced `Ns.Item`), sorted and
+ * without duplicates, the component itself excluded. Intrinsic elements and the fragment are not components.
+ */
+export function extractUses(fn: FunctionDeclaration, selfName: string): string[] {
+	const tags = [...fn.getDescendantsOfKind(SyntaxKind.JsxOpeningElement), ...fn.getDescendantsOfKind(SyntaxKind.JsxSelfClosingElement)].map(element => element.getTagNameNode().getText());
+	// A context provider and the fragment are plumbing, not components the author composes.
+	const components = tags.filter(tag => /^[A-Z]/.test(tag) && tag !== selfName && !/(^|\.)(Fragment|Provider|Consumer)$/.test(tag));
+	return [...new Set(components)].sort();
+}
+
 function extractRequiresContext(fn: FunctionDeclaration, hookWrappers: Map<string, string[]>): string[] {
 	const direct = findCallExpressionArgIdentifiers(fn, 'useContext');
 	const viaWrapper: string[] = [];
@@ -540,6 +551,8 @@ interface DiscoveredComponent {
 	requiresContext: string[];
 	requiresOneOf: string[][];
 	requiresContextWhen?: Array<{ context: string; prop: string; value: string }>;
+	/** The components the render calls; see extractUses. Optional so hand-built test fixtures can omit it. */
+	uses?: string[];
 	sourcePath: string;
 }
 
@@ -588,13 +601,14 @@ function discoverComponents(srcDir: string, hookWrappers: Map<string, string[]>)
 					...extractProvidesContextFromProviderJsx(fn),
 				])];
 				const requiresContext = extractRequiresContext(fn, hookWrappers);
+				const uses = extractUses(fn, name);
 				checkRequiresOneOf(requiresOneOf, knownKeys, name, absPath);
 				for (const condition of requiresContextWhen) {
 					if (!knownKeys.includes(condition.prop)) {
 						throw new Error(`[registry] ${name} (${absPath}): @requiresContextWhen names "${condition.prop}", which is not a prop of ${name}. Props: ${knownKeys.join(', ')}.`);
 					}
 				}
-				discovered.push({ name, category, tags, bindPattern, lazy, allowedChildren, knownKeys, mapSlots, itemKeys, providesContext, requiresContext, requiresOneOf, requiresContextWhen, sourcePath: absPath });
+				discovered.push({ name, category, tags, bindPattern, lazy, allowedChildren, knownKeys, mapSlots, itemKeys, providesContext, requiresContext, requiresOneOf, requiresContextWhen, uses, sourcePath: absPath });
 			}
 		}
 	}

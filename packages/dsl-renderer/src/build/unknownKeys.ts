@@ -31,6 +31,8 @@ export interface DslKeysEntry {
 	/** Contexts the component reads and the ones it provides to what it renders (from useContext / Provider). */
 	requiresContext?: string[];
 	providesContext?: string[];
+	/** The components its render calls (JSX tags that are components), sorted: the component dependency tree. Absent when it calls none. */
+	uses?: string[];
 	/** Alternatives of which a node must write at least one (a group is props that go together): `[['urlParam'], ['value']]`. */
 	requiresOneOf?: string[][];
 	/** A context the host must provide when a prop has a value (`placement: trail` needs `HeaderActionsContext`). */
@@ -45,7 +47,7 @@ export type DslKeysManifest = Record<string, DslKeysEntry>;
 
 /** Serializable subset of a registry (no render functions, no schemas), meant to be shipped as JSON. */
 export function buildKnownKeysManifest(
-	entries: Array<{ name: string; knownKeys?: string[]; allowedChildren?: Record<string, string[]>; mapSlots?: Record<string, MapSlotSpec>; itemKeys?: Record<string, ItemKeysSpec>; category?: string; tags?: string[]; requiresContext?: string[]; providesContext?: string[]; requiresOneOf?: string[][]; requiresContextWhen?: Array<{ context: string; prop: string; value: string }> }>
+	entries: Array<{ name: string; knownKeys?: string[]; allowedChildren?: Record<string, string[]>; mapSlots?: Record<string, MapSlotSpec>; itemKeys?: Record<string, ItemKeysSpec>; category?: string; tags?: string[]; requiresContext?: string[]; providesContext?: string[]; uses?: string[]; requiresOneOf?: string[][]; requiresContextWhen?: Array<{ context: string; prop: string; value: string }> }>
 ): DslKeysManifest {
 	const manifest: DslKeysManifest = {};
 	for (const entry of [...entries].sort((a, b) => a.name.localeCompare(b.name))) {
@@ -58,6 +60,7 @@ export function buildKnownKeysManifest(
 			...(entry.tags && entry.tags.length > 0 ? { tags: [...entry.tags] } : {}),
 			...(entry.requiresContext && entry.requiresContext.length > 0 ? { requiresContext: [...entry.requiresContext] } : {}),
 			...(entry.providesContext && entry.providesContext.length > 0 ? { providesContext: [...entry.providesContext] } : {}),
+			...(entry.uses && entry.uses.length > 0 ? { uses: [...entry.uses] } : {}),
 			...(entry.requiresOneOf && entry.requiresOneOf.length > 0 ? { requiresOneOf: entry.requiresOneOf.map(group => [...group]) } : {}),
 			...(entry.requiresContextWhen && entry.requiresContextWhen.length > 0 ? { requiresContextWhen: entry.requiresContextWhen.map(condition => ({ ...condition })) } : {}),
 		};

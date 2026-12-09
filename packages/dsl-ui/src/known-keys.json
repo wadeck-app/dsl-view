@@ -68,6 +68,9 @@
 			"button",
 			"action",
 			"action-bar-item"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"Avatar": {
@@ -83,6 +86,11 @@
 			"user",
 			"profile",
 			"image"
+		],
+		"uses": [
+			"RadixAvatar.Fallback",
+			"RadixAvatar.Image",
+			"RadixAvatar.Root"
 		]
 	},
 	"BackLink": {
@@ -95,6 +103,10 @@
 			"back",
 			"navigation",
 			"link"
+		],
+		"uses": [
+			"ArrowLeft",
+			"Link"
 		]
 	},
 	"Badge": {
@@ -113,6 +125,11 @@
 		"tags": [
 			"badge",
 			"status"
+		],
+		"uses": [
+			"AppLink",
+			"Tooltip",
+			"X"
 		]
 	},
 	"Banner": {
@@ -137,6 +154,9 @@
 			"feedback",
 			"alert",
 			"action"
+		],
+		"uses": [
+			"Icon"
 		]
 	},
 	"Breadcrumb": {
@@ -148,6 +168,10 @@
 		"tags": [
 			"navigation",
 			"breadcrumb"
+		],
+		"uses": [
+			"Button",
+			"Home"
 		]
 	},
 	"BulkActionsToolbar": {
@@ -163,6 +187,10 @@
 			"actions",
 			"selection",
 			"toolbar"
+		],
+		"uses": [
+			"Button",
+			"X"
 		]
 	},
 	"ButtonAction": {
@@ -188,6 +216,9 @@
 		"tags": [
 			"button",
 			"action"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"ButtonCancel": {
@@ -202,6 +233,9 @@
 			"button",
 			"form-specific",
 			"action-bar-item"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"ButtonLink": {
@@ -220,6 +254,10 @@
 			"navigation",
 			"button",
 			"action-bar-item"
+		],
+		"uses": [
+			"Link",
+			"Tooltip"
 		]
 	},
 	"ButtonSave": {
@@ -238,6 +276,9 @@
 		],
 		"requiresContext": [
 			"FormContext"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"ButtonSubmit": {
@@ -255,6 +296,9 @@
 		],
 		"requiresContext": [
 			"FormContext"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"Card": {
@@ -285,6 +329,9 @@
 			"card",
 			"container",
 			"surface"
+		],
+		"uses": [
+			"CardRibbonRow"
 		]
 	},
 	"CardActions": {
@@ -318,6 +365,18 @@
 		"category": "composite",
 		"tags": [
 			"chart"
+		],
+		"uses": [
+			"Area",
+			"Bar",
+			"CartesianGrid",
+			"ComposedChart",
+			"Legend",
+			"Line",
+			"ResponsiveContainer",
+			"Tooltip",
+			"XAxis",
+			"YAxis"
 		]
 	},
 	"CheckboxGroup": {
@@ -332,6 +391,9 @@
 			"checkbox",
 			"group",
 			"field"
+		],
+		"uses": [
+			"Checkbox"
 		]
 	},
 	"ChipButton": {
@@ -358,6 +420,9 @@
 			"chip",
 			"filter",
 			"toggle"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"Collapsible": {
@@ -385,6 +450,12 @@
 			"collapsible",
 			"accordion",
 			"expandable"
+		],
+		"uses": [
+			"ChevronDown",
+			"RadixCollapsible.Content",
+			"RadixCollapsible.Root",
+			"RadixCollapsible.Trigger"
 		]
 	},
 	"ColorPicker": {
@@ -397,6 +468,10 @@
 		"tags": [
 			"field",
 			"picker"
+		],
+		"uses": [
+			"Button",
+			"Check"
 		]
 	},
 	"CompactMultiSelect": {
@@ -417,6 +492,15 @@
 			"compact",
 			"toolbar",
 			"filter"
+		],
+		"uses": [
+			"Button",
+			"Checkbox",
+			"ChevronDown",
+			"Popover.Content",
+			"Popover.Portal",
+			"Popover.Root",
+			"Popover.Trigger"
 		]
 	},
 	"CompactSelect": {
@@ -439,6 +523,10 @@
 			"compact",
 			"toolbar",
 			"filter"
+		],
+		"uses": [
+			"ChevronDown",
+			"Tooltip"
 		]
 	},
 	"ConfirmDialog": {
@@ -461,6 +549,10 @@
 			"dialog",
 			"modal",
 			"overlay"
+		],
+		"uses": [
+			"Button",
+			"Dialog"
 		]
 	},
 	"ContextMenu": {
@@ -479,6 +571,12 @@
 			"menu",
 			"kebab",
 			"overlay"
+		],
+		"uses": [
+			"RadixPopover.Content",
+			"RadixPopover.Portal",
+			"RadixPopover.Root",
+			"RadixPopover.Trigger"
 		]
 	},
 	"CopyButton": {
@@ -494,6 +592,9 @@
 			"button",
 			"copy",
 			"clipboard"
+		],
+		"uses": [
+			"ButtonAction"
 		]
 	},
 	"CronBuilder": {
@@ -507,6 +608,10 @@
 			"cron",
 			"schedule",
 			"form"
+		],
+		"uses": [
+			"Button",
+			"ChipButton"
 		]
 	},
 	"DataTable": {
@@ -614,6 +719,17 @@
 		"providesContext": [
 			"DataTableSelectionCtx",
 			"DataTableFilterCtx"
+		],
+		"uses": [
+			"BatchActionsBar",
+			"Button",
+			"Checkbox",
+			"ChevronDown",
+			"ChevronRight",
+			"IconButton",
+			"Loader2",
+			"Skeleton",
+			"SortIcon"
 		]
 	},
 	"DatePicker": {
@@ -632,6 +748,14 @@
 			"field",
 			"date",
 			"calendar"
+		],
+		"uses": [
+			"ChevronLeft",
+			"ChevronRight",
+			"Popover.Anchor",
+			"Popover.Content",
+			"Popover.Portal",
+			"Popover.Root"
 		]
 	},
 	"DateRangePicker": {
@@ -652,6 +776,15 @@
 			"date",
 			"range",
 			"calendar"
+		],
+		"uses": [
+			"CalendarPanel",
+			"CalendarRange",
+			"Popover.Content",
+			"Popover.Portal",
+			"Popover.Root",
+			"Popover.Trigger",
+			"X"
 		]
 	},
 	"DateText": {
@@ -676,6 +809,9 @@
 		"tags": [
 			"button",
 			"delete"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"Dialog": {
@@ -715,6 +851,10 @@
 		],
 		"providesContext": [
 			"DialogCloseContext"
+		],
+		"uses": [
+			"Button",
+			"X"
 		]
 	},
 	"DialogButton": {
@@ -738,6 +878,9 @@
 		],
 		"requiresContext": [
 			"DialogCloseContext"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"DialogFooter": {
@@ -774,6 +917,12 @@
 		"tags": [
 			"dialog",
 			"form"
+		],
+		"uses": [
+			"ButtonCancel",
+			"ButtonSave",
+			"Dialog",
+			"Form"
 		]
 	},
 	"Divider": {
@@ -808,6 +957,10 @@
 		],
 		"providesContext": [
 			"DrawerCloseContext"
+		],
+		"uses": [
+			"Button",
+			"X"
 		]
 	},
 	"FetchSpinner": {
@@ -818,6 +971,9 @@
 		"tags": [
 			"loading",
 			"spinner"
+		],
+		"uses": [
+			"Loader2"
 		]
 	},
 	"FieldAsyncSelect": {
@@ -843,6 +999,13 @@
 			"select",
 			"search",
 			"combobox"
+		],
+		"uses": [
+			"Popover.Anchor",
+			"Popover.Content",
+			"Popover.Portal",
+			"Popover.Root",
+			"Spinner"
 		]
 	},
 	"FieldAutocomplete": {
@@ -860,6 +1023,13 @@
 			"field",
 			"autocomplete",
 			"search"
+		],
+		"uses": [
+			"FieldWrapper",
+			"Popover.Anchor",
+			"Popover.Content",
+			"Popover.Portal",
+			"Popover.Root"
 		]
 	},
 	"FieldDate": {
@@ -881,6 +1051,10 @@
 		"tags": [
 			"field",
 			"date"
+		],
+		"uses": [
+			"DatePicker",
+			"FieldWrapper"
 		]
 	},
 	"FieldDateRange": {
@@ -903,6 +1077,10 @@
 			"field",
 			"date",
 			"range"
+		],
+		"uses": [
+			"DateRangePicker",
+			"FieldWrapper"
 		]
 	},
 	"FieldDateTime": {
@@ -931,6 +1109,11 @@
 			"date",
 			"time",
 			"datetime"
+		],
+		"uses": [
+			"DatePicker",
+			"FieldWrapper",
+			"TimePicker"
 		]
 	},
 	"FieldMultiSelect": {
@@ -951,6 +1134,12 @@
 		"tags": [
 			"field",
 			"multi-select"
+		],
+		"uses": [
+			"Popover.Anchor",
+			"Popover.Content",
+			"Popover.Portal",
+			"Popover.Root"
 		]
 	},
 	"FieldNumber": {
@@ -972,6 +1161,10 @@
 		"category": "atomic",
 		"tags": [
 			"field"
+		],
+		"uses": [
+			"Checkbox",
+			"FieldWrapper"
 		]
 	},
 	"FieldReadOnly": {
@@ -991,6 +1184,10 @@
 		],
 		"requiresContext": [
 			"ToastContext"
+		],
+		"uses": [
+			"Button",
+			"FieldWrapper"
 		]
 	},
 	"FieldSelect": {
@@ -1011,6 +1208,10 @@
 		"tags": [
 			"field",
 			"select"
+		],
+		"uses": [
+			"ChevronDown",
+			"FieldWrapper"
 		]
 	},
 	"FieldTags": {
@@ -1050,6 +1251,9 @@
 		"category": "atomic",
 		"tags": [
 			"field"
+		],
+		"uses": [
+			"FieldWrapper"
 		]
 	},
 	"FieldTextarea": {
@@ -1069,6 +1273,9 @@
 		"category": "atomic",
 		"tags": [
 			"field"
+		],
+		"uses": [
+			"FieldWrapper"
 		]
 	},
 	"FieldTime": {
@@ -1088,6 +1295,10 @@
 		"tags": [
 			"field",
 			"time"
+		],
+		"uses": [
+			"FieldWrapper",
+			"TimePicker"
 		]
 	},
 	"FieldWrapper": {
@@ -1129,6 +1340,11 @@
 			"sparkline",
 			"trend",
 			"dashboard"
+		],
+		"uses": [
+			"AppLink",
+			"SparklineView",
+			"TrendMark"
 		]
 	},
 	"FilterBar": {
@@ -1145,6 +1361,11 @@
 			"filter",
 			"search",
 			"bar"
+		],
+		"uses": [
+			"Button",
+			"ChipButton",
+			"SearchBar"
 		]
 	},
 	"FilterChips": {
@@ -1158,6 +1379,9 @@
 		"category": "composite",
 		"tags": [
 			"filter"
+		],
+		"uses": [
+			"ChipButton"
 		]
 	},
 	"Form": {
@@ -1232,6 +1456,10 @@
 			"button",
 			"icon",
 			"action-bar-item"
+		],
+		"uses": [
+			"Button",
+			"Tooltip"
 		]
 	},
 	"JsonViewer": {
@@ -1259,6 +1487,9 @@
 			"link",
 			"anchor",
 			"navigation"
+		],
+		"uses": [
+			"ExternalLink"
 		]
 	},
 	"LiveToggle": {
@@ -1272,6 +1503,11 @@
 			"live",
 			"toggle",
 			"refresh"
+		],
+		"uses": [
+			"Pause",
+			"Play",
+			"Tooltip"
 		]
 	},
 	"LogPane": {
@@ -1308,6 +1544,16 @@
 			"follow",
 			"search",
 			"tail"
+		],
+		"uses": [
+			"ArrowDown",
+			"ChevronDown",
+			"ChevronRight",
+			"ChevronUp",
+			"ChipButton",
+			"IconButton",
+			"LineTextBoundary",
+			"SearchBar"
 		]
 	},
 	"Markdown": {
@@ -1322,6 +1568,11 @@
 		"tags": [
 			"markdown",
 			"text"
+		],
+		"uses": [
+			"ChevronDown",
+			"ChevronRight",
+			"ReactMarkdown"
 		]
 	},
 	"NavBar": {
@@ -1390,6 +1641,10 @@
 		"tags": [
 			"header"
 		],
+		"uses": [
+			"InPlaceHeader",
+			"TrailPlacement"
+		],
 		"requiresContextWhen": [
 			{
 				"context": "HeaderActionsContext",
@@ -1438,6 +1693,9 @@
 		"tags": [
 			"tabs",
 			"navigation"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"Pagination": {
@@ -1451,6 +1709,9 @@
 		"category": "atomic",
 		"tags": [
 			"pagination"
+		],
+		"uses": [
+			"PrevNextBar"
 		]
 	},
 	"Popover": {
@@ -1471,6 +1732,13 @@
 			"overlay",
 			"panel",
 			"interactive"
+		],
+		"uses": [
+			"RadixPopover.Arrow",
+			"RadixPopover.Content",
+			"RadixPopover.Portal",
+			"RadixPopover.Root",
+			"RadixPopover.Trigger"
 		]
 	},
 	"Progress": {
@@ -1489,6 +1757,10 @@
 			"progress",
 			"bar",
 			"loading"
+		],
+		"uses": [
+			"RadixProgress.Indicator",
+			"RadixProgress.Root"
 		]
 	},
 	"RadioGroup": {
@@ -1503,6 +1775,12 @@
 			"radio",
 			"group",
 			"field"
+		],
+		"uses": [
+			"Circle",
+			"CircleDot",
+			"RadixRadioGroup.Item",
+			"RadixRadioGroup.Root"
 		]
 	},
 	"RefreshButton": {
@@ -1520,6 +1798,10 @@
 			"refresh",
 			"button",
 			"action-bar-item"
+		],
+		"uses": [
+			"RefreshCw",
+			"Tooltip"
 		]
 	},
 	"RelativeDate": {
@@ -1534,6 +1816,9 @@
 			"date",
 			"relative",
 			"time"
+		],
+		"uses": [
+			"Tooltip"
 		]
 	},
 	"RouterProvider": {
@@ -1587,6 +1872,11 @@
 			"filter",
 			"search"
 		],
+		"uses": [
+			"Button",
+			"Search",
+			"X"
+		],
 		"requiresOneOf": [
 			[
 				"urlParam"
@@ -1629,6 +1919,9 @@
 			"choice",
 			"radio",
 			"field"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"Skeleton": {
@@ -1663,6 +1956,12 @@
 			"input",
 			"number",
 			"field"
+		],
+		"uses": [
+			"RadixSlider.Range",
+			"RadixSlider.Root",
+			"RadixSlider.Thumb",
+			"RadixSlider.Track"
 		]
 	},
 	"SortableColumn": {
@@ -1678,6 +1977,9 @@
 			"sort",
 			"column",
 			"header"
+		],
+		"uses": [
+			"Icon"
 		]
 	},
 	"SparklineView": {
@@ -1755,6 +2057,9 @@
 			"detail",
 			"master",
 			"resizable"
+		],
+		"uses": [
+			"ResizeHandle"
 		]
 	},
 	"StatTile": {
@@ -1776,6 +2081,10 @@
 			"kpi",
 			"metric",
 			"dashboard"
+		],
+		"uses": [
+			"AppLink",
+			"Skeleton"
 		]
 	},
 	"Stepper": {
@@ -1789,6 +2098,10 @@
 		"tags": [
 			"stepper",
 			"wizard"
+		],
+		"uses": [
+			"Button",
+			"Check"
 		]
 	},
 	"SurfaceLevel": {
@@ -1817,6 +2130,10 @@
 			"toggle",
 			"boolean",
 			"field"
+		],
+		"uses": [
+			"Icon",
+			"RadixSwitch.Root"
 		]
 	},
 	"TableRowActions": {
@@ -1846,6 +2163,9 @@
 		"tags": [
 			"tabs",
 			"layout"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"Tag": {
@@ -1859,6 +2179,9 @@
 			"tag",
 			"chip",
 			"label"
+		],
+		"uses": [
+			"X"
 		]
 	},
 	"Text": {
@@ -1891,6 +2214,9 @@
 		],
 		"requiresContext": [
 			"ThemeContext"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"ThemeScope": {
@@ -1927,6 +2253,10 @@
 			"exceeded",
 			"warning",
 			"figure"
+		],
+		"uses": [
+			"AlertTriangle",
+			"Tooltip"
 		]
 	},
 	"TimeBrush": {
@@ -1947,6 +2277,10 @@
 			"chart",
 			"timeseries",
 			"brush"
+		],
+		"uses": [
+			"TimeBrushView",
+			"TimeSeriesInvalid"
 		]
 	},
 	"TimePicker": {
@@ -1964,6 +2298,15 @@
 			"field",
 			"time",
 			"clock"
+		],
+		"uses": [
+			"ChevronDown",
+			"ChevronUp",
+			"Clock",
+			"Popover.Anchor",
+			"Popover.Content",
+			"Popover.Portal",
+			"Popover.Root"
 		]
 	},
 	"TimeSeriesChart": {
@@ -2043,6 +2386,10 @@
 		"tags": [
 			"chart",
 			"timeseries"
+		],
+		"uses": [
+			"TimeSeriesChartView",
+			"TimeSeriesInvalid"
 		]
 	},
 	"ToastProvider": {
@@ -2062,6 +2409,9 @@
 		],
 		"providesContext": [
 			"ToastContext"
+		],
+		"uses": [
+			"X"
 		]
 	},
 	"ToggleButton": {
@@ -2076,6 +2426,9 @@
 		"tags": [
 			"toggle",
 			"boolean"
+		],
+		"uses": [
+			"Button"
 		]
 	},
 	"Tooltip": {
@@ -2102,6 +2455,14 @@
 			"card",
 			"rows",
 			"details"
+		],
+		"uses": [
+			"Details",
+			"RadixPopover.Anchor",
+			"RadixPopover.Arrow",
+			"RadixPopover.Content",
+			"RadixPopover.Portal",
+			"RadixPopover.Root"
 		]
 	},
 	"TreeView": {
@@ -2119,6 +2480,9 @@
 			"treeview",
 			"hierarchy",
 			"expandable"
+		],
+		"uses": [
+			"TreeNodeItem"
 		]
 	},
 	"UnsavedBadge": {
@@ -2164,6 +2528,9 @@
 			"timeline",
 			"steps",
 			"progress"
+		],
+		"uses": [
+			"InfoTip"
 		]
 	}
 }

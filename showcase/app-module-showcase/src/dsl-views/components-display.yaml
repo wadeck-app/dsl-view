@@ -184,7 +184,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Rounded status pill with variant colours, solid or subtle tone, optionally a link or removable (`onRemove: $action`: inset ring in its variant colour so the height stays that of other badges, a cross that becomes a solid disc on hover); `title` is the tooltip of the whole badge; use for a status value, Tag for free-form labels."
+        text: "Rounded status pill with variant colours, solid or subtle tone, optionally a link or removable (`onRemove: $action`: inset ring in its variant colour so the height stays that of other badges, a cross that becomes a solid disc on hover); `title` is the tooltip of the whole badge; use for a status value, Tag for free-form labels. `title` is the tooltip, drawn by the dsl-ui Tooltip (never a native title)."
       - $type: "HorizontalStack"
         wrap: true
         items:
