@@ -77,12 +77,13 @@ export function RefreshButton({ onClick, loading = false, source, label = 'Refre
 			disabled={busy || unwired || disabled}
 			aria-busy={busy || undefined}
 			className={refreshButtonClass}
-			title={unwired ? 'Nothing to refresh: not rendered inside a page' : label}
 			aria-label={label}
 		>
 			<RefreshCw className={['h-3 w-3', busy ? 'animate-spin motion-reduce:animate-none' : ''].filter(Boolean).join(' ')} />
 			{label}
 		</button>
 	);
-	return disabled && disabledReason ? <Tooltip content={disabledReason}>{button}</Tooltip> : button;
+	// The tooltip is the dsl-ui one, never the native title attribute. It says why the button is off; the label is already its text.
+	const reason = disabled && disabledReason ? disabledReason : unwired ? 'Nothing to refresh: not rendered inside a page' : undefined;
+	return reason !== undefined ? <Tooltip content={reason}>{button}</Tooltip> : button;
 }

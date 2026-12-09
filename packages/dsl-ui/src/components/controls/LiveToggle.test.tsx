@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { UrlParamContext } from '../../context/UrlParamContext.js';
@@ -11,7 +11,9 @@ describe('LiveToggle', () => {
 
 		const toggle = screen.getByRole('button', { name: 'live' });
 		expect(toggle).toHaveAttribute('aria-pressed', 'true');
-		expect(toggle).toHaveAttribute('title', 'Pause live refresh');
+		expect(toggle).not.toHaveAttribute('title');
+		act(() => toggle.focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Pause live refresh');
 	});
 
 	it('when paused: reads "paused", is not pressed, and offers to start', () => {
@@ -19,7 +21,9 @@ describe('LiveToggle', () => {
 
 		const toggle = screen.getByRole('button', { name: 'paused' });
 		expect(toggle).toHaveAttribute('aria-pressed', 'false');
-		expect(toggle).toHaveAttribute('title', 'Start live refresh');
+		expect(toggle).not.toHaveAttribute('title');
+		act(() => toggle.focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Start live refresh');
 	});
 
 	it('clicking asks for the opposite state, from both states', () => {

@@ -139,7 +139,7 @@ describe('buttons', () => {
 		for (const name of ['Zoom in', 'Zoom out', 'Earlier', 'Later', 'Reset zoom']) {
 			expect(screen.getByRole('button', { name })).toBeInTheDocument();
 		}
-		expect(screen.getByRole('button', { name: 'Zoom in' })).toHaveAttribute('title', 'Zoom in');
+		expect(screen.getByRole('button', { name: 'Zoom in' })).not.toHaveAttribute('title');
 		expect(screen.getByRole('button', { name: 'Reset zoom' })).toBeDisabled();
 	});
 

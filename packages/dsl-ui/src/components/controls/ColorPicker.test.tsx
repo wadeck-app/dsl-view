@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ColorPicker } from './ColorPicker.js';
@@ -72,8 +72,11 @@ describe('ColorPicker', () => {
 		expect(screen.getByRole('button', { name: 'Chartreuse' })).toHaveClass('bg-gray-500');
 	});
 
-	it('the title repeats the label so a pointer user sees the colour name', () => {
+	it('the tooltip repeats the label so a pointer user sees the colour name (no native title)', () => {
 		render(<ColorPicker label="Color" options={options} value="blue" onChange={vi.fn()} />);
-		expect(screen.getByRole('button', { name: 'Rose' })).toHaveAttribute('title', 'Rose');
+		const rose = screen.getByRole('button', { name: 'Rose' });
+		expect(rose).not.toHaveAttribute('title');
+		act(() => rose.focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Rose');
 	});
 });

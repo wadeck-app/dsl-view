@@ -109,7 +109,9 @@ describe('ActionButton (component)', () => {
 	it('with iconOnly, shows no text but keeps the label as accessible name and tooltip', () => {
 		render(<ActionButton action="a" label="Push test event" icon="rocket" iconOnly onAction={vi.fn()} />);
 		const button = screen.getByRole('button', { name: 'Push test event' });
-		expect(button).toHaveAttribute('title', 'Push test event');
+		expect(button).not.toHaveAttribute('title');
+		act(() => button.focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Push test event');
 		expect(button.textContent).toBe('');
 		expect(button.querySelector('svg')).not.toBeNull();
 	});

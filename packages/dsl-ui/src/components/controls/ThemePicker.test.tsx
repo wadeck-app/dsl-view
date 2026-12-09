@@ -18,13 +18,13 @@ describe('ThemePicker', () => {
 
 	it('the options form a group named by the label', () => {
 		render(<ThemePicker label="Theme" options={options} value="light" onChange={vi.fn()} />);
-		expect(screen.getByRole('group', { name: 'Theme' })).toContainElement(screen.getByTitle('Light'));
+		expect(screen.getByRole('group', { name: 'Theme' })).toContainElement(screen.getByRole('button', { name: 'Light' }));
 	});
 
 	it('active option has aria-pressed="true"', () => {
 		render(<ThemePicker label="Theme" options={options} value="light" onChange={vi.fn()} />);
-		expect(screen.getByTitle('Light')).toHaveAttribute('aria-pressed', 'true');
-		expect(screen.getByTitle('Dark')).toHaveAttribute('aria-pressed', 'false');
+		expect(screen.getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'true');
+		expect(screen.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'false');
 	});
 
 	it('a value that matches no option leaves every option unpressed', () => {
@@ -35,14 +35,14 @@ describe('ThemePicker', () => {
 	it('clicking inactive option calls onChange with its value', () => {
 		const onChange = vi.fn();
 		render(<ThemePicker label="Theme" options={options} value="light" onChange={onChange} />);
-		fireEvent.click(screen.getByTitle('Dark'));
+		fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
 		expect(onChange).toHaveBeenCalledExactlyOnceWith('dark');
 	});
 
 	it('clicking active option still calls onChange', () => {
 		const onChange = vi.fn();
 		render(<ThemePicker label="Theme" options={options} value="light" onChange={onChange} />);
-		fireEvent.click(screen.getByTitle('Light'));
+		fireEvent.click(screen.getByRole('button', { name: 'Light' }));
 		expect(onChange).toHaveBeenCalledExactlyOnceWith('light');
 	});
 
@@ -55,9 +55,9 @@ describe('ThemePicker', () => {
 				onChange={vi.fn()}
 			/>,
 		);
-		expect(screen.getByTitle('Light').querySelector('svg')).not.toBeNull();
-		expect(screen.getByTitle('Mystery').querySelector('svg')).toBeNull();
-		expect(screen.getByTitle('Mystery')).toHaveTextContent('Zzz');
+		expect(screen.getByRole('button', { name: 'Light' }).querySelector('svg')).not.toBeNull();
+		expect(screen.getByRole('button', { name: /Zzz|Mystery/ }).querySelector('svg')).toBeNull();
+		expect(screen.getByRole('button', { name: /Zzz|Mystery/ })).toHaveTextContent('Zzz');
 	});
 
 	describe('with the global theme context', () => {
@@ -67,8 +67,8 @@ describe('ThemePicker', () => {
 					<ThemePicker label="Theme" options={options} value="light" onChange={vi.fn()} />
 				</ThemeContext.Provider>,
 			);
-			expect(screen.getByTitle('Dark')).toHaveAttribute('aria-pressed', 'true');
-			expect(screen.getByTitle('Light')).toHaveAttribute('aria-pressed', 'false');
+			expect(screen.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true');
+			expect(screen.getByRole('button', { name: 'Light' })).toHaveAttribute('aria-pressed', 'false');
 		});
 
 		it('a click updates both the bound value and the global theme, once each', () => {
@@ -79,7 +79,7 @@ describe('ThemePicker', () => {
 					<ThemePicker label="Theme" options={options} value="light" onChange={onChange} />
 				</ThemeContext.Provider>,
 			);
-			fireEvent.click(screen.getByTitle('Dark'));
+			fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
 			expect(onChange).toHaveBeenCalledExactlyOnceWith('dark');
 			expect(setTheme).toHaveBeenCalledExactlyOnceWith('dark');
 		});
@@ -87,8 +87,8 @@ describe('ThemePicker', () => {
 		it('without a theme context nothing else is called and the bound value drives the state', () => {
 			const onChange = vi.fn();
 			render(<ThemePicker label="Theme" options={options} value="dark" onChange={onChange} />);
-			expect(screen.getByTitle('Dark')).toHaveAttribute('aria-pressed', 'true');
-			fireEvent.click(screen.getByTitle('Light'));
+			expect(screen.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true');
+			fireEvent.click(screen.getByRole('button', { name: 'Light' }));
 			expect(onChange).toHaveBeenCalledExactlyOnceWith('light');
 		});
 	});

@@ -69,9 +69,12 @@ describe('IconButton', () => {
 		expect(onClick).toHaveBeenCalledTimes(1);
 	});
 
-	it('an explicit title wins over the aria-label fallback', () => {
+	it('an explicit title is the tooltip, shown by the dsl-ui one, instead of the aria-label', () => {
 		render(<IconButton icon={<span />} aria-label="Act" title="Do the thing" />);
-		expect(screen.getByRole('button', { name: 'Act' })).toHaveAttribute('title', 'Do the thing');
+		const button = screen.getByRole('button', { name: 'Act' });
+		expect(button).not.toHaveAttribute('title');
+		act(() => button.focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Do the thing');
 	});
 
 	it('type error when aria-label is omitted (compile-time only)', () => {

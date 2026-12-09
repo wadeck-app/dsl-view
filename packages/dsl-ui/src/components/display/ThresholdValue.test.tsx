@@ -55,9 +55,11 @@ describe('ThresholdValue', () => {
 		expect(container).toHaveTextContent(/^3$/);
 	});
 
-	it('puts the explanation in the title', () => {
-		render(<ThresholdValue value="97%" exceeded title="Limit is 50%" />);
-		expect(screen.getByTitle('Limit is 50%')).toHaveTextContent('97%');
+	it('puts the explanation in the dsl-ui tooltip, not in a native title', () => {
+		const { container } = render(<ThresholdValue value="97%" exceeded title="Limit is 50%" />);
+		expect(container.querySelector('[title]')).toBeNull();
+		expect(screen.getByRole('tooltip')).toHaveTextContent('Limit is 50%');
+		expect(container).toHaveTextContent('97%');
 	});
 
 	describe('number and limit', () => {

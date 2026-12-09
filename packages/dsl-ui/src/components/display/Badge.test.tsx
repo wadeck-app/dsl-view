@@ -130,10 +130,11 @@ describe('Badge removable', () => {
         expect(screen.getByRole('button')).toHaveClass('hover:bg-danger', 'hover:text-on-solid', 'focus-visible:ring-danger-text');
     });
 
-    it('has a native tooltip on the badge and none on the cross', () => {
+    it('has the dsl-ui tooltip on the badge and none on the cross', () => {
         const { container } = render(<Badge label="Sudo" title="Sudo mode is on" onRemove={vi.fn()} />);
-        expect(container.firstChild).toHaveAttribute('title', 'Sudo mode is on');
-        expect(screen.getByRole('button')).not.toHaveAttribute('title');
+        expect(container.querySelector('[title]')).toBeNull();
+        expect(screen.getByRole('tooltip')).toHaveTextContent('Sudo mode is on');
+        expect(screen.getByRole('button')).not.toHaveAttribute('aria-describedby');
     });
 
     it('the cross reacts to hover and keyboard focus', () => {
@@ -157,8 +158,21 @@ describe('Badge removable with href', () => {
 });
 
 describe('Badge title', () => {
-    it('sets the native tooltip on a plain badge', () => {
+    it('shows the dsl-ui tooltip on a plain badge, never a native title', () => {
         const { container } = render(<Badge label="x" title="More" />);
-        expect(container.firstChild).toHaveAttribute('title', 'More');
+        expect(container.querySelector('[title]')).toBeNull();
+        expect(screen.getByRole('tooltip')).toHaveTextContent('More');
+    });
+
+    it('shows it on a link badge too, which keeps its own name', () => {
+        render(<Badge label="Docs" href="/docs" title="Open the docs" />);
+        const link = screen.getByRole('link', { name: 'Docs' });
+        expect(link).not.toHaveAttribute('title');
+        expect(link).toHaveAccessibleDescription('Open the docs');
+    });
+
+    it('has no tooltip without a title', () => {
+        render(<Badge label="x" />);
+        expect(screen.queryByRole('tooltip')).toBeNull();
     });
 });

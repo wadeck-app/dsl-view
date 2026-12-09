@@ -2,6 +2,7 @@ import { Pause, Play } from 'lucide-react';
 import React from 'react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 
 export interface LiveToggleProps {
 	/** Whether live refresh is on. Controlled mode, together with `onChange`; ignored when `urlParam` is set. */
@@ -30,7 +31,7 @@ export function LiveToggle({ live: liveProp = false, onChange, urlParam }: LiveT
 		}
 		onChange?.(!live);
 	};
-	return (
+	const button = (
 		// violations-suppress: react/no-raw-button LiveToggle IS an atomic wrapper for the live/pause toggle interaction
 		<button
 			type="button"
@@ -42,10 +43,11 @@ export function LiveToggle({ live: liveProp = false, onChange, urlParam }: LiveT
 					: 'border-border bg-surface text-muted hover:text-content',
 			].join(' ')}
 			aria-pressed={live}
-			title={live ? 'Pause live refresh' : 'Start live refresh'}
 		>
 			{live ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
 			{live ? 'live' : 'paused'}
 		</button>
 	);
+	// The tooltip is the dsl-ui one, never the native title attribute.
+	return <Tooltip content={live ? 'Pause live refresh' : 'Start live refresh'}>{button}</Tooltip>;
 }

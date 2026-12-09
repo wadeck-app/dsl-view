@@ -134,6 +134,7 @@ export function Button({
 	className = '',
 	disabled,
 	disabledReason,
+	title,
 	loading = false,
 	loadingStyle = 'spinner',
 	underline = 'hover',
@@ -192,8 +193,11 @@ export function Button({
 			)}
 		</button>
 	);
-	if (isDisabled && disabledReason) {
-		return <Tooltip content={disabledReason}>{btn}</Tooltip>;
+	// The tooltip of a button is the dsl-ui one, never the native `title` attribute: the reason it is off while it is, the `title` otherwise.
+	const tip = isDisabled && disabledReason ? disabledReason : title;
+	if (tip) {
+		// A tooltip repeating the accessible name (an icon-only button labelled by it) does not describe the button a second time.
+		return <Tooltip content={tip} describe={props['aria-label'] !== tip}>{btn}</Tooltip>;
 	}
 	return btn;
 }

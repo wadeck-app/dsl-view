@@ -53,7 +53,6 @@ export function ThemePicker({ label, options, value, onChange }: ThemePickerProp
 							shape="stack"
 							onClick={() => handleChange(optValue)}
 							aria-pressed={isActive}
-							title={optLabel}
 							className={[
 								'items-center rounded-lg border-2 px-6 py-4 text-sm font-medium',
 								isActive

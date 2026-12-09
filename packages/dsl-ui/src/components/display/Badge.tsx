@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
 
 import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
 
@@ -43,7 +44,7 @@ export interface BadgeProps {
     onRemove?: () => void;
     /** Accessible name of the cross. Default: "Remove <label>". */
     removeLabel?: string;
-    /** Native tooltip of the whole badge (the cross has none). */
+    /** Tooltip of the whole badge, the dsl-ui one (the cross has none). */
     title?: string;
 }
 
@@ -126,26 +127,24 @@ export function Badge({ label, variant = 'default', tone = 'solid', size = 'sm',
         : baseClasses;
     const removeToneClasses = tone === 'subtle' ? classFor('Badge', 'variant', variant, REMOVE_SUBTLE_CLASSES, 'default') : REMOVE_SOLID_CLASSES;
     const classes = `inline-flex items-center rounded-full font-medium ${variantClasses} ${classFor('Badge', 'size', size, SIZE_CLASSES, 'sm')}`;
+    // The tooltip is the dsl-ui one, never the native title attribute.
+    const withTooltip = (badge: React.ReactElement) => (title ? <Tooltip content={title}>{badge}</Tooltip> : badge);
     if (target) {
-        return (
-            <AppLink href={target} external={external} aria-label={label} title={title} className={`${classes} ${LINK_CLASSES}`}>
+        return withTooltip(
+            <AppLink href={target} external={external} aria-label={label} className={`${classes} ${LINK_CLASSES}`}>
                 {label}
-            </AppLink>
+            </AppLink>,
         );
     }
     if (removable) {
-        return (
-            <span className={classes} title={title}>
+        return withTooltip(
+            <span className={classes}>
                 {label}
                 <button type="button" onClick={onRemove} aria-label={removeLabel ?? `Remove ${label}`} className={`${REMOVE_BUTTON_CLASSES} ${removeToneClasses}`}>
                     <X size={12} aria-hidden="true" />
                 </button>
-            </span>
+            </span>,
         );
     }
-    return (
-        <span className={classes} title={title}>
-            {label}
-        </span>
-    );
+    return withTooltip(<span className={classes}>{label}</span>);
 }

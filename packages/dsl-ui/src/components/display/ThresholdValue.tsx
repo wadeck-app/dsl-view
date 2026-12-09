@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 
 const describeType = (v: unknown): string => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v === 'number' ? String(v) : typeof v);
 
@@ -15,7 +16,7 @@ export interface ThresholdValueProps {
 	exceeded?: boolean;
 	/** The words a screen reader gets in front of an exceeded value ("over limit: 97%"), so the state is never carried by colour alone. Default "over limit". */
 	label?: string;
-	/** Native tooltip, an optional extra to explain the verdict (where the limit comes from). Not reachable by keyboard or touch: everything needed to understand the verdict is already in the text read out. */
+	/** Tooltip (the dsl-ui one), an optional extra to explain the verdict (where the limit comes from). Not reachable by keyboard or touch: everything needed to understand the verdict is already in the text read out. */
 	title?: string;
 }
 
@@ -105,12 +106,14 @@ export function ThresholdValue({ value, format, limit, exceeded, label, title }:
 		reportAuthoringMistake(`ThresholdValue: title must be text, received ${describeType(title)}; it is ignored.`);
 	}
 
-	return (
-		<span className={over ? 'inline-flex items-center gap-1 text-warning-text font-medium' : 'text-muted'} title={tooltip}>
+	const rendered = (
+		<span className={over ? 'inline-flex items-center gap-1 text-warning-text font-medium' : 'text-muted'}>
 			{over && <AlertTriangle size={12} aria-hidden="true" />}
 			{over && <span className="sr-only">{marker}: </span>}
 			{shown}
 			{limitText !== null && <span className="sr-only"> (limit {limitText})</span>}
 		</span>
 	);
+	// The tooltip is the dsl-ui one, never the native title attribute.
+	return tooltip === undefined ? rendered : <Tooltip content={tooltip}>{rendered}</Tooltip>;
 }
