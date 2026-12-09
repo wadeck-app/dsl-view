@@ -67,7 +67,7 @@ const preset = {
 			spacing: {
 				'shell-bar': 'var(--app-shell-bar-height, 0px)',
 			},
-			// The wait animations of a loading Button (`loadingStyle`): `animate-dsl-sweep`, `-dot`, `-bar`, `-pulse`, `-breathe`, `-orbit`, `-fill`, `-ring-in`, `-fade-out`.
+			// The wait animations of a loading Button (`loadingStyle`): `animate-dsl-sweep`, `-dot`, `-bar`, `-pulse`, `-breathe`, `-orbit`, `-fill`, `-ring-in`, `-fade-out`, `-sparkle`, `-shimmer`, `-glow`, `-stripes`.
 			keyframes: {
 				'dsl-sweep': { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(200%)' } },
 				'dsl-dot': {
@@ -84,6 +84,20 @@ const preset = {
 				'dsl-fill': { '0%': { transform: 'scaleX(0.04)' }, '100%': { transform: 'scaleX(0.92)' } },
 				'dsl-ring-in': { '0%': { transform: 'scale(0.5)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } },
 				'dsl-fade-out': { '0%': { opacity: '1' }, '100%': { opacity: '0' } },
+				// One star: appears small, grows, drifts up by --dsl-dx sideways and fades while turning.
+				'dsl-sparkle': {
+					'0%': { transform: 'translate(0, 4px) scale(0.2) rotate(0deg)', opacity: '0' },
+					'25%': { transform: 'translate(calc(var(--dsl-dx, 0px) * 0.4), -8px) scale(1) rotate(30deg)', opacity: '1' },
+					'100%': { transform: 'translate(var(--dsl-dx, 0px), -26px) scale(0.3) rotate(110deg)', opacity: '0' },
+				},
+				// A bright band moving through text clipped background (the label of the shimmer style).
+				'dsl-shimmer': { '0%': { backgroundPosition: '100% 0' }, '100%': { backgroundPosition: '-100% 0' } },
+				'dsl-glow': {
+					'0%, 100%': { boxShadow: '0 0 3px 0 color-mix(in srgb, currentColor 18%, transparent)' },
+					'50%': { boxShadow: '0 0 11px 3px color-mix(in srgb, currentColor 48%, transparent)' },
+				},
+				// The stripe tile is 16px wide: moving it by exactly one tile loops without a jump.
+				'dsl-stripes': { '0%': { backgroundPosition: '0 0' }, '100%': { backgroundPosition: '16px 0' } },
 			},
 			animation: {
 				'dsl-sweep': 'dsl-sweep 1.3s ease-in-out infinite',
@@ -96,6 +110,11 @@ const preset = {
 				'dsl-fill': 'dsl-fill 9s cubic-bezier(0.1, 0.7, 0.2, 1) forwards',
 				'dsl-ring-in': 'dsl-ring-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both',
 				'dsl-fade-out': 'dsl-fade-out 140ms ease-out forwards',
+				// Duration and delay of each star are inline (staggered); the value here is the fallback.
+				'dsl-sparkle': 'dsl-sparkle 1.8s ease-out infinite',
+				'dsl-shimmer': 'dsl-shimmer 1.8s linear infinite',
+				'dsl-glow': 'dsl-glow 1.8s ease-in-out infinite',
+				'dsl-stripes': 'dsl-stripes 1.2s linear infinite',
 			},
 			colors: {
 				primary: 'var(--color-primary)',

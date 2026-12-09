@@ -24,6 +24,7 @@ export * from './InfoTip.js';
 export * from './VerticalTimeline.js';
 export * from './ThresholdValue.js';
 export * from './Notice.js';
+export * from './NoticeRow.js';
 export * from './PageHeader.js';
 export * from './Progress.js';
 export * from './Skeleton.js';

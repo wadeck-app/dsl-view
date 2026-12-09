@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 
 import { LOADING_BUTTON_CLASSES, LOADING_LABEL_CLASSES, LoadingLayer, useVisualLoading, withoutDisabledLook } from './buttonLoading.js';
 import type { LoadingStyle } from './buttonLoading.js';
+import { DEFAULT_LOADING_STYLE } from './buttonLoading.js';
 
 import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
 
@@ -30,9 +31,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	disabledReason?: string;
 	loading?: boolean;
 	/**
-	 * How the wait is shown while `loading`. Every style keeps the button the size it has at rest, except `spinner`, which adds the arc.
+	 * How the wait is shown while `loading`: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes
+	 * (the list is `LOADING_STYLES` in buttonLoading.tsx). Every style keeps the button the size it has at rest, except `spinner`, which adds the arc;
+	 * `sparkle` and `glow` float outside the box without taking room, and every style has a calm answer to reduced motion.
 	 * The animation shows only after 150 ms and stays at least 500 ms, so an instant request does not flash it.
-	 * @default 'spinner'
+	 * @default 'sweep'
 	 */
 	loadingStyle?: LoadingStyle;
 	/** Only for the `link` variant: `hover` (default) underlines on hover, `always` underlines at rest too. */
@@ -141,7 +144,7 @@ export function Button({
 	disabledReason,
 	title,
 	loading = false,
-	loadingStyle = 'spinner',
+	loadingStyle = DEFAULT_LOADING_STYLE,
 	underline = 'hover',
 	tooltipClassName,
 	children,

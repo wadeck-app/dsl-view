@@ -2,6 +2,7 @@ import React from 'react';
 
 import { iconByName } from '../display/iconByName.js';
 import { Button } from './_Button.js';
+import { DEFAULT_LOADING_STYLE } from './buttonLoading.js';
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 
 export interface ActionButtonProps {
@@ -54,11 +55,11 @@ export interface ActionButtonProps {
 	 */
 	actionPending?: Record<string, boolean>;
 	/**
-	 * How the wait is shown while the action runs: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring. Every style but `spinner` keeps the
+	 * How the wait is shown while the action runs: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes. Every style but `spinner` keeps the
 	 * button the size it has at rest (and keeps its icon).
-	 * @default 'spinner'
+	 * @default 'sweep'
 	 */
-	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring';
+	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring' | 'sparkle' | 'shimmer' | 'glow' | 'stripes';
 }
 
 /**
@@ -118,7 +119,7 @@ export function ActionButton({
 	const busy = pending || actionPending?.[action] === true;
 	const showOnlyIcon = iconOnly && Boolean(icon);
 	// The spinner takes the icon's place; the other styles keep the icon, so the button keeps its size.
-	const iconElement = icon && !(busy && (loadingStyle ?? 'spinner') === 'spinner') ? iconByName(icon, 'ActionButton.icon') : null;
+	const iconElement = icon && !(busy && (loadingStyle ?? DEFAULT_LOADING_STYLE) === 'spinner') ? iconByName(icon, 'ActionButton.icon') : null;
 	const resolvedSize = showOnlyIcon ? (size === 'xs' ? 'icon-xs' : size === 'sm' ? 'icon-sm' : 'icon') : size;
 
 	return (

@@ -27,8 +27,8 @@ describe('ButtonSave', () => {
 		expect(screen.getByRole('button')).toBeDisabled();
 	});
 
-	it('shows "Saving..." when isPending=true', () => {
-		render(<ButtonSave onClick={vi.fn()} isPending={true} />);
+	it('shows "Saving..." when isPending=true with the spinner style', () => {
+		render(<ButtonSave onClick={vi.fn()} isPending={true} loadingStyle="spinner" />);
 		expect(screen.getByText('Saving...')).toBeInTheDocument();
 	});
 
@@ -60,7 +60,7 @@ describe('ButtonSave', () => {
 	it('uses type="submit" when inside FormContext with no onClick', () => {
 		const onSubmit = vi.fn().mockResolvedValue(undefined);
 		render(
-			<Form fields={<ButtonSave />} actions={<div />} onSubmit={onSubmit} />
+			<Form fields={<ButtonSave loadingStyle="spinner" />} actions={<div />} onSubmit={onSubmit} />
 		);
 		expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('type', 'submit');
 	});
@@ -70,7 +70,7 @@ describe('ButtonSave', () => {
 		const onSubmit = vi.fn().mockImplementation(() => new Promise<void>(r => { resolve = r; }));
 		const { container } = render(
 			<Form
-				fields={<ButtonSave />}
+				fields={<ButtonSave loadingStyle="spinner" />}
 				actions={<button type="submit">Go</button>}
 				onSubmit={onSubmit}
 			/>

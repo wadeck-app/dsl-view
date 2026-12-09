@@ -131,8 +131,8 @@ describe('ActionButton (component)', () => {
 		expect(error).toHaveBeenCalledWith(expect.stringContaining('[ActionButton] "Needs an icon": iconOnly needs an icon name'));
 	});
 
-	it('replaces the icon by a spinner while busy', async () => {
-		render(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} />);
+	it('replaces the icon by a spinner while busy with the spinner style', async () => {
+		render(<ActionButton action="a" label="Push" icon="rocket" loadingStyle="spinner" onAction={vi.fn()} actionPending={{ a: true }} />);
 		const button = screen.getByRole('button', { name: 'Push' });
 		// The arc shows after a short delay (an instant request must not flash it).
 		await waitFor(() => expect(button.querySelector('svg')).toHaveClass('animate-spin'));

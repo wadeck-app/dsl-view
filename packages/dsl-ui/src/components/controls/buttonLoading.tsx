@@ -12,9 +12,21 @@ import React, { useEffect, useRef, useState } from 'react';
  * - `orbit`: a point of light travels around the border (best on a filled button).
  * - `fill`: a tint fills the button from the left, fast then ever slower (it never reaches the end by itself), like the progress line of a page load.
  * - `ring`: the label fades out and a ring spins at the centre (the button keeps its width), like a payment button.
+ * - `sparkle`: tiny stars float up from the top edge and fade, outside the box (the button does not clip them).
+ * - `shimmer`: a highlight moves through the letters of the label; the box stays still.
+ * - `glow`: a soft halo of the accent breathes around the button, outside the box.
+ * - `stripes`: low-contrast diagonal barber-pole stripes move across the button, clipped to its shape.
+ *
+ * Every layer is absolutely placed, `aria-hidden` and `pointer-events-none`; each style has a calm static answer to `prefers-reduced-motion`.
  */
-export const LOADING_STYLES = ['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring'] as const;
+export const LOADING_STYLES = ['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes'] as const;
 export type LoadingStyle = (typeof LOADING_STYLES)[number];
+
+/**
+ * The style of every button that does not name one: `sweep`, because it works on every variant and never changes the size of the button
+ * (the `spinner` widens it, and a swapped label such as "Saving..." does too). One effect everywhere keeps the apps consistent.
+ */
+export const DEFAULT_LOADING_STYLE: LoadingStyle = 'sweep';
 
 /** A request shorter than this never shows the animation: an instant action would only flash it. */
 export const LOADING_SHOW_DELAY_MS = 150;
@@ -60,6 +72,11 @@ export const LOADING_BUTTON_CLASSES: Record<Exclude<LoadingStyle, 'spinner'>, st
 	orbit: 'relative overflow-hidden',
 	fill: 'relative overflow-hidden',
 	ring: 'relative overflow-hidden',
+	// No overflow-hidden for the two that float outside the box.
+	sparkle: 'relative',
+	shimmer: 'relative',
+	glow: 'relative',
+	stripes: 'relative overflow-hidden',
 };
 
 /** Classes of the wrapper around the label while a style is on screen (the label stays in the flow, above the layer). */
@@ -72,9 +89,29 @@ export const LOADING_LABEL_CLASSES: Record<Exclude<LoadingStyle, 'spinner'>, str
 	fill: '',
 	// Fades out as the ring arrives; with reduced motion it is simply gone.
 	ring: 'animate-dsl-fade-out motion-reduce:animate-none motion-reduce:opacity-0',
+	// The letters carry a moving highlight: -webkit-text-fill-color (not `color`) keeps currentColor usable in the gradient. Reduced motion: plain, slightly dimmed text.
+	shimmer:
+		'animate-dsl-shimmer bg-clip-text bg-[length:200%_100%] bg-[linear-gradient(100deg,color-mix(in_srgb,currentColor_82%,transparent)_34%,currentColor_50%,color-mix(in_srgb,currentColor_82%,transparent)_66%)] [-webkit-text-fill-color:transparent] motion-reduce:animate-none motion-reduce:bg-none motion-reduce:opacity-75 motion-reduce:[-webkit-text-fill-color:currentColor]',
+	sparkle: '',
+	glow: '',
+	stripes: '',
 };
 
 const DOT_DELAYS = ['0ms', '160ms', '320ms'] as const;
+
+// The accent of the floating effects: they spill outside the button, over the page, so the ink of a filled button (white) would vanish there.
+const ACCENT_INK = 'text-primary [[data-dsl-button=danger]_&]:text-danger [[data-dsl-button=danger-outline]_&]:text-danger [[data-dsl-button=success]_&]:text-success';
+
+// Each sparkle: where it starts on the top band (left, top), how far it drifts sideways, its size, and a NEGATIVE delay so the first frame is already populated.
+const SPARKLES = [
+	{ left: '8%', top: '10%', dx: '-5px', size: 8, delay: '-0.1s', duration: '1.7s' },
+	{ left: '24%', top: '-2%', dx: '3px', size: 11, delay: '-0.9s', duration: '1.9s' },
+	{ left: '41%', top: '0%', dx: '-3px', size: 7, delay: '-0.5s', duration: '1.6s' },
+	{ left: '58%', top: '-4%', dx: '4px', size: 10, delay: '-1.3s', duration: '2s' },
+	{ left: '74%', top: '0%', dx: '-2px', size: 8, delay: '-0.3s', duration: '1.8s' },
+	{ left: '92%', top: '12%', dx: '6px', size: 9, delay: '-1.1s', duration: '1.75s' },
+] as const;
+const STAR = 'polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%)';
 
 /** The animated layer of a style, absolutely placed over the button: it never takes room in the layout. */
 export function LoadingLayer({ style }: { style: Exclude<LoadingStyle, 'spinner'> }): React.ReactElement | null {
@@ -131,7 +168,54 @@ export function LoadingLayer({ style }: { style: Exclude<LoadingStyle, 'spinner'
 					</svg>
 				</span>
 			);
+		case 'sparkle':
+			return (
+				<span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${ACCENT_INK}`}>
+					{SPARKLES.map(p => (
+						<span
+							key={p.left}
+							data-sparkle=""
+							className="absolute block animate-dsl-sparkle bg-current opacity-90 motion-reduce:animate-none"
+							style={
+								{
+									left: p.left,
+									top: p.top,
+									width: p.size,
+									height: p.size,
+									clipPath: STAR,
+									animationDelay: p.delay,
+									animationDuration: p.duration,
+									'--dsl-dx': p.dx,
+								} as React.CSSProperties
+							}
+						/>
+					))}
+				</span>
+			);
+		case 'glow':
+			return (
+				<span
+					aria-hidden="true"
+					className={`pointer-events-none absolute inset-0 rounded-[inherit] animate-dsl-glow motion-reduce:animate-none ${ACCENT_INK}`}
+					// The resting halo is the reduced-motion look; the keyframes breathe around it.
+					style={{ boxShadow: '0 0 7px 2px color-mix(in srgb, currentColor 35%, transparent)' }}
+				/>
+			);
+		case 'stripes':
+			return (
+				<span
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-0 animate-dsl-stripes motion-reduce:animate-none"
+					style={{
+						backgroundImage:
+							'linear-gradient(45deg, color-mix(in srgb, currentColor 16%, transparent) 25%, transparent 25%, transparent 50%, color-mix(in srgb, currentColor 16%, transparent) 50%, color-mix(in srgb, currentColor 16%, transparent) 75%, transparent 75%)',
+						backgroundSize: '16px 16px',
+					}}
+				/>
+			);
+		// No layer: pulse animates the button and its label, shimmer only the letters of the label.
 		case 'pulse':
+		case 'shimmer':
 			return null;
 	}
 }

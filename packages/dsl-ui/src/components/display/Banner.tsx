@@ -13,6 +13,11 @@ const VARIANT_CLASS: Record<BannerVariant, string> = {
 	info:    'border-border bg-info-bg text-info-text',
 };
 // @formatter:on
+/** The icon of a tone, shared by the components that speak in Banner's tones (NoticeRow). */
+export function bannerIconOf(variant: BannerVariant) {
+	return variant === 'info' ? Info : TriangleAlert;
+}
+
 const BANNER_CLASS = 'flex flex-wrap items-start gap-x-2 gap-y-1 rounded border px-3 py-2 text-sm';
 const ICON_CLASS = 'mt-0.5 h-4 w-4 shrink-0';
 const BODY_CLASS = 'min-w-[10rem] flex-1 break-words';
@@ -41,7 +46,7 @@ export interface BannerProps {
  * @registryTags banner message feedback alert action
  */
 export function Banner({ variant = 'info', children, action }: BannerProps) {
-	const Icon = variant === 'info' ? Info : TriangleAlert;
+	const Icon = bannerIconOf(variant);
 	return (
 		<div role={variant === 'danger' ? 'alert' : 'status'} className={`${BANNER_CLASS} ${classFor('Banner', 'variant', variant, VARIANT_CLASS, 'info')}`}>
 			<Icon aria-hidden="true" className={ICON_CLASS} />

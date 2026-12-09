@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
-import { VerticalTimeline, type TimelineStep } from './VerticalTimeline.js';
+import { TIMELINE_STATUSES, VerticalTimeline, type TimelineStep } from './VerticalTimeline.js';
 
 const STEPS: TimelineStep[] = [
 	{ id: 'upload', title: 'Upload received', status: 'done', info: 'The file arrived complete.' },
@@ -152,6 +152,134 @@ describe('VerticalTimeline skipped and unrecorded', () => {
 		for (const item of screen.getAllByRole('listitem')) {
 			expect(item).not.toHaveAttribute('aria-current');
 		}
+	});
+});
+
+describe('VerticalTimeline failed status', () => {
+	const steps: TimelineStep[] = [
+		{ id: 'a', title: 'Upload', status: 'done' },
+		{ id: 'b', title: 'Scan', status: 'failed' },
+		{ id: 'c', title: 'Publish', status: 'todo' },
+	];
+
+	it('writes "Failed" next to the marker and keeps the status on the item, without aria-current', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(<VerticalTimeline steps={steps} />);
+		const item = screen.getAllByRole('listitem')[1]!;
+		expect(item).toHaveAttribute('data-status', 'failed');
+		expect(within(item).getByText('Failed')).toBeInTheDocument();
+		expect(item).not.toHaveAttribute('aria-current');
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('draws the failure with the danger tokens and its own icon, distinct from the other states', () => {
+		const { container } = render(<VerticalTimeline steps={steps} />);
+		const markers = Array.from(container.querySelectorAll('[data-part="marker"]'));
+		expect(markers[1]!.className).toContain('border-danger');
+		expect(markers[1]!.className).toContain('bg-danger');
+		expect(container.querySelector('[data-status="failed"] [data-part="status"]')!.className).toContain('text-danger-text');
+		expect(markers[1]!.querySelector('svg')).not.toBeNull();
+		expect(new Set(markers.map(marker => marker.className)).size).toBe(3);
+	});
+
+	it('lets statusLabels rename it', () => {
+		render(<VerticalTimeline steps={steps} statusLabels={{ failed: 'Did not work' }} />);
+		expect(screen.getByText('Did not work')).toBeInTheDocument();
+	});
+
+	it('names it in the list of allowed statuses of the warning for an unknown status', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(<VerticalTimeline steps={[{ id: 'x', title: 'Odd', status: 'weird' as unknown as TimelineStep['status'] }]} />);
+		expect(warn.mock.calls[0]![0]).toContain('failed');
+	});
+
+	it('has one shared list of statuses that every status of the component comes from', () => {
+		expect([...TIMELINE_STATUSES]).toEqual(['done', 'current', 'todo', 'skipped', 'unrecorded', 'failed']);
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(<VerticalTimeline steps={TIMELINE_STATUSES.map(status => ({ id: status, title: status, status }))} />);
+		expect(screen.getAllByRole('listitem').map(li => li.getAttribute('data-status'))).toEqual([...TIMELINE_STATUSES]);
+		expect(warn).not.toHaveBeenCalled();
+	});
+});
+
+describe('VerticalTimeline titleContent', () => {
+	it('shows the given content in place of the title text, and keeps the title as the name of the "i" button', () => {
+		render(
+			<VerticalTimeline
+				steps={[{ id: 'a', title: 'Scan', titleContent: <code data-testid="rich">scan-01</code>, status: 'todo', info: 'More' }]}
+			/>
+		);
+		const item = screen.getByRole('listitem');
+		expect(within(item).getByTestId('rich')).toHaveTextContent('scan-01');
+		expect(item).not.toHaveTextContent(/Scan(?!-)/);
+		expect(screen.getByRole('button', { name: 'About: Scan' })).toBeInTheDocument();
+	});
+
+	it('shows the title text when no content is given or the content is empty', () => {
+		render(
+			<VerticalTimeline
+				steps={[
+					{ id: 'a', title: 'First', status: 'todo' },
+					{ id: 'b', title: 'Second', titleContent: null, status: 'todo' },
+				]}
+			/>
+		);
+		const items = screen.getAllByRole('listitem');
+		expect(items[0]).toHaveTextContent(/^First/);
+		expect(items[1]).toHaveTextContent(/^Second/);
+	});
+});
+
+describe('VerticalTimeline live', () => {
+	const before: TimelineStep[] = [
+		{ id: 'a', title: 'Upload', status: 'done' },
+		{ id: 'b', title: 'Scan', status: 'current' },
+		{ id: 'c', title: 'Publish', status: 'todo' },
+	];
+	const after: TimelineStep[] = [
+		{ id: 'a', title: 'Upload', status: 'done' },
+		{ id: 'b', title: 'Scan', status: 'failed' },
+		{ id: 'c', title: 'Publish', status: 'todo' },
+	];
+
+	it('adds no live region and no aria-live by default', () => {
+		const { container, rerender } = render(<VerticalTimeline steps={before} />);
+		rerender(<VerticalTimeline steps={after} />);
+		expect(container.querySelector('[aria-live]')).toBeNull();
+		expect(screen.queryByRole('status')).toBeNull();
+	});
+
+	it('announces nothing at first render', () => {
+		render(<VerticalTimeline steps={before} live />);
+		const region = screen.getByRole('status');
+		expect(region).toHaveAttribute('aria-live', 'polite');
+		expect(region).toBeEmptyDOMElement();
+	});
+
+	it('announces only the step whose status changed, never the whole list, and keeps the list itself silent', () => {
+		const { rerender } = render(<VerticalTimeline steps={before} live />);
+		rerender(<VerticalTimeline steps={after} live />);
+		const region = screen.getByRole('status');
+		expect(region).toHaveTextContent('Scan: Failed');
+		expect(region).not.toHaveTextContent('Upload');
+		expect(region).not.toHaveTextContent('Publish');
+		expect(screen.getByRole('list')).not.toHaveAttribute('aria-live');
+	});
+
+	it('announces with the renamed status label', () => {
+		const labels = { failed: 'Did not work' };
+		const { rerender } = render(<VerticalTimeline steps={before} live statusLabels={labels} />);
+		rerender(<VerticalTimeline steps={after} live statusLabels={labels} />);
+		expect(screen.getByRole('status')).toHaveTextContent('Scan: Did not work');
+	});
+
+	it('does not announce again when a re-render changes no status', () => {
+		const { rerender } = render(<VerticalTimeline steps={before} live />);
+		rerender(<VerticalTimeline steps={after} live />);
+		const region = screen.getByRole('status');
+		const text = region.textContent;
+		rerender(<VerticalTimeline steps={after.map(step => ({ ...step }))} live />);
+		expect(region.textContent).toBe(text);
 	});
 });
 

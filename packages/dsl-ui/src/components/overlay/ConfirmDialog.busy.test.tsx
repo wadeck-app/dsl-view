@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { DEFAULT_LOADING_STYLE } from '../controls/buttonLoading.js';
 
 import { ConfirmDialog } from './ConfirmDialog.js';
 
@@ -23,8 +24,8 @@ describe('ConfirmDialog busy', () => {
 		const confirm = screen.getByRole('button', { name: 'Confirm' });
 		expect(confirm).toBeDisabled();
 		expect(confirm).toHaveAttribute('aria-busy', 'true');
-		// the spinner appears after a short delay (no flash for a fast request)
-		await waitFor(() => expect(confirm).toHaveAttribute('data-loading', 'spinner'));
+		// the default wait effect appears after a short delay (no flash for a fast request)
+		await waitFor(() => expect(confirm).toHaveAttribute('data-loading', DEFAULT_LOADING_STYLE));
 		expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
 	});
 

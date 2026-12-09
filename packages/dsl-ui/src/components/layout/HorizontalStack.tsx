@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { fillClasses, fillItemClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 type TailwindGap = 'gap-0' | 'gap-0.5' | 'gap-1' | 'gap-1.5' | 'gap-2' | 'gap-2.5' | 'gap-3' | 'gap-4' | 'gap-5' | 'gap-6' | 'gap-7' | 'gap-8' | 'gap-9' | 'gap-10' | 'gap-12' | 'gap-16';
@@ -27,6 +28,41 @@ const JUSTIFY_CHOICES: Record<TailwindJustify, true> = {
 };
 // @formatter:on
 
+/**
+ * One grid track, in rem: `minmax(<min>rem, <max><unit>)`. `unit` is `rem` (a fixed or capped track, the default) or `fr`
+ * (a share of the free space: `max` is the weight). `{ min: 12, max: 1, unit: fr }` is `minmax(12rem, 1fr)`,
+ * `{ min: 10, max: 10 }` is `minmax(10rem, 10rem)`, a track of exactly 10rem.
+ */
+export interface HorizontalStackColumn {
+	/** Smallest width of the track, in rem (0 or more). */
+	min: number;
+	/** Largest width in rem, or the weight when `unit` is `fr` (above 0). In rem it cannot be below `min`. */
+	max: number;
+	/** @default 'rem' */
+	unit?: 'rem' | 'fr';
+}
+
+const COLUMN_UNITS: Record<NonNullable<HorizontalStackColumn['unit']>, true> = { rem: true, fr: true };
+
+// Returns the `grid-template-columns` value of a valid list of columns, or the reason it is not one.
+function columnsTemplate(columns: unknown): { template: string } | { problem: string } {
+	if (!Array.isArray(columns) || columns.length === 0) {
+		return { problem: `expected a non-empty list of { min, max, unit? } but received ${Array.isArray(columns) ? 'an empty list' : typeof columns}.` };
+	}
+	const tracks: string[] = [];
+	for (const [index, column] of columns.entries()) {
+		const where = `entry ${index}`;
+		if (column === null || typeof column !== 'object') return { problem: `${where} is not an object { min, max, unit? }.` };
+		const { min, max, unit = 'rem' } = column as Partial<HorizontalStackColumn>;
+		if (!Object.prototype.hasOwnProperty.call(COLUMN_UNITS, String(unit))) return { problem: `${where} has unit "${String(unit)}". Use rem or fr.` };
+		if (typeof min !== 'number' || !Number.isFinite(min) || min < 0) return { problem: `${where} has min ${String(min)}: a number of rem, 0 or more, is expected.` };
+		if (typeof max !== 'number' || !Number.isFinite(max) || max <= 0) return { problem: `${where} has max ${String(max)}: a number above 0 is expected.` };
+		if (unit === 'rem' && max < min) return { problem: `${where} has max ${max} below min ${min}.` };
+		tracks.push(`minmax(${min}rem, ${max}${unit})`);
+	}
+	return { template: tracks.join(' ') };
+}
+
 export interface HorizontalStackProps {
 	gap?: TailwindGap;
 	align?: TailwindAlign;
@@ -46,6 +82,15 @@ export interface HorizontalStackProps {
 	 * @default false
 	 */
 	wrap?: boolean;
+	/**
+	 * Lays the row out as a CSS grid with these column tracks instead of a flex row (a flexible field then a fixed button:
+	 * `[{ min: 12, max: 1, unit: fr }, { min: 10, max: 10 }]` is `minmax(12rem, 1fr) minmax(10rem, 10rem)`). Children fill the
+	 * tracks in order and wrap onto the next grid row; `gap`, `align`, `justify` and `fill` still apply, `wrap` and `itemSizes`
+	 * do not (the tracks size the children). A malformed list is reported once and the usual flex row is used.
+	 */
+	columns?: ReadonlyArray<HorizontalStackColumn>;
+	/** Data attributes (`data-testid`...) are passed to the root element. */
+	[dataAttribute: `data-${string}`]: string | undefined;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
 	children: React.ReactNode;
 	/**
@@ -62,18 +107,34 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', align = 'items-center', justify, fill = false, wrap = false, children, itemSizes }: HorizontalStackProps) {
+export function HorizontalStack({ gap = 'gap-3', align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, ...rest }: HorizontalStackProps) {
+	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
+	const dataAttributes = Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith('data-')));
 	warnUnknownChoice('HorizontalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'align', align, ALIGN_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'justify', justify, JUSTIFY_CHOICES);
 	itemSizes?.forEach(size => warnUnknownChoice('HorizontalStack', 'itemSizes', size, ITEM_SIZE_CLASSES));
+	const grid = columns === undefined || columns === null ? undefined : columnsTemplate(columns);
+	if (grid && 'problem' in grid) {
+		reportAuthoringMistake(`[HorizontalStack] columns: ${grid.problem} The usual flex row is used instead.`);
+	}
+	if (grid && 'template' in grid) {
+		if (itemSizes?.some(size => size)) {
+			reportAuthoringMistake('[HorizontalStack] itemSizes is ignored when columns is set: the column tracks size the children. Remove one of the two.');
+		}
+		return (
+			<div className={joinClasses('grid', gap, align, justify, fillClasses(fill))} style={{ gridTemplateColumns: grid.template }} {...dataAttributes}>
+				{children}
+			</div>
+		);
+	}
 	const containerClass = joinClasses('flex', wrap && 'flex-wrap', gap, align, justify, fillClasses(fill));
 	if (!itemSizes || itemSizes.every(size => !size)) {
-		return <div className={containerClass}>{children}</div>;
+		return <div className={containerClass} {...dataAttributes}>{children}</div>;
 	}
 	const items = React.Children.toArray(children);
 	return (
-		<div className={containerClass}>
+		<div className={containerClass} {...dataAttributes}>
 			{items.map((child, i) => {
 				const size = itemSizes[i];
 				return size ? <div key={i} className={joinClasses(ITEM_SIZE_CLASSES[size], fillItemClasses(fill)) || undefined}>{child}</div> : child;

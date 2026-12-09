@@ -35,9 +35,9 @@ describe('Button', () => {
 		expect(onSubmit).toHaveBeenCalledTimes(1);
 	});
 
-	it('loading disables the button, shows a spinner and swallows the click', async () => {
+	it('loading disables the button, shows the wait and swallows the click', async () => {
 		const onClick = vi.fn();
-		render(<Button loading onClick={onClick}>Go</Button>);
+		render(<Button loading loadingStyle="spinner" onClick={onClick}>Go</Button>);
 		const button = screen.getByRole('button', { name: 'Go' });
 		expect(button).toBeDisabled();
 		// The arc shows after a short delay (an instant request must not flash it).

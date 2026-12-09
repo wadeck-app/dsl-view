@@ -33,7 +33,7 @@ export const ActionButtonNodeSchema = baseNode.extend({
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
 	actionPending: dsl(z.record(z.string(), z.boolean())).optional(),
-	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring'])).default('spinner'),
+	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes'])).default('sweep'),
 });
 
 export const ButtonActionNodeSchema = baseNode.extend({
@@ -410,6 +410,21 @@ export const NoticeNodeSchema = baseNode.extend({
 	maxLines: dsl(z.number()).optional(),
 });
 
+const NoticeRowActionSchema = z.object({
+	label: z.string(),
+});
+
+export const NoticeRowNodeSchema = baseNode.extend({
+	variant: z.unknown().optional(),
+	summary: z.string(),
+	details: z.string(),
+	command: z.string().optional(),
+	copyLabel: z.string().optional(),
+	copiedLabel: z.string().optional(),
+	action: dsl(NoticeRowActionSchema).optional(),
+	dismissLabel: z.string().optional(),
+});
+
 export const PageHeaderNodeSchema = baseNode.extend({
 	title: z.string(),
 	subtitle: z.string().optional(),
@@ -563,7 +578,8 @@ export const TimeSeriesChartNodeSchema = baseNode.extend({
 const TimelineStepSchema = z.object({
 	id: z.string(),
 	title: z.string(),
-	status: z.enum(['done', 'current', 'todo', 'skipped', 'unrecorded']),
+	titleContent: z.array(z.unknown()).optional(),
+	status: z.unknown(),
 	description: z.string().optional(),
 	info: z.string().optional(),
 });
@@ -572,6 +588,7 @@ export const VerticalTimelineNodeSchema = baseNode.extend({
 	steps: z.unknown(),
 	ariaLabel: z.string().optional(),
 	statusLabels: z.unknown().optional(),
+	live: dsl(z.boolean()).default(false),
 });
 
 export const ButtonCancelNodeSchema = baseNode.extend({
@@ -585,15 +602,16 @@ export const ButtonSaveNodeSchema = baseNode.extend({
 	isPending: dsl(z.boolean()).optional(),
 	hasChanges: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
-	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring'])).default('spinner'),
+	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes'])).default('sweep'),
 });
 
 export const ButtonSubmitNodeSchema = baseNode.extend({
 	label: z.string().optional(),
 	variant: dsl(z.enum(['primary', 'danger', 'success', 'secondary'])).optional(),
 	pendingLabel: z.string().optional(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	requireChanges: dsl(z.boolean()).optional(),
-	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring'])).default('spinner'),
+	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes'])).default('sweep'),
 });
 
 export const CronBuilderNodeSchema = baseNode.extend({
@@ -839,6 +857,7 @@ const FormMessageSchema = z.object({
 	severity: z.enum(['info', 'warning', 'error']),
 	text: z.string(),
 	field: z.string().optional(),
+	blocks: z.boolean().optional(),
 });
 
 export const FormNodeSchema = baseNode.extend({
@@ -910,12 +929,19 @@ export const DividerNodeSchema = baseNode.extend({
 	className: z.string().optional(),
 });
 
+const HorizontalStackColumnSchema = z.object({
+	min: z.number(),
+	max: z.number(),
+	unit: z.enum(['rem', 'fr']).default('rem'),
+});
+
 export const HorizontalStackNodeSchema = baseNode.extend({
 	gap: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
 	align: dsl(z.enum(['items-start', 'items-center', 'items-end', 'items-stretch', 'items-baseline'])).optional(),
 	justify: dsl(z.enum(['justify-start', 'justify-center', 'justify-end', 'justify-between', 'justify-around', 'justify-evenly'])).optional(),
 	fill: dsl(z.boolean()).default(false),
 	wrap: dsl(z.boolean()).default(false),
+	columns: z.unknown().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	itemSizes: dsl(z.array(z.enum(['fixed', 'flex']).optional())).optional(),
 });
@@ -1214,6 +1240,10 @@ export const TooltipNodeSchema = baseNode.extend({
 export const BulkActionsToolbarNodeSchema = baseNode.extend({
 	selectedCount: dsl(z.number()),
 	items: dsl(z.array(z.unknown())).optional(),
+	floating: dsl(z.boolean()).optional(),
+	minSelected: dsl(z.number()).optional(),
+	insetStart: dsl(z.number()).optional(),
+	reserveVariable: z.string().optional(),
 });
 
 const ColumnRenderContextSchema = z.object({

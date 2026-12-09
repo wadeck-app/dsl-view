@@ -7,6 +7,11 @@ export interface FormMessage {
 	text: string;
 	/** The label of the field it is about, shown before the text. */
 	field?: string;
+	/**
+	 * Only for an error: `false` says it reports the last attempt (a refused PIN, a failed request), not the data, so the user can submit again. An
+	 * error blocks the submit unless it says so. Ignored, with a report, on a warning or an info (they never block).
+	 */
+	blocks?: boolean;
 }
 
 export interface FormContextValue {
@@ -128,7 +133,7 @@ export function Form({ fields, actions, onSubmit, initialData: initialDataProp, 
 	const messages = useMemo(() => collectMessages([...(pageMessages ?? []), ...(validate?.(formState) ?? []), ...Object.values(fieldMessages)]), [pageMessages, validate, formState, fieldMessages]);
 	const errors = messages.filter(message => message.severity === 'error').length;
 	const warnings = messages.filter(message => message.severity === 'warning').length;
-	const blocking = errors > 0;
+	const blocking = messages.some(isBlocking);
 
 	const onChange = useCallback((key: string, value: unknown) => {
 		setFormState(prev => ({ ...prev, [key]: value }));
@@ -179,6 +184,11 @@ export function Form({ fields, actions, onSubmit, initialData: initialDataProp, 
 			</form>
 		</FormContext.Provider>
 	);
+}
+
+/** An error blocks the submit unless it says `blocks: false`. */
+export function isBlocking(message: FormMessage): boolean {
+	return message.severity === 'error' && message.blocks !== false;
 }
 
 const SEVERITY_ORDER: Record<FormMessage['severity'], number> = { error: 0, warning: 1, info: 2 };

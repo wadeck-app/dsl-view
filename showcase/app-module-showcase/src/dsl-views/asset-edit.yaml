@@ -151,6 +151,50 @@ items:
                 id: $route.id
               variant: secondary
               loadingStyle: ring
+          sparkle:
+            label: Sparkle
+            hint: Tiny stars float up from the top edge and fade, outside the box.
+            view:
+              $type: ActionButton
+              label: Simulate another user saving
+              action: simulateOtherUser
+              params:
+                id: $route.id
+              variant: secondary
+              loadingStyle: sparkle
+          shimmer:
+            label: Shimmer
+            hint: A highlight moves through the letters; the box stays still.
+            view:
+              $type: ActionButton
+              label: Simulate another user saving
+              action: simulateOtherUser
+              params:
+                id: $route.id
+              variant: secondary
+              loadingStyle: shimmer
+          glow:
+            label: Glow
+            hint: A soft halo breathes around the button, outside the box.
+            view:
+              $type: ActionButton
+              label: Simulate another user saving
+              action: simulateOtherUser
+              params:
+                id: $route.id
+              variant: secondary
+              loadingStyle: glow
+          stripes:
+            label: Stripes
+            hint: Low-contrast diagonal stripes move across the button.
+            view:
+              $type: ActionButton
+              label: Simulate another user saving
+              action: simulateOtherUser
+              params:
+                id: $route.id
+              variant: secondary
+              loadingStyle: stripes
       - $type: ActionButton
         label: Reload
         action: reloadAsset

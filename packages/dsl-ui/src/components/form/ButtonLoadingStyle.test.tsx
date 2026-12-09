@@ -16,8 +16,15 @@ describe('ButtonSave while saving', () => {
 		expect(screen.getByRole('button')).toBeDisabled();
 	});
 
-	it('says "Saving..." without a style (unchanged)', () => {
+	// The default style keeps the label (one effect for every button, never a width change); only an explicit spinner swaps it.
+	it('keeps its label without a style: the default is not the spinner', () => {
 		render(<ButtonSave isPending />);
+		expect(screen.getByRole('button')).toHaveTextContent('Save');
+		expect(screen.getByRole('button')).not.toHaveTextContent('Saving...');
+	});
+
+	it('says "Saving..." with the spinner, the one style that changes the width', () => {
+		render(<ButtonSave isPending loadingStyle="spinner" />);
 		expect(screen.getByRole('button')).toHaveTextContent('Saving...');
 	});
 
@@ -42,7 +49,7 @@ describe('ActionButton while its action runs', () => {
 	it('keeps its icon with an animated style, and drops it with the spinner', () => {
 		const { rerender } = render(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} loadingStyle="bar" />);
 		expect(screen.getByRole('button', { name: 'Push' }).querySelectorAll('svg')).toHaveLength(1);
-		rerender(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} />);
+		rerender(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} loadingStyle="spinner" />);
 		// The spinner arrives after its delay; until then the icon is already gone, as before.
 		expect(screen.getByRole('button', { name: 'Push' }).querySelectorAll('svg')).toHaveLength(0);
 	});

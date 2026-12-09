@@ -57,7 +57,50 @@ describe('the look while waiting', () => {
 	});
 });
 
+// The four floating / label-level styles added after the first eight: they must be registered, not just implemented.
+const NEW_STYLES = ['sparkle', 'shimmer', 'glow', 'stripes'] as const;
+
+describe('the new loading styles are registered', () => {
+	it.each(NEW_STYLES)('%s', style => {
+		expect(LOADING_STYLES as readonly string[]).toContain(style);
+	});
+});
+
+const VARIANTS = ['primary', 'secondary', 'ghost', 'danger'] as const;
+// Any utility that can change the box of the button: spacing, size, gap, border width.
+const BOX_TOKEN = /^(-?[mp][trblxyse]?-|w-|h-|min-|max-|size-|gap-|border(-[xytrbl])?(-\d+)?$|space-)/;
+
 describe.each(LOADING_STYLES.filter(style => style !== 'spinner'))('style %s', style => {
+	it.each(VARIANTS)('leaves the box of a %s button untouched and the busy state visible', variant => {
+		const rest = render(<Button variant={variant} loadingStyle={style}>Save</Button>);
+		const restTokens = button().className.split(' ');
+		rest.unmount();
+		render(<Button variant={variant} loading loadingStyle={style}>Save</Button>);
+		advance(LOADING_SHOW_DELAY_MS + 1);
+		const loadingTokens = button().className.split(' ');
+		// Nothing that could resize the button is added...
+		expect(loadingTokens.filter(token => !restTokens.includes(token) && BOX_TOKEN.test(token))).toStrictEqual([]);
+		// ...and the only token that goes away is a disabled look (a waiting button keeps its colour).
+		expect(restTokens.filter(token => !loadingTokens.includes(token) && !token.startsWith('disabled:'))).toStrictEqual([]);
+		expect(button()).toHaveAttribute('data-loading', style);
+		expect(button()).toHaveAttribute('aria-busy', 'true');
+		// Reduced motion has an answer for this style (a calm static cue), and the markup only uses tokens / currentColor.
+		expect(button().outerHTML).toContain('motion-reduce:');
+		expect(button().outerHTML).not.toMatch(/dark:|#[0-9a-fA-F]{3,8}\b|(?:bg|text|border|ring|shadow)-(?:red|blue|green|yellow|orange|purple|pink|gray|slate|zinc|white|black)\b/);
+	});
+
+	it('has every layer aria-hidden, pointer-events-none and absolutely placed', () => {
+		render(<Button loading loadingStyle={style}>Save</Button>);
+		advance(LOADING_SHOW_DELAY_MS + 1);
+		// A direct child of the button is either the label wrapper (the one thing in the flow) or a layer.
+		const children = Array.from(button().children).filter(child => child.textContent !== 'Save');
+		for (const layer of children) {
+			expect(layer.getAttribute('aria-hidden')).toBe('true');
+			expect(layer.className).toContain('absolute');
+			expect(layer.className).toContain('pointer-events-none');
+		}
+	});
+
 	it('keeps the label in the flow and adds nothing around the button', () => {
 		render(<Button loading loadingStyle={style}>Save</Button>);
 		advance(LOADING_SHOW_DELAY_MS + 1);
@@ -83,9 +126,9 @@ describe.each(LOADING_STYLES.filter(style => style !== 'spinner'))('style %s', s
 	});
 });
 
-describe('spinner (default)', () => {
+describe('spinner', () => {
 	it('shows the arc after the delay', () => {
-		render(<Button loading>Save</Button>);
+		render(<Button loading loadingStyle="spinner">Save</Button>);
 		expect(button().querySelector('svg')).toBeNull();
 		advance(LOADING_SHOW_DELAY_MS + 1);
 		expect(button().querySelector('svg')).not.toBeNull();
@@ -110,6 +153,67 @@ describe('ring', () => {
 		expect(button().querySelectorAll('svg')).toHaveLength(1);
 		expect(button().querySelector('svg')!.closest('[aria-hidden="true"]')!.className).toContain('justify-center');
 		expect(screen.getByText('Save').className).toContain('animate-dsl-fade-out');
+	});
+});
+
+describe('sparkle', () => {
+	it('floats 5 to 7 aria-hidden particles that are all out of the flow', () => {
+		render(<Button loading loadingStyle="sparkle">Save</Button>);
+		advance(LOADING_SHOW_DELAY_MS + 1);
+		const particles = Array.from(button().querySelectorAll('[data-sparkle]'));
+		expect(particles.length).toBeGreaterThanOrEqual(5);
+		expect(particles.length).toBeLessThanOrEqual(7);
+		for (const particle of particles) {
+			expect(particle.className).toContain('absolute');
+			expect(particle.className).toContain('animate-dsl-sparkle');
+			expect(particle.className).toContain('motion-reduce:animate-none');
+		}
+		// Staggered: no two particles start together, and they do not all rise from the same x.
+		expect(new Set(particles.map(p => (p as HTMLElement).style.animationDelay)).size).toBe(particles.length);
+		expect(new Set(particles.map(p => (p as HTMLElement).style.left)).size).toBe(particles.length);
+		// They must be able to leave the box: the button does not clip.
+		expect(button().className).not.toContain('overflow-hidden');
+	});
+});
+
+describe('shimmer', () => {
+	it('moves a highlight inside the label only: no layer at all, the label is clipped to text', () => {
+		render(<Button loading loadingStyle="shimmer">Save</Button>);
+		advance(LOADING_SHOW_DELAY_MS + 1);
+		expect(button().querySelector('[aria-hidden="true"]')).toBeNull();
+		const label = screen.getByText('Save');
+		expect(label.className).toContain('bg-clip-text');
+		expect(label.className).toContain('animate-dsl-shimmer');
+		// Reduced motion: the text is plain again (calm, a little dimmed), not left transparent.
+		expect(label.className).toContain('motion-reduce:animate-none');
+		expect(label.className).toContain('motion-reduce:[-webkit-text-fill-color:currentColor]');
+	});
+});
+
+describe('glow', () => {
+	it('is a halo layer that sits on the button box and spreads outside it, without clipping', () => {
+		render(<Button loading loadingStyle="glow">Save</Button>);
+		advance(LOADING_SHOW_DELAY_MS + 1);
+		const layer = button().querySelector('[aria-hidden="true"]')!;
+		expect(layer.className).toContain('animate-dsl-glow');
+		expect(layer.className).toContain('motion-reduce:animate-none');
+		expect(layer.className).toContain('inset-0');
+		expect(button().className).not.toContain('overflow-hidden');
+		// The static halo of reduced motion is in the base style, so it shows when the animation is off.
+		expect((layer as HTMLElement).style.boxShadow).not.toBe('');
+	});
+});
+
+describe('stripes', () => {
+	it('moves low-contrast diagonal stripes clipped to the button shape', () => {
+		render(<Button loading loadingStyle="stripes">Save</Button>);
+		advance(LOADING_SHOW_DELAY_MS + 1);
+		const layer = button().querySelector('[aria-hidden="true"]') as HTMLElement;
+		expect(button().className).toContain('overflow-hidden');
+		expect(layer.className).toContain('animate-dsl-stripes');
+		expect(layer.className).toContain('motion-reduce:animate-none');
+		expect(layer.style.backgroundImage).toContain('linear-gradient');
+		expect(layer.style.backgroundImage).toContain('currentColor');
 	});
 });
 
