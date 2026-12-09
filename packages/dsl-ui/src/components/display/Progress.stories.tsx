@@ -32,3 +32,16 @@ export const AllVariants: Story = {
         </div>
     ),
 };
+
+// The outline of the track (--color-progress-track) follows the surface level: it keeps 3:1 against each of them.
+export const OnEverySurfaceLevel: Story = {
+    render: () => (
+        <div className="flex flex-col gap-2 w-80">
+            {([0, 1, 2, 3, 4] as const).map(level => (
+                <div key={level} data-surface-level={level} className="p-3">
+                    <Progress value={40} label={`Surface level ${level}`} showValue />
+                </div>
+            ))}
+        </div>
+    ),
+};

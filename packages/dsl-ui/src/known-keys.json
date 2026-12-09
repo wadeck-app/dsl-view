@@ -264,6 +264,7 @@
 			"label",
 			"size",
 			"to",
+			"underline",
 			"variant"
 		],
 		"category": "atomic",
@@ -274,7 +275,7 @@
 			"action-bar-item"
 		],
 		"uses": [
-			"Link",
+			"AppLink",
 			"Tooltip"
 		]
 	},
@@ -322,6 +323,7 @@
 	},
 	"Card": {
 		"knownKeys": [
+			"ariaLabel",
 			"border",
 			"fill",
 			"footer",
@@ -440,6 +442,7 @@
 			"disabled",
 			"disabledReason",
 			"emphasis",
+			"icon",
 			"items",
 			"onClick",
 			"shape",
@@ -2437,6 +2440,7 @@
 	"Text": {
 		"knownKeys": [
 			"aria-describedby",
+			"data",
 			"inlineCode",
 			"items",
 			"live",

@@ -146,6 +146,7 @@ const preset = {
 				content: 'var(--color-content)',
 				muted: 'var(--color-muted)',
 				'muted-bg': 'var(--color-muted-bg)',
+				'progress-track': 'var(--color-progress-track)',
 				'bg-secondary': 'var(--color-bg-secondary)',
 				danger: 'var(--color-danger)',
 				'danger-bg': 'var(--color-danger-bg)',

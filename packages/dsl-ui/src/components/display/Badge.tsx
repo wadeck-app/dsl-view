@@ -9,6 +9,7 @@ import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
+import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 
 /**
  * The one list of variant names, as a literal union (the schema generator reads this form, a derived type becomes `unknown` and loses the check).
@@ -143,7 +144,7 @@ export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLab
         ? `${baseClasses.replace(/(^|\s)border(-\S+)?(?=\s|$)/g, ' ').trim()} ${classFor('Badge', 'variant', variant, REMOVABLE_RING_CLASSES, 'default')}`
         : baseClasses;
     const removeToneClasses = tone === 'subtle' ? classFor('Badge', 'variant', variant, REMOVE_SUBTLE_CLASSES, 'default') : REMOVE_SOLID_CLASSES;
-    const dataAttributes = Object.fromEntries(Object.entries(data ?? {}).map(([key, value]) => [`data-${key}`, String(value)]));
+    const dataAttrs = dataAttributes(data);
     const content = (
         <>
             {icon !== undefined && iconByName(icon, `Badge "${label}"`, 'h-3 w-3 shrink-0')}
@@ -155,14 +156,14 @@ export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLab
     const withTooltip = (badge: React.ReactElement) => (title ? <Tooltip content={title}>{badge}</Tooltip> : badge);
     if (target) {
         return withTooltip(
-            <AppLink href={target} external={external} aria-label={ariaLabel ?? label} className={`${classes} ${LINK_CLASSES}`} {...dataAttributes}>
+            <AppLink href={target} external={external} aria-label={ariaLabel ?? label} className={`${classes} ${LINK_CLASSES}`} {...dataAttrs}>
                 {content}
             </AppLink>,
         );
     }
     if (removable) {
         return withTooltip(
-            <span className={classes} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttributes}>
+            <span className={classes} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttrs}>
                 {content}
                 <button type="button" onClick={onRemove} aria-label={removeLabel ?? `Remove ${label}`} className={`${REMOVE_BUTTON_CLASSES} ${removeToneClasses}`}>
                     <X size={12} aria-hidden="true" />
@@ -171,7 +172,7 @@ export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLab
         );
     }
     return withTooltip(
-        <span className={classes} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttributes}>
+        <span className={classes} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttrs}>
             {content}
         </span>,
     );

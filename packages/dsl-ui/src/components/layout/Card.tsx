@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 import type { IconComponent, IconName } from '../display/iconByName.js';
@@ -27,6 +28,12 @@ export interface CardProps {
     ribbonClassName?: string;
     footer?: React.ReactNode;
     onClick?: () => void;
+    /**
+     * The accessible name of a clickable card (`onClick`), written as `aria-label`. Without it the name is the whole content of the card, so two cards
+     * with the same words are two buttons with the same name; say what the click does ("Open job-1"). Named `ariaLabel`, not `aria-label`, because the
+     * generator skips aria-* props. A card without `onClick` has no role to name: the label is not written and the author is told.
+     */
+    ariaLabel?: string;
     /**
      * Takes the height its parent gives it (a dashboard tile) instead of the height of its content: the body grows and a
      * child that also `fill`s (a Chart, a stack) shares the room left between header and footer. The parent needs a
@@ -73,11 +80,16 @@ export function Card({
     ribbonClassName,
     footer,
     onClick,
+    ariaLabel,
     fill: fillProp = false,
 }: CardProps) {
     // Only the boolean true switches it on: a YAML string like "yes" must not half-apply the layout.
     const fill = fillProp === true;
     const isClickable = onClick !== undefined;
+    // aria-label on a div with no role is not announced (the generic role cannot be named): say so rather than silently dropping it.
+    if (!isClickable && ariaLabel !== undefined && ariaLabel !== '') {
+        reportAuthoringMistake(`[Card] ariaLabel "${ariaLabel}" is ignored: only a clickable Card has a role to name. Add onClick, or remove ariaLabel.`);
+    }
 
     const base = [
         'rounded-lg bg-surface overflow-hidden',
@@ -95,6 +107,7 @@ export function Card({
             className={base}
             onClick={isClickable ? (e) => { if (!isNestedInteractive(e.target, e.currentTarget)) { onClick?.(); } } : undefined}
             role={isClickable ? 'button' : undefined}
+            aria-label={isClickable && ariaLabel !== '' ? ariaLabel : undefined}
             tabIndex={isClickable ? 0 : undefined}
             // Only the card's own key presses count: Enter/Space typed in a field or pressed on a button inside the
             // card bubble up here, and handling them would swallow the space in the field and click the card behind it.

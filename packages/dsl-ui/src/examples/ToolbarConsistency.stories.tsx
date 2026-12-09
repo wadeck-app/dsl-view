@@ -58,6 +58,8 @@ function ToolbarConsistencyPage() {
 					<ChipButton active color="green" onClick={() => undefined}>Live</ChipButton>
 					<ChipButton active={false} onClick={() => undefined}>Ended</ChipButton>
 					<ChipButton active color="blue" onClick={() => undefined} shape="square">Wide</ChipButton>
+					{/* The icon keeps the chip as tall as its neighbours. */}
+					<ChipButton active={false} icon="check" onClick={() => undefined}>With icon</ChipButton>
 				</div>
 			</div>
 

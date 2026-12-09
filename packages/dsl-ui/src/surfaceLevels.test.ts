@@ -123,6 +123,52 @@ describe('contrast on every level', () => {
 	});
 });
 
+// The unfilled track of a progress bar is a graphical object that carries information (WCAG 1.4.11 non-text contrast, 3:1 against what it sits on).
+describe('--color-progress-track', () => {
+	const SHARE = /--color-progress-track:\s*color-mix\(in srgb, var\(--color-content\) (\d+)%, var\(--color-surface(?:-(\d))?\)\);/;
+	const shareOf = (body: string, where: string): number => {
+		const match = SHARE.exec(body);
+		if (!match) {
+			throw new Error(`${where} does not declare --color-progress-track as a color-mix of --color-content over the surface`);
+		}
+		return Number(match[1]) / 100;
+	};
+
+	it.each(LEVELS)('data-surface-level=%i re-declares the track over its own level', n => {
+		const rule = new RegExp(`\\[data-surface-level='${n}'\\] \\{\\n([^}]*)\\}`).exec(css);
+		expect(rule).not.toBeNull();
+		expect(rule![1]).toContain(`--color-progress-track: color-mix(in srgb, var(--color-content) ${shareOf(rule![1]!, `level ${n}`) * 100}%, var(--color-surface-${n}));`);
+	});
+
+	it('is declared over --color-surface in both themes, with the same share as the levels', () => {
+		const levelShare = shareOf(/\[data-surface-level='0'\] \{\n([^}]*)\}/.exec(css)![1]!, 'level 0');
+		for (const [name, body] of [['light', lightBody], ['dark', darkBody]] as const) {
+			expect(body).toMatch(/--color-progress-track: color-mix\(in srgb, var\(--color-content\) \d+%, var\(--color-surface\)\);/);
+			expect(shareOf(body, name)).toBe(levelShare);
+		}
+	});
+
+	const themes: [string, string][] = [
+		['light', lightBody],
+		['dark', darkBody],
+	];
+	const cases = themes.flatMap(([name, body]) => [DEFAULT_SURFACE_STEP, READABLE_SURFACE_STEP].flatMap(step => LEVELS.map(level => [name, body, step, level] as const)));
+
+	it.each(cases)('%s, step %i%%, level %i: the track keeps 3:1 against the surface', (_name, body, step, level) => {
+		const surface = hexOf(body, '--color-surface');
+		const content = hexOf(body, '--color-content');
+		const share = shareOf(body, _name);
+		const background = mix([0, 0, 0], surface, Math.min(1, (level * step) / 100));
+		const track = mix(content, background, share);
+		expect(ratio(track, background)).toBeGreaterThanOrEqual(3);
+	});
+
+	it('is a Tailwind colour', () => {
+		const colors: Record<string, (options?: object) => string> = preset.theme.extend.colors;
+		expect(colors['progress-track']!({})).toBe('var(--color-progress-track)');
+	});
+});
+
 describe('Tailwind preset', () => {
 	const colors: Record<string, string> = Object.fromEntries(Object.entries(preset.theme.extend.colors as Record<string, (options?: object) => string>).map(([name, resolve]) => [name, resolve({})]));
 	it('maps bg-surface-0..4, text-on-surface-muted-0..4 and surface-deeper to the tokens', () => {

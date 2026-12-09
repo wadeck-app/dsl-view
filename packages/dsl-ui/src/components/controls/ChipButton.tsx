@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { type ChipColor, CHIP_COLOR_CLASSES, DEFAULT_CHIP_COLORS } from '@dsl-ui/utils/chipColors.js';
+import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';
 
 export interface ChipButtonProps {
@@ -23,6 +24,11 @@ export interface ChipButtonProps {
 	 * picking hours out of twenty-four.
 	 */
 	emphasis?: 'subtle' | 'strong';
+	/**
+	 * Icon drawn before the label: a name (the list of `Badge` and `Section`) from a DSL page, or an element from React.
+	 * It is 14px inside the chip's 16px line, so the chip keeps its height.
+	 */
+	icon?: React.ReactNode;
 	'aria-pressed'?: boolean;
 	'aria-label'?: string;
 	title?: string;
@@ -49,9 +55,11 @@ export function ChipButton({
 	children,
 	shape = 'pill',
 	emphasis = 'subtle',
+	icon,
 	className = '',
 	...rest
 }: ChipButtonProps) {
+	const iconNode = renderIconProp(icon, 'ChipButton', 'h-3.5 w-3.5 shrink-0');
 	// Guard: unknown color keys (e.g. 'gray') fall back to default palette
 	const colors = (color && CHIP_COLOR_CLASSES[color]) ? CHIP_COLOR_CLASSES[color] : DEFAULT_CHIP_COLORS;
 	const shapeClass = shape === 'pill' ? 'rounded-full' : 'rounded';
@@ -73,6 +81,8 @@ export function ChipButton({
 				chipBaseClass,
 				shapeClass,
 				stateClasses,
+				// size="none" gives no gap: the icon needs one before the label.
+				iconNode && 'gap-1',
 				className,
 			]
 				.filter(Boolean)
@@ -80,6 +90,7 @@ export function ChipButton({
 			aria-pressed={active}
 			{...rest}
 		>
+			{iconNode}
 			{children}
 		</Button>
 	);

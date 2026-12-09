@@ -126,8 +126,18 @@ const SHAPE_CLASSES: Record<Shape, string> = {
  * a copy that drifts. Consumers restating these classes is how one app ended up with 19
  * distinct button sizings.
  */
-export function buttonClasses(variant: Variant = 'primary', size: Size = 'md', className = ''): string {
-	return [BASE, NOWRAP, classFor('Button', 'variant', variant, VARIANT_CLASSES, 'primary'), classFor('Button', 'size', size, SIZE_CLASSES, 'md'), className].filter(Boolean).join(' ');
+export function buttonClasses(variant: Variant = 'primary', size: Size = 'md', className = '', underline: 'hover' | 'always' = 'hover'): string {
+	return [BASE, NOWRAP, linkVariantClasses(variant, underline, classFor('Button', 'variant', variant, VARIANT_CLASSES, 'primary')), linkSizeClasses(variant, classFor('Button', 'size', size, SIZE_CLASSES, 'md')), className].filter(Boolean).join(' ');
+}
+
+/** The `link` variant underlines on hover; `always` underlines at rest too (a link in running text). Any other variant is returned as it is. */
+function linkVariantClasses(variant: Variant, underline: 'hover' | 'always', variantClasses: string): string {
+	return variant === 'link' && underline === 'always' ? variantClasses.replace('hover:underline', 'underline') : variantClasses;
+}
+
+/** A link is text, not a box: it takes the size's font and gap but never its padding. */
+function linkSizeClasses(variant: Variant, sizeClasses: string): string {
+	return variant === 'link' ? sizeClasses.split(' ').filter(token => !/^p[xy]-/.test(token)).join(' ') : sizeClasses;
 }
 
 // Leading underscore on the filename (guiding-principles.md §2/§29): Button is never an
@@ -169,10 +179,8 @@ export function Button({
 	// A button that only waits keeps its look: the faded / muted fill is for a button that is off. An explicit `disabled` keeps it.
 	const waitingOnly = loading && !disabled;
 	const baseVariantClasses = classFor('Button', 'variant', resolvedVariant, VARIANT_CLASSES, 'primary');
-	const variantClasses = resolvedVariant === 'link' && underline === 'always' ? baseVariantClasses.replace('hover:underline', 'underline') : baseVariantClasses;
-	// A link is text, not a box: it takes the size's font and gap but never its padding.
-	const sizeClasses = classFor('Button', 'size', resolvedSize, SIZE_CLASSES, 'md');
-	const sizeForVariant = resolvedVariant === 'link' ? sizeClasses.split(' ').filter(token => !/^p[xy]-/.test(token)).join(' ') : sizeClasses;
+	const variantClasses = linkVariantClasses(resolvedVariant, underline, baseVariantClasses);
+	const sizeForVariant = linkSizeClasses(resolvedVariant, classFor('Button', 'size', resolvedSize, SIZE_CLASSES, 'md'));
 	const layered = visualLoading && loadingStyle !== 'spinner' && !isStack;
 	const layerStyle = loadingStyle as Exclude<LoadingStyle, 'spinner'>;
 	const btn = (

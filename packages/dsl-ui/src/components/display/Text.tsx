@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { renderInlineCode } from './inlineCode.js';
 
@@ -52,6 +53,8 @@ export interface TextProps {
 	 * changes: a region added together with its text is often not announced. Same meaning as `live` on `VerticalTimeline`. Default false.
 	 */
 	live?: boolean;
+	/** Data attributes written on the run (`{ kind: 'job' }` gives `data-kind="job"`), for a host that finds it again. Same as `data` on `Badge`. */
+	data?: Record<string, string | number | boolean>;
 }
 
 const TONE_CLASSES: Record<NonNullable<TextProps['tone']>, string> = {
@@ -112,7 +115,7 @@ const MAX_WIDTH_CLASSES: Record<NonNullable<TextProps['maxWidth']>, string> = {
  * @registryCategory atomic
  * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, inlineCode = false, truncate = false, maxWidth, live = false, 'aria-describedby': describedBy }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, inlineCode = false, truncate = false, maxWidth, live = false, data, 'aria-describedby': describedBy }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
@@ -165,7 +168,7 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 		.filter(Boolean)
 		.join(' ');
 	const run = (
-		<span ref={truncate ? setElement : undefined} className={classes} aria-describedby={describedBy} role={live ? 'status' : undefined} aria-live={live ? 'polite' : undefined}>
+		<span ref={truncate ? setElement : undefined} className={classes} aria-describedby={describedBy} role={live ? 'status' : undefined} aria-live={live ? 'polite' : undefined} {...dataAttributes(data)}>
 			{inlineCode ? renderInlineCode(words) : words}
 			{children}
 		</span>

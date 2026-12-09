@@ -85,6 +85,8 @@
 	--color-content: #1e293b;
 	--color-muted: #64748b;
 	--color-muted-bg: #f1f5f9;
+	/* The unfilled track of a progress bar: a graphical object that carries information, so 3:1 against the surface (WCAG 1.4.11), which --color-muted-bg (5%) is far from. Follows the level like muted-bg: re-declared in each data-surface-level rule below. 70% is what the worst case needs (light theme, level 4, step 10%: 3.11:1). */
+	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface));
 
 	/* Surface depth: level N is the surface darkened by N steps of black. The step is the user setting --surface-step (default 8%, set on <html> by the host, kept at 10% at most so the text keeps 4.5:1 at level 4: see theme.test.ts).
 	   Declared here, not on :root alone, because color-mix reads --color-surface of THIS scope. Level 0 is --color-surface itself. */
@@ -157,6 +159,8 @@
 	--color-content: #f1f5f9;
 	--color-muted: #94a3b8;
 	--color-muted-bg: #334155;
+	/* The unfilled track of a progress bar: a graphical object that carries information, so 3:1 against the surface (WCAG 1.4.11), which --color-muted-bg (5%) is far from. Follows the level like muted-bg: re-declared in each data-surface-level rule below. 70% is what the worst case needs (light theme, level 4, step 10%: 3.11:1). */
+	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface));
 
 	/* Surface depth, same formulas. Black scales the channels of the slate surface, so the dark theme keeps its hue; the muted text already reads on every level, so the gain is 0. */
 	--surface-muted-gain: 0;
@@ -221,6 +225,7 @@
 	--color-surface: var(--color-surface-0);
 	--color-muted: var(--color-on-surface-muted-0);
 	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-0));
+	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface-0));
 	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-0));
 }
 [data-surface-level='1'] {
@@ -228,6 +233,7 @@
 	--color-surface: var(--color-surface-1);
 	--color-muted: var(--color-on-surface-muted-1);
 	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-1));
+	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface-1));
 	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-1));
 }
 [data-surface-level='2'] {
@@ -235,6 +241,7 @@
 	--color-surface: var(--color-surface-2);
 	--color-muted: var(--color-on-surface-muted-2);
 	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-2));
+	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface-2));
 	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-2));
 }
 [data-surface-level='3'] {
@@ -242,6 +249,7 @@
 	--color-surface: var(--color-surface-3);
 	--color-muted: var(--color-on-surface-muted-3);
 	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-3));
+	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface-3));
 	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-3));
 }
 [data-surface-level='4'] {
@@ -249,5 +257,6 @@
 	--color-surface: var(--color-surface-4);
 	--color-muted: var(--color-on-surface-muted-4);
 	--color-muted-bg: color-mix(in srgb, var(--color-content) 5%, var(--color-surface-4));
+	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface-4));
 	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-4));
 }

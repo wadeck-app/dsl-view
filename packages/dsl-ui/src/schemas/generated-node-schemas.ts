@@ -79,6 +79,7 @@ export const ChipButtonNodeSchema = baseNode.extend({
 	items: dsl(z.array(z.unknown())).optional(),
 	shape: dsl(z.enum(['pill', 'square'])).optional(),
 	emphasis: dsl(z.enum(['subtle', 'strong'])).optional(),
+	icon: dsl(z.array(z.unknown())).optional(),
 	'aria-pressed': dsl(z.boolean()).optional(),
 	'aria-label': z.string().optional(),
 	title: z.string().optional(),
@@ -506,6 +507,7 @@ export const TextNodeSchema = baseNode.extend({
 	maxWidth: dsl(z.enum(['4xs', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl'])).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	live: dsl(z.boolean()).optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
 export const ThresholdValueNodeSchema = baseNode.extend({
@@ -923,6 +925,7 @@ export const CardNodeSchema = baseNode.extend({
 	ribbonTitle: z.string().optional(),
 	ribbonClassName: z.string().optional(),
 	footer: dsl(z.array(z.unknown())).optional(),
+	ariaLabel: z.string().optional(),
 	fill: dsl(z.boolean()).default(false),
 });
 
@@ -1093,8 +1096,9 @@ export const ButtonLinkNodeSchema = baseNode.extend({
 	to: z.string(),
 	label: z.string(),
 	icon: dsl(z.array(z.unknown())).optional(),
-	variant: dsl(z.enum(['primary', 'secondary', 'danger', 'danger-outline', 'neutral', 'success'])).optional(),
+	variant: dsl(z.enum(['primary', 'secondary', 'danger', 'danger-outline', 'neutral', 'success', 'link'])).optional(),
 	size: dsl(z.enum(['sm', 'md'])).optional(),
+	underline: dsl(z.enum(['hover', 'always'])).optional(),
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
 });

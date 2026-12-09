@@ -63,13 +63,14 @@ export function Progress({
     const shownValue = valueLabel ?? `${Math.round(pct)}%`;
     const isInline = layout === 'inline';
 
+    // The track is outlined with the 3:1 token rather than filled with it: a fill that dark would hide the indicator (primary on it is 1.07:1 in the light theme), the outline keeps the extent readable and the fill distinguishable.
     const track = (
         <RadixProgress.Root
             value={value}
             max={max}
             // Radix gives a percentage; a precise label (99.94% available) is what a screen reader should hear.
             aria-valuetext={valueLabel}
-            className={`${classFor('Progress', 'layout', layout, TRACK_WIDTH, 'stacked')} overflow-hidden rounded-full bg-muted-bg ${classFor('Progress', 'size', size, TRACK_HEIGHT, 'md')}`}
+            className={`${classFor('Progress', 'layout', layout, TRACK_WIDTH, 'stacked')} overflow-hidden rounded-full bg-muted-bg ring-1 ring-progress-track ${classFor('Progress', 'size', size, TRACK_HEIGHT, 'md')}`}
         >
             <RadixProgress.Indicator
                 className={`h-full transition-all duration-300 ${classFor('Progress', 'variant', variant, INDICATOR_CLASSES, 'default')}`}

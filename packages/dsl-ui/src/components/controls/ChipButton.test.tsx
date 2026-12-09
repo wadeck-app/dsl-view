@@ -120,3 +120,49 @@ describe('ChipButton palette is not fought by the button variant', () => {
 		}
 	});
 });
+
+describe('ChipButton icon', () => {
+	it('draws the icon of a name before the label, hidden from the accessible name', () => {
+		const { container } = render(<ChipButton onClick={vi.fn()} icon="check">Done</ChipButton>);
+		const button = screen.getByRole('button', { name: 'Done' });
+
+		expect(button.textContent).toBe('Done');
+		expect(button.firstElementChild).toBe(container.querySelector('svg'));
+		expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+	});
+
+	it('takes an element from React, kept as it is, before the label', () => {
+		render(<ChipButton onClick={vi.fn()} icon={<svg data-testid="mine" />}>Done</ChipButton>);
+
+		expect(screen.getByRole('button').firstElementChild).toHaveAttribute('data-testid', 'mine');
+	});
+
+	it('reports an unknown name and shows only the label', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		render(<ChipButton onClick={vi.fn()} icon="no-such-icon">Done</ChipButton>);
+
+		expect(String(error.mock.calls[0]?.[0])).toContain('no-such-icon');
+		error.mockRestore();
+	});
+
+	it('an empty name draws no icon', () => {
+		const { container } = render(<ChipButton onClick={vi.fn()} icon="">Done</ChipButton>);
+
+		expect(container.querySelector('svg')).toBeNull();
+	});
+
+	// The chip is py-0.5 around a 16px line (leading-4): an icon of 14px sits inside that line, so the chip keeps its 22px height.
+	it('keeps the chip height: the icon is smaller than the line and the geometry classes are the same as without it', () => {
+		const { container } = render(<ChipButton onClick={vi.fn()} icon="check">Done</ChipButton>);
+		const withIcon = container.querySelector('button')!.className;
+		const svg = container.querySelector('svg')!;
+
+		expect(svg).toHaveClass('h-3.5', 'w-3.5', 'shrink-0');
+		expect(withIcon).toContain('py-0.5');
+		expect(withIcon).toContain('leading-4');
+		expect(withIcon).toContain('gap-1');
+		render(<ChipButton onClick={vi.fn()}>Plain</ChipButton>);
+		const plain = screen.getByRole('button', { name: 'Plain' }).className;
+		expect(withIcon.split(' ').filter(c => !plain.split(' ').includes(c))).toEqual(['gap-1']);
+	});
+});

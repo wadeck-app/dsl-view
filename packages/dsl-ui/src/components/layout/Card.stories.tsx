@@ -34,6 +34,16 @@ export const Clickable: Story = {
     },
 };
 
+// ariaLabel names the click: two cards with the same words stay two distinct buttons for a screen reader.
+export const ClickableWithAriaLabel: Story = {
+    args: {
+        onClick: () => alert('Card clicked!'),
+        ariaLabel: 'Open job-1',
+        header: <h3 className="font-semibold text-content">job-1</h3>,
+        children: <p className="text-content">Details</p>,
+    },
+};
+
 export const NoShadowNoBorder: Story = {
     args: {
         shadow: false,

@@ -67,7 +67,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Bordered surface with optional header, footer, a ribbon (`ribbonLabel` + optional icon, variant (the Badge names), title: a small label hanging from its top edge, drawn in the card's own 16px row; the other ribbon props need the label) and padding, clickable when onClick is set; pick it over Section for a visually boxed group. A padded body puts a space between its children (`padding: none` stays edge to edge)."
+        text: "Bordered surface with optional header, footer, a ribbon (`ribbonLabel` + optional icon, variant (the Badge names), title: a small label hanging from its top edge, drawn in the card's own 16px row; the other ribbon props need the label) and padding, clickable when onClick is set; pick it over Section for a visually boxed group. A padded body puts a space between its children (`padding: none` stays edge to edge). `ariaLabel` names a clickable Card (`onClick`) so two cards with the same content are not two buttons with the same name; ignored and reported on a Card without `onClick`."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -115,7 +115,7 @@ items:
         ribbonVariant: "$vars.Card__ribbonVariant"
         fill: "$vars.Card__fill"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `padding` | none / sm / md / lg | no |\n| `shadow` | boolean | no |\n| `border` | boolean | no |\n| `header` | array | no |\n| `ribbonLabel` | string | no |\n| `ribbonIcon` | unknown | no |\n| `ribbonVariant` | default / primary / success / warning / danger / info | no |\n| `ribbonTitle` | string | no |\n| `ribbonClassName` | string | no |\n| `footer` | array | no |\n| `fill` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `padding` | none / sm / md / lg | no |\n| `shadow` | boolean | no |\n| `border` | boolean | no |\n| `header` | array | no |\n| `ribbonLabel` | string | no |\n| `ribbonIcon` | unknown | no |\n| `ribbonVariant` | default / primary / success / warning / danger / info | no |\n| `ribbonTitle` | string | no |\n| `ribbonClassName` | string | no |\n| `footer` | array | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

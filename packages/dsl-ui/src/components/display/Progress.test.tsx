@@ -54,6 +54,17 @@ describe('Progress', () => {
     });
 });
 
+describe('Progress track', () => {
+    it('outlines the unfilled track with the 3:1 progress-track token, whatever the variant', () => {
+        for (const variant of ['default', 'success', 'danger'] as const) {
+            const { container, unmount } = render(<Progress value={50} variant={variant} />);
+            const root = container.querySelector('[role="progressbar"]');
+            expect(root).toHaveClass('ring-1', 'ring-progress-track');
+            unmount();
+        }
+    });
+});
+
 describe('Progress value handling', () => {
     const widthOf = (container: HTMLElement) => (container.querySelector('[role="progressbar"] > *') as HTMLElement).style.width;
 
