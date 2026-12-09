@@ -1432,7 +1432,10 @@ export function DataTable<T extends Record<string, unknown>>({
 											<tr className="bg-bg-secondary">
 												{/* Spans the expansion toggle column (always present here) and the selection column when shown. */}
 												<td id={`${expansionIdBase}-${ri}`} colSpan={normalizedColumns.length + 1 + (selectable ? 1 : 0)} className="px-3 py-2">
-													{renderNode(expansion, { row })}
+													{/* Pinned to the start edge of the visible box and as wide as it (only while the table scrolls sideways), so the details never scroll away. 1.5rem is the cell's px-3. */}
+													<div className="sticky start-3" style={edges.width > 0 ? { width: `calc(${edges.width}px - 1.5rem)` } : undefined}>
+														{renderNode(expansion, { row })}
+													</div>
 												</td>
 											</tr>
 										)}

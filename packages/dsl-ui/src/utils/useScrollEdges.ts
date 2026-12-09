@@ -14,9 +14,11 @@ export interface ScrollEdges {
 	scrollbarHeight: number;
 	/** Thickness of a vertical scrollbar, which a right-hand cue must stay clear of. */
 	scrollbarWidth: number;
+	/** Width of the visible part of the box (without a vertical scrollbar), 0 while nothing scrolls sideways. */
+	width: number;
 }
 
-const NONE: ScrollEdges = { left: false, right: false, height: 0, scrollbarHeight: 0, scrollbarWidth: 0 };
+const NONE: ScrollEdges = { left: false, right: false, height: 0, scrollbarHeight: 0, scrollbarWidth: 0, width: 0 };
 
 function measureEdges(el: HTMLElement): ScrollEdges {
 	const max = el.scrollWidth - el.clientWidth;
@@ -33,11 +35,12 @@ function measureEdges(el: HTMLElement): ScrollEdges {
 		height: el.clientHeight,
 		scrollbarHeight: Math.max(0, el.offsetHeight - el.clientHeight),
 		scrollbarWidth: Math.max(0, el.offsetWidth - el.clientWidth),
+		width: el.clientWidth,
 	};
 }
 
 function sameEdges(a: ScrollEdges, b: ScrollEdges): boolean {
-	return a.left === b.left && a.right === b.right && a.height === b.height && a.scrollbarHeight === b.scrollbarHeight && a.scrollbarWidth === b.scrollbarWidth;
+	return a.left === b.left && a.right === b.right && a.height === b.height && a.scrollbarHeight === b.scrollbarHeight && a.scrollbarWidth === b.scrollbarWidth && a.width === b.width;
 }
 
 /**

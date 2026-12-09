@@ -188,6 +188,22 @@ export const MinWidthKeepsColumnsReadable: Story = {
 	),
 };
 
+// Expand a row of a table that scrolls sideways, then scroll right: the details stay at the left edge, as wide as the
+// visible box, instead of scrolling away with the table.
+export const ExpansionStaysInView: Story = {
+	render: () => (
+		<Narrow width={600}>
+			<DataTable
+				minWidth={70}
+				rows={WIDE_ROWS}
+				columns={yamlColumns(WIDE_COLUMNS.map(c => ({ field: c, label: c })))}
+				expansion={{ $type: 'Detail' }}
+				renderNode={() => <p>Details that wrap inside the visible width, however far the table is scrolled: a long text that would otherwise run under the right edge or scroll out of sight.</p>}
+			/>
+		</Narrow>
+	),
+};
+
 // A table that fills its tile and scrolls both ways: the cue follows the horizontal scroll, the header stays.
 export const ScrollCueInFillTile: Story = {
 	render: () => (
