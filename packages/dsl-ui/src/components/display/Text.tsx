@@ -6,6 +6,10 @@ import { Tooltip } from '../overlay/Tooltip.js';
 import { renderInlineCode } from './inlineCode.js';
 
 export interface TextProps {
+	/**
+	 * The words of the run. With `children` it is the leading words, the children follow it in the same inline run; an empty string
+	 * is fine for a sentence that starts with a child.
+	 */
 	text: string;
 	/** Colour of the text. `muted` is the secondary text of a row (a timestamp, a hint). */
 	tone?: 'default' | 'muted' | 'danger' | 'success';
@@ -21,10 +25,17 @@ export interface TextProps {
 	 */
 	truncate?: boolean;
 	/**
-	 * The widest a truncated run may grow: xs 320px, sm 384px, md 448px, lg 512px, xl 576px. Only meaningful with
+	 * The widest a truncated run may grow: 4xs 96px, 3xs 128px, 2xs 160px, xs 320px, sm 384px, md 448px, lg 512px, xl 576px. Only meaningful with
 	 * `truncate`; without it the value is ignored and reported.
 	 */
-	maxWidth?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+	maxWidth?: '4xs' | '3xs' | '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+	/**
+	 * Inline pieces that follow `text` in the same run: a sentence mixing plain words and monospace names
+	 * (`text: "Run "`, then a Text with `mono`, then a Text with `text: " first"`). Only `Text` goes here. With `truncate` the whole run is cut
+	 * and the tooltip is the plain text of the run. A child keeps its own tone, size and mono: it does not inherit the tone of this Text.
+	 * @slot tag:inline-text
+	 */
+	children?: React.ReactNode;
 }
 
 const TONE_CLASSES: Record<NonNullable<TextProps['tone']>, string> = {
@@ -41,7 +52,11 @@ const SIZE_CLASSES: Record<NonNullable<TextProps['size']>, string> = {
 };
 
 // Full class names: Tailwind reads the source text.
+// The three small steps are arbitrary values: Tailwind's own max-w-3xs / max-w-2xs are 256px / 288px, not 128px / 160px.
 const MAX_WIDTH_CLASSES: Record<NonNullable<TextProps['maxWidth']>, string> = {
+	'4xs': 'max-w-[96px]',
+	'3xs': 'max-w-[128px]',
+	'2xs': 'max-w-[160px]',
 	xs: 'max-w-xs',
 	sm: 'max-w-sm',
 	md: 'max-w-md',
@@ -55,19 +70,25 @@ const MAX_WIDTH_CLASSES: Record<NonNullable<TextProps['maxWidth']>, string> = {
  * in a tooltip when (and only when) it is cut.
  *
  * @registryCategory atomic
- * @registryTags text muted mono code inline
+ * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, tone = 'default', size = 'inherit', mono = false, inlineCode = false, truncate = false, maxWidth }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', mono = false, inlineCode = false, truncate = false, maxWidth }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
+	// The plain text of the run, read from the element when it is measured (children are nodes: they are not stringified).
+	const [plain, setPlain] = useState('');
+	const hasChildren = React.Children.toArray(children).length > 0;
 
 	useEffect(() => {
 		if (!truncate || element === null) {
 			setCut(false);
 			return;
 		}
-		const measure = () => setCut(element.scrollWidth > element.clientWidth);
+		const measure = () => {
+			setCut(element.scrollWidth > element.clientWidth);
+			setPlain(element.textContent ?? '');
+		};
 		measure();
 		// jsdom and very old engines have no ResizeObserver: the text is then measured once.
 		if (typeof ResizeObserver === 'undefined') {
@@ -76,7 +97,9 @@ export function Text({ text, tone = 'default', size = 'inherit', mono = false, i
 		const observer = new ResizeObserver(measure);
 		observer.observe(element);
 		return () => observer.disconnect();
-	}, [truncate, element, text]);
+	}, [truncate, element, text, children]);
+
+	const words = text;
 
 	if (!truncate && maxWidth !== undefined && maxWidth !== null) {
 		reportAuthoringError(`[Text] maxWidth "${String(maxWidth)}" is ignored: it only applies together with truncate. Add truncate: true, or remove maxWidth.`);
@@ -97,13 +120,14 @@ export function Text({ text, tone = 'default', size = 'inherit', mono = false, i
 		.join(' ');
 	const run = (
 		<span ref={truncate ? setElement : undefined} className={classes}>
-			{inlineCode ? renderInlineCode(text) : text}
+			{inlineCode ? renderInlineCode(words) : words}
+			{children}
 		</span>
 	);
 	if (truncate && cut) {
 		// The tooltip is the dsl-ui one, never the native title attribute.
 		return (
-			<Tooltip content={text} className={hasWidth ? 'min-w-0' : 'w-full min-w-0'}>
+			<Tooltip content={hasChildren ? plain : words} className={hasWidth ? 'min-w-0' : 'w-full min-w-0'}>
 				{run}
 			</Tooltip>
 		);

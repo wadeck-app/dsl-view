@@ -101,6 +101,31 @@ describe('Text truncate', () => {
 		expect(span.classList.contains(`max-w-${size}`)).toBe(true);
 	});
 
+	// Tailwind has its own max-w-3xs / max-w-2xs (256px, 288px): the three small steps are arbitrary pixel values, written out in full.
+	it.each([
+		['4xs', 'max-w-[96px]'],
+		['3xs', 'max-w-[128px]'],
+		['2xs', 'max-w-[160px]'],
+	] as const)('maxWidth %s is %s', (size, expected) => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		const { container } = render(<Text text={LONG} truncate maxWidth={size} />);
+		const span = container.querySelector('span') as HTMLElement;
+		expect(span.classList.contains(expected)).toBe(true);
+		expect(span.classList.contains('truncate')).toBe(true);
+		expect(error).not.toHaveBeenCalled();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('an unknown maxWidth lists every allowed name, the new small steps included, in the report', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(<Text text={LONG} truncate maxWidth={'huge' as never} />);
+		const message = String(warn.mock.calls[0][0]);
+		for (const name of ['4xs', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl']) {
+			expect(message).toContain(name);
+		}
+	});
+
 	it('keeps tone, size and mono', () => {
 		const { container } = render(<Text text={LONG} truncate tone="muted" size="xs" mono />);
 		const span = container.querySelector('span') as HTMLElement;

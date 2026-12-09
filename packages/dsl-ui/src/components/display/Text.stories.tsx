@@ -32,6 +32,41 @@ export const ShortFits: Story = {
 	),
 };
 
+// A sentence mixing plain words and monospace names: the children are inline Texts that follow `text`.
+export const InlineComposition: Story = {
+	render: () => (
+		<Text text="Run ">
+			<Text text="npm test" mono />
+			<Text text=" in " />
+			<Text text="packages/dsl-ui" mono />
+			<Text text=" first." />
+		</Text>
+	),
+};
+
+// The whole composed run is cut; the tooltip is its plain text.
+export const InlineCompositionTruncated: Story = {
+	render: () => (
+		<div className="w-48 rounded border border-border p-2">
+			<Text truncate text="Run ">
+				<Text text="npm test" mono />
+				<Text text=" in the package folder before pushing." />
+			</Text>
+		</div>
+	),
+};
+
+// The smallest steps, for table cells: 4xs 96px, 3xs 128px, 2xs 160px.
+export const SmallMaxWidths: Story = {
+	render: () => (
+		<div className="flex flex-col gap-1 rounded border border-border p-2">
+			<Text truncate maxWidth="4xs" mono text="4xs-0123456789abcdef0123456789" />
+			<Text truncate maxWidth="3xs" mono text="3xs-0123456789abcdef0123456789abcdef" />
+			<Text truncate maxWidth="2xs" mono text="2xs-0123456789abcdef0123456789abcdef0123456789" />
+		</div>
+	),
+};
+
 // The run may grow up to `maxWidth`, then it is cut.
 export const WithMaxWidth: Story = {
 	render: () => (

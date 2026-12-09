@@ -2389,6 +2389,7 @@
 	"Text": {
 		"knownKeys": [
 			"inlineCode",
+			"items",
 			"maxWidth",
 			"mono",
 			"size",
@@ -2396,13 +2397,19 @@
 			"tone",
 			"truncate"
 		],
+		"allowedChildren": {
+			"items": [
+				"inline-text"
+			]
+		},
 		"category": "atomic",
 		"tags": [
 			"text",
 			"muted",
 			"mono",
 			"code",
-			"inline"
+			"inline",
+			"inline-text"
 		],
 		"uses": [
 			"Tooltip"
