@@ -1,9 +1,9 @@
 // `fill`: a widget root that takes the room its dashboard tile gives it. jsdom has no layout engine, so these tests pin
 // the structure the layout relies on (which element carries the classes, what stays untouched when `fill` is off); the
 // real sizes are checked in a browser (FillTile stories) and through the generated registry (fill.registry.test.tsx).
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FILL_CLASSES } from '@dsl-ui/utils/fillClasses.js';
 import { Card } from './Card.js';
 import { HorizontalStack } from './HorizontalStack.js';
@@ -11,6 +11,21 @@ import { ScrollArea } from './ScrollArea.js';
 import { Section } from './Section.js';
 import { StatTile } from './StatTile.js';
 import { VerticalStack } from './VerticalStack.js';
+
+// The element is not focusable (plain text): the card opens after a pointer rest, as for a sighted mouse user.
+function pointerRest(element: Element): HTMLElement {
+	vi.useFakeTimers();
+	try {
+		fireEvent.pointerEnter(element);
+		act(() => {
+			vi.advanceTimersByTime(400);
+		});
+	} finally {
+		vi.useRealTimers();
+	}
+	return screen.getByTestId('tooltip-card');
+}
+
 
 const FILL = FILL_CLASSES.split(' ');
 
@@ -193,12 +208,17 @@ describe('StatTile fill, nowrap and compact', () => {
 		render(<StatTile label="Weight" value="68.6 kg" nowrap />);
 		const figure = screen.getByText('68.6 kg');
 		expect(figure).toHaveClass('whitespace-nowrap', 'overflow-hidden', 'text-ellipsis');
-		expect(figure).toHaveAttribute('title', '68.6 kg');
+		expect(figure).not.toHaveAttribute('title');
+		// the figure is not focusable: the focus event of the tooltip wrapper stands for a keyboard or pointer rest
+		expect(pointerRest(figure)).toHaveTextContent('68.6 kg');
+		// full text for the pointer only: the visible figure is already the accessible text
+		expect(screen.queryByRole('tooltip')).toBeNull();
 	});
 
 	it('nowrap gives a numeric figure a text tooltip too', () => {
 		render(<StatTile label="Count" value={1753} nowrap />);
-		expect(screen.getByText('1753')).toHaveAttribute('title', '1753');
+		expect(screen.getByText('1753')).not.toHaveAttribute('title');
+		expect(pointerRest(screen.getByText('1753'))).toHaveTextContent('1753');
 	});
 
 	it('compact tightens the padding, the gap and the figure size', () => {

@@ -1,6 +1,7 @@
 import { EyeOff } from 'lucide-react';
 import React, { useEffect, useId, useRef } from 'react';
 
+import { Tooltip } from '../overlay/Tooltip.js';
 import type { AbTest } from './abTypes.js';
 
 // The row sits on the two tracks of the dock (label column, options), so every label column has the width of the longest label.
@@ -27,7 +28,7 @@ function isKeyboardFocus(el: HTMLElement): boolean {
 }
 
 /**
- * Rows share the label column of the dock (subgrid), so the labels line up. A label wider than the column is cut; its title has it whole.
+ * Rows share the label column of the dock (subgrid), so the labels line up. A label wider than the column is cut; its tooltip has it whole.
  *
  * `onHint` receives the hint of the option under the pointer or holding the keyboard focus, and null when it leaves.
  * `folded`: the dock is folded (hidden); the chosen option is brought back into view when it unfolds.
@@ -77,18 +78,17 @@ export function AbRow({
 	}, [test.value, folded]);
 	return (
 		<div className={ROW_CLASS} style={{ gridTemplateColumns: 'subgrid', gridColumn: '1 / -1' }}>
-			<span className={LABEL_CLASS} title={test.label}>
-				<span className="truncate">{test.label}</span>
-				{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; its row buttons own their geometry */}
-				<button
-					type="button"
-					onClick={onHide}
-					aria-label={`Hide ${test.label}`}
-					title={`Hide the "${test.label}" test. Its choice stays applied; a reminder chip lets you bring it back.`}
-					className={HIDE_CLASS}
-				>
-					<EyeOff size={12} />
-				</button>
+			<span className={LABEL_CLASS}>
+				{/* The group below already names the row (aria-label): the tooltip only shows the label whole when it is cut. */}
+				<Tooltip content={test.label} describe={false} className="min-w-0">
+					<span className="min-w-0 truncate">{test.label}</span>
+				</Tooltip>
+				<Tooltip content={`Hide the "${test.label}" test. Its choice stays applied; a reminder chip lets you bring it back.`} className="shrink-0">
+					{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; its row buttons own their geometry */}
+					<button type="button" onClick={onHide} aria-label={`Hide ${test.label}`} className={HIDE_CLASS}>
+						<EyeOff size={12} />
+					</button>
+				</Tooltip>
 			</span>
 			<div
 				ref={groupRef}
@@ -108,7 +108,7 @@ export function AbRow({
 					const hintId = `${hintIdBase}-${index}`;
 					return (
 						<React.Fragment key={o.id}>
-							{/* The hint as the accessible description (the name stays the label). `title` alone is mouse-only. */}
+							{/* The hint as the accessible description (the name stays the label). The dock shows the same hint above itself on hover and keyboard focus. */}
 							<span id={hintId} className="sr-only">
 								{o.title}
 							</span>
@@ -127,7 +127,6 @@ export function AbRow({
 								onMouseLeave={() => onHint?.(null)}
 								aria-pressed={selected}
 								aria-describedby={hintId}
-								title={o.title}
 								className={cell(o.id)}
 							>
 								{o.label}
@@ -135,19 +134,29 @@ export function AbRow({
 						</React.Fragment>
 					);
 				})}
-				{test.actions?.map((action) => (
-					// violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; its row buttons own their geometry
-					<button
-						key={action.id}
-						type="button"
-						onClick={action.onClick}
-						onMouseEnter={() => onHint?.(action.title)}
-						onMouseLeave={() => onHint?.(null)}
-						title={action.title}
-						className="ml-1 shrink-0 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted hover:bg-muted-bg hover:text-content"
-					>
-						{action.label}
-					</button>
+				{test.actions?.map((action, index) => (
+						<React.Fragment key={action.id}>
+						<span id={`${hintIdBase}-action-${index}`} className="sr-only">
+							{action.title}
+						</span>
+						{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; its row buttons own their geometry */}
+						<button
+							type="button"
+							onClick={action.onClick}
+							onFocus={(e) => {
+								if (isKeyboardFocus(e.currentTarget)) {
+									onHint?.(action.title);
+								}
+							}}
+							onBlur={() => onHint?.(null)}
+							aria-describedby={`${hintIdBase}-action-${index}`}
+							onMouseEnter={() => onHint?.(action.title)}
+							onMouseLeave={() => onHint?.(null)}
+							className="ml-1 shrink-0 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted hover:bg-muted-bg hover:text-content"
+						>
+							{action.label}
+						</button>
+				</React.Fragment>
 				))}
 			</div>
 		</div>

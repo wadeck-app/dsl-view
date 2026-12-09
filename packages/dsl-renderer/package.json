@@ -38,8 +38,20 @@
 			"types": "./dist/build/ContractAdapter.d.ts"
 		},
 		"./violations": {
-			"import": "./dist/violations/publicApi.js",
-			"types": "./dist/violations/publicApi.d.ts"
+			"types": "./dist/violations/publicApi.d.ts",
+			"default": "./dist/violations/publicApi.js"
+		},
+		"./violations/no-styling-in-business": {
+			"types": "./dist/violations/entries/noStylingInBusiness.d.ts",
+			"default": "./dist/violations/entries/noStylingInBusiness.js"
+		},
+		"./violations/fork-contract": {
+			"types": "./dist/violations/entries/forkContract.d.ts",
+			"default": "./dist/violations/entries/forkContract.js"
+		},
+		"./violations/no-duplicate-of-dsl-ui": {
+			"types": "./dist/violations/entries/noDuplicateOfDslUi.d.ts",
+			"default": "./dist/violations/entries/noDuplicateOfDslUi.js"
 		},
 		"./build/adapters/ZodContractAdapter": {
 			"import": "./dist/build/adapters/ZodContractAdapter.js",
@@ -47,7 +59,9 @@
 		}
 	},
 	"sideEffects": false,
-	"files": ["dist"],
+	"files": [
+		"dist"
+	],
 	"publishConfig": {
 		"registry": "https://npm.pkg.github.com",
 		"access": "public"

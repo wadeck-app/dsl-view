@@ -45,7 +45,11 @@ describe('AbDock copy report button placement', () => {
 		// Icon only: no visible text, the name comes from aria-label and the tooltip is the same words.
 		expect(button.textContent).toBe('');
 		expect(button.querySelector('svg')).not.toBeNull();
-		expect(button.getAttribute('title')).toBe('Copy report');
+		expect(button).not.toHaveAttribute('title');
+		// The tooltip repeats the name: shown on focus by the dsl-ui Tooltip, not given twice to assistive technology.
+		act(() => button.focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Copy report');
+		expect(button).not.toHaveAttribute('aria-describedby');
 		expect(button.className).toContain('pointer-events-auto');
 		// DOM order: after the dock, i.e. at the bottom right of the content area.
 		expect(dock.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -107,12 +111,15 @@ describe('AbDock copy report', () => {
 			fireEvent.click(copyButton());
 		});
 		expect(copyButton()).toHaveAccessibleName('Copied');
-		expect(copyButton().getAttribute('title')).toBe('Copied');
+		expect(copyButton()).not.toHaveAttribute('title');
+		act(() => copyButton().focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Copied');
 		act(() => {
 			vi.advanceTimersByTime(5000);
 		});
 		expect(copyButton()).toHaveAccessibleName('Copy report');
-		expect(copyButton().getAttribute('title')).toBe('Copy report');
+		expect(copyButton()).not.toHaveAttribute('title');
+		expect(copyButton()).toHaveAccessibleName('Copy report');
 	});
 
 	it('says so on the button and in the console, with the reason, when the clipboard refuses', async () => {
@@ -123,7 +130,10 @@ describe('AbDock copy report', () => {
 			fireEvent.click(copyButton());
 		});
 		expect(copyButton()).toHaveAccessibleName('Copy failed');
-		expect(copyButton().getAttribute('title')).toContain('Write permission denied.');
+		expect(copyButton()).not.toHaveAttribute('title');
+		expect(copyButton()).toHaveAccessibleDescription(/Write permission denied\./);
+		act(() => copyButton().focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Write permission denied.');
 		expect(error).toHaveBeenCalledTimes(1);
 		expect(String(error.mock.calls[0][0])).toContain('Write permission denied.');
 	});
@@ -145,7 +155,9 @@ describe('AbDock copy report', () => {
 		render(<AbDock tests={[TESTS[0]]} enabled />);
 		fireEvent.click(screen.getByRole('button', { name: 'Hide Card layout' }));
 		expect(copyButton()).toBeDisabled();
-		expect(copyButton().getAttribute('title')).toContain('hidden');
+		// A disabled button cannot take the focus: the reason is its accessible description (the sr-only tooltip).
+		expect(copyButton()).not.toHaveAttribute('title');
+		expect(copyButton()).toHaveAccessibleDescription(/hidden/);
 	});
 
 	it('does not exist when the dock is off', () => {

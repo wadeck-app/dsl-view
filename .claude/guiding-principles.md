@@ -5,6 +5,13 @@
 - `$type` is the only required key for component resolution; all other props are optional.
 - Expression resolution: prop values starting with `$` are resolved at render time against context (`$sources`, `$vars`, `$route`, `$outputs`, `$brains`, `$ctx`).
 
+## Antifragile growth
+- A new need improves the existing components; it never adds a parallel one. A sort added to a column benefits every table, a copy button added to the code surface benefits every code block, a tooltip fixed in `Button` benefits every button.
+- Before writing a component, find the existing ones that do part of it. Extend the closest one; when a genuinely new base is needed, rebuild the siblings on it in the same change (JsonViewer and the Markdown code fence render CodeBlock), so that no two components keep their own copy of the same behaviour.
+- The new behaviour reaches existing users by default and without a prop they must learn; a default that changes a look is a visible change, listed in the consumer reference.
+- The better of two implementations moves into the shared one (the failure reason of the Markdown copy button moved into CopyButton); the weaker is deleted, not kept as an option.
+- A fix lands at the lowest layer that owns the behaviour (Button, Tooltip, Text), not in each caller.
+
 ## Component registry
 - `@registryCategory` JSDoc annotation is required for a component to appear in the registry — missing it causes silent exclusion with no warning (known pitfall).
 - Its value must be `atomic`, `composite` or `disposition`. Anything else compiles here and fails as a type error in a *consuming* app's generated registry; layout components use `disposition`, not `layout`. Enforced by `dsl-ui/valid-registry-category`.

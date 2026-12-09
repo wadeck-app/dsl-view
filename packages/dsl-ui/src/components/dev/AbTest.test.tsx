@@ -76,7 +76,8 @@ describe('AbTest node, experiments enabled', () => {
 		expect(screen.queryByText('view B')).not.toBeInTheDocument();
 		const row = rowOf('Test render-1');
 		expect(row.getByRole('button', { name: 'A' })).toHaveAttribute('aria-pressed', 'true');
-		expect(row.getByRole('button', { name: 'B' })).toHaveAttribute('title', 'Shows B.');
+		expect(row.getByRole('button', { name: 'B' })).not.toHaveAttribute('title');
+		expect(row.getByRole('button', { name: 'B' })).toHaveAccessibleDescription('Shows B.');
 	});
 
 	it('switches the view, stores the choice and restores it after a remount', () => {

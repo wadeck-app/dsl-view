@@ -1,6 +1,7 @@
 import React from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowDown, ArrowRight, ArrowUp, Minus } from 'lucide-react';
+import { Tooltip } from '../overlay/Tooltip.js';
 
 export interface TrendMarkProps {
 	direction: 'up' | 'down' | 'flat' | 'none';
@@ -17,8 +18,11 @@ const MARK_CLASS = 'ml-0.5 inline-flex cursor-help items-center gap-1 whitespace
 export function TrendMark({ direction, text }: TrendMarkProps): React.ReactElement {
 	const Icon = ICONS[direction];
 	return (
-		<span className={MARK_CLASS} title={text} role="img" aria-label={text} data-trend={direction}>
-			<Icon className="h-3 w-3" aria-hidden="true" />
-		</span>
+		// The accessible name is already the text: the tooltip is for the pointer and the keyboard focus only.
+		<Tooltip content={text} describe={false}>
+			<span className={MARK_CLASS} role="img" aria-label={text} data-trend={direction}>
+				<Icon className="h-3 w-3" aria-hidden="true" />
+			</span>
+		</Tooltip>
 	);
 }

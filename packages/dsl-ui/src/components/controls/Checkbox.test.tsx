@@ -75,11 +75,69 @@ describe('Checkbox', () => {
 		expect(mixed).toHaveClass('hidden', 'peer-[:indeterminate]:block');
 	});
 
-	it('is a 20px box (the line height of the label text) with the input covering it, so the whole icon is the click target', () => {
+	it('is a 20px box (the line height of the label text); the input covers it and reaches 2px further on every side (24x24px hit area, layout unchanged)', () => {
 		render(<Checkbox />);
 		const box = screen.getByRole('checkbox').parentElement!;
 		expect(box).toHaveClass('h-5', 'w-5');
-		expect(screen.getByRole('checkbox')).toHaveClass('absolute', 'inset-0', 'h-full', 'w-full', 'opacity-0');
+		expect(screen.getByRole('checkbox')).toHaveClass('absolute', '-inset-0.5', 'h-6', 'w-6', 'opacity-0');
+	});
+
+	it('the labelled row is at least 24px tall to hit, with no visible change: padding cancelled by a negative margin', () => {
+		render(<Checkbox label="Remember me" />);
+		expect(screen.getByText('Remember me').parentElement).toHaveClass('py-0.5', '-my-0.5');
+	});
+
+	it('the unchecked box is drawn in the muted token, never a palette class', () => {
+		render(<Checkbox />);
+		const off = screen.getByRole('checkbox').parentElement!.querySelector('svg')!;
+		expect(off).toHaveClass('text-muted');
+		expect(off.getAttribute('class')).not.toMatch(/\b(?:text|border)-(?:slate|gray|zinc|neutral|stone)-/);
+	});
+
+	describe('indeterminate', () => {
+		it('sets the DOM property, which gives the checkbox the mixed state for assistive technology', () => {
+			render(<Checkbox label="All" indeterminate />);
+			const box = screen.getByRole('checkbox') as HTMLInputElement;
+			expect(box.indeterminate).toBe(true);
+			expect(box).toBePartiallyChecked();
+		});
+
+		it('is off by default', () => {
+			render(<Checkbox label="All" />);
+			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(false);
+		});
+
+		it('follows the prop when it changes, in both directions', () => {
+			const { rerender } = render(<Checkbox label="All" indeterminate />);
+			rerender(<Checkbox label="All" indeterminate={false} />);
+			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(false);
+			rerender(<Checkbox label="All" indeterminate />);
+			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(true);
+		});
+
+		it('only the boolean true switches it on: a YAML string must not half-apply it', () => {
+			render(<Checkbox label="All" indeterminate={'false' as unknown as boolean} />);
+			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(false);
+		});
+
+		it('is not leaked to the DOM as an attribute', () => {
+			render(<Checkbox indeterminate />);
+			expect(screen.getByRole('checkbox')).not.toHaveAttribute('indeterminate');
+		});
+
+		it('is put back after a click when the host still says mixed', () => {
+			render(<Checkbox label="All" checked={false} indeterminate onChange={vi.fn()} />);
+			fireEvent.click(screen.getByRole('checkbox'));
+			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(true);
+		});
+
+		it('still forwards the ref (object and callback)', () => {
+			const objectRef = React.createRef<HTMLInputElement>();
+			const seen: Array<HTMLInputElement | null> = [];
+			render(<><Checkbox label="a" indeterminate ref={objectRef} /><Checkbox label="b" indeterminate ref={el => { seen.push(el); }} /></>);
+			expect(objectRef.current).toBe(screen.getByLabelText('a'));
+			expect(seen[0]).toBe(screen.getByLabelText('b'));
+		});
 	});
 
 	it('draws the focus ring on its own element, on keyboard focus only', () => {

@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm';
 
 import { reportOnce } from '../dev/reportOnce.js';
 import { codeTextOf, MarkdownCodeBlock } from './MarkdownCodeBlock.js';
+import { maxCharsOf, truncateText } from './_truncateText.js';
 
 export interface MarkdownProps {
 	/** The markdown source. Raw HTML in it is shown as text, never rendered. */
@@ -71,7 +72,7 @@ function buildComponents(allowImages: boolean): Components {
 			) : (
 				<span className="text-muted">[image{alt ? `: ${alt}` : ''}]</span>
 			),
-		pre: ({ node, children }) => <MarkdownCodeBlock code={codeTextOf(node)}>{children}</MarkdownCodeBlock>,
+		pre: ({ node }) => <MarkdownCodeBlock code={codeTextOf(node)} />,
 		code: ({ node: _node, className, children }) => <code className={`${className ?? ''} ${INLINE_CODE_CLASS}`.trim()}>{children}</code>,
 		table: ({ node: _node, ...props }) => (
 			<div className="my-2 overflow-x-auto">
@@ -99,23 +100,6 @@ function sourceOf(text: unknown): string {
 	return '';
 }
 
-function limitOf(maxChars: unknown): number | undefined {
-	if (maxChars === undefined) {
-		return undefined;
-	}
-	if (typeof maxChars === 'number' && Number.isInteger(maxChars) && maxChars > 0) {
-		return maxChars;
-	}
-	reportOnce(`[Markdown] \`maxChars\` must be a positive whole number, got ${JSON.stringify(maxChars)}: the whole text is shown.`, console.error);
-	return undefined;
-}
-
-// Never between the two halves of a surrogate pair (an emoji cut in two shows as a replacement character).
-function cutAt(source: string, limit: number): number {
-	const code = source.charCodeAt(limit - 1);
-	return code >= 0xd800 && code <= 0xdbff ? limit - 1 : limit;
-}
-
 /**
  *Renders markdown safely: raw HTML is shown as text (never parsed), links open in a new tab with
  * `noopener noreferrer` and only for http, https and mailto, images are not loaded unless `allowImages`, code
@@ -130,10 +114,8 @@ export function Markdown({ text, maxHeight, collapsed = false, allowImages = fal
 	const [expanded, setExpanded] = useState(false);
 	const contentId = useId();
 	const full = sourceOf(text);
-	const limit = limitOf(maxChars);
-	const cut = limit !== undefined && !expanded && full.length > limit ? cutAt(full, limit) : undefined;
-	const source = cut === undefined ? full : full.slice(0, cut);
-	const hidden = full.length - source.length;
+	const limit = maxCharsOf(maxChars, 'Markdown');
+	const { shown: source, hidden, overflows } = truncateText(full, limit, expanded);
 	const components = useMemo(() => buildComponents(allowImages), [allowImages]);
 	const scrolls = !folded && Boolean(maxHeight);
 
@@ -153,7 +135,7 @@ export function Markdown({ text, maxHeight, collapsed = false, allowImages = fal
 	);
 
 	const lengthToggle =
-		limit !== undefined && full.length > limit ? (
+		overflows ? (
 			<button type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-controls={contentId} className={TOGGLE_CLASS}>
 				{expanded ? <ChevronDown className="h-3 w-3" aria-hidden /> : <ChevronRight className="h-3 w-3" aria-hidden />}
 				{expanded ? 'Show less' : `Show more (${hidden} more characters)`}

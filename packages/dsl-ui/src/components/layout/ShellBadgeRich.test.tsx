@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppShell, type AppShellProps, type ShellBadge, type ShellItem, type ShellMenuEntry } from './AppShell.js';
@@ -10,6 +10,19 @@ import { menuFitKey } from './ShellSideMenu.js';
 const KEY = 'app-shell.menu-width';
 const MENU_VAR = '--app-shell-menu-width';
 
+// The element is not focusable (aria-hidden or plain text): the card opens after a pointer rest, as for a sighted mouse user.
+const tipOf = (element: Element): HTMLElement => {
+	vi.useFakeTimers();
+	try {
+		fireEvent.pointerEnter(element);
+		act(() => {
+			vi.advanceTimersByTime(400);
+		});
+	} finally {
+		vi.useRealTimers();
+	}
+	return screen.getByTestId('tooltip-card');
+};
 const menuOf = (...items: ShellMenuEntry[]) => ({ title: 'Queue', label: 'Queue pages', items });
 const jobs = (badge: unknown, extra: Partial<ShellItem> = {}): ShellItem => ({ id: 'jobs', label: 'Jobs', href: '/jobs', badge: badge as never, ...extra });
 const shell = (props: Partial<AppShellProps> = {}) =>
@@ -126,7 +139,8 @@ describe('pill with a tone (no icon)', () => {
 		menuWith({ count: 4, tone: 'danger' });
 		const link = row('Jobs, 4');
 		expect(markOf(link)).not.toHaveAttribute('aria-hidden');
-		expect(markOf(link)).toHaveAttribute('title', 'Jobs: 4');
+		expect(markOf(link)).not.toHaveAttribute('title');
+		expect(tipOf(markOf(link)!)).toHaveTextContent('Jobs: 4');
 		expect(link.textContent).toBe('Jobs, 4');
 	});
 
@@ -173,14 +187,16 @@ describe('icon badge', () => {
 	it.each(ICONS)('icon %s without a label: default label "%s"... as the name, once', (icon, _c, _t, defaultLabel) => {
 		menuWith({ icon });
 		const link = row(`Jobs, ${defaultLabel}`);
-		expect(markOf(link)).toHaveAttribute('title', defaultLabel);
+		expect(markOf(link)).not.toHaveAttribute('title');
+		expect(tipOf(markOf(link)!)).toHaveTextContent(defaultLabel);
 		expect(link.textContent).toBe(`Jobs, ${defaultLabel}`);
 	});
 
 	it('a label replaces the default label in the name and the tooltip', () => {
 		menuWith({ icon: 'error', label: '3 failures' });
 		const link = row('Jobs, 3 failures');
-		expect(markOf(link)).toHaveAttribute('title', '3 failures');
+		expect(markOf(link)).not.toHaveAttribute('title');
+		expect(tipOf(markOf(link)!)).toHaveTextContent('3 failures');
 		expect(link.textContent).toBe('Jobs, 3 failures');
 	});
 
@@ -197,7 +213,8 @@ describe('label', () => {
 		menuWith({ count: 3, tone: 'danger', label: '3 failures' });
 		const link = row('Jobs, 3 failures');
 		const pill = markOf(link)!;
-		expect(pill).toHaveAttribute('title', '3 failures');
+		expect(pill).not.toHaveAttribute('title');
+		expect(tipOf(pill!)).toHaveTextContent('3 failures');
 		expect(pill).toHaveAttribute('aria-hidden', 'true');
 		expect(pill).toHaveTextContent('3');
 		expect(within(nav()).queryByRole('link', { name: nameIs('Jobs, 3') })).toBeNull();
@@ -432,7 +449,8 @@ describe('tabs', () => {
 		});
 		const alpha = tabLink('Alpha, 5 failures');
 		expect(classes(markOf(alpha)!)).toEqual(expect.arrayContaining(TONE_CLASSES.danger as unknown as string[]));
-		expect(markOf(alpha)).toHaveAttribute('title', '5 failures');
+		expect(markOf(alpha)).not.toHaveAttribute('title');
+		expect(tipOf(markOf(alpha)!)).toHaveTextContent('5 failures');
 		const beta = tabLink('Beta, OK');
 		expect(pathsOf(svgOf(markOf(beta)!))).toBe(lucidePaths(CheckCircle2));
 		expect(classes(markOf(beta)!)).toContain('text-success-text');

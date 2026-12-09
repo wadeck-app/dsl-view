@@ -3,14 +3,29 @@
 // props written in YAML reach the components as booleans. jsdom has no layout, so this pins the DOM chain; the sizes
 // themselves are checked in a browser (Layout/Fill a dashboard tile stories). Needs `npm run build` in dsl-renderer
 // (workspace build, not the published copy in node_modules: see scripts/generate-known-keys.ts).
-import { render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { FILL_CLASSES } from '@dsl-ui/utils/fillClasses.js';
+
+// The element is not focusable (plain text): the card opens after a pointer rest, as for a sighted mouse user.
+function pointerRest(element: Element): HTMLElement {
+	vi.useFakeTimers();
+	try {
+		fireEvent.pointerEnter(element);
+		act(() => {
+			vi.advanceTimersByTime(400);
+		});
+	} finally {
+		vi.useRealTimers();
+	}
+	return screen.getByTestId('tooltip-card');
+}
+
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(here, '../..');
@@ -137,7 +152,8 @@ describe('fill through the generated registry', () => {
 		);
 		const figure = container.querySelector('p.font-bold') as HTMLElement;
 		expect(figure).toHaveClass('whitespace-nowrap');
-		expect(figure).toHaveAttribute('title', '68.6 kg');
+		expect(figure).not.toHaveAttribute('title');
+		expect(pointerRest(figure)).toHaveTextContent('68.6 kg');
 	});
 
 	it('without fill in the YAML nothing of the fill layout is applied', async () => {

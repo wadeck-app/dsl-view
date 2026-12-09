@@ -194,6 +194,41 @@ describe('CopyButton failure', () => {
 		expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
 	});
 
+	it('logs the reason once in the console, naming the button, so a failure is not only on screen', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		stubClipboard(() => Promise.reject(new Error('permission denied')));
+		render(<CopyButton text="x" label="Copy log" />);
+		fireEvent.click(screen.getByRole('button', { name: 'Copy log' }));
+		await flush();
+		fireEvent.click(screen.getByRole('button', { name: 'Copy log' }));
+		await flush();
+		expect(error).toHaveBeenCalledTimes(1);
+		expect(error).toHaveBeenCalledWith('[CopyButton] "Copy log": could not copy: permission denied.');
+	});
+
+	it('logs the missing clipboard API with the way to proceed', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		vi.stubGlobal('navigator', {});
+		render(<CopyButton text="x" />);
+		fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		await flush();
+		expect(error).toHaveBeenCalledWith(expect.stringContaining('the clipboard is only available on https or localhost'));
+	});
+
+	it('keeps the reason after the Copied delay would have elapsed, until the next attempt or a new text', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		stubClipboard(() => Promise.reject(new Error('no')));
+		const view = render(<CopyButton text="x" />);
+		fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		await flush();
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(10_000);
+		});
+		expect(screen.getByRole('alert')).toHaveTextContent('Copy failed: no');
+		view.rerender(<CopyButton text="y" />);
+		expect(screen.queryByRole('alert')).toBeNull();
+	});
+
 	it('does not start the Copied countdown', async () => {
 		stubClipboard(() => Promise.reject(new Error('no')));
 		render(<CopyButton text="x" />);
@@ -271,5 +306,41 @@ describe('CopyButton unmount', () => {
 		resolve();
 		await flush();
 		expect(vi.getTimerCount()).toBe(0);
+	});
+});
+
+describe('iconOnly', () => {
+	it('draws only an icon named by the label, switches icon and name once copied, and keeps the failure reason', async () => {
+		stubClipboard(() => Promise.resolve());
+		render(<CopyButton text="abc" iconOnly label="Copy command" copiedLabel="Command copied" />);
+		const button = screen.getByRole('button', { name: 'Copy command' });
+		expect(button).toHaveTextContent('');
+		const before = button.innerHTML;
+		fireEvent.click(button);
+		await flush();
+		const copied = screen.getByRole('button', { name: 'Command copied' });
+		expect(copied.querySelector('svg')).not.toBeNull();
+		expect(copied.innerHTML).not.toBe(before);
+	});
+
+	it('shows the failure reason in an alert like the text button does', async () => {
+		stubClipboard(() => Promise.reject(new Error('denied by policy')));
+		render(<CopyButton text="abc" iconOnly />);
+		fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		await flush();
+		expect(screen.getByRole('alert')).toHaveTextContent('Copy failed: denied by policy');
+	});
+
+	it('stays disabled with its reason when there is nothing to copy', () => {
+		render(<CopyButton text="" iconOnly />);
+		expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
+	});
+
+	it('takes the size of the surrounding controls', () => {
+		render(<CopyButton text="abc" iconOnly size="xs" />);
+		const classes = screen.getByRole('button', { name: 'Copy' }).className;
+		render(<CopyButton text="abc" iconOnly size="md" />);
+		const [, md] = screen.getAllByRole('button', { name: 'Copy' });
+		expect(md?.className).not.toBe(classes);
 	});
 });

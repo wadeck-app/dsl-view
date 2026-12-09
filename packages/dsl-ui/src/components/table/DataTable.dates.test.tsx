@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -15,6 +15,16 @@ const rows = [{ id: '1', at: AT }];
 
 function cell() {
 	return screen.getByRole('cell');
+}
+
+// The tooltip text of a cell: the sr-only description of the dsl-ui Tooltip; null when the cell has no tooltip.
+function tooltipOf(td: HTMLElement): string | null {
+	return within(td).queryByRole('tooltip')?.textContent ?? null;
+}
+
+// What the cell shows, without the sr-only tooltip text that sits beside it in the cell.
+function shownText(td: HTMLElement): string {
+	return td.firstElementChild?.textContent ?? td.textContent ?? '';
 }
 
 describe('DataTable date columns (YAML)', () => {
@@ -41,7 +51,7 @@ describe('DataTable date columns (YAML)', () => {
 				<DataTable rows={rows as never} columns={[{ field: 'at', label: 'At', format: 'datetime', dateStyle }] as never} />
 			</DateFormatProvider>,
 		);
-		expect(cell().textContent).toMatch(new RegExp(`^${expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('Saturday,', 'Saturday,?')}$`));
+		expect(shownText(cell())).toMatch(new RegExp(`^${expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('Saturday,', 'Saturday,?')}$`));
 	});
 
 	it('uses the exact timestamp as the tooltip of every date cell, whatever the format and the style', () => {
@@ -54,7 +64,8 @@ describe('DataTable date columns (YAML)', () => {
 			</DateFormatProvider>,
 		);
 		const cells = screen.getAllByRole('cell');
-		expect(cells.map(c => c.getAttribute('title'))).toEqual(Array(3).fill('2026-10-24T18:38:05.123+02:00 (Europe/Paris)'));
+		expect(cells.map(c => c.hasAttribute('title'))).toEqual([false, false, false]);
+		expect(cells.map(c => tooltipOf(c))).toEqual(Array(3).fill('2026-10-24T18:38:05.123+02:00 (Europe/Paris)'));
 	});
 
 	it('writes the cell through the provider: language, 12h clock and time zone', () => {
@@ -63,8 +74,9 @@ describe('DataTable date columns (YAML)', () => {
 				<DataTable rows={rows as never} columns={[{ field: 'at', label: 'At', format: 'datetime' }] as never} />
 			</DateFormatProvider>,
 		);
-		expect(cell().textContent).toMatch(/^10\/25\/2026, 01:38\sAM$/);
-		expect(cell()).toHaveAttribute('title', '2026-10-25T01:38:05.123+09:00 (Asia/Tokyo)');
+		expect(shownText(cell())).toMatch(/^10\/25\/2026, 01:38\sAM$/);
+		expect(cell()).not.toHaveAttribute('title');
+		expect(tooltipOf(cell())).toBe('2026-10-25T01:38:05.123+09:00 (Asia/Tokyo)');
 	});
 
 	it('re-renders the cells when the provider changes', () => {
@@ -84,13 +96,15 @@ describe('DataTable date columns (YAML)', () => {
 
 	it('an explicit title template wins over the exact timestamp', () => {
 		render(<DataTable rows={[{ id: '1', at: AT, by: 'ally' }] as never} columns={[{ field: 'at', label: 'At', format: 'datetime', title: 'Set by {by}' }] as never} />);
-		expect(cell()).toHaveAttribute('title', 'Set by ally');
+		expect(cell()).not.toHaveAttribute('title');
+		expect(tooltipOf(cell())).toBe('Set by ally');
 	});
 
 	it.each([[null], [undefined], ['']])('an empty value %j gives an empty cell with no tooltip', value => {
 		render(<DataTable rows={[{ id: '1', at: value }] as never} columns={[{ field: 'at', label: 'At', format: 'datetime' }] as never} />);
 		expect(cell().textContent).toBe('');
 		expect(cell().hasAttribute('title')).toBe(false);
+		expect(tooltipOf(cell())).toBeNull();
 	});
 
 	it('shows a value that is not a date as it came, with itself as the tooltip, and the formatter warns', () => {
@@ -112,6 +126,7 @@ describe('DataTable date columns (YAML)', () => {
 	it('has no tooltip on a column that is not a date', () => {
 		render(<DataTable rows={[{ id: '1', name: 'Ally' }] as never} columns={[{ field: 'name', label: 'Name' }] as never} />);
 		expect(cell().hasAttribute('title')).toBe(false);
+		expect(tooltipOf(cell())).toBeNull();
 	});
 
 	it('says that dateStyle needs a date format, and still renders the cell', () => {
@@ -119,6 +134,7 @@ describe('DataTable date columns (YAML)', () => {
 		render(<DataTable rows={[{ id: '1', size: 2048 }] as never} columns={[{ field: 'size', label: 'Size', format: 'bytes', dateStyle: 'long' }] as never} />);
 		expect(cell()).toHaveTextContent('2.0 KB');
 		expect(cell().hasAttribute('title')).toBe(false);
+		expect(tooltipOf(cell())).toBeNull();
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining('column "size": dateStyle has no effect without format: datetime, date or time'));
 	});
 
@@ -144,7 +160,8 @@ describe('DataTable date columns (ColumnHelpers)', () => {
 			</DateFormatProvider>,
 		);
 		expect(cell()).toHaveTextContent('18:38:05');
-		expect(cell()).toHaveAttribute('title', '2026-10-24T18:38:05.123+02:00 (Europe/Paris)');
+		expect(cell()).not.toHaveAttribute('title');
+		expect(tooltipOf(cell())).toBe('2026-10-24T18:38:05.123+02:00 (Europe/Paris)');
 	});
 
 	it('render and cellTitle work outside a DataTable, with the documented default formatter', () => {

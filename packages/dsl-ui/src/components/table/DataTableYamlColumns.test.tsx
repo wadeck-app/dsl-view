@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +63,14 @@ describe('DataTable YAML column options', () => {
 		render(<DataTable rows={rows} columns={yamlColumns([{ field: 'note', label: 'Note', truncate: true }])} />);
 		const td = cell('a long value');
 		expect(td.className).toContain('truncate');
-		expect(td.getAttribute('title')).toBe('a long value');
+		expect(td.hasAttribute('title')).toBe(false);
+		// The tooltip repeats the cell text: shown on hover, not announced twice.
+		expect(within(td).queryByRole('tooltip')).toBeNull();
+		vi.useFakeTimers();
+		fireEvent.pointerEnter(td.firstElementChild!);
+		act(() => vi.advanceTimersByTime(300));
+		vi.useRealTimers();
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('a long value');
 	});
 
 	it('mono and muted reach the cell', () => {

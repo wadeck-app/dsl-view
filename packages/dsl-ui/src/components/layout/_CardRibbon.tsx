@@ -5,6 +5,7 @@ import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { BADGE_SUBTLE_CLASSES } from '../display/Badge.js';
 import type { BadgeVariant } from '../display/Badge.js';
 import { resolveIconProp } from '../display/iconByName.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 import type { IconComponent, IconName } from '../display/iconByName.js';
 
 /** The fields of a Card ribbon, as they are props of the card (`ribbonLabel`...): flat, so the page compiler checks each one. */
@@ -64,15 +65,26 @@ export function CardRibbonRow({ label, icon, variant, className, title }: CardRi
 		return null;
 	}
 	const Icon = resolveIconProp(icon, 'Card.ribbonIcon');
+	const body = (
+		<>
+			{Icon && <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />}
+			<span>{label}</span>
+		</>
+	);
 	return (
 		<div className={ROW_CLASS}>
 			<span
 				data-top-ribbon=""
-				title={title}
 				className={`${RIBBON_CLASS} ${ribbonColourClasses(classFor('Card', 'ribbonVariant', variant ?? 'default', BADGE_SUBTLE_CLASSES, 'default'), className)}${className === undefined ? '' : ` ${className}`}`}
 			>
-				{Icon && <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />}
-				<span>{label}</span>
+				{title === undefined ? (
+					body
+				) : (
+					// The ribbon is absolutely placed: the tooltip wraps its content, so the placement classes stay on the ribbon itself.
+					<Tooltip content={title}>
+						<span className="inline-flex items-center gap-1">{body}</span>
+					</Tooltip>
+				)}
 			</span>
 		</div>
 	);

@@ -23,6 +23,8 @@ $vars:
   ChipButton__aria-pressed: false
   ChipButton__disabled: false
   CopyButton__text: "CopyButton"
+  CopyButton__iconOnly: false
+  CopyButton__size: "xs"
   ColorPicker__label: "ColorPicker"
   CompactMultiSelect__ariaLabel: "sample"
   CompactMultiSelect__disabled: false
@@ -234,7 +236,7 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Single native checkbox input with an optional text label that makes the whole row clickable; use for one boolean, CheckboxGroup for several."
+        text: "Single native checkbox input with an optional text label that makes the whole row clickable and a 24px pointer target; `indeterminate` shows the mixed dash of a parent box whose children are partly checked (the host sets `checked` and `indeterminate`); use for one boolean, CheckboxGroup for several."
       - $type: "Markdown"
         text: "_No node schema shipped for Checkbox: no controls, no live render yet._"
   - $type: "Card"
@@ -309,17 +311,32 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Button that copies `text` to the clipboard, says Copied then goes back by itself, and shows the reason next to it (alert) when the clipboard refuses; off with a reason when `text` is empty. Pick it over a hand-made copy button."
+        text: "Button that copies `text` to the clipboard (`iconOnly`: a copy icon then a check, the label is its name and tooltip; for a tight row), says Copied then goes back by itself, and shows the reason next to it (alert) when the clipboard refuses; off with a reason when `text` is empty. Pick it over a hand-made copy button."
       - $type: "HorizontalStack"
         wrap: true
         items:
           - $type: "FieldText"
             label: "text"
             bind: "CopyButton__text"
+          - $type: "Switch"
+            label: "iconOnly"
+            bind: "CopyButton__iconOnly"
+          - $type: "FieldSelect"
+            label: "size"
+            bind: "CopyButton__size"
+            options:
+              - value: "xs"
+                label: "xs"
+              - value: "sm"
+                label: "sm"
+              - value: "md"
+                label: "md"
       - $type: "CopyButton"
         text: "$vars.CopyButton__text"
+        iconOnly: "$vars.CopyButton__iconOnly"
+        size: "$vars.CopyButton__size"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `label` | string | no |\n| `copiedLabel` | string | no |\n| `resetAfterMs` | number | no |\n| `failureLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `label` | string | no |\n| `copiedLabel` | string | no |\n| `resetAfterMs` | number | no |\n| `failureLabel` | string | no |\n| `iconOnly` | boolean | no |\n| `size` | xs / sm / md | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -411,7 +428,7 @@ items:
         aria-label: "$vars.IconButton__aria-label"
         size: "$vars.IconButton__size"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `icon` | array | no |\n| `aria-label` | string | yes |\n| `size` | icon / icon-field / icon-sm / icon-xs | no |\n| `tooltip` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `icon` | array | no |\n| `aria-label` | string | yes |\n| `size` | icon / icon-field / icon-sm / icon-xs | no |\n| `tooltip` | string | no |\n| `badge` | number | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -458,7 +475,7 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Single native radio input with themed styling and no label or group logic; use RadioGroup when you need options and a bound value."
+        text: "Single radio input drawn by the library (round, `muted` ring, primary disc with a dot when checked, keyboard focus ring; not the browser look) with no label or group logic; use RadioGroup when you need options and a bound value."
       - $type: "Markdown"
         text: "_No node schema shipped for Radio: no controls, no live render yet._"
   - $type: "Card"
@@ -602,7 +619,7 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "One choice among 2 to 5 as one joined bar (a priority, a mode): radio group semantics, arrow keys move the choice, the chosen one filled. More than 5: RadioGroup or FieldSelect; page sections: Tabs. There is no TabButton any more: the tab look lives inside Tabs only."
+        text: "One choice among 2 to 5 as one joined bar (a priority, a mode): radio group semantics, arrow keys move the choice, the chosen one filled. Each option takes `icon` (an icon name), `iconOnly` (the label stays the accessible name and the tooltip) and `tooltip`. More than 5: RadioGroup or FieldSelect; page sections: Tabs. There is no TabButton any more: the tab look lives inside Tabs only."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: options)._"
       - $type: "Markdown"

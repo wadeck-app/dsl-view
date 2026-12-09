@@ -103,3 +103,45 @@ describe('authoring mistakes', () => {
 		expect(messages.some(m => m.includes('[SegmentedControl]') && m.includes('"a"') && m.includes('twice'))).toBe(true);
 	});
 });
+
+describe('icon and tooltip of an option', () => {
+	const noop = () => undefined;
+
+	it('draws the icon named by the option before its label, hidden from assistive technology', () => {
+		render(<SegmentedControl ariaLabel="Mode" value="a" onChange={noop} options={[{ value: 'a', label: 'Auto', icon: 'check' }, { value: 'b', label: 'Manual' }]} />);
+		const auto = screen.getByRole('radio', { name: 'Auto' });
+		expect(auto.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+		expect(screen.getByRole('radio', { name: 'Manual' }).querySelector('svg')).toBeNull();
+	});
+
+	it('reports an unknown icon name once, with the supported names', () => {
+		const messages = reports(() => {
+			render(<SegmentedControl ariaLabel="Mode" value="a" onChange={noop} options={[{ value: 'a', label: 'Auto', icon: 'no-such-icon' }, { value: 'b', label: 'Manual' }]} />);
+		});
+		expect(messages.some(message => message.includes('unknown icon "no-such-icon"') && message.includes('Supported icons'))).toBe(true);
+	});
+
+	it('shows the tooltip of an option as the dsl-ui tooltip, never as a native title', () => {
+		render(<SegmentedControl ariaLabel="Mode" value="a" onChange={noop} options={[{ value: 'a', label: 'Auto', tooltip: 'Decides by itself' }, { value: 'b', label: 'Manual' }]} />);
+		const auto = screen.getByRole('radio', { name: 'Auto' });
+		expect(auto).not.toHaveAttribute('title');
+		expect(screen.getByRole('tooltip')).toHaveTextContent('Decides by itself');
+	});
+
+	it('keeps an icon-only option named by its label, and uses the label as its tooltip when none is given', () => {
+		render(<SegmentedControl ariaLabel="Mode" value="a" onChange={noop} options={[{ value: 'a', label: 'Auto', icon: 'check', iconOnly: true }, { value: 'b', label: 'Manual', icon: 'x', iconOnly: true, tooltip: 'By hand' }]} />);
+		const auto = screen.getByRole('radio', { name: 'Auto' });
+		expect(auto).toHaveTextContent('');
+		expect(auto.querySelector('svg')).not.toBeNull();
+		// The label is the name already: it is not announced a second time as a description.
+		expect(screen.queryAllByRole('tooltip')).toHaveLength(1);
+		expect(screen.getByRole('tooltip')).toHaveTextContent('By hand');
+	});
+
+	it('reports an icon-only option that has no icon', () => {
+		const messages = reports(() => {
+			render(<SegmentedControl ariaLabel="Mode" value="a" onChange={noop} options={[{ value: 'a', label: 'Auto', iconOnly: true }, { value: 'b', label: 'Manual' }]} />);
+		});
+		expect(messages.some(message => message.includes('iconOnly') && message.includes('"Auto"'))).toBe(true);
+	});
+});

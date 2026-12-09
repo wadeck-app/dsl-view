@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 import type { ShellBadgeIcon, ShellBadgeTone, ShellItem } from './AppShell.js';
 
 // `process` is not typed in this package and is replaced statically by every bundler (and defined by Node).
@@ -213,9 +214,12 @@ export function ItemBadge({ item, variant = 'pill', current = false, className =
 		return (
 			<>
 				<span className="sr-only">{`, ${badge.text}`}</span>
-				<span data-menu-badge="" data-badge-icon={icon} aria-hidden="true" title={badge.text} className={`${ICON_BOX} ${iconTone} ${className}`}>
-					<Icon aria-hidden="true" className="h-4 w-4" />
-				</span>
+				{/* aria-hidden: the sr-only text above is the name; the tooltip is for the pointer. */}
+				<Tooltip content={badge.text} describe={false}>
+					<span data-menu-badge="" data-badge-icon={icon} aria-hidden="true" className={`${ICON_BOX} ${iconTone} ${className}`}>
+						<Icon aria-hidden="true" className="h-4 w-4" />
+					</span>
+				</Tooltip>
 			</>
 		);
 	}
@@ -224,18 +228,22 @@ export function ItemBadge({ item, variant = 'pill', current = false, className =
 		return (
 			<>
 				<span className="sr-only">{`, ${label}`}</span>
-				<span data-menu-badge="" aria-hidden="true" title={label} className={`${PILL} ${colours} ${className}`}>
-					{count}
-				</span>
+				<Tooltip content={label} describe={false}>
+					<span data-menu-badge="" aria-hidden="true" className={`${PILL} ${colours} ${className}`}>
+						{count}
+					</span>
+				</Tooltip>
 			</>
 		);
 	}
 	return (
 		<>
 			<span className="sr-only">, </span>
-			<span data-menu-badge="" title={`${item.label}: ${count}`} className={`${PILL} ${colours} ${className}`}>
-				{count}
-			</span>
+			<Tooltip content={`${item.label}: ${count}`} describe={false}>
+				<span data-menu-badge="" className={`${PILL} ${colours} ${className}`}>
+					{count}
+				</span>
+			</Tooltip>
 		</>
 	);
 }

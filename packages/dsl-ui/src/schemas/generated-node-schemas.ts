@@ -123,6 +123,8 @@ export const CopyButtonNodeSchema = baseNode.extend({
 	copiedLabel: z.string().default('Copied'),
 	resetAfterMs: dsl(z.number()).default(2000),
 	failureLabel: z.string().default('Copy failed'),
+	iconOnly: dsl(z.boolean()).optional(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).default('sm'),
 });
 
 export const IconButtonNodeSchema = baseNode.extend({
@@ -130,6 +132,18 @@ export const IconButtonNodeSchema = baseNode.extend({
 	'aria-label': z.string(),
 	size: dsl(z.enum(['icon', 'icon-field', 'icon-sm', 'icon-xs'])).optional(),
 	tooltip: dsl(z.union([z.string(), z.literal(false)])).optional(),
+	badge: dsl(z.union([z.number(), z.string()])).optional(),
+});
+
+export const ListRowNodeSchema = baseNode.extend({
+	items: dsl(z.array(z.unknown())).optional(),
+	selected: dsl(z.boolean()).optional(),
+	current: dsl(z.boolean()).optional(),
+	disabled: dsl(z.boolean()).optional(),
+	disabledReason: z.string().optional(),
+	autoFocus: dsl(z.boolean()).optional(),
+	ariaLabel: z.string().optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
 export const LiveToggleNodeSchema = baseNode.extend({
@@ -170,6 +184,9 @@ export const RefreshButtonNodeSchema = baseNode.extend({
 const SegmentedControlOptionSchema = z.object({
 	value: z.string(),
 	label: z.string(),
+	icon: z.string().optional(),
+	iconOnly: z.boolean().optional(),
+	tooltip: z.string().optional(),
 });
 
 export const SegmentedControlNodeSchema = baseNode.extend({
@@ -238,10 +255,14 @@ export const AvatarNodeSchema = baseNode.extend({
 });
 
 export const BadgeNodeSchema = baseNode.extend({
-	label: z.string(),
+	label: dsl(z.union([z.string(), z.number()])),
 	variant: dsl(z.enum(['default', 'primary', 'success', 'warning', 'danger', 'info'])).optional(),
+	hue: z.unknown().optional(),
+	icon: z.string().optional(),
+	ariaLabel: z.string().optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 	tone: dsl(z.enum(['solid', 'subtle'])).optional(),
-	size: dsl(z.enum(['sm', 'md'])).optional(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	href: z.string().optional(),
 	external: dsl(z.boolean()).optional(),
 	removeLabel: z.string().optional(),
@@ -276,6 +297,15 @@ export const ChartNodeSchema = baseNode.extend({
 	series: dsl(z.array(ChartSeriesConfigSchema)),
 });
 
+export const CodeBlockNodeSchema = baseNode.extend({
+	text: z.string(),
+	wrap: dsl(z.boolean()).default(false),
+	copyable: dsl(z.boolean()).default(true),
+	maxHeight: z.string().optional(),
+	maxChars: dsl(z.number()).optional(),
+	ariaLabel: z.string().default('Code block'),
+});
+
 export const DateTextNodeSchema = baseNode.extend({
 	value: dsl(z.union([z.unknown(), z.string(), z.number()])),
 	dateStyle: z.unknown().optional(),
@@ -308,10 +338,33 @@ export const FigureRowNodeSchema = baseNode.extend({
 	items: dsl(z.array(FigureSchema)),
 });
 
+export const HighlightedTextNodeSchema = baseNode.extend({
+	text: z.string(),
+	query: z.string().optional(),
+	caseSensitive: dsl(z.boolean()).optional(),
+	activeMatch: dsl(z.number()).optional(),
+});
+
 export const JsonViewerNodeSchema = baseNode.extend({
 	row: dsl(z.record(z.string(), z.unknown())).optional(),
 	field: z.string().optional(),
 	maxHeight: z.string().optional(),
+	wrap: dsl(z.boolean()).default(true),
+	copyable: dsl(z.boolean()).default(true),
+	maxChars: dsl(z.number()).optional(),
+	ariaLabel: z.string().default('JSON'),
+});
+
+const KeyValueItemSchema = z.object({
+	label: z.string(),
+	value: z.union([z.string(), z.number()]),
+	mono: z.boolean().optional(),
+	breakAll: z.boolean().optional(),
+});
+
+export const KeyValueListNodeSchema = baseNode.extend({
+	items: dsl(z.array(KeyValueItemSchema)),
+	ariaLabel: z.string().optional(),
 });
 
 const LogPaneLineSchema = z.object({
@@ -415,6 +468,8 @@ export const TextNodeSchema = baseNode.extend({
 	size: dsl(z.enum(['inherit', 'xs', 'sm'])).optional(),
 	mono: dsl(z.boolean()).optional(),
 	inlineCode: dsl(z.boolean()).optional(),
+	truncate: dsl(z.boolean()).optional(),
+	maxWidth: dsl(z.enum(['xs', 'sm', 'md', 'lg', 'xl'])).optional(),
 });
 
 export const ThresholdValueNodeSchema = baseNode.extend({
@@ -737,6 +792,8 @@ export const FieldTextNodeSchema = baseNode.extend({
 	required: dsl(z.boolean()).optional(),
 	error: z.string().optional(),
 	icon: dsl(z.array(z.unknown())).optional(),
+	counter: z.string().optional(),
+	title: z.string().optional(),
 	ref: z.unknown().optional(),
 });
 
@@ -889,7 +946,11 @@ export const ScrollAreaNodeSchema = baseNode.extend({
 });
 
 export const SectionNodeSchema = baseNode.extend({
+	id: z.string().optional(),
 	title: z.string().optional(),
+	icon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
+	count: dsl(z.union([z.number(), z.string()])).optional(),
+	actions: dsl(z.array(z.unknown())).optional(),
 	fill: dsl(z.boolean()).default(false),
 	items: dsl(z.array(z.unknown())).optional(),
 });
@@ -1049,6 +1110,9 @@ export const ConfirmDialogNodeSchema = baseNode.extend({
 	message: dsl(z.array(z.unknown())).optional(),
 	confirmLabel: z.string().optional(),
 	confirmVariant: dsl(z.enum(['danger', 'primary'])).optional(),
+	busy: dsl(z.boolean()).optional(),
+	error: z.string().optional(),
+	initialFocus: dsl(z.enum(['confirm', 'cancel'])).optional(),
 });
 
 const ContextMenuItemSchema = z.object({
@@ -1076,6 +1140,7 @@ export const DialogNodeSchema = baseNode.extend({
 	actions: dsl(z.array(z.unknown())).optional(),
 	size: dsl(z.enum(['sm', 'md', 'lg', 'xl'])).optional(),
 	dismissible: dsl(z.boolean()).optional(),
+	descriptionId: z.string().optional(),
 });
 
 export const DialogButtonNodeSchema = baseNode.extend({
@@ -1110,6 +1175,10 @@ export const DrawerNodeSchema = baseNode.extend({
 
 export const PopoverNodeSchema = baseNode.extend({
 	trigger: dsl(z.array(z.unknown())).optional(),
+	anchorPoint: dsl(z.object({
+		x: z.number(),
+		y: z.number(),
+	})).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	side: dsl(z.enum(['top', 'right', 'bottom', 'left'])).optional(),
 	align: dsl(z.enum(['start', 'center', 'end'])).optional(),
@@ -1220,6 +1289,7 @@ export const DataTableNodeSchema = baseNode.extend({
 	collapseLabel: z.string().optional(),
 	fontMono: dsl(z.boolean()).optional(),
 	fill: dsl(z.boolean()).default(false),
+	minWidth: dsl(z.number()).optional(),
 });
 
 const FilterBarFilterSchema = z.object({

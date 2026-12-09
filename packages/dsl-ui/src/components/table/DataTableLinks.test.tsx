@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -41,7 +41,10 @@ describe('DataTable link column (type: link)', () => {
 		expect(links).toHaveLength(2);
 		expect(links[0]).toHaveAttribute('href', '/modules/flow/executions/ex%201%2Fa');
 		expect(links[1]).toHaveAttribute('href', '/modules/flow/executions/ex2');
-		expect(links[0]).toHaveAttribute('title', 'Open details');
+		// The label is shown by the dsl-ui Tooltip (on focus), never by a native title.
+		expect(links[0]).not.toHaveAttribute('title');
+		act(() => links[0]!.focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Open details');
 		// Icon only: the visible text is empty, the name comes from aria-label.
 		expect(links[0]).toHaveTextContent('');
 		expect(links[0]!.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');

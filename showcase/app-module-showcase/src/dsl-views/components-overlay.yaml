@@ -3,6 +3,8 @@ $vars:
   ConfirmDialog__open: false
   ConfirmDialog__title: "ConfirmDialog"
   ConfirmDialog__confirmVariant: "danger"
+  ConfirmDialog__busy: false
+  ConfirmDialog__initialFocus: "confirm"
   ContextMenu__side: "top"
   ContextMenu__align: "start"
   ContextMenu__open: false
@@ -43,7 +45,7 @@ items:
         label: "overlay"
     items:
       - $type: "Markdown"
-        text: "Small Dialog with a message, a Cancel button and a confirm button (danger by default); pick it over Dialog for a yes/no confirmation. An action's `confirm` question uses it when the host mounts `useConfirmDialog` (React API, with `ConfirmProvider` of dsl-renderer); otherwise the browser's native confirm."
+        text: "Small Dialog with a message, a Cancel button and a confirm button (danger by default); pick it over Dialog for a yes/no confirmation. For a request that can fail, keep it open with `busy` (wait feedback, cannot be dismissed) and `error` (alert, retry); a danger confirmation opens on Cancel (`initialFocus`). An action's `confirm` question uses it when the host mounts `useConfirmDialog` (React API, with `ConfirmProvider` of dsl-renderer); otherwise the browser's native confirm."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -61,12 +63,25 @@ items:
                 label: "danger"
               - value: "primary"
                 label: "primary"
+          - $type: "Switch"
+            label: "busy"
+            bind: "ConfirmDialog__busy"
+          - $type: "FieldSelect"
+            label: "initialFocus"
+            bind: "ConfirmDialog__initialFocus"
+            options:
+              - value: "confirm"
+                label: "confirm"
+              - value: "cancel"
+                label: "cancel"
       - $type: "ConfirmDialog"
         open: "$vars.ConfirmDialog__open"
         title: "$vars.ConfirmDialog__title"
         confirmVariant: "$vars.ConfirmDialog__confirmVariant"
+        busy: "$vars.ConfirmDialog__busy"
+        initialFocus: "$vars.ConfirmDialog__initialFocus"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `open` | boolean | yes |\n| `title` | string | yes |\n| `message` | array | no |\n| `confirmLabel` | string | no |\n| `confirmVariant` | danger / primary | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `open` | boolean | yes |\n| `title` | string | yes |\n| `message` | array | no |\n| `confirmLabel` | string | no |\n| `confirmVariant` | danger / primary | no |\n| `busy` | boolean | no |\n| `error` | string | no |\n| `initialFocus` | confirm / cancel | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -123,7 +138,7 @@ items:
         size: "$vars.Dialog__size"
         dismissible: "$vars.Dialog__dismissible"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `title` | string | yes |\n| `titleContent` | array | no |\n| `trigger` | array | no |\n| `open` | boolean | no |\n| `items` | array | no |\n| `actions` | array | no |\n| `size` | sm / md / lg / xl | no |\n| `dismissible` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `title` | string | yes |\n| `titleContent` | array | no |\n| `trigger` | array | no |\n| `open` | boolean | no |\n| `items` | array | no |\n| `actions` | array | no |\n| `size` | sm / md / lg / xl | no |\n| `dismissible` | boolean | no |\n| `descriptionId` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -242,7 +257,7 @@ items:
         label: "overlay"
     items:
       - $type: "Markdown"
-        text: "Floating panel of interactive content anchored to a trigger element, controlled or not; pick it over Tooltip when the content has controls, over ContextMenu when it is not a list of actions. `focusOnOpen` (CSS selector) picks the element of the panel that takes the focus; `padded: false` removes the p-4 for content that brings its own spacing. `ariaLabel` names the dialog (required in practice: missing is reported once)."
+        text: "Floating panel of interactive content anchored to a trigger element or to a point of the page (a click on a row), controlled or not; pick it over Tooltip when the content has controls, over ContextMenu when it is not a list of actions. `focusOnOpen` (CSS selector) picks the element of the panel that takes the focus; `padded: false` removes the p-4 for content that brings its own spacing. `ariaLabel` names the dialog (required in practice: missing is reported once)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -280,7 +295,7 @@ items:
         open: "$vars.Popover__open"
         padded: "$vars.Popover__padded"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `trigger` | array | no |\n| `items` | array | no |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `open` | boolean | no |\n| `focusOnOpen` | string | no |\n| `ariaLabel` | string | no |\n| `padded` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `trigger` | array | no |\n| `anchorPoint` | object | no |\n| `items` | array | no |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `open` | boolean | no |\n| `focusOnOpen` | string | no |\n| `ariaLabel` | string | no |\n| `padded` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

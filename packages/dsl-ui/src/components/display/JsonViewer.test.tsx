@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { JsonViewer } from './JsonViewer.js';
 
@@ -82,6 +82,7 @@ describe('JsonViewer', () => {
 		const pre = container.querySelector('pre') as HTMLElement;
 		expect(pre.style.maxHeight).toBe('');
 		expect(pre.className).not.toContain('overflow-y-auto');
+		expect(pre.getAttribute('tabindex')).toBeNull();
 	});
 
 	it('has no inline max-height by default', () => {
@@ -95,5 +96,60 @@ describe('JsonViewer', () => {
 		const pre = screen.getByText(/"a": 1/).closest('pre');
 		expect(pre).toHaveStyle({ maxHeight: '20rem' });
 		expect(pre?.className).toContain('overflow-y-auto');
+	});
+});
+
+describe('JsonViewer on the shared CodeBlock', () => {
+	it('wraps long lines by default, as before, and scrolls horizontally with wrap: false', () => {
+		const wrapped = render(<JsonViewer row={{ p: 'x'.repeat(300) }} field="p" />);
+		expect(wrapped.container.querySelector('pre')!.className).toContain('whitespace-pre-wrap');
+		wrapped.unmount();
+		const flat = render(<JsonViewer row={{ p: 'x'.repeat(300) }} field="p" wrap={false} />);
+		const pre = flat.container.querySelector('pre')!;
+		expect(pre.className).not.toContain('whitespace-pre-wrap');
+		expect(pre.className).toContain('overflow-x-auto');
+	});
+
+	it('uses the code surface token, not the muted background it had before', () => {
+		const { container } = render(<JsonViewer row={{ p: '{"a":1}' }} field="p" />);
+		expect((container.firstElementChild as HTMLElement).className).toContain('bg-surface-deeper');
+	});
+
+	it('copies the pretty-printed JSON, not the stored compact text', async () => {
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		vi.stubGlobal('navigator', { clipboard: { writeText } });
+		render(<JsonViewer row={{ p: '{"a":1}' }} field="p" />);
+		await act(async () => {
+			fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		});
+		expect(writeText).toHaveBeenCalledWith('{\n  "a": 1\n}');
+	});
+
+	it('has no copy button for an empty value, and none with copyable: false', () => {
+		const empty = render(<JsonViewer row={{}} field="p" />);
+		expect(screen.queryByRole('button')).toBeNull();
+		empty.unmount();
+		render(<JsonViewer row={{ p: '{"a":1}' }} field="p" copyable={false} />);
+		expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull();
+	});
+
+	it('is a named, focusable region once the height is capped, with the default name JSON or ariaLabel', () => {
+		const capped = render(<JsonViewer row={{ p: '{"a":1}' }} field="p" maxHeight="10rem" />);
+		expect(screen.getByRole('region', { name: 'JSON' })).toHaveAttribute('tabindex', '0');
+		capped.unmount();
+		render(<JsonViewer row={{ p: '{"a":1}' }} field="p" maxHeight="10rem" ariaLabel="Request body" />);
+		expect(screen.getByRole('region', { name: 'Request body' })).toBeInTheDocument();
+	});
+
+	it('cuts the display with maxChars but copies the whole JSON', async () => {
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		vi.stubGlobal('navigator', { clipboard: { writeText } });
+		const { container } = render(<JsonViewer row={{ p: 'a'.repeat(50) }} field="p" maxChars={10} />);
+		expect(container.querySelector('pre')!.textContent).toBe('a'.repeat(10));
+		expect(screen.getByRole('button', { name: /Show more \(40 more characters\)/ })).toBeInTheDocument();
+		await act(async () => {
+			fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		});
+		expect(writeText).toHaveBeenCalledWith('a'.repeat(50));
 	});
 });

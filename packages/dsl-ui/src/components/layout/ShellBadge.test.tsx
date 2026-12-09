@@ -7,6 +7,19 @@ import { menuFitKey } from './ShellSideMenu.js';
 const KEY = 'app-shell.menu-width';
 const MENU_VAR = '--app-shell-menu-width';
 
+// The element is not focusable (aria-hidden or plain text): the card opens after a pointer rest, as for a sighted mouse user.
+const tipOf = (element: Element): HTMLElement => {
+	vi.useFakeTimers();
+	try {
+		fireEvent.pointerEnter(element);
+		act(() => {
+			vi.advanceTimersByTime(400);
+		});
+	} finally {
+		vi.useRealTimers();
+	}
+	return screen.getByTestId('tooltip-card');
+};
 const menuOf = (...items: ShellMenuEntry[]) => ({ title: 'Queue', label: 'Queue pages', items });
 const TABS: ShellItem[] = [{ id: 'queue', label: 'Queue', href: '/queue', current: 'true', badge: 7 }];
 
@@ -63,7 +76,8 @@ describe('side menu badge', () => {
 		shell();
 		// `row` finds the link by its accessible name: it still reads "Jobs, 3".
 		const link = row('Jobs, 3');
-		expect(pillOf(link)).toHaveAttribute('title', 'Jobs: 3');
+		expect(pillOf(link)).not.toHaveAttribute('title');
+		expect(tipOf(pillOf(link)!)).toHaveTextContent('Jobs: 3');
 	});
 
 	it('draws the figure after the label, outside the truncating label', () => {
@@ -184,7 +198,8 @@ describe('side menu badge', () => {
 		const link = row(`${long}, 12`);
 		expect(link.querySelector('[data-menu-label]')).toHaveAttribute('title', long);
 		// The row title stays the label alone; the pill has its own tooltip naming what it counts.
-		expect(pillOf(link)).toHaveAttribute('title', `${long}: 12`);
+		expect(pillOf(link)).not.toHaveAttribute('title');
+		expect(tipOf(pillOf(link)!)).toHaveTextContent(`${long}: 12`);
 	});
 
 	it('another row without a badge is unchanged', () => {

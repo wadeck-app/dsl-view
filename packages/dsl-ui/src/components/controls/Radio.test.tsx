@@ -28,11 +28,13 @@ describe('Radio', () => {
 	it('a className is added to the base classes, not substituted for them', () => {
 		render(<Radio aria-label="plain" />);
 		const plain = screen.getByRole('radio', { name: 'plain' });
-		expect(plain.className).toBe('h-3.5 w-3.5 border-border text-primary focus:ring-primary');
+		// The ring is drawn by the library, not by the browser: the native appearance is off and every colour is a token.
+		expect(plain).toHaveClass('appearance-none', 'rounded-full', 'border-muted', 'bg-surface', 'checked:border-primary', 'checked:bg-primary', 'focus-visible:ring-2');
+		expect(plain.className).not.toMatch(/(^|\s)(blue|gray|slate)-/);
 
 		render(<Radio aria-label="extra" className="ml-2" />);
 		const extra = screen.getByRole('radio', { name: 'extra' });
-		expect(extra).toHaveClass('h-3.5', 'focus:ring-primary', 'ml-2');
+		expect(extra).toHaveClass('appearance-none', 'focus-visible:ring-2', 'ml-2');
 	});
 
 	it('forwards its ref to the input', () => {

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { ChartSwatch } from './_ChartSwatch.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 import type { SwatchShape } from './_ChartSwatch.js';
 import type { LegendItemSettings, RangeAreaSettings, SeriesSettings } from './timeSeriesProps.js';
 
@@ -52,10 +53,12 @@ export function TimeSeriesLegend({ series, rangeAreas, legendItems, dashedAfterD
 				</span>
 			))}
 			{dashedAfterDays !== null && (
-				<span className={ITEM} title={`Dashed: no value for more than ${dashedAfterDays} days`}>
-					<span aria-hidden="true" className="inline-block w-4 border-t-2 border-dashed border-muted" />
-					gap &gt; {dashedAfterDays} days
-				</span>
+				<Tooltip content={`Dashed: no value for more than ${dashedAfterDays} days`}>
+					<span className={ITEM}>
+						<span aria-hidden="true" className="inline-block w-4 border-t-2 border-dashed border-muted" />
+						gap &gt; {dashedAfterDays} days
+					</span>
+				</Tooltip>
 			)}
 		</div>
 	);

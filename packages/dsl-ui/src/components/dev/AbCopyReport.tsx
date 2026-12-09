@@ -1,6 +1,7 @@
 import { Check, ClipboardCopy, TriangleAlert } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 
+import { Tooltip } from '../overlay/Tooltip.js';
 import type { AbTest } from './abTypes.js';
 
 // How long "Copied" / "Copy failed" stays on the button before it goes back to "Copy report".
@@ -66,7 +67,7 @@ export function AbCopyReport({ shown, hidden }: { shown: readonly AbTest[]; hidd
 	};
 
 	const empty = shown.length === 0;
-	// The button is an icon: the name (aria-label) and the tooltip (title) carry the state, the icon shows it.
+	// The button is an icon: the name (aria-label) and the tooltip carry the state, the icon shows it.
 	let label = 'Copy report';
 	let title = 'Copy report';
 	let icon = <ClipboardCopy size={14} />;
@@ -82,9 +83,12 @@ export function AbCopyReport({ shown, hidden }: { shown: readonly AbTest[]; hidd
 		icon = <TriangleAlert size={14} />;
 	}
 	return (
-		// violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; the copy button owns its geometry
-		<button type="button" onClick={copy} disabled={empty} title={title} aria-label={label} className={BUTTON_CLASS}>
-			{icon}
-		</button>
+		// The tooltip is the dsl-ui Tooltip; it only describes the button when it says more than the name.
+		<Tooltip content={title} describe={title !== label} className="shrink-0">
+			{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; the copy button owns its geometry */}
+			<button type="button" onClick={copy} disabled={empty} aria-label={label} className={BUTTON_CLASS}>
+				{icon}
+			</button>
+		</Tooltip>
 	);
 }

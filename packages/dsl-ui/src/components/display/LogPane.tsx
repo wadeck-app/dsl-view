@@ -5,6 +5,7 @@ import { IconButton } from '../controls/IconButton.js';
 import { SearchBar } from '../table/SearchBar.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { stripAnsi } from '@dsl-ui/utils/stripAnsi.js';
+import { findMatchRanges, highlightParts } from './HighlightedText.js';
 
 /** A line of the pane. A plain string is the same as `{ text }`. */
 export interface LogPaneLine {
@@ -173,8 +174,6 @@ interface Entry {
 
 const describeType = (v: unknown): string => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
 
-const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 /** The newest `limit` lines as entries, and how many older ones were left out. Never throws, whatever `lines` holds. */
 function prepare(lines: unknown, limit: number, strip: boolean, previous: ReadonlyMap<string, string>): { entries: Entry[]; hidden: number; stripped: Map<string, string> } {
 	const stripped = new Map<string, string>();
@@ -239,17 +238,6 @@ function cleaned(text: string, previous: ReadonlyMap<string, string>, next: Map<
 	const known = next.get(text) ?? previous.get(text) ?? stripAnsi(text);
 	next.set(text, known);
 	return known;
-}
-
-/** Every case-insensitive, literal occurrence of the pattern in the text, as [start, end) pairs. */
-function findAll(text: string, re: RegExp): Array<[number, number]> {
-	const found: Array<[number, number]> = [];
-	re.lastIndex = 0;
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(text)) !== null) {
-		found.push([m.index, m.index + m[0].length]);
-	}
-	return found;
 }
 
 /** A CSS length from a number of pixels or a length string; null (after one warning) for anything else. */
@@ -370,34 +358,6 @@ function markedRanges(ranges: Array<[number, number]>, firstOccurrence: number, 
 		marked.push([from, to]);
 	});
 	return { marked, active };
-}
-
-/** The text of a line cut into plain and marked parts. Parts are React text nodes or <mark> elements: nothing is ever parsed as HTML. */
-function highlighted(entry: Entry, marked: Array<[number, number]>, activeIndex: number): React.ReactNode[] {
-	const parts: React.ReactNode[] = [];
-	let at = 0;
-	marked.forEach(([from, to], j) => {
-		if (from > at) {
-			parts.push(entry.text.slice(at, from));
-		}
-		const active = j === activeIndex;
-		parts.push(
-			<mark
-				key={j}
-				data-active={active ? 'true' : undefined}
-				// Not colour alone: the active match is also underlined and named to assistive technology.
-				aria-current={active ? 'true' : undefined}
-				className={active ? 'rounded-sm bg-primary font-semibold text-on-primary underline decoration-2 underline-offset-2' : 'rounded-sm bg-warning/40 text-content'}
-			>
-				{entry.text.slice(from, to)}
-			</mark>,
-		);
-		at = to;
-	});
-	if (at < entry.text.length) {
-		parts.push(entry.text.slice(at));
-	}
-	return parts;
 }
 
 /**
@@ -566,12 +526,11 @@ export function LogPane({
 		if (!searching) {
 			return null;
 		}
-		const re = new RegExp(escapeRegExp(queryText), 'gi');
 		const ranges = new Map<string, Array<[number, number]>>();
 		const first = new Map<string, number>();
 		let total = 0;
 		for (const entry of entries) {
-			const found = findAll(entry.text, re);
+			const found = findMatchRanges(entry.text, queryText);
 			if (found.length > 0) {
 				ranges.set(entry.key, found);
 				first.set(entry.key, total);
@@ -926,7 +885,7 @@ export function LogPane({
 						// What is highlighted in this line: the matches in the window, and which one is the active one.
 						const shown = ranges === undefined ? null : markedRanges(ranges, matches?.first.get(entry.key) ?? 0, current, markWindow);
 						const custom = textSlot === undefined ? undefined : callTextSlot(textSlot, entry.text, shown?.marked ?? [], shown !== null && shown.active >= 0 ? shown.marked[shown.active] : null);
-						const defaultText = (): React.ReactNode => (shown === null ? entry.text : highlighted(entry, shown.marked, shown.active));
+						const defaultText = (): React.ReactNode => (shown === null ? entry.text : highlightParts(entry.text, shown.marked, shown.active));
 						const prefix = callSlot(renderLinePrefix, 'renderLinePrefix', entry.line, entry.index);
 						const detail = callSlot(renderLineDetail, 'renderLineDetail', entry.line, entry.index);
 						const expandable = hasNode(detail);

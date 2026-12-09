@@ -33,10 +33,12 @@ describe('AbDock narrow windows', () => {
 	it('caps the label at 6rem below 640px (20rem or 40% of the window from there up) and cuts it with an ellipsis', () => {
 		render(<AbDock tests={[testWith('a')]} enabled />);
 		const label = screen.getByText('Test a');
-		const cell = label.closest('[title]')!;
+		const cell = label.parentElement!.parentElement!;
 		expect(cell.className.split(' ')).toContain('max-w-24');
 		expect(cell.className.split(' ')).toContain('sm:max-w-[min(20rem,40vw)]');
-		expect(cell).toHaveAttribute('title', 'Test a');
+		expect(cell).not.toHaveAttribute('title');
+		// The full label is the dsl-ui Tooltip of the cut text, shown on hover (and not repeated to assistive technology: the group is named by it).
+		expect(cell.querySelector('[title]')).toBeNull();
 		expect(label.className.split(' ')).toEqual(expect.arrayContaining(['truncate']));
 	});
 
@@ -211,12 +213,12 @@ describe('AbDock option hint', () => {
 		expect(hintLine()).not.toBeInTheDocument();
 	});
 
-	it('gives each option its hint as accessible description, without changing its name, and keeps the title', () => {
+	it('gives each option its hint as accessible description, without changing its name, and has no native title', () => {
 		render(<AbDock tests={[testWith('a'), testWith('b')]} enabled />);
 		const a1 = within(screen.getByRole('group', { name: 'Test a' })).getByRole('button', { name: 'a option 1' });
 		expect(a1).toHaveAccessibleName('a option 1');
 		expect(a1).toHaveAccessibleDescription('a hint 1');
-		expect(a1).toHaveAttribute('title', 'a hint 1');
+		expect(a1).not.toHaveAttribute('title');
 		const b1 = within(screen.getByRole('group', { name: 'Test b' })).getByRole('button', { name: 'b option 1' });
 		expect(b1).toHaveAccessibleDescription('b hint 1');
 	});

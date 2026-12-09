@@ -1,4 +1,5 @@
 import type React from 'react';
+import { HighlightMark } from './HighlightedText.js';
 
 // A link has to be built from text the caller does not control (a log): only http and https, only through the URL parser, only as an
 // element with a href (React text children are never parsed as HTML). Other schemes are not links: `javascript:` and `data:` never,
@@ -7,8 +8,6 @@ import type React from 'react';
 const URL_RE = /https?:\/\/[^\s<>"'`]+/gi;
 // What ends a sentence, not the address: "see https://a.test/x)."
 const TRAILING_PUNCTUATION = '.,;:!?)]}';
-const MARK_CLASS = 'rounded-sm bg-warning/40 text-content';
-const ACTIVE_MARK_CLASS = 'rounded-sm bg-primary font-semibold text-on-primary underline decoration-2 underline-offset-2';
 
 interface LinkSpan {
 	start: number;
@@ -69,9 +68,9 @@ export function linkifyLine(text: string, ranges: ReadonlyArray<readonly [number
 				currentGiven = true;
 			}
 			parts.push(
-				<mark key={key++} data-active={active ? 'true' : undefined} aria-current={current ? 'true' : undefined} className={active ? ACTIVE_MARK_CLASS : MARK_CLASS}>
+				<HighlightMark key={key++} active={active} current={current}>
 					{text.slice(start, end)}
-				</mark>,
+				</HighlightMark>,
 			);
 			at = end;
 		}

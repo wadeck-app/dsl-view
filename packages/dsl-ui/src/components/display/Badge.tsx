@@ -3,6 +3,8 @@ import { X } from 'lucide-react';
 
 import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
 
+import { HUE_TINT_CLASSES, type ChipColor } from '@dsl-ui/utils/chipColors.js';
+import { iconByName } from './iconByName.js';
 import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
@@ -15,8 +17,20 @@ import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
 export type BadgeVariant = 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
 
 export interface BadgeProps {
-    label: string;
+    /** The text; a number is shown as it is (a count). */
+    label: string | number;
     variant?: BadgeVariant;
+    /**
+     * An identity colour, for a kind that is not a status (the host of a session, a category): the tint and ink of that hue, over the variant
+     * colours. Use `variant` for good/bad/warn, `hue` for "which kind". Both on one badge: the hue wins.
+     */
+    hue?: ChipColor;
+    /** An icon name drawn before the label (see the icon list of `Button`); an unknown name is reported. */
+    icon?: string;
+    /** The accessible name when it must say more than the visible text (a bare count: "3 unread notices"). Named `ariaLabel` because the entries generator skips `aria-*` props. */
+    ariaLabel?: string;
+    /** Data attributes written on the badge (`{ kind: 'host' }` gives `data-kind="host"`), for a host that finds it again. */
+    data?: Record<string, string | number | boolean>;
     /**
      * Visual weight. 'solid' fills with the variant colour, 'subtle' tints the background and
      * colours the text.
@@ -27,7 +41,7 @@ export interface BadgeProps {
      * them.
      */
     tone?: 'solid' | 'subtle';
-    size?: 'sm' | 'md';
+    size?: 'xs' | 'sm' | 'md';
     /**
      * Makes the badge a link: an app path such as `/modules/queue/webhooks`, navigated through the router without a
      * page load. Ignored, with an error in the console, when it is not an absolute app path (or an http(s)/mailto URL
@@ -95,6 +109,7 @@ const REMOVE_SUBTLE_CLASSES: Record<BadgeVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<NonNullable<BadgeProps['size']>, string> = {
+    xs: 'px-1.5 py-0 text-[11px] leading-4',
     sm: 'px-2 py-0.5 text-xs',
     md: 'px-2.5 py-1 text-sm',
 };
@@ -112,10 +127,12 @@ const LINK_CLASSES =
  * @registryCategory atomic
  * @registryTags badge status
  */
-export function Badge({ label, variant = 'default', tone = 'solid', size = 'sm', href, external = false, onRemove, removeLabel, title }: BadgeProps) {
+export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLabel, data, tone = 'solid', size = 'sm', href, external = false, onRemove, removeLabel, title }: BadgeProps) {
+    const label = String(rawLabel);
     // Only the solid fills of these variants paint text-on-solid.
     useWarnMissingOnSolidToken(tone !== 'subtle' && (variant === 'primary' || variant === 'success' || variant === 'danger'));
-    const baseClasses = classFor('Badge', 'variant', variant, tone === 'subtle' ? BADGE_SUBTLE_CLASSES : SOLID_CLASSES, 'default');
+    const variantBase = classFor('Badge', 'variant', variant, tone === 'subtle' ? BADGE_SUBTLE_CLASSES : SOLID_CLASSES, 'default');
+    const baseClasses = hue === undefined ? variantBase : HUE_TINT_CLASSES[hue];
     const target = usableLinkTarget(href, external, 'Badge');
     const removable = onRemove !== undefined && !target;
     if (onRemove && target) {
@@ -126,25 +143,36 @@ export function Badge({ label, variant = 'default', tone = 'solid', size = 'sm',
         ? `${baseClasses.replace(/(^|\s)border(-\S+)?(?=\s|$)/g, ' ').trim()} ${classFor('Badge', 'variant', variant, REMOVABLE_RING_CLASSES, 'default')}`
         : baseClasses;
     const removeToneClasses = tone === 'subtle' ? classFor('Badge', 'variant', variant, REMOVE_SUBTLE_CLASSES, 'default') : REMOVE_SOLID_CLASSES;
-    const classes = `inline-flex items-center rounded-full font-medium ${variantClasses} ${classFor('Badge', 'size', size, SIZE_CLASSES, 'sm')}`;
+    const dataAttributes = Object.fromEntries(Object.entries(data ?? {}).map(([key, value]) => [`data-${key}`, String(value)]));
+    const content = (
+        <>
+            {icon !== undefined && iconByName(icon, `Badge "${label}"`, 'h-3 w-3 shrink-0')}
+            {label}
+        </>
+    );
+    const classes = `inline-flex items-center ${icon === undefined ? '' : 'gap-1'} rounded-full font-medium ${variantClasses} ${classFor('Badge', 'size', size, SIZE_CLASSES, 'sm')}`;
     // The tooltip is the dsl-ui one, never the native title attribute.
     const withTooltip = (badge: React.ReactElement) => (title ? <Tooltip content={title}>{badge}</Tooltip> : badge);
     if (target) {
         return withTooltip(
-            <AppLink href={target} external={external} aria-label={label} className={`${classes} ${LINK_CLASSES}`}>
-                {label}
+            <AppLink href={target} external={external} aria-label={ariaLabel ?? label} className={`${classes} ${LINK_CLASSES}`} {...dataAttributes}>
+                {content}
             </AppLink>,
         );
     }
     if (removable) {
         return withTooltip(
-            <span className={classes}>
-                {label}
+            <span className={classes} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttributes}>
+                {content}
                 <button type="button" onClick={onRemove} aria-label={removeLabel ?? `Remove ${label}`} className={`${REMOVE_BUTTON_CLASSES} ${removeToneClasses}`}>
                     <X size={12} aria-hidden="true" />
                 </button>
             </span>,
         );
     }
-    return withTooltip(<span className={classes}>{label}</span>);
+    return withTooltip(
+        <span className={classes} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttributes}>
+            {content}
+        </span>,
+    );
 }

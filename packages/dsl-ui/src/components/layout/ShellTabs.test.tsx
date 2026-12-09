@@ -80,6 +80,19 @@ function restoreLayout() {
 	restore(Element.prototype, 'getBoundingClientRect', originals['rect']);
 }
 
+// The element is not focusable (aria-hidden or plain text): the card opens after a pointer rest, as for a sighted mouse user.
+const tipOf = (element: Element): HTMLElement => {
+	vi.useFakeTimers();
+	try {
+		fireEvent.pointerEnter(element);
+		act(() => {
+			vi.advanceTimersByTime(400);
+		});
+	} finally {
+		vi.useRealTimers();
+	}
+	return screen.getByTestId('tooltip-card');
+};
 const MENU = { title: 'Home', label: 'Pages', items: [{ id: 'o', label: 'Overview', href: '/' }] };
 const tabs = (count: number, currentIndex: number): ShellItem[] =>
 	Array.from({ length: count }, (_, i) => ({
@@ -172,7 +185,8 @@ describe('AppShell tabs overflow', () => {
 			const link = (name: string) => panel.getByRole('link', { name: (n) => n.replace(/\s+,/g, ',') === name });
 			const mark = (name: string) => link(name).querySelector<HTMLElement>('[data-menu-badge]')!;
 			expect(mark('Tab 3, 2 failures').className).toContain('bg-danger-bg');
-			expect(mark('Tab 3, 2 failures')).toHaveAttribute('title', '2 failures');
+			expect(mark('Tab 3, 2 failures')).not.toHaveAttribute('title');
+			expect(tipOf(mark('Tab 3, 2 failures'))).toHaveTextContent('2 failures');
 			// The current tab is always scrolled into view, so it is never in this list: a row here is a neutral pill on the page.
 			expect(mark('Tab 4, 9').className).toContain('bg-muted-bg');
 			expect(mark('Tab 5, Warning')).toHaveAttribute('data-badge-icon', 'warning');

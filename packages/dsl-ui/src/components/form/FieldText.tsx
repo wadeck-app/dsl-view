@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { Tooltip } from '../overlay/Tooltip.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 const inputBase =
@@ -26,6 +27,10 @@ export interface FieldTextProps
 	error?: string;
 	/** A leading icon inside the field (a search glass, a unit). Decoration: the label stays the accessible name. */
 	icon?: React.ReactNode;
+	/** A short quiet text at the end of the field, inside it ("3/12" matches of a search): announced politely when it changes, and part of the field's description. */
+	counter?: string;
+	/** A tooltip on the field, the dsl-ui one (never the native title attribute): what the field does when its label is hidden. */
+	title?: string;
 	/** The input element, for a page that focuses it or measures it. React only. */
 	ref?: React.Ref<HTMLInputElement>;
 }
@@ -35,31 +40,47 @@ export interface FieldTextProps
  * @registryTags field
  * @registryBind formData onChange
  */
-export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size = 'md', icon, ...rest }: FieldTextProps) {
-	const inputClass = `${hideLabel ? '' : 'mt-1 '}${inputBase} ${SIZE_CLASS[size] ?? SIZE_CLASS.md}${icon ? ' pl-9' : ''}`;
+export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size = 'md', icon, counter, title, ...rest }: FieldTextProps) {
+	const counterId = React.useId();
+	const inputClass = `${hideLabel ? '' : 'mt-1 '}${inputBase} ${SIZE_CLASS[size] ?? SIZE_CLASS.md}${icon ? ' pl-9' : ''}${counter === undefined ? '' : ' pr-14'}`;
 	const classes = `${inputClass}${className ? ` ${className}` : ''}`;
 	// An id the caller gave is the control's id (the label points at it); the wrapper adds ARIA state without erasing the caller's.
 	return (
 		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel} id={rest.id}>
 			{control => {
 				const given = Object.fromEntries(Object.entries(control).filter(([, value]) => value !== undefined));
-				const aria = { ...rest, ...given, 'aria-describedby': [rest['aria-describedby'], control['aria-describedby']].filter(Boolean).join(' ') || undefined };
+				const aria = { ...rest, ...given, 'aria-describedby': [rest['aria-describedby'], control['aria-describedby'], counter === undefined ? undefined : counterId].filter(Boolean).join(' ') || undefined };
 				const input = readOnly ? (
 					<input readOnly value={value} className={classes} {...aria} />
 				) : (
 					<input type="text" value={value} onChange={e => onChange(e.target.value)} className={classes} {...aria} />
 				);
-				return icon ? (
-					<div className="relative">
-						<span aria-hidden="true" className={`pointer-events-none absolute left-3 flex items-center text-muted ${hideLabel ? 'inset-y-0' : 'bottom-0 top-1'}`}>
-							{icon}
-						</span>
-						{input}
-					</div>
-				) : (
-					input
-				);
-			}}
-		</FieldWrapper>
-	);
+					const decorated =
+						icon || counter !== undefined ? (
+							<div className="relative">
+								{icon && (
+									<span aria-hidden="true" className={`pointer-events-none absolute left-3 flex items-center text-muted ${hideLabel ? 'inset-y-0' : 'bottom-0 top-1'}`}>
+										{icon}
+									</span>
+								)}
+								{input}
+								{counter !== undefined && (
+									<span id={counterId} role="status" className={`pointer-events-none absolute right-3 flex items-center text-xs text-muted ${hideLabel ? 'inset-y-0' : 'bottom-0 top-1'}`}>
+										{counter}
+									</span>
+								)}
+							</div>
+						) : (
+							input
+						);
+					return title === undefined ? (
+						decorated
+					) : (
+						<Tooltip content={title} className="w-full">
+							{decorated}
+						</Tooltip>
+					);
+				}}
+			</FieldWrapper>
+		);
 }

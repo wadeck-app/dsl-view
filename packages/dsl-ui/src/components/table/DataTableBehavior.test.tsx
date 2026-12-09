@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -113,12 +113,21 @@ describe('DataTable cell formats', () => {
 		const plain = render(<DataTable rows={[rows[0]!]} columns={[ColumnHelpers.text<Row>('name', 'Name')]} />);
 		expect(screen.getByRole('cell')).toHaveClass('break-all');
 		expect(screen.getByRole('cell')).not.toHaveAttribute('title');
+		expect(within(screen.getByRole('cell')).queryByRole('tooltip')).toBeNull();
 		plain.unmount();
 		render(<DataTable rows={[rows[0]!]} columns={[ColumnHelpers.text<Row>('name', 'Name', { truncate: true })]} />);
 		const cell = screen.getByRole('cell');
 		expect(cell).toHaveClass('truncate', 'whitespace-nowrap');
 		expect(cell).not.toHaveClass('break-all');
-		expect(cell).toHaveAttribute('title', 'Alice');
+		expect(cell).not.toHaveAttribute('title');
+		// The wrapper keeps the ellipsis: it is capped at the cell width and the inner span truncates.
+		const inner = cell.querySelector('span span')!;
+		expect(inner).toHaveClass('truncate', 'min-w-0');
+		vi.useFakeTimers();
+		fireEvent.pointerEnter(cell.firstElementChild!);
+		act(() => vi.advanceTimersByTime(300));
+		vi.useRealTimers();
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Alice');
 	});
 
 	it('a column with a width gets a fixed pixel width on header and cells (units of 4px)', () => {

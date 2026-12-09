@@ -35,9 +35,11 @@ describe('AbRow', () => {
 		expect(onHide).toHaveBeenCalledTimes(1);
 	});
 
-	it('shows the hint of each option as its tooltip', () => {
+	it('gives the hint of each option as its description, not as a native title', () => {
 		render(<AbRow test={testWith(2)} onHide={() => {}} />);
-		expect(screen.getByRole('button', { name: 'Option 1' })).toHaveAttribute('title', 'Hint 1');
+		const option = screen.getByRole('button', { name: 'Option 1' });
+		expect(option).not.toHaveAttribute('title');
+		expect(option).toHaveAccessibleDescription('Hint 1');
 	});
 
 	it.each([1, 3, 4, 10, 11, 14, 25])('keeps %i options on one line that scrolls sideways, never wrapped', (options) => {
@@ -77,7 +79,7 @@ describe('AbRow', () => {
 
 	it('draws the label at text-xs and the options at text-sm with a 32px-tall target', () => {
 		render(<AbRow test={testWith(2)} onHide={() => {}} />);
-		const label = screen.getByText('Row test').closest('[title]')!;
+		const label = screen.getByText('Row test').parentElement!.parentElement!;
 		expect(label.className).toContain('text-xs');
 		expect(label.className).not.toContain('text-[10px]');
 		for (const b of within(group()).getAllByRole('button')) {
@@ -86,13 +88,13 @@ describe('AbRow', () => {
 		}
 	});
 
-	it('describes each option by its hint without changing its name, and keeps the title', () => {
+	it('describes each option by its hint without changing its name, and has no native title', () => {
 		render(<AbRow test={testWith(2)} onHide={() => {}} />);
 		const second = screen.getByRole('button', { name: 'Option 1' });
 		expect(second).toHaveAccessibleName('Option 1');
 		expect(second).toHaveAccessibleDescription('Hint 1');
-		expect(second).toHaveAttribute('title', 'Hint 1');
-		// Explicit reference (the title alone would also give a description in some engines, but not on focus in all of them).
+		expect(second).not.toHaveAttribute('title');
+		// Explicit reference to the hint.
 		const describedBy = second.getAttribute('aria-describedby');
 		expect(describedBy).toBeTruthy();
 		expect(document.getElementById(describedBy!)).toHaveTextContent('Hint 1');
@@ -239,11 +241,15 @@ describe('AbRow', () => {
 		});
 	});
 
-	it('shares the dock tracks with the other rows and keeps the full label as a tooltip', () => {
+	it('shares the dock tracks with the other rows and shows the full label in a Tooltip', () => {
 		render(<AbRow test={testWith(2)} onHide={() => {}} />);
 		const row = group().parentElement!;
 		expect(row.style.gridTemplateColumns).toBe('subgrid');
 		expect(row.style.gridColumn).toBe('1 / -1');
-		expect(screen.getByText('Row test').closest('[title]')).toHaveAttribute('title', 'Row test');
+		const text = screen.getByText('Row test');
+		expect(text.closest('[title]')).toBeNull();
+		// The wrapper is the Tooltip: its card, opened by the keyboard focus on the wrapped text, holds the whole label.
+		act(() => screen.getByRole('button', { name: 'Hide Row test' }).focus());
+		expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Hide the "Row test" test.');
 	});
 });

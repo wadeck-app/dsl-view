@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
+import { Tooltip } from '../overlay/Tooltip.js';
 import { AbCopyReport } from './AbCopyReport.js';
 import { nestedAboveParent } from './abOrder.js';
 import { AbRow } from './AbRow.js';
@@ -43,7 +44,9 @@ const LABEL_AND_OPTIONS_TRACKS = 'grid-cols-[minmax(0,max-content)_minmax(0,1fr)
 const DOCK_CLASS = 'gap-1.5 rounded-[1.75rem] border border-border bg-surface p-1.5 shadow-2xl';
 const CHIP_CLASS = 'flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface py-1 pl-3 pr-2 text-xs text-muted hover:text-content';
 // The collapse tab sits on the top edge of the dock, so it costs no row height.
-const COLLAPSE_CLASS = 'absolute -top-3 left-1/2 flex -translate-x-1/2 cursor-pointer items-center rounded-full border border-border bg-surface px-2 py-0.5 text-muted shadow hover:text-content';
+// The Tooltip wrapper carries the position (the card anchors on it), the button only its look.
+const COLLAPSE_POSITION = 'absolute -top-3 left-1/2 -translate-x-1/2';
+const COLLAPSE_CLASS = 'flex cursor-pointer items-center rounded-full border border-border bg-surface px-2 py-0.5 text-muted shadow hover:text-content';
 const PILL_CLASS = 'flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface py-1.5 pl-3 pr-2.5 text-xs font-semibold text-muted shadow-2xl hover:text-content';
 const COLLAPSE_OPTIONS = ['open', 'collapsed'] as const;
 
@@ -167,20 +170,21 @@ export function AbDock({ tests, enabled = isDev(), insetLeft, align = 'center' }
 				</div>
 			) : null}
 			{collapsed ? (
-				// violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; the pill owns its geometry
-				<button
-					ref={pillRef}
-					type="button"
-					onClick={expand}
-					aria-expanded={false}
-					aria-controls={dockId}
-					aria-label={`Show the A/B tests (${tests.length})`}
-					title="Show the A/B tests. Every choice stays applied while the dock is folded."
-					className={PILL_CLASS}
-				>
-					<span>A/B ({tests.length})</span>
-					<ChevronUp size={12} />
-				</button>
+				<Tooltip content="Show the A/B tests. Every choice stays applied while the dock is folded." className="align-top">
+					{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; the pill owns its geometry */}
+					<button
+						ref={pillRef}
+						type="button"
+						onClick={expand}
+						aria-expanded={false}
+						aria-controls={dockId}
+						aria-label={`Show the A/B tests (${tests.length})`}
+						className={PILL_CLASS}
+					>
+						<span>A/B ({tests.length})</span>
+						<ChevronUp size={12} />
+					</button>
+				</Tooltip>
 			) : null}
 			<div
 				id={dockId}
@@ -194,36 +198,37 @@ export function AbDock({ tests, enabled = isDev(), insetLeft, align = 'center' }
 					}
 				}}
 			>
-				{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; the collapse tab owns its geometry */}
-				<button
-					ref={collapseRef}
-					type="button"
-					onClick={collapse}
-					aria-expanded={!collapsed}
-					aria-controls={dockId}
-					aria-label="Fold the A/B tests"
-					title="Fold the dock into a small pill (Escape does the same). Every choice stays applied."
-					className={COLLAPSE_CLASS}
-				>
-					<ChevronDown size={12} />
-				</button>
+				<Tooltip content="Fold the dock into a small pill (Escape does the same). Every choice stays applied." className={COLLAPSE_POSITION}>
+					{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; the collapse tab owns its geometry */}
+					<button
+						ref={collapseRef}
+						type="button"
+						onClick={collapse}
+						aria-expanded={!collapsed}
+						aria-controls={dockId}
+						aria-label="Fold the A/B tests"
+						className={COLLAPSE_CLASS}
+					>
+						<ChevronDown size={12} />
+					</button>
+				</Tooltip>
 				{reminders.length > 0 ? (
 					<div className="flex flex-wrap gap-1.5" style={{ gridColumn: '1 / -1' }}>
 						{reminders.map((t) => (
-							// violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; the reminder chip owns its geometry
-							<button
-								key={t.id}
-								type="button"
-								onClick={() => toggleHidden(t.id)}
-								aria-label={`Show ${t.label}`}
-								title={`Show the "${t.label}" test. Current choice: ${t.summary} (it stays applied while hidden).`}
-								className={CHIP_CLASS}
-							>
-								<span>
-									{t.label}: <strong className="font-semibold text-content">{t.summary}</strong>
-								</span>
-								<Plus size={12} />
-							</button>
+							<Tooltip key={t.id} content={`Show the "${t.label}" test. Current choice: ${t.summary} (it stays applied while hidden).`}>
+								{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; the reminder chip owns its geometry */}
+								<button
+									type="button"
+									onClick={() => toggleHidden(t.id)}
+									aria-label={`Show ${t.label}`}
+									className={CHIP_CLASS}
+								>
+									<span>
+										{t.label}: <strong className="font-semibold text-content">{t.summary}</strong>
+									</span>
+									<Plus size={12} />
+								</button>
+							</Tooltip>
 						))}
 					</div>
 				) : null}

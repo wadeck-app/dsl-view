@@ -3,3 +3,5 @@ export { parseForkBlock } from './forkBlock.js';
 export type { ForkBlock } from './forkBlock.js';
 export { findStylingInComponent } from './stylingInComponent.js';
 export type { StylingFinding, StylingKind } from './stylingInComponent.js';
+export { collectForks, formatForkReport } from './forkReport.js';
+export type { ForkEntry } from './forkReport.js';

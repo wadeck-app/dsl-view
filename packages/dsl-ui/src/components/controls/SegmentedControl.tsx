@@ -1,11 +1,19 @@
 import React from 'react';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { iconByName } from '../display/iconByName.js';
 import { Button } from './_Button.js';
 
 export interface SegmentedControlOption {
 	value: string;
+	/** The text of the segment; the accessible name even when `iconOnly`. */
 	label: string;
+	/** An icon name drawn before the label (see the icon list of `Button`); an unknown name is reported. */
+	icon?: string;
+	/** Draw only the icon: the label stays the accessible name and becomes the tooltip unless `tooltip` is set. Needs `icon`. */
+	iconOnly?: boolean;
+	/** A tooltip on the segment (the dsl-ui tooltip, never a native title): what the choice does, when the label alone does not say. */
+	tooltip?: string;
 }
 
 export interface SegmentedControlProps {
@@ -48,6 +56,11 @@ export function SegmentedControl({ options, value, onChange, ariaLabel, size, di
 		}
 		seen.add(option.value);
 	}
+	for (const option of options) {
+		if (option.iconOnly && option.icon === undefined) {
+			reportAuthoringMistakeByKey(`SegmentedControl.iconOnly.${ariaLabel}.${option.value}`, () => `[SegmentedControl] "${ariaLabel}": option "${option.label}" is iconOnly but has no icon, so nothing would be drawn: set \`icon\` or drop \`iconOnly\`.`);
+		}
+	}
 	const checkedIndex = options.findIndex(option => option.value === value);
 	if (checkedIndex < 0 && options.length > 0) {
 		reportAuthoringMistakeByKey(`SegmentedControl.value.${ariaLabel}.${value}`, () => `[SegmentedControl] "${ariaLabel}": value "${value}" is none of the options (${options.map(option => `"${option.value}"`).join(', ')}); nothing is shown as chosen.`);
@@ -85,10 +98,13 @@ export function SegmentedControl({ options, value, onChange, ariaLabel, size, di
 					size={size}
 					disabled={disabled}
 					className={SEGMENT_CLASS}
+					aria-label={option.iconOnly && option.icon !== undefined ? option.label : undefined}
+					title={option.tooltip ?? (option.iconOnly && option.icon !== undefined ? option.label : undefined)}
 					onClick={() => onChange(option.value)}
 					onKeyDown={event => onKeyDown(event, index)}
 				>
-					{option.label}
+					{option.icon !== undefined && iconByName(option.icon, `SegmentedControl "${ariaLabel}" option "${option.value}"`)}
+					{option.iconOnly && option.icon !== undefined ? null : option.label}
 				</Button>
 			))}
 		</div>

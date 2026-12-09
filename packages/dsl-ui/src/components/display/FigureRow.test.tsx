@@ -100,7 +100,9 @@ describe('FigureRow trend', () => {
 		render(<FigureRow items={[{ label: 'A', value: '1', trend: { direction, text: `text of ${direction}` } }]} />);
 		const mark = screen.getByRole('img', { name: `text of ${direction}` });
 		expect(mark.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-		expect(mark).toHaveAttribute('title', `text of ${direction}`);
+		expect(mark).not.toHaveAttribute('title');
+		// the text is the accessible name already: the tooltip is not announced a second time, it shows on pointer rest and keyboard focus
+		expect(screen.queryByRole('tooltip')).toBeNull();
 		expect(mark).toHaveAttribute('data-trend', direction);
 	});
 

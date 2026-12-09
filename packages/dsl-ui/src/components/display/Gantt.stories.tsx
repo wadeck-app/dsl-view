@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import React from 'react';
 
 import { Gantt, type GanttData } from './Gantt.js';
 
@@ -88,6 +89,90 @@ export const LongNames: Story = {
 				{ row: 'Short', start: 10, end: 60 },
 			]}
 			ticks={ticks}
+		/>
+	),
+};
+
+// A row is a button once onSelect is given: click, Enter or Space picks it, the arrow keys, Home and End move between rows. The host owns the selection (selected).
+function SelectableDemo() {
+	const [picked, setPicked] = React.useState<string | undefined>('Test');
+	return (
+		<div className="flex flex-col gap-2">
+			<Gantt data={stages} ticks={ticks} formatValue={seconds} ariaLabel="Pick a stage" selected={picked} onSelect={setPicked} />
+			<p className="text-xs text-muted">Selected: {picked ?? 'none'}</p>
+		</div>
+	);
+}
+export const SelectableRows: Story = { render: () => <SelectableDemo /> };
+
+// defaultSelected: the component follows the clicks on its own, starting from the given row.
+export const SelectableUncontrolled: Story = {
+	render: () => <Gantt data={stages} ticks={ticks} formatValue={seconds} ariaLabel="Pick a stage" defaultSelected="Build" onSelect={() => undefined} />,
+};
+
+// statusKey names an icon (check, x, play...); statusLabelKey gives its words to a screen reader and to the tooltip.
+export const StatusIcons: Story = {
+	render: () => (
+		<Gantt
+			ariaLabel="Subagents"
+			ticks={ticks}
+			formatValue={seconds}
+			statusKey="icon"
+			statusLabelKey="state"
+			data={[
+				{ row: 'Planner', start: 0, end: 30, icon: 'check', state: 'Done' },
+				{ row: 'Implementer', start: 30, end: 75, icon: 'play', state: 'Running' },
+				{ row: 'Reviewer', start: 75, end: 90, icon: 'x', state: 'Failed', tone: 'danger', endText: 'failed' },
+			]}
+		/>
+	),
+};
+
+// tooltipKey: a text per span, written under the line of its span in the tooltip of the row. Hover or Tab to a row.
+export const SpanTooltip: Story = {
+	render: () => (
+		<Gantt
+			ariaLabel="Stages with details"
+			ticks={ticks}
+			formatValue={seconds}
+			tooltipKey="detail"
+			data={[
+				{ row: 'Build', start: 0, end: 35, detail: 'Cache miss: 3 packages rebuilt' },
+				{ row: 'Test', start: 35, end: 60, detail: 'First attempt' },
+				{ row: 'Test', start: 60, end: 80, detail: 'Retry after a flaky test' },
+			]}
+		/>
+	),
+};
+
+// now: a thin line named "Now" on the axis, drawn only inside [min, max].
+export const NowAnchor: Story = { render: () => <Gantt data={stages} ticks={ticks} formatValue={seconds} ariaLabel="Run in progress" max={120} now={85} /> };
+
+const many: GanttData = Array.from({ length: 12 }, (_, i) => ({ row: `Task ${i + 1}`, start: i * 6, end: i * 6 + 20 }));
+
+// maxRows: the rows past the cap hide behind "Show N more" (aria-expanded), "Show fewer" once open; the count is announced.
+export const RowCap: Story = { render: () => <Gantt data={many} ticks={ticks} formatValue={seconds} maxRows={5} ariaLabel="Many tasks" /> };
+
+export const AllTogether: Story = {
+	render: () => (
+		<Gantt
+			ariaLabel="Subagent timeline"
+			ticks={ticks}
+			formatValue={seconds}
+			max={120}
+			now={70}
+			maxRows={3}
+			statusKey="icon"
+			statusLabelKey="state"
+			tooltipKey="detail"
+			defaultSelected="Implementer"
+			onSelect={() => undefined}
+			data={[
+				{ row: 'Planner', start: 0, end: 30, icon: 'check', state: 'Done', detail: 'Plan written' },
+				{ row: 'Implementer', start: 30, end: 75, icon: 'play', state: 'Running', detail: '12 files changed so far' },
+				{ row: 'Reviewer', start: 60, end: 90, icon: 'x', state: 'Failed', tone: 'danger', detail: 'Two blocking comments' },
+				{ row: 'Docs', start: 70, end: 100, icon: 'check', state: 'Done' },
+			]}
 		/>
 	),
 };

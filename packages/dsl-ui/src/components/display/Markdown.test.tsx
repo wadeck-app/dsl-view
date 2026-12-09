@@ -25,7 +25,7 @@ describe('Markdown rendering', () => {
 		expect(container.querySelectorAll('li')).toHaveLength(2);
 		expect(container.querySelector('p code')!.textContent).toBe('code');
 		// Inline code is not a fenced block: no copy button.
-		expect(screen.queryByRole('button', { name: 'Copy code' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull();
 	});
 
 	it('renders GFM tables inside a scroll container', () => {
@@ -124,8 +124,8 @@ describe('Markdown code blocks', () => {
 		const { container } = render(<Markdown text={FENCE} />);
 		const pre = container.querySelector('pre')!;
 		expect(pre.className).toContain('font-mono');
-		expect(pre.textContent).toBe('const a = 1;\nconst b = 2;\n');
-		expect(screen.getByRole('button', { name: 'Copy code' })).toBeInTheDocument();
+		expect(pre.textContent).toBe('const a = 1;\nconst b = 2;');
+		expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
 	});
 
 	it('copies exactly the code text, without the trailing newline, then shows Copied and resets', async () => {
@@ -134,16 +134,15 @@ describe('Markdown code blocks', () => {
 		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 		render(<Markdown text={FENCE} />);
 		await act(async () => {
-			fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+			fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
 		});
 		expect(writeText).toHaveBeenCalledTimes(1);
 		expect(writeText).toHaveBeenCalledWith('const a = 1;\nconst b = 2;');
-		expect(screen.getByRole('status')).toHaveTextContent('Copied');
+		expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
 		act(() => {
 			vi.advanceTimersByTime(2000);
 		});
-		expect(screen.getByRole('status')).toHaveTextContent('Copy');
-		expect(screen.getByRole('status')).not.toHaveTextContent('Copied');
+		expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
 	});
 
 	it('copies a block with an empty line in the middle unchanged', async () => {
@@ -151,7 +150,7 @@ describe('Markdown code blocks', () => {
 		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 		render(<Markdown text={'```\nfirst\n\nthird\n```'} />);
 		await act(async () => {
-			fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+			fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
 		});
 		expect(writeText).toHaveBeenCalledWith('first\n\nthird');
 	});
@@ -160,20 +159,20 @@ describe('Markdown code blocks', () => {
 		Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
 		render(<Markdown text={FENCE} />);
 		await act(async () => {
-			fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+			fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
 		});
-		expect(screen.getByRole('status')).toHaveTextContent('Copy failed');
-		expect(errorSpy).toHaveBeenCalledWith('[Markdown] could not copy the code block: the clipboard API is not available in this context.');
+		expect(screen.getByRole('alert')).toHaveTextContent('Copy failed: the clipboard is only available on https or localhost');
+		expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('could not copy: the clipboard is only available on https or localhost'));
 	});
 
 	it('shows a visible failure when the clipboard rejects', async () => {
 		Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockRejectedValue(new Error('denied by policy')) }, configurable: true });
 		render(<Markdown text={FENCE} />);
 		await act(async () => {
-			fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
+			fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
 		});
-		expect(screen.getByRole('status')).toHaveTextContent('Copy failed');
-		expect(errorSpy).toHaveBeenCalledWith('[Markdown] could not copy the code block: denied by policy.');
+		expect(screen.getByRole('alert')).toHaveTextContent('Copy failed: denied by policy');
+		expect(errorSpy).toHaveBeenCalledWith('[CopyButton] "Copy": could not copy: denied by policy.');
 	});
 });
 

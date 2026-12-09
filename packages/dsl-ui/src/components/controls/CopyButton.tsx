@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { reportOnce } from '../dev/reportOnce.js';
+import { iconByName } from '../display/iconByName.js';
 import { ButtonAction } from './ButtonAction.js';
+import { IconButton } from './IconButton.js';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 
@@ -21,7 +24,13 @@ export interface CopyButtonProps {
 	resetAfterMs?: number;
 	/** Start of the message shown next to the button when the copy fails ("Copy failed: <reason>"). @default 'Copy failed' */
 	failureLabel?: string;
+	/** Draw only an icon (a copy icon, then a check once copied), for a tight row such as a code block header or a table cell. `label` and `copiedLabel` stay the accessible name and the tooltip. */
+	iconOnly?: boolean;
+	/** Scale of the button, to match the controls around it. @default 'sm' */
+	size?: 'xs' | 'sm' | 'md';
 }
+
+const ICON_SIZE = { xs: 'icon-xs', sm: 'icon-sm', md: 'icon' } as const;
 
 function describeFailure(error: unknown): string {
 	// violations-suppress: ts/no-err-message-direct dsl-ui cannot import the renderer internal getErrorMessage
@@ -41,6 +50,8 @@ export function CopyButton({
 	copiedLabel = 'Copied',
 	resetAfterMs = DEFAULT_RESET_AFTER_MS,
 	failureLabel = 'Copy failed',
+	iconOnly = false,
+	size = 'sm',
 }: CopyButtonProps) {
 	const [state, setState] = useState<CopyState>({ kind: 'idle' });
 	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -87,20 +98,35 @@ export function CopyButton({
 			await navigator.clipboard.writeText(text);
 			settle({ kind: 'copied' });
 		} catch (error) {
-			settle({ kind: 'failed', reason: describeFailure(error) });
+			const reason = describeFailure(error);
+			// A run-time environment problem (permission, insecure page), not an authoring mistake: always logged, once per message.
+			reportOnce(`[CopyButton] "${label}": could not copy: ${reason}.`, console.error);
+			settle({ kind: 'failed', reason });
 		}
 	};
 	const copied = state.kind === 'copied';
 	return (
 		<span className="inline-flex items-center gap-2">
-			<ButtonAction
-				label={copied ? copiedLabel : label}
-				variant="secondary"
-				size="sm"
-				disabled={empty}
-				disabledReason={empty ? 'Nothing to copy' : undefined}
-				onClick={() => void copy()}
-			/>
+			{iconOnly ? (
+				<IconButton
+					icon={iconByName(copied ? 'check' : 'copy', 'CopyButton')}
+					aria-label={copied ? copiedLabel : label}
+					variant="secondary"
+					size={ICON_SIZE[size]}
+					disabled={empty}
+					disabledReason={empty ? 'Nothing to copy' : undefined}
+					onClick={() => void copy()}
+				/>
+			) : (
+				<ButtonAction
+					label={copied ? copiedLabel : label}
+					variant="secondary"
+					size={size}
+					disabled={empty}
+					disabledReason={empty ? 'Nothing to copy' : undefined}
+					onClick={() => void copy()}
+				/>
+			)}
 			{state.kind === 'failed' && (
 				<span role="alert" className="text-xs text-danger-text">
 					{failureLabel}: {state.reason}

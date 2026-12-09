@@ -4,6 +4,7 @@ import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import type { DatePart, DateStyle } from '@dsl-ui/dates/dateFormatter.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 
 export interface DateTextProps {
 	/** The moment to show: a Date, epoch milliseconds, or ISO 8601 text. Empty or missing renders nothing. */
@@ -45,8 +46,8 @@ export function DateText({ value, dateStyle, part, relative }: DateTextProps) {
 		return <span>{text}</span>;
 	}
 	return (
-		<time dateTime={moment.toISOString()} title={formatter.exact(value)}>
-			{text}
-		</time>
+		<Tooltip content={formatter.exact(value)}>
+			<time dateTime={moment.toISOString()}>{text}</time>
+		</Tooltip>
 	);
 }

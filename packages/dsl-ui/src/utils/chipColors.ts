@@ -65,3 +65,17 @@ export const DEFAULT_CHIP_COLORS: ChipColorClasses = {
 	active: 'border-border bg-muted-bg text-content',
 	inactive: 'border-border text-muted hover:border-content',
 };
+
+// The tint and ink of a hue with no border or hover, for a badge that names a kind (Badge `hue`). Written out for the same reason as above:
+// Tailwind scans source text, so a class built from the hue name would never be emitted.
+// @formatter:off
+export const HUE_TINT_CLASSES: Record<ChipColor, string> = {
+	blue:   'bg-hue-blue-bg text-hue-blue',
+	green:  'bg-hue-green-bg text-hue-green',
+	yellow: 'bg-hue-yellow-bg text-hue-yellow',
+	orange: 'bg-hue-orange-bg text-hue-orange',
+	red:    'bg-hue-red-bg text-hue-red',
+	purple: 'bg-hue-purple-bg text-hue-purple',
+	cyan:   'bg-hue-cyan-bg text-hue-cyan',
+};
+// @formatter:on

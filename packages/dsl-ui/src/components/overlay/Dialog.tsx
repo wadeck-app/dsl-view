@@ -32,6 +32,11 @@ export interface DialogProps {
 	 * Default true.
 	 */
 	dismissible?: boolean;
+	/**
+	 * The `id` of the element in the body that says what the dialog is about (the question of a confirmation). A screen reader reads it after the
+	 * title when the dialog opens (`aria-describedby`). Leave it unset when the body is a form or a list with no single sentence to read.
+	 */
+	descriptionId?: string;
 }
 
 // @formatter:off
@@ -60,6 +65,7 @@ export function Dialog({
 	actions,
 	size = 'md',
 	dismissible = true,
+	descriptionId,
 }: DialogProps) {
 	const isControlled = controlledOpen !== undefined;
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -189,6 +195,7 @@ export function Dialog({
 						// Programmatic focus target when the dialog has nothing focusable: Tab then stays on it.
 						tabIndex={-1}
 						aria-labelledby={titleId}
+						aria-describedby={descriptionId}
 						className={['relative flex max-h-full w-full flex-col rounded-lg bg-surface shadow-xl focus:outline-none', sizeClass].join(
 							' '
 						)}

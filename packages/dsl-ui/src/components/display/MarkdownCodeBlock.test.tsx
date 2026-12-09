@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { codeTextOf, MarkdownCodeBlock } from './MarkdownCodeBlock.js';
 
@@ -31,103 +31,47 @@ describe('codeTextOf', () => {
 	});
 });
 
-describe('MarkdownCodeBlock copy button', () => {
-	beforeEach(() => {
-		vi.useFakeTimers();
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
-	});
-
+describe('MarkdownCodeBlock', () => {
 	function stubClipboard(writeText: ((value: string) => Promise<void>) | undefined) {
 		vi.stubGlobal('navigator', { ...navigator, clipboard: writeText ? { writeText } : undefined });
 	}
 
-	async function clickCopy() {
-		await act(async () => {
-			fireEvent.click(screen.getByRole('button', { name: 'Copy code' }));
-		});
-	}
+	it('draws the shared CodeBlock: the code in a <pre>, verbatim, in a keyboard scrollable region', () => {
+		render(<MarkdownCodeBlock code={'a\n  b'} />);
+		const pre = screen.getByText(/a/).closest('pre')!;
+		expect(pre.textContent).toBe('a\n  b');
+		expect(screen.getByRole('region', { name: 'Code block' })).toBe(pre);
+	});
 
-	it('copies exactly the code it was given, then says "Copied" and goes back to "Copy" after two seconds', async () => {
+	it('copies exactly the code it was given, through the shared CopyButton', async () => {
 		const writeText = vi.fn().mockResolvedValue(undefined);
 		stubClipboard(writeText);
-		render(<MarkdownCodeBlock code={'line 1\nline 2'}>shown</MarkdownCodeBlock>);
-		expect(screen.getByRole('status')).toHaveTextContent('Copy');
+		render(<MarkdownCodeBlock code={'line 1\nline 2'} />);
 
-		await clickCopy();
+		await act(async () => {
+			fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+		});
 
 		expect(writeText).toHaveBeenCalledTimes(1);
 		expect(writeText).toHaveBeenCalledWith('line 1\nline 2');
-		expect(screen.getByRole('status')).toHaveTextContent('Copied');
-
-		await act(async () => {
-			await vi.advanceTimersByTimeAsync(1_999);
-		});
-		expect(screen.getByRole('status')).toHaveTextContent('Copied');
-		await act(async () => {
-			await vi.advanceTimersByTimeAsync(1);
-		});
-		expect(screen.getByRole('status')).toHaveTextContent('Copy');
-		expect(screen.getByRole('status')).not.toHaveTextContent('Copied');
+		expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
 	});
 
-	it('shows "Copy failed" and logs the reason when the clipboard API is missing', async () => {
+	it('shows the reason of a failed copy in an alert and logs it', async () => {
 		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		stubClipboard(undefined);
-		render(<MarkdownCodeBlock code="x">shown</MarkdownCodeBlock>);
+		render(<MarkdownCodeBlock code="x" />);
 
-		await clickCopy();
-
-		expect(screen.getByRole('status')).toHaveTextContent('Copy failed');
-		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('the clipboard API is not available in this context'));
-	});
-
-	it('shows "Copy failed" with the rejection reason when writing is refused (and a non-Error rejection is still readable)', async () => {
-		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		stubClipboard(vi.fn().mockRejectedValue(new Error('permission denied')));
-		const { unmount } = render(<MarkdownCodeBlock code="x">shown</MarkdownCodeBlock>);
-		await clickCopy();
-		expect(screen.getByRole('status')).toHaveTextContent('Copy failed');
-		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('permission denied'));
-		unmount();
-
-		stubClipboard(vi.fn().mockRejectedValue('denied as a string'));
-		render(<MarkdownCodeBlock code="y">shown</MarkdownCodeBlock>);
-		await clickCopy();
-		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('denied as a string'));
-	});
-
-	it('shows the reason in an alert under the block, keeps it after the button resets, and clears it on the next attempt', async () => {
-		vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		stubClipboard(vi.fn().mockRejectedValueOnce(new Error('blocked by an alert-reason test')).mockResolvedValue(undefined));
-		render(<MarkdownCodeBlock code="x">shown</MarkdownCodeBlock>);
-		await clickCopy();
-		expect(screen.getByRole('alert')).toHaveTextContent('Copy failed: blocked by an alert-reason test');
 		await act(async () => {
-			await vi.advanceTimersByTimeAsync(2_500);
+			fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
 		});
-		expect(screen.getByRole('status')).toHaveTextContent('Copy');
-		expect(screen.getByRole('alert')).toBeInTheDocument();
-		await clickCopy();
-		expect(screen.queryByRole('alert')).toBeNull();
+
+		expect(screen.getByRole('alert')).toHaveTextContent('Copy failed: the clipboard is only available on https or localhost');
+		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('could not copy'));
 	});
 
-	it('unmounting during the "Copied" delay leaves no timer behind', async () => {
-		stubClipboard(vi.fn().mockResolvedValue(undefined));
-		const { unmount } = render(<MarkdownCodeBlock code="x">shown</MarkdownCodeBlock>);
-		await clickCopy();
-
-		unmount();
-
-		expect(vi.getTimerCount()).toBe(0);
-	});
-
-	it('renders the code it wraps inside a <pre>', () => {
-		stubClipboard(undefined);
-		render(<MarkdownCodeBlock code="x"><code>visible code</code></MarkdownCodeBlock>);
-
-		expect(screen.getByText('visible code').closest('pre')).not.toBeNull();
+	it('has no copy button for an empty fence', () => {
+		render(<MarkdownCodeBlock code="" />);
+		expect(screen.queryByRole('button')).toBeNull();
 	});
 });

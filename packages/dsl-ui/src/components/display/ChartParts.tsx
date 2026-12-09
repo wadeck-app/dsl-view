@@ -2,6 +2,7 @@ import React from 'react';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
 import { ChartSwatch, type SwatchShape } from './_ChartSwatch.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 
 /**
  * The `<svg>` of a chart. A drawing with a `label` is announced to a screen reader (`role="img"`, or `role="group"`
@@ -105,7 +106,7 @@ export interface ChartLegendEntry {
 	color?: string;
 	/** The marker the charts of dsl-ui draw (`ChartSwatch`): bar, area, line, dot or range. @default 'bar' */
 	shape?: SwatchShape;
-	/** A hint for the mouse: what must be read goes in `text`. */
+	/** A hint in the dsl-ui tooltip (hover, or keyboard focus on the entry): what must be read goes in `text`. */
 	title?: string;
 }
 
@@ -116,12 +117,25 @@ export interface ChartLegendEntry {
 export function ChartLegend({ items, className = '', label }: { items: ChartLegendEntry[]; className?: string; label?: string }) {
 	return (
 		<ul aria-label={label} className={`m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-muted ${className}`.trim()}>
-			{items.map((item, i) => (
-				<li key={i} title={item.title} className="inline-flex items-center gap-1.5">
-					{item.color !== undefined ? <ChartSwatch shape={item.shape ?? 'bar'} color={item.color} /> : null}
-					{item.text}
-				</li>
-			))}
+			{items.map((item, i) => {
+				const body = (
+					<>
+						{item.color !== undefined ? <ChartSwatch shape={item.shape ?? 'bar'} color={item.color} /> : null}
+						{item.text}
+					</>
+				);
+				return (
+					<li key={i} className="inline-flex items-center gap-1.5">
+						{item.title !== undefined ? (
+							<Tooltip content={item.title} className="items-center gap-1.5">
+								<span className="inline-flex items-center gap-1.5">{body}</span>
+							</Tooltip>
+						) : (
+							body
+						)}
+					</li>
+				);
+			})}
 		</ul>
 	);
 }

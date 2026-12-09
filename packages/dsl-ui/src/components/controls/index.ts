@@ -13,6 +13,7 @@ export * from './CopyButton.js';
 export * from './CompactMultiSelect.js';
 export * from './CompactSelect.js';
 export * from './IconButton.js';
+export * from './ListRow.js';
 export * from './LiveToggle.js';
 export * from './PageSizeSelect.js';
 export * from './Radio.js';

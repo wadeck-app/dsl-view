@@ -411,7 +411,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Plain vertical group with an optional h2 title that becomes a named region; pick it over Card when no box is wanted."
+        text: "Plain vertical group with an optional h2 title that becomes a named region, an anchor `id`, an `icon` before the title, a quiet `count` (read as \"Rules, 3\") and an `actions` slot (button/action controls, small size) at the end of the title row (icon, count and actions need a title); pick it over Card when no box is wanted."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -421,7 +421,7 @@ items:
       - $type: "Section"
         fill: "$vars.Section__fill"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `title` | string | no |\n| `fill` | boolean | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `id` | string | no |\n| `title` | string | no |\n| `icon` | unknown | no |\n| `count` | number | no |\n| `actions` | array | no |\n| `fill` | boolean | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

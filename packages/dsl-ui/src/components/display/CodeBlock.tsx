@@ -1,0 +1,112 @@
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import React, { useId, useState } from 'react';
+
+import { CopyButton } from '../controls/CopyButton.js';
+import { reportOnce } from '../dev/reportOnce.js';
+import { maxCharsOf, truncateText } from './_truncateText.js';
+
+export interface CodeBlockProps {
+	/** The text shown verbatim (line breaks and indentation kept) and, with `copyable`, copied in full. */
+	text: string;
+	/** Wraps long lines (line breaks kept). Off: lines stay whole and the block scrolls horizontally. @default false */
+	wrap?: boolean;
+	/** Shows a Copy button above the text that copies the full `text`, even when `maxChars` cuts the display. No button for an empty text. @default true */
+	copyable?: boolean;
+	/** Caps the height with internal scroll (CSS value, e.g. "20rem", "400px"), as `JsonViewer.maxHeight`. Unset = grows with the content. */
+	maxHeight?: string;
+	/**
+	 * Shows only the first N characters of a longer text, with a "Show more (N more characters)" control that reveals the
+	 * rest (and "Show less" to cut again), as `Markdown.maxChars`. A value that is not a positive whole number is reported
+	 * and the whole text is shown.
+	 */
+	maxChars?: number;
+	/** Accessible name of the text region, read when it scrolls and takes focus. @default 'Code block' */
+	ariaLabel?: string;
+}
+
+const BOX_CLASS = 'rounded border border-border bg-surface-deeper text-content';
+const TOGGLE_CLASS =
+	'm-1 inline-flex items-center gap-1 text-xs text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-solid)]';
+
+// Full class strings: Tailwind reads source text, a class built at runtime generates no rule.
+function preClassOf(wrap: boolean, maxHeight: string | undefined): string {
+	if (wrap) {
+		return maxHeight
+			? 'm-0 whitespace-pre-wrap break-words p-3 font-mono text-xs overflow-y-auto'
+			: 'm-0 whitespace-pre-wrap break-words p-3 font-mono text-xs';
+	}
+	return maxHeight ? 'm-0 whitespace-pre p-3 font-mono text-xs overflow-auto' : 'm-0 whitespace-pre p-3 font-mono text-xs overflow-x-auto';
+}
+
+function textOf(text: unknown): string {
+	if (text === undefined || text === null) {
+		return '';
+	}
+	if (typeof text === 'string') {
+		return text;
+	}
+	if (typeof text === 'number' || typeof text === 'boolean') {
+		return String(text);
+	}
+	reportOnce(`[CodeBlock] \`text\` must be a string, got ${Array.isArray(text) ? 'an array' : typeof text}: nothing is rendered.`, console.error);
+	return '';
+}
+
+function heightOf(maxHeight: unknown): string | undefined {
+	if (maxHeight === undefined || maxHeight === null || maxHeight === '') {
+		return undefined;
+	}
+	if (typeof maxHeight === 'string') {
+		return maxHeight;
+	}
+	reportOnce(
+		`[CodeBlock] \`maxHeight\` must be a CSS length string such as "20rem", got ${Array.isArray(maxHeight) ? 'an array' : typeof maxHeight}: the height is not capped.`,
+		console.error
+	);
+	return undefined;
+}
+
+/**
+ * Monospace preformatted text for logs, commands and payloads: verbatim, optional wrapping, a Copy button, a height cap
+ * with scroll and a "Show more" cut for very long text. The scrolling region is focusable so the keyboard can scroll it.
+ *
+ * @registryCategory atomic
+ * @registryTags code block text
+ */
+export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxChars, ariaLabel }: CodeBlockProps) {
+	const [expanded, setExpanded] = useState(false);
+	const preId = useId();
+	const full = textOf(text);
+	const height = heightOf(maxHeight);
+	const { shown, hidden, overflows } = truncateText(full, maxCharsOf(maxChars, 'CodeBlock'), expanded);
+	// Only a block that can scroll is a tab stop and a named region.
+	const scrolls = !wrap || height !== undefined;
+	const label = typeof ariaLabel === 'string' && ariaLabel !== '' ? ariaLabel : 'Code block';
+
+	return (
+		<div className={BOX_CLASS}>
+			{/* Own row above the text, never an overlay: it cannot cover the first line on a narrow width. */}
+			{copyable !== false && full !== '' && (
+				<div className="flex justify-end px-2 pt-2">
+					<CopyButton text={full} />
+				</div>
+			)}
+			<pre
+				id={preId}
+				className={preClassOf(wrap === true, height)}
+				style={height ? { maxHeight: height } : undefined}
+				tabIndex={scrolls ? 0 : undefined}
+				role={scrolls ? 'region' : undefined}
+				aria-label={scrolls ? label : undefined}
+			>
+				{shown}
+			</pre>
+			{overflows && (
+				<button type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-controls={preId} className={TOGGLE_CLASS}>
+					{expanded ? <ChevronDown className="h-3 w-3" aria-hidden /> : <ChevronRight className="h-3 w-3" aria-hidden />}
+					{expanded ? 'Show less' : `Show more (${hidden} more characters)`}
+				</button>
+			)}
+		</div>
+	);
+}

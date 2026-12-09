@@ -156,10 +156,12 @@ describe('ChartLegend', () => {
 		expect(container.querySelector('[style]')).toBeNull();
 		expect(swatches[2]).toBeNull();
 	});
-	it('keeps a title as a hint for the mouse, not as a focus stop', () => {
-		render(<ChartLegend items={[{ text: 'With', title: 'Explains' }]} />);
-		const item = screen.getByRole('listitem');
-		expect(item).toHaveAttribute('title', 'Explains');
+	it('keeps a title as a dsl-ui tooltip (no native title), not as a focus stop', () => {
+		const { container } = render(<ChartLegend items={[{ text: 'With', title: 'Explains' }, { text: 'Without' }]} />);
+		const [item, plain] = screen.getAllByRole('listitem');
+		expect(container.querySelector('[title]')).toBeNull();
+		expect(screen.getByRole('tooltip')).toHaveTextContent('Explains');
 		expect(item).not.toHaveAttribute('tabindex');
+		expect(plain.querySelector('[role="tooltip"]')).toBeNull();
 	});
 });

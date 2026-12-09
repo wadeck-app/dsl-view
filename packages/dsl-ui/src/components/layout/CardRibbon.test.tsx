@@ -1,6 +1,6 @@
 // A ribbon hangs from the top edge of a Card. The card owns it (flat props, drawn in its own 16px positioned row), so there is nothing to place
 // and nothing to check about a container: it cannot be misplaced, and the page compiler checks each prop.
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Rocket } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
@@ -9,6 +9,21 @@ import { resetReportedMessages } from '../dev/reportOnce.js';
 import type { BadgeVariant } from '../display/Badge.js';
 import { ribbonColourClasses } from './_CardRibbon.js';
 import { Card } from './Card.js';
+
+// The element is not focusable (plain text): the card opens after a pointer rest, as for a sighted mouse user.
+function pointerRest(element: Element): HTMLElement {
+	vi.useFakeTimers();
+	try {
+		fireEvent.pointerEnter(element);
+		act(() => {
+			vi.advanceTimersByTime(400);
+		});
+	} finally {
+		vi.useRealTimers();
+	}
+	return screen.getByTestId('tooltip-card');
+}
+
 
 beforeEach(() => resetReportedMessages());
 
@@ -44,9 +59,11 @@ describe('Card ribbon', () => {
 		expect(container.querySelector('.h-4')).toBeNull();
 	});
 
-	it('shows a native title and a decorative icon, given as a component or a name', () => {
+	it('shows a tooltip (no native title) and a decorative icon, given as a component or a name', () => {
 		const withComponent = ribbonOf({ ribbonLabel: 'Cron', ribbonTitle: 'Scheduled job', ribbonIcon: Rocket });
-		expect(withComponent.ribbon!.getAttribute('title')).toBe('Scheduled job');
+		expect(withComponent.ribbon!.getAttribute('title')).toBeNull();
+		expect(pointerRest(screen.getByText('Cron'))).toHaveTextContent('Scheduled job');
+		expect(screen.getByRole('tooltip')).toHaveTextContent('Scheduled job');
 		expect(withComponent.ribbon!.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 		expect(ribbonOf({ ribbonLabel: 'Cron', ribbonIcon: 'rocket' }).ribbon!.querySelector('svg')).not.toBeNull();
 	});

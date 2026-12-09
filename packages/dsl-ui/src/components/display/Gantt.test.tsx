@@ -347,3 +347,324 @@ describe('Gantt axis and size', () => {
 		expect(messages.some(m => m.includes('width must be a positive number'))).toBe(true);
 	});
 });
+
+const three: GanttData = [
+	{ row: 'Build', start: 0, end: 40 },
+	{ row: 'Test', start: 40, end: 80 },
+	{ row: 'Ship', start: 80, end: 100 },
+];
+const rowEl = (c: HTMLElement, name: string) => c.querySelector(`[data-row="${name}"]`)!;
+
+describe('Gantt selectable rows', () => {
+	it('changes nothing without onSelect: no button, no aria-pressed, the same focus stops, no tint', () => {
+		const { container } = render(<Gantt data={three} selected="Test" />);
+		const rows = Array.from(container.querySelectorAll('[data-row]'));
+		expect(screen.queryAllByRole('button')).toHaveLength(0);
+		expect(rows.every(r => !r.hasAttribute('aria-pressed') && r.getAttribute('tabindex') === '0' && r.getAttribute('role') === 'img')).toBe(true);
+	});
+
+	it('makes each row a button named like before, with aria-pressed only on the selected one', () => {
+		const { container } = render(<Gantt data={three} onSelect={() => undefined} selected="Test" />);
+		expect(screen.getAllByRole('button')).toHaveLength(3);
+		expect(rowEl(container, 'Build').getAttribute('aria-label')).toBe('Build: 0 to 40');
+		expect(rows(container).map(r => r.getAttribute('aria-pressed'))).toStrictEqual(['false', 'true', 'false']);
+		expect(rows(container).every(r => r.getAttribute('tabindex') === '0')).toBe(true);
+	});
+
+	it('tints the selected row with a token, and only that one, with or without onSelect', () => {
+		const a = render(<Gantt data={three} onSelect={() => undefined} selected="Ship" />);
+		const tint = a.container.querySelectorAll('[data-selected]');
+		expect(tint).toHaveLength(1);
+		expect(tint[0]!.parentElement).toBe(rowEl(a.container, 'Ship'));
+		expect(tint[0]!.getAttribute('class')).toContain('fill-primary/15');
+		a.unmount();
+		const b = render(<Gantt data={three} selected="Ship" />);
+		expect(b.container.querySelectorAll('[data-selected]')).toHaveLength(1);
+		expect(rowEl(b.container, 'Ship')).toHaveAttribute('aria-current', 'true');
+		expect(rowEl(b.container, 'Build')).not.toHaveAttribute('aria-current');
+	});
+
+	it('calls onSelect with the row name on click, Enter and Space, and no other key', () => {
+		const onSelect = vi.fn();
+		const { container } = render(<Gantt data={three} onSelect={onSelect} />);
+		fireEvent.click(rowEl(container, 'Build'));
+		fireEvent.keyDown(rowEl(container, 'Test'), { key: 'Enter' });
+		const space = fireEvent.keyDown(rowEl(container, 'Ship'), { key: ' ' });
+		fireEvent.keyDown(rowEl(container, 'Ship'), { key: 'a' });
+		expect(onSelect.mock.calls).toStrictEqual([['Build'], ['Test'], ['Ship']]);
+		// Space must not scroll the page.
+		expect(space).toBe(false);
+	});
+
+	it('moves the focus between rows with the arrow keys, Home and End, and stops at the ends', () => {
+		const { container } = render(<Gantt data={three} onSelect={() => undefined} />);
+		const focused = () => (document.activeElement as Element).getAttribute('data-row');
+		(rowEl(container, 'Build') as unknown as SVGElement).focus();
+		expect(focused()).toBe('Build');
+		fireEvent.keyDown(rowEl(container, 'Build'), { key: 'ArrowDown' });
+		expect(focused()).toBe('Test');
+		fireEvent.keyDown(rowEl(container, 'Test'), { key: 'ArrowDown' });
+		expect(focused()).toBe('Ship');
+		fireEvent.keyDown(rowEl(container, 'Ship'), { key: 'ArrowDown' });
+		expect(focused()).toBe('Ship');
+		fireEvent.keyDown(rowEl(container, 'Ship'), { key: 'ArrowUp' });
+		expect(focused()).toBe('Test');
+		fireEvent.keyDown(rowEl(container, 'Test'), { key: 'Home' });
+		expect(focused()).toBe('Build');
+		fireEvent.keyDown(rowEl(container, 'Build'), { key: 'End' });
+		expect(focused()).toBe('Ship');
+		fireEvent.keyDown(rowEl(container, 'Ship'), { key: 'ArrowUp' });
+		fireEvent.keyDown(rowEl(container, 'Test'), { key: 'ArrowUp' });
+		fireEvent.keyDown(rowEl(container, 'Build'), { key: 'ArrowUp' });
+		expect(focused()).toBe('Build');
+	});
+
+	it('is controlled by selected: a click asks, the host decides', () => {
+		const onSelect = vi.fn();
+		const { container, rerender } = render(<Gantt data={three} onSelect={onSelect} selected="Build" />);
+		fireEvent.click(rowEl(container, 'Test'));
+		expect(onSelect).toHaveBeenCalledWith('Test');
+		expect(rowEl(container, 'Build')).toHaveAttribute('aria-pressed', 'true');
+		expect(rowEl(container, 'Test')).toHaveAttribute('aria-pressed', 'false');
+		rerender(<Gantt data={three} onSelect={onSelect} selected="Test" />);
+		expect(rowEl(container, 'Test')).toHaveAttribute('aria-pressed', 'true');
+		expect(rowEl(container, 'Build')).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('keeps its own selection from defaultSelected and follows the clicks when selected is not given', () => {
+		const onSelect = vi.fn();
+		const { container } = render(<Gantt data={three} onSelect={onSelect} defaultSelected="Build" />);
+		expect(rowEl(container, 'Build')).toHaveAttribute('aria-pressed', 'true');
+		fireEvent.click(rowEl(container, 'Ship'));
+		expect(onSelect).toHaveBeenCalledWith('Ship');
+		expect(rowEl(container, 'Ship')).toHaveAttribute('aria-pressed', 'true');
+		expect(rowEl(container, 'Build')).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('reports a selected row that does not exist, and a onSelect that is not a function, and still draws', () => {
+		let container!: HTMLElement;
+		const messages = reports(() => {
+			({ container } = render(<Gantt data={three} selected="Nope" onSelect={'go' as never} />));
+		});
+		expect(container.querySelectorAll('[data-selected]')).toHaveLength(0);
+		expect(messages.some(m => m.includes('selected "Nope"') && m.includes('Build, Test, Ship'))).toBe(true);
+		expect(messages.some(m => m.includes('onSelect must be a function'))).toBe(true);
+		expect(screen.queryAllByRole('button')).toHaveLength(0);
+	});
+});
+
+const rows = (c: HTMLElement) => Array.from(c.querySelectorAll('[data-row]'));
+
+describe('Gantt status icon', () => {
+	const withStatus: Array<Record<string, unknown>> = [
+		{ row: 'Build', start: 0, end: 40, state: 'check', stateText: 'Succeeded' },
+		{ row: 'Test', start: 40, end: 80, state: 'x', stateText: 'Failed' },
+		{ row: 'Ship', start: 80, end: 100 },
+	];
+
+	it('draws no icon without statusKey, even when the records carry the field', () => {
+		const { container } = render(<Gantt data={withStatus} />);
+		expect(container.querySelectorAll('[data-mark="status"]')).toHaveLength(0);
+	});
+
+	it('draws the named icon before the label, hidden from a screen reader, only on the rows that have one', () => {
+		const { container } = render(<Gantt data={withStatus} statusKey="state" />);
+		const marks = container.querySelectorAll('[data-mark="status"]');
+		expect(marks).toHaveLength(2);
+		expect(marks[0]).toHaveAttribute('aria-hidden', 'true');
+		expect(marks[0]!.parentElement).toBe(rowEl(container, 'Build'));
+		expect(marks[0]!.querySelector('svg')).not.toBeNull();
+		expect(rowEl(container, 'Ship').querySelector('[data-mark="status"]')).toBeNull();
+	});
+
+	it('puts the status text in the accessible name of the row, only with statusLabelKey', () => {
+		const a = render(<Gantt data={withStatus} statusKey="state" statusLabelKey="stateText" />);
+		expect(rowEl(a.container, 'Test').getAttribute('aria-label')).toBe('Test (Failed): 40 to 80');
+		expect(rowEl(a.container, 'Ship').getAttribute('aria-label')).toBe('Ship: 80 to 100');
+		a.unmount();
+		const b = render(<Gantt data={withStatus} statusKey="state" />);
+		expect(rowEl(b.container, 'Test').getAttribute('aria-label')).toBe('Test: 40 to 80');
+	});
+
+	it('keeps the label readable: the text moves right of the icon only on a row that has one', () => {
+		const { container } = render(<Gantt data={withStatus} statusKey="state" {...GEOMETRY} />);
+		const x = (name: string) => Number(rowEl(container, name).querySelector('text')!.getAttribute('x'));
+		expect(x('Build')).toBe(x('Ship'));
+	});
+
+	it('reports an unknown icon name once, draws no icon for it, and keeps the row', () => {
+		let container!: HTMLElement;
+		const messages = reports(() => {
+			({ container } = render(<Gantt data={[{ row: 'A', start: 0, end: 1, s: 'banana' }, { row: 'B', start: 0, end: 1, s: 'banana' }]} statusKey="s" />));
+		});
+		expect(container.querySelectorAll('[data-mark="status"]')).toHaveLength(0);
+		expect(messages.filter(m => m.includes('unknown icon "banana"'))).toHaveLength(1);
+		expect(container.querySelectorAll('[data-row]')).toHaveLength(2);
+	});
+
+	it('reports a status field that is not a text, and a statusKey that is not a text', () => {
+		const messages = reports(() => render(<Gantt data={[{ row: 'A', start: 0, end: 1, s: 4 }]} statusKey="s" statusLabelKey={3 as never} />));
+		expect(messages.some(m => m.includes('"s" is not an icon name') && m.includes('4'))).toBe(true);
+		expect(messages.some(m => m.includes('statusLabelKey must be a text'))).toBe(true);
+	});
+});
+
+describe('Gantt span tooltip', () => {
+	const tipped: Array<Record<string, unknown>> = [
+		{ row: 'Build', start: 0, end: 40, tip: 'Cache miss, 3 retries' },
+		{ row: 'Build', start: 40, end: 50, tip: 'Second span' },
+		{ row: 'Test', start: 50, end: 90 },
+	];
+
+	it('adds the tooltipKey text of each span under its own line in the tooltip, and in the accessible name', () => {
+		const { container } = render(<Gantt data={tipped} tooltipKey="tip" />);
+		fireEvent.mouseMove(rowEl(container, 'Build'), { clientX: 10, clientY: 10 });
+		const lines = Array.from(screen.getByRole('tooltip').children).map(l => l.textContent);
+		expect(lines).toStrictEqual(['Build', '0 to 40', 'Cache miss, 3 retries', '40 to 50', 'Second span']);
+		expect(rowEl(container, 'Build').getAttribute('aria-label')).toBe('Build: 0 to 40: Cache miss, 3 retries; 40 to 50: Second span');
+	});
+
+	it('shows nothing more without tooltipKey, and for a span without text', () => {
+		const a = render(<Gantt data={tipped} />);
+		fireEvent.mouseMove(rowEl(a.container, 'Build'), { clientX: 10, clientY: 10 });
+		expect(Array.from(screen.getByRole('tooltip').children).map(l => l.textContent)).toStrictEqual(['Build', '0 to 40', '40 to 50']);
+		a.unmount();
+		const b = render(<Gantt data={tipped} tooltipKey="tip" />);
+		fireEvent.mouseMove(rowEl(b.container, 'Test'), { clientX: 10, clientY: 10 });
+		expect(Array.from(screen.getByRole('tooltip').children).map(l => l.textContent)).toStrictEqual(['Test', '50 to 90']);
+	});
+
+	it('keeps the title field as a line next to the tooltipKey text, and never writes a native title attribute', () => {
+		const { container } = render(<Gantt data={[{ row: 'R', start: 0, end: 5, title: 'T', tip: 'More' }]} tooltipKey="tip" />);
+		fireEvent.mouseMove(rowEl(container, 'R'), { clientX: 10, clientY: 10 });
+		expect(Array.from(screen.getByRole('tooltip').children).map(l => l.textContent)).toStrictEqual(['R', '0 to 5: T', 'More']);
+		expect(container.querySelector('[title]')).toBeNull();
+		expect(document.querySelector('[title]')).toBeNull();
+	});
+
+	it('reports a tooltipKey that is not a text, and a tooltip field that is not a text', () => {
+		const messages = reports(() => render(<Gantt data={[{ row: 'R', start: 0, end: 5, tip: { a: 1 } }]} tooltipKey="tip" />));
+		expect(messages.some(m => m.includes('"tip" is not a text'))).toBe(true);
+		const more = reports(() => render(<Gantt data={three} tooltipKey={5 as never} />));
+		expect(more.some(m => m.includes('tooltipKey must be a text'))).toBe(true);
+	});
+});
+
+describe('Gantt now anchor', () => {
+	const now = (c: HTMLElement) => c.querySelector('[data-mark="now"]');
+
+	it('draws nothing without now', () => {
+		const { container } = render(<Gantt data={three} />);
+		expect(now(container)).toBeNull();
+	});
+
+	it('draws a thin vertical line named "Now" at its place on the axis, over the rows', () => {
+		const { container } = render(<Gantt data={three} max={100} now={50} {...GEOMETRY} />);
+		const mark = now(container)!;
+		expect(mark).toHaveAttribute('role', 'img');
+		expect(mark).toHaveAttribute('aria-label', 'Now');
+		const line = mark.querySelector('line')!;
+		expect(attrs(line, ['x1', 'x2'])).toStrictEqual(['250', '250']);
+		expect(screen.getByRole('img', { name: 'Now' })).toBe(mark);
+		expect(Number(line.getAttribute('stroke-width'))).toBeLessThanOrEqual(2);
+	});
+
+	it('draws it on both edges of the axis, and not just outside, reporting once', () => {
+		const a = render(<Gantt data={three} min={10} max={100} now={10} {...GEOMETRY} />);
+		expect(now(a.container)!.querySelector('line')!.getAttribute('x1')).toBe('100');
+		a.unmount();
+		const b = render(<Gantt data={three} min={10} max={100} now={100} {...GEOMETRY} />);
+		expect(now(b.container)!.querySelector('line')!.getAttribute('x1')).toBe('400');
+		b.unmount();
+		for (const out of [9.99, 100.01]) {
+			resetReportedMessages();
+			let container!: HTMLElement;
+			const messages = reports(() => {
+				({ container } = render(<Gantt data={three} min={10} max={100} now={out} />));
+			});
+			expect(now(container), `now ${out}`).toBeNull();
+			expect(messages.some(m => m.includes('now') && m.includes('outside') && m.includes('10') && m.includes('100'))).toBe(true);
+			container.remove();
+		}
+	});
+
+	it('reports a now that is not a finite number and draws nothing', () => {
+		for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, '50' as never]) {
+			resetReportedMessages();
+			let container!: HTMLElement;
+			const messages = reports(() => {
+				({ container } = render(<Gantt data={three} now={bad} />));
+			});
+			expect(now(container)).toBeNull();
+			expect(messages.some(m => m.includes('now must be a finite number'))).toBe(true);
+			container.remove();
+		}
+	});
+});
+
+describe('Gantt row cap', () => {
+	const many: GanttData = ['A', 'B', 'C', 'D', 'E'].map((row, i) => ({ row, start: i, end: i + 1 }));
+	const names = (c: HTMLElement) => rows(c).map(r => r.getAttribute('data-row'));
+
+	it('shows every row and no button by default', () => {
+		const { container } = render(<Gantt data={many} />);
+		expect(names(container)).toStrictEqual(['A', 'B', 'C', 'D', 'E']);
+		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.queryByRole('status')).toBeNull();
+	});
+
+	it('shows the first maxRows rows and a button that says how many are hidden, collapsed', () => {
+		const { container } = render(<Gantt data={many} maxRows={2} />);
+		expect(names(container)).toStrictEqual(['A', 'B']);
+		const button = screen.getByRole('button', { name: 'Show 3 more' });
+		expect(button).toHaveAttribute('aria-expanded', 'false');
+		expect(screen.getByRole('status')).toHaveTextContent('Showing 2 of 5 rows');
+	});
+
+	it('expands to every row and offers to show fewer, announcing both', () => {
+		const { container } = render(<Gantt data={many} maxRows={2} />);
+		fireEvent.click(screen.getByRole('button', { name: 'Show 3 more' }));
+		expect(names(container)).toStrictEqual(['A', 'B', 'C', 'D', 'E']);
+		const button = screen.getByRole('button', { name: 'Show fewer' });
+		expect(button).toHaveAttribute('aria-expanded', 'true');
+		expect(screen.getByRole('status')).toHaveTextContent('Showing all 5 rows');
+		fireEvent.click(button);
+		expect(names(container)).toStrictEqual(['A', 'B']);
+		expect(screen.getByRole('button', { name: 'Show 3 more' })).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	it('sizes the drawing to the rows shown', () => {
+		const { container } = render(<Gantt data={many} maxRows={2} rowHeight={20} />);
+		expect(container.querySelector('svg')!.getAttribute('height')).toBe(String(8 + 2 * 20 + 30));
+	});
+
+	it('has no button when the cap is not under the row count (equal, or larger)', () => {
+		for (const cap of [5, 9]) {
+			const { container, unmount } = render(<Gantt data={many} maxRows={cap} />);
+			expect(names(container)).toHaveLength(5);
+			expect(screen.queryByRole('button')).toBeNull();
+			unmount();
+		}
+	});
+
+	it('reports a maxRows that is not a positive whole number and shows every row', () => {
+		for (const bad of [0, -2, 1.5, Number.NaN, '3' as never]) {
+			resetReportedMessages();
+			let container!: HTMLElement;
+			const messages = reports(() => {
+				({ container } = render(<Gantt data={many} maxRows={bad} />));
+			});
+			expect(names(container), `maxRows ${String(bad)}`).toHaveLength(5);
+			expect(screen.queryByRole('button')).toBeNull();
+			expect(messages.some(m => m.includes('maxRows must be a positive whole number'))).toBe(true);
+			container.remove();
+		}
+	});
+
+	it('keeps the arrow keys inside the rows shown', () => {
+		const { container } = render(<Gantt data={many} maxRows={2} onSelect={() => undefined} />);
+		(rowEl(container, 'B') as unknown as SVGElement).focus();
+		fireEvent.keyDown(rowEl(container, 'B'), { key: 'ArrowDown' });
+		expect((document.activeElement as Element).getAttribute('data-row')).toBe('B');
+	});
+});

@@ -28,6 +28,7 @@ import { BADGE_VARIANTS } from '../display/Badge.js';
 import type { BadgeVariant } from '../display/Badge.js';
 import { iconByName } from '../display/iconByName.js';
 import { AppLink } from '../navigation/AppLink.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 import { getDefaultDateFormatter, useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import type { DateFormatter, DateInput, DatePart, DateStyle } from '@dsl-ui/dates/dateFormatter.js';
 import { formatBytes } from '@dsl-ui/utils/formatBytes.js';
@@ -38,6 +39,8 @@ import { fillTemplate, fillTextTemplate } from '@dsl-ui/utils/templatedPath.js';
 import { fillClasses } from '@dsl-ui/utils/fillClasses.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { useOverflowsY } from '@dsl-ui/utils/useOverflowsY.js';
+import { useScrollEdges } from '@dsl-ui/utils/useScrollEdges.js';
+import type { ScrollEdges } from '@dsl-ui/utils/useScrollEdges.js';
 
 import { BATCH_BAR_FLOATING, BATCH_BAR_INLINE, BatchActionsBar } from './_BatchActionsBar.js';
 import { getColumnFormat, registeredColumnFormatNames } from './columnFormats.js';
@@ -206,6 +209,17 @@ export interface DataTableColumnSpec {
 	/** Shows the value as a Badge: map of cell value to badge variant (default | primary | success | warning | danger | info). Values not in the map stay plain text. */
 	badge?: Record<string, string>;
 	/**
+	 * With `badge`: an icon inside the badge, by cell value (`{ failed: alert-triangle, completed: check }`, icon names of display/iconByName).
+	 * A value without an entry gets a badge without icon; a value that `badge` does not map stays plain text, icon or not.
+	 */
+	badgeIcon?: Record<string, string>;
+	/**
+	 * With `badge`: the tooltip of each badge (the dsl-ui Tooltip) from a text template, `{field}` filled from the row without encoding
+	 * (`{reason}`, `Failed at {failedAt}`). A row whose placeholder has no usable value gets no tooltip, silently: it is cosmetic.
+	 * Distinct from `title`, which wraps the whole cell: with both, the badge has its own tooltip inside the cell's.
+	 */
+	badgeTitle?: string;
+	/**
 	 * Makes the cell value a link to this template, `{field}` filled from the row and percent-encoded
 	 * (`/modules/queue/history?event={event}`). A row whose placeholder has no value shows the plain value and an error is logged once.
 	 */
@@ -213,7 +227,7 @@ export interface DataTableColumnSpec {
 	/** `href` is a full http(s)/mailto URL opened in a new tab (placeholders are still encoded). */
 	external?: boolean;
 	/**
-	 * Tooltip (the cell's `title` attribute) from a text template, `{field}` filled from the row without encoding
+	 * Tooltip (the dsl-ui Tooltip wrapping the cell content) from a text template, `{field}` filled from the row without encoding
 	 * (`{lastSeenAt}`, `Last seen {lastSeenAt} by {worker}`). A placeholder with no usable value means no tooltip, silently:
 	 * it is cosmetic. An explicit title wins over the one `truncate` derives from the cell text. A `title` is not reachable
 	 * from the keyboard: never put essential information only there.
@@ -270,7 +284,7 @@ const NON_YAML_COLUMN_KEYS = ['render', 'isActions', 'actions'];
 
 // MUST list the same keys as DataTableColumnSpec / DataTableActionsColumnSpec / DataTableActionItemSpec: a test
 // compares them with what the build tooling extracts from those interfaces.
-export const DATA_TABLE_COLUMN_KEYS = ['field', 'key', 'label', 'width', 'truncate', 'nowrap', 'wrap', 'mono', 'muted', 'sortable', 'format', 'dateStyle', 'badge', 'href', 'external', 'title'] as const;
+export const DATA_TABLE_COLUMN_KEYS = ['field', 'key', 'label', 'width', 'truncate', 'nowrap', 'wrap', 'mono', 'muted', 'sortable', 'format', 'dateStyle', 'badge', 'badgeIcon', 'badgeTitle', 'href', 'external', 'title'] as const;
 export const DATA_TABLE_ACTIONS_COLUMN_KEYS = ['type', 'items', 'width'] as const;
 export const DATA_TABLE_LINK_COLUMN_KEYS = ['type', 'to', 'label', 'icon', 'position', 'external', 'width'] as const;
 export const DATA_TABLE_ACTION_ITEM_KEYS = ['label', 'action', 'variant', 'condition', 'enabledWhen', 'disabledReason', 'icon'] as const;
@@ -391,16 +405,12 @@ function normalizeLinkColumn<T extends Record<string, unknown>>(col: RawYamlColu
 				return null;
 			}
 			return (
-				<AppLink
-					href={link.href}
-					external={external}
-					aria-label={label}
-					title={label}
-					className={ICON_LINK_CLASSES}
-					onClick={e => e.stopPropagation()}
-				>
-					{icon}
-				</AppLink>
+				// The label is already the link's accessible name: the tooltip only shows it, it does not describe the link again.
+				<Tooltip content={label} describe={false}>
+					<AppLink href={link.href} external={external} aria-label={label} className={ICON_LINK_CLASSES} onClick={e => e.stopPropagation()}>
+						{icon}
+					</AppLink>
+				</Tooltip>
 			);
 		},
 	};
@@ -471,13 +481,34 @@ function normalizeColumn<T extends Record<string, unknown>>(col: RawYamlColumn, 
 	}
 	const dateStyle = classFor('DataTable', `column ${where} dateStyle`, col.dateStyle, DATE_STYLES, 'short') as DateStyle;
 	const badge = col.badge;
+	if (badge === undefined && col.badgeIcon !== undefined) {
+		reportAuthoringMistake(`[DataTable] column ${where}: badgeIcon has no effect without badge.`);
+	}
+	if (badge === undefined && col.badgeTitle !== undefined) {
+		reportAuthoringMistake(`[DataTable] column ${where}: badgeTitle has no effect without badge.`);
+	}
+	let badgeIcon: Record<string, string> | undefined;
+	if (col.badgeIcon !== undefined) {
+		if (col.badgeIcon !== null && typeof col.badgeIcon === 'object' && !Array.isArray(col.badgeIcon)) {
+			badgeIcon = col.badgeIcon;
+		} else {
+			reportAuthoringError(`[DataTable] column ${where}: \`badgeIcon\` must be a map of cell value to icon name ({ failed: alert-triangle }), got ${JSON.stringify(col.badgeIcon)}; no icon.`);
+		}
+	}
+	const badgeTitleTemplate = col.badgeTitle;
+	if (badgeTitleTemplate !== undefined && typeof badgeTitleTemplate !== 'string') {
+		reportAuthoringError(`[DataTable] column ${where}: \`badgeTitle\` must be a text template such as "{reason}", got ${JSON.stringify(badgeTitleTemplate)}; no badge tooltip.`);
+	}
 	const renderValue = (row: T, ctx: ColumnRenderContext): React.ReactNode => {
 		const value = row[field];
 		if (badge) {
 			const variant = badgeVariantFor(value, badge, where);
 			// Unmapped values stay plain text: a badge would claim a status the page never declared.
 			if (variant) {
-				return <Badge label={String(value)} variant={variant} tone="subtle" />;
+				const iconKey = String(value ?? '');
+				const icon = badgeIcon && Object.prototype.hasOwnProperty.call(badgeIcon, iconKey) ? badgeIcon[iconKey] : undefined;
+				const title = typeof badgeTitleTemplate === 'string' ? fillTextTemplate(badgeTitleTemplate, row) : undefined;
+				return <Badge label={String(value)} variant={variant} tone="subtle" icon={icon} title={title} />;
 			}
 		}
 		if (customFormat) {
@@ -676,6 +707,17 @@ export class ColumnHelpers {
 
 // --- DataTable<T> -------------------------------------------------------------
 
+// The scroll cue: a decorative shadow, from the text colour token, at the edge of a box that hides more columns.
+const SCROLL_CUE_CLASSES = {
+	left: 'pointer-events-none absolute left-0 z-20 w-4 bg-gradient-to-r from-content/15 to-transparent',
+	right: 'pointer-events-none absolute right-0 z-20 w-4 bg-gradient-to-l from-content/15 to-transparent',
+};
+const SCROLL_CUE_PROPS = (side: 'left' | 'right') => ({ 'aria-hidden': true as const, 'data-scroll-cue': side });
+// Covers the visible part of the scroll box: above its horizontal scrollbar, left of a vertical one.
+function cueStyle(edges: ScrollEdges, side: 'left' | 'right'): React.CSSProperties {
+	return { height: edges.height, bottom: edges.scrollbarHeight, ...(side === 'right' ? { right: edges.scrollbarWidth } : {}) };
+}
+
 // Placeholder rows shown while the first load is pending; widths vary so the bars read as text rather than a block.
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
 const SKELETON_WIDTHS = ['70%', '45%', '85%', '60%', '35%'];
@@ -811,6 +853,12 @@ export interface DataTableProps<T extends Record<string, unknown>> {
 	 * @default false
 	 */
 	fill?: boolean;
+	/**
+	 * Least width of the table, in rem (`60` = 60rem = 960px at the default font size). A table with many columns otherwise squashes
+	 * them to fit its container; with this it keeps that width and scrolls sideways (the edge that hides more columns shows a shadow).
+	 * Unset: the table follows its container, as before. Not a number above 0: reported and ignored.
+	 */
+	minWidth?: number;
 }
 
 /**
@@ -848,6 +896,7 @@ export function DataTable<T extends Record<string, unknown>>({
 	collapseLabel = 'Collapse row',
 	fontMono = false,
 	fill = false,
+	minWidth,
 }: DataTableProps<T>) {
 	// Ties each expansion toggle (aria-controls) to the panel row it opens.
 	const expansionIdBase = `${useId()}-expansion`;
@@ -1038,6 +1087,16 @@ export function DataTable<T extends Record<string, unknown>>({
 	// hidden rows otherwise; a table that fits would only get a useless tab stop.
 	const { ref: scrollRef, overflows: scrolls } = useOverflowsY<HTMLDivElement>(fills && !loading, [sortedRows.length, expandedRow, loading]);
 	const emptyBody = !loading && sortedRows.length === 0;
+	// The box that scrolls sideways is the one around the <table>, filling or not (the filters above it stay in place).
+	const edges = useScrollEdges(scrollRef, !loading, [sortedRows.length, expandedRow, normalizedColumns, minWidth]);
+	let minWidthRem: number | undefined;
+	if (minWidth !== undefined && minWidth !== null) {
+		if (typeof minWidth === 'number' && Number.isFinite(minWidth) && minWidth > 0) {
+			minWidthRem = minWidth;
+		} else {
+			reportAuthoringError(`[DataTable] minWidth must be a number of rem above 0 (60 = 60rem), got ${JSON.stringify(minWidth)}; ignored.`);
+		}
+	}
 
 	// position:fixed for 'floating' escapes layout entirely, so it never shifts the table
 	// regardless of where in the DOM it renders - 'bottom' stays in flow, after </table>.
@@ -1081,12 +1140,15 @@ export function DataTable<T extends Record<string, unknown>>({
 					{/* ONE scroll box for both axes when filling, so the sticky header also follows a horizontal scroll. */}
 					<div
 						ref={scrollRef}
-						className={fills ? (loading ? 'min-h-0 flex-1 overflow-hidden' : 'min-h-0 flex-1 overflow-auto') : undefined}
+						className={fills ? (loading ? 'min-h-0 flex-1 overflow-hidden' : 'min-h-0 flex-1 overflow-auto') : 'overflow-x-auto'}
 						tabIndex={scrolls ? 0 : undefined}
 						role={scrolls ? 'region' : undefined}
 						aria-label={scrolls ? 'Table rows' : undefined}
 					>
-					<table className={fills && emptyBody ? 'h-full w-full text-sm' : 'w-full text-sm'} aria-busy={loading || refreshing || undefined}>
+					<table
+							className={fills && emptyBody ? 'h-full w-full text-sm' : 'w-full text-sm'}
+							style={minWidthRem === undefined ? undefined : { minWidth: `${minWidthRem}rem` }}
+							aria-busy={loading || refreshing || undefined}>
 						<thead>
 							<tr className={theadRowClass}>
 								{selectable && (
@@ -1094,11 +1156,7 @@ export function DataTable<T extends Record<string, unknown>>({
 										<div className="flex items-center justify-center">
 											<Checkbox
 												checked={allSelected}
-												ref={el => {
-													if (el) {
-														el.indeterminate = someSelected;
-													}
-												}}
+													indeterminate={someSelected}
 												onChange={() => toggleAll(currentPageIds)}
 												aria-label="Select all rows on this page"
 												className="cursor-pointer"
@@ -1338,6 +1396,8 @@ export function DataTable<T extends Record<string, unknown>>({
 													col.format === 'date';
 												// Content columns (no fixed width, not metadata) allow wrapping; others are nowrap
 												const isFlexContent = !isMuted && !col.width && !col.truncate && !col.nowrap;
+												// The explicit tooltip of the column, else (truncate) the full text of the cell.
+												const cellTooltip = col.cellTitle?.(row, renderContext) ?? (col.truncate && typeof rendered === 'string' ? rendered : undefined);
 												return (
 													<td
 														key={col.key}
@@ -1353,9 +1413,17 @@ export function DataTable<T extends Record<string, unknown>>({
 															.filter(Boolean)
 															.join(' ')}
 														style={col.width ? { width: `${col.width * 4}px` } : undefined}
-														title={col.cellTitle?.(row, renderContext) ?? (col.truncate && typeof rendered === 'string' ? rendered : undefined)}
 													>
-														{rendered}
+														{cellTooltip === undefined ? (
+															rendered
+														) : (
+															// Only a cell with a tooltip text gets the wrapper. A truncated cell keeps its ellipsis: the wrapper is
+															// capped at the cell width and the inner span (min-w-0) is the one that truncates.
+															// A tooltip that repeats the cell text is not read a second time as a description.
+															<Tooltip content={cellTooltip} describe={cellTooltip !== rendered} className={col.truncate ? 'min-w-0 max-w-full' : undefined}>
+																<span className={col.truncate ? 'min-w-0 truncate' : undefined}>{rendered}</span>
+															</Tooltip>
+														)}
 													</td>
 												);
 											})}
@@ -1375,6 +1443,13 @@ export function DataTable<T extends Record<string, unknown>>({
 						</tbody>
 					</table>
 					</div>
+					{/* Zero-height anchor right under the scroll box: the cues hang from it over the box, so they do not scroll with the content. */}
+					{(edges.left || edges.right) && (
+						<div className="pointer-events-none relative h-0 shrink-0">
+							{edges.left && <span {...SCROLL_CUE_PROPS('left')} className={SCROLL_CUE_CLASSES.left} style={cueStyle(edges, 'left')} />}
+							{edges.right && <span {...SCROLL_CUE_PROPS('right')} className={SCROLL_CUE_CLASSES.right} style={cueStyle(edges, 'right')} />}
+						</div>
+					)}
 					{/* In flow but after the rows: selecting a row must never push the rows down under the pointer. */}
 					{batchActionsPosition === 'bottom' && batchToolbar}
 				</div>

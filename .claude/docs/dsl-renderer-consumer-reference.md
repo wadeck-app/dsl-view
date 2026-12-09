@@ -462,17 +462,21 @@ A fork exists because no dsl-ui component does the job; it is a candidate for up
 
 `@upstream` is the generic name it would get in dsl-ui (it must not exist yet), or `none` for a domain-specific visual. `@lacks` is a checkable sentence (20 characters at least). `@considered` lists dsl-ui components you looked at; each must exist. Read `inventory.md` first: most forks written so far re-implemented a component dsl-ui has.
 
-Rules of the `violations` runner, shipped by `@wadeck-app/dsl-renderer/violations`, active on `**/dsl-lib-*/src/**/*.tsx` and `**/app-module-*/src/dsl-components/**/*.tsx` (tests, stories and `generated/` are skipped). One file each in `.violations/rules/`:
+Rules of the `violations` runner, shipped by `@wadeck-app/dsl-renderer`, active on `**/dsl-lib-*/src/**/*.tsx` and `**/app-module-*/src/dsl-components/**/*.tsx` (tests, stories and `generated/` are skipped). Register them in `.violations/config.ts`, with no local file (a local re-export file would itself need a test):
 
-| File | Content | Checks |
-|---|---|---|
-| `no-styling-in-business.js` | `export { noStylingInBusiness as rule } from '@wadeck-app/dsl-renderer/violations';` | the Never column above, outside `forks/` |
-| `fork-contract.js` | `export { forkContract as rule } from '@wadeck-app/dsl-renderer/violations';` | the `@fork` block, and that nothing marked `@fork` lives outside `forks/` |
-| `no-duplicate-of-dsl-ui.js` | `export { noDuplicateOfDslUi as rule } from '@wadeck-app/dsl-renderer/violations';` | an exported component named like one of dsl-ui |
+| Config key | Checks |
+|---|---|
+| `'@wadeck-app/dsl-renderer/violations/no-styling-in-business': true` | the Never column above, outside `forks/` |
+| `'@wadeck-app/dsl-renderer/violations/fork-contract': true` | the `@fork` block, and that nothing marked `@fork` lives outside `forks/` |
+| `'@wadeck-app/dsl-renderer/violations/no-duplicate-of-dsl-ui': true` | an exported component named like one of dsl-ui |
+
+An older renderer does not export these keys: the runner then stops with the command to update it.
 
 ### Manifest and dependency tree of a dsl-lib
 
-`generateKnownKeysManifest([componentsDir])` (from `@wadeck-app/dsl-renderer/build/entriesGenerator`) returns, for each registered component of a directory, what a CLI without React needs: `knownKeys`, `allowedChildren`, `category`, `tags`, contexts and `uses`, the components its render calls (its component JSX tags, sorted: the dependency tree an agent reads to know what a component is made of). `known-keys.json` of dsl-ui is produced the same way. A dsl-lib writes the manifest of its own components next to `entries.tsx` (`src/generated/known-keys.json`, committed, a test compares it with a fresh run) so that a check can judge `<module>:<Component>` nodes like the dsl-ui ones. `app-core-cli check` does not read it yet: until it does, the custom types of a module are not checked.
+`generateKnownKeysManifest([componentsDir])` (from `@wadeck-app/dsl-renderer/build/entriesGenerator`) returns, for each registered component of a directory, what a CLI without React needs: `knownKeys`, `allowedChildren`, `category`, `tags`, contexts and `uses`, the components its render calls (its component JSX tags, sorted: the dependency tree an agent reads to know what a component is made of). `known-keys.json` of dsl-ui is produced the same way. A dsl-lib writes the manifest of its own components next to `entries.tsx` (`src/generated/known-keys.json`, committed, a test compares it with a fresh run) so that a check can judge `<module>:<Component>` nodes like the dsl-ui ones. `app-core-cli check` (2026.12.9-303 and later) reads it: components written in the module put it at `src/dsl-components/known-keys.json`; a lib in its own package imported by `src/dsl-components` puts it at `src/generated/known-keys.json` of that package. Without the file `check` still skips the module's own types, with a warning naming both places.
+
+`collectForks(roots)` and `formatForkReport(forks, base)` (same package) list every `@fork` under some folders, grouped by the `@upstream` name: the backlog of dsl-ui, a name asked for by several repositories first.
 
 The rules read `@wadeck-app/dsl-ui/known-keys.json` of the dsl-ui installed in the package, and fail loudly when it cannot be resolved. They report as information while the projects are cleaned up, then move to error.
 

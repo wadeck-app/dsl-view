@@ -5,8 +5,14 @@ import { reportAuthoringMistake, reportAuthoringMistakeByKey } from '@dsl-ui/uti
 import { usePopupTrigger } from './usePopupTrigger.js';
 
 export interface PopoverProps {
-	/** Element that opens/closes the popover */
-	trigger: React.ReactNode;
+	/** Element that opens/closes the popover. Omitted when the panel is anchored at a point (`anchorPoint`). */
+	trigger?: React.ReactNode;
+	/**
+	 * Anchors the panel at a point of the page (viewport coordinates, e.g. a click on a row or a menu item) instead of at a trigger: for a panel opened by
+	 * something that is not a button of its own. It has no trigger, so `open` is required (the host decides when to show it) and Escape or a click
+	 * outside asks to close through `onOpenChange`.
+	 */
+	anchorPoint?: { x: number; y: number };
 	/** Interactive content rendered inside the panel */
 	children: React.ReactNode;
 	side?: 'top' | 'right' | 'bottom' | 'left';
@@ -32,6 +38,7 @@ export interface PopoverProps {
  */
 export function Popover({
 	trigger,
+	anchorPoint,
 	children,
 	side = 'bottom',
 	align = 'start',
@@ -45,7 +52,16 @@ export function Popover({
 	if (ariaLabel === undefined || ariaLabel.trim() === '') {
 		reportAuthoringMistakeByKey('Popover.ariaLabel', () => 'Popover needs an `ariaLabel` (the accessible name of its dialog, for example "Key shortcuts"): the panel has no name for a screen reader.');
 	}
+	if (anchorPoint !== undefined && controlledOpen === undefined) {
+		reportAuthoringMistakeByKey('Popover.anchorPoint.open', () => '[Popover] anchorPoint without `open`: a panel at a point has no trigger, so nothing could open it. Control it with `open` and `onOpenChange`.');
+	}
+	if (anchorPoint !== undefined && trigger !== undefined) {
+		reportAuthoringMistakeByKey('Popover.anchorPoint.trigger', () => '[Popover] anchorPoint and trigger together: the panel would have two anchors. Keep the trigger, or the point.');
+	}
 	const contentRef = useRef<HTMLDivElement>(null);
+	// A virtual element Radix measures: a zero-size box at the point.
+	const pointRef = useRef<{ getBoundingClientRect: () => DOMRect } | null>(null);
+	pointRef.current = anchorPoint === undefined ? null : { getBoundingClientRect: () => new DOMRect(anchorPoint.x, anchorPoint.y, 0, 0) };
 	const isControlled = controlledOpen !== undefined;
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 	const isOpen = isControlled ? controlledOpen : uncontrolledOpen;
@@ -60,10 +76,13 @@ export function Popover({
 
 	return (
 		<RadixPopover.Root open={isOpen} onOpenChange={handleOpenChange}>
-			<RadixPopover.Trigger asChild>
-				{/* Radix anchors the panel to this element's rect; `display: contents` has no box and pinned it to the page origin. */}
-				<span ref={popupTrigger.ref} style={{ display: 'inline-flex' }}>{trigger}</span>
-			</RadixPopover.Trigger>
+			{anchorPoint !== undefined && <RadixPopover.Anchor virtualRef={pointRef} />}
+			{trigger !== undefined && (
+				<RadixPopover.Trigger asChild>
+					{/* Radix anchors the panel to this element's rect; `display: contents` has no box and pinned it to the page origin. */}
+					<span ref={popupTrigger.ref} style={{ display: 'inline-flex' }}>{trigger}</span>
+				</RadixPopover.Trigger>
+			)}
 			<RadixPopover.Portal>
 				<RadixPopover.Content
 					role="dialog"

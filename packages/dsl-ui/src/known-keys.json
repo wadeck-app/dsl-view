@@ -111,8 +111,12 @@
 	},
 	"Badge": {
 		"knownKeys": [
+			"ariaLabel",
+			"data",
 			"external",
 			"href",
+			"hue",
+			"icon",
 			"label",
 			"onRemove",
 			"removeLabel",
@@ -425,6 +429,27 @@
 			"Button"
 		]
 	},
+	"CodeBlock": {
+		"knownKeys": [
+			"ariaLabel",
+			"copyable",
+			"maxChars",
+			"maxHeight",
+			"text",
+			"wrap"
+		],
+		"category": "atomic",
+		"tags": [
+			"code",
+			"block",
+			"text"
+		],
+		"uses": [
+			"ChevronDown",
+			"ChevronRight",
+			"CopyButton"
+		]
+	},
 	"Collapsible": {
 		"knownKeys": [
 			"defaultOpen",
@@ -531,9 +556,13 @@
 	},
 	"ConfirmDialog": {
 		"knownKeys": [
+			"busy",
 			"confirmLabel",
 			"confirmVariant",
+			"error",
+			"initialFocus",
 			"message",
+			"onCancel",
 			"onConfirm",
 			"onOpenChange",
 			"open",
@@ -551,6 +580,7 @@
 			"overlay"
 		],
 		"uses": [
+			"Banner",
 			"Button",
 			"Dialog"
 		]
@@ -583,8 +613,10 @@
 		"knownKeys": [
 			"copiedLabel",
 			"failureLabel",
+			"iconOnly",
 			"label",
 			"resetAfterMs",
+			"size",
 			"text"
 		],
 		"category": "atomic",
@@ -594,7 +626,8 @@
 			"clipboard"
 		],
 		"uses": [
-			"ButtonAction"
+			"ButtonAction",
+			"IconButton"
 		]
 	},
 	"CronBuilder": {
@@ -633,6 +666,7 @@
 			"fontMono",
 			"id",
 			"loading",
+			"minWidth",
 			"navigateTo",
 			"onAction",
 			"onBatchAction",
@@ -670,6 +704,8 @@
 					"format",
 					"dateStyle",
 					"badge",
+					"badgeIcon",
+					"badgeTitle",
 					"href",
 					"external",
 					"title"
@@ -729,7 +765,8 @@
 			"IconButton",
 			"Loader2",
 			"Skeleton",
-			"SortIcon"
+			"SortIcon",
+			"Tooltip"
 		]
 	},
 	"DatePicker": {
@@ -799,6 +836,9 @@
 			"date",
 			"time",
 			"text"
+		],
+		"uses": [
+			"Tooltip"
 		]
 	},
 	"DeleteButton": {
@@ -817,6 +857,7 @@
 	"Dialog": {
 		"knownKeys": [
 			"actions",
+			"descriptionId",
 			"dismissible",
 			"items",
 			"onOpenChange",
@@ -1238,6 +1279,7 @@
 	"FieldText": {
 		"knownKeys": [
 			"bind",
+			"counter",
 			"description",
 			"error",
 			"helpText",
@@ -1246,14 +1288,16 @@
 			"label",
 			"readOnly",
 			"required",
-			"size"
+			"size",
+			"title"
 		],
 		"category": "atomic",
 		"tags": [
 			"field"
 		],
 		"uses": [
-			"FieldWrapper"
+			"FieldWrapper",
+			"Tooltip"
 		]
 	},
 	"FieldTextarea": {
@@ -1422,6 +1466,20 @@
 			"FormContext"
 		]
 	},
+	"HighlightedText": {
+		"knownKeys": [
+			"activeMatch",
+			"caseSensitive",
+			"query",
+			"text"
+		],
+		"category": "atomic",
+		"tags": [
+			"highlight",
+			"search",
+			"match"
+		]
+	},
 	"HorizontalStack": {
 		"knownKeys": [
 			"align",
@@ -1447,6 +1505,7 @@
 	"IconButton": {
 		"knownKeys": [
 			"aria-label",
+			"badge",
 			"icon",
 			"size",
 			"tooltip"
@@ -1458,21 +1517,41 @@
 			"action-bar-item"
 		],
 		"uses": [
+			"Badge",
 			"Button",
 			"Tooltip"
 		]
 	},
 	"JsonViewer": {
 		"knownKeys": [
+			"ariaLabel",
+			"copyable",
 			"field",
+			"maxChars",
 			"maxHeight",
-			"row"
+			"row",
+			"wrap"
 		],
 		"category": "atomic",
 		"tags": [
 			"json",
 			"viewer",
 			"code"
+		],
+		"uses": [
+			"CodeBlock"
+		]
+	},
+	"KeyValueList": {
+		"knownKeys": [
+			"ariaLabel",
+			"items"
+		],
+		"category": "atomic",
+		"tags": [
+			"list",
+			"key-value",
+			"details"
 		]
 	},
 	"Link": {
@@ -1490,6 +1569,53 @@
 		],
 		"uses": [
 			"ExternalLink"
+		]
+	},
+	"ListRow": {
+		"knownKeys": [
+			"ariaLabel",
+			"autoFocus",
+			"current",
+			"data",
+			"disabled",
+			"disabledReason",
+			"items",
+			"onClick",
+			"onDoubleClick",
+			"selected"
+		],
+		"allowedChildren": {
+			"items": [
+				"atomic",
+				"composite"
+			]
+		},
+		"category": "disposition",
+		"tags": [
+			"list-row",
+			"row",
+			"list",
+			"item"
+		],
+		"uses": [
+			"Button"
+		]
+	},
+	"ListRowGroup": {
+		"knownKeys": [
+			"ariaLabel",
+			"items"
+		],
+		"allowedChildren": {
+			"items": [
+				"list-row"
+			]
+		},
+		"category": "disposition",
+		"tags": [
+			"list-row-group",
+			"list",
+			"rows"
 		]
 	},
 	"LiveToggle": {
@@ -1717,6 +1843,7 @@
 	"Popover": {
 		"knownKeys": [
 			"align",
+			"anchorPoint",
 			"ariaLabel",
 			"focusOnOpen",
 			"items",
@@ -1734,6 +1861,7 @@
 			"interactive"
 		],
 		"uses": [
+			"RadixPopover.Anchor",
 			"RadixPopover.Arrow",
 			"RadixPopover.Content",
 			"RadixPopover.Portal",
@@ -1888,11 +2016,19 @@
 	},
 	"Section": {
 		"knownKeys": [
+			"actions",
+			"count",
 			"fill",
+			"icon",
+			"id",
 			"items",
 			"title"
 		],
 		"allowedChildren": {
+			"actions": [
+				"button",
+				"action"
+			],
 			"items": [
 				"atomic",
 				"composite",
@@ -1902,6 +2038,10 @@
 		"category": "disposition",
 		"tags": [
 			"content"
+		],
+		"uses": [
+			"ActionsScale",
+			"Icon"
 		]
 	},
 	"SegmentedControl": {
@@ -2084,7 +2224,8 @@
 		],
 		"uses": [
 			"AppLink",
-			"Skeleton"
+			"Skeleton",
+			"Tooltip"
 		]
 	},
 	"Stepper": {
@@ -2187,10 +2328,12 @@
 	"Text": {
 		"knownKeys": [
 			"inlineCode",
+			"maxWidth",
 			"mono",
 			"size",
 			"text",
-			"tone"
+			"tone",
+			"truncate"
 		],
 		"category": "atomic",
 		"tags": [
@@ -2199,6 +2342,9 @@
 			"mono",
 			"code",
 			"inline"
+		],
+		"uses": [
+			"Tooltip"
 		]
 	},
 	"ThemePicker": {

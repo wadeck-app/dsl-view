@@ -62,9 +62,13 @@ describe('AbDock rows', () => {
 		expect(applied).toBe('blue');
 	});
 
-	it('explains every option in a tooltip', () => {
+	it('explains every option: as its accessible description, never as a native title', () => {
 		render(<Harness />);
-		for (const b of colorRow().getAllByRole('button')) expect(b.getAttribute('title')!.length, b.textContent ?? '').toBeGreaterThan(20);
+		for (const b of colorRow().getAllByRole('button')) {
+			expect(b).not.toHaveAttribute('title');
+			expect(b.getAttribute('aria-describedby'), b.textContent ?? '').toBeTruthy();
+			expect(b.getAttribute('aria-describedby') && document.getElementById(b.getAttribute('aria-describedby')!)!.textContent!.length, b.textContent ?? '').toBeGreaterThan(20);
+		}
 	});
 
 	it.each([11, 14, 23])('never wraps a row of %i choices: one line, scrolls sideways, labels on one line', (count) => {
@@ -202,11 +206,12 @@ describe('useAbTest', () => {
 		expect(applied).toBe('blue');
 	});
 
-	it('lists the options in the order declared, with the declared tooltips', () => {
+	it('lists the options in the order declared, with the declared hints as their description', () => {
 		render(<Harness />);
 		const buttons = colorRow().getAllByRole('button');
 		expect(buttons.map((b) => b.textContent)).toEqual(['Red', 'Green', 'Blue']);
-		expect(buttons[1]).toHaveAttribute('title', COLOR_OPTIONS.green.hint);
+		expect(buttons[1]).not.toHaveAttribute('title');
+		expect(buttons[1]).toHaveAccessibleDescription(COLOR_OPTIONS.green.hint);
 	});
 
 	it('warns and falls back to the reference option when the stored one is unknown', () => {

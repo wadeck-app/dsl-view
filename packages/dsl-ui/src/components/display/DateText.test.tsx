@@ -25,7 +25,9 @@ describe('DateText', () => {
 
 	it('has the exact timestamp, with offset and zone, as its tooltip', () => {
 		withDates({ timeZone: 'Europe/Paris' }, <DateText value={INSTANT} />);
-		expect(screen.getByText('24 Oct 2026, 18:38:05')).toHaveAttribute('title', '2026-10-24T18:38:05.123+02:00 (Europe/Paris)');
+		const time = screen.getByText('24 Oct 2026, 18:38:05');
+		expect(time).not.toHaveAttribute('title');
+		expect(screen.getByRole('tooltip')).toHaveTextContent('2026-10-24T18:38:05.123+02:00 (Europe/Paris)');
 	});
 
 	it.each([
@@ -44,7 +46,8 @@ describe('DateText', () => {
 		const now = Date.now();
 		withDates({}, <DateText value={now - 5 * 60_000} relative />);
 		const time = screen.getByText('5 minutes ago');
-		expect(time.getAttribute('title')).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z \(UTC\)$/);
+		expect(time.getAttribute('title')).toBeNull();
+		expect(screen.getByRole('tooltip').textContent).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z \(UTC\)$/);
 	});
 
 	it('follows the language, clock and time zone of the provider', () => {
@@ -78,6 +81,7 @@ describe('DateText', () => {
 		expect(screen.getAllByText('next tuesday-ish')).toHaveLength(2);
 		expect(container.querySelector('time')).toBeNull();
 		expect(container.querySelector('[title]')).toBeNull();
+		expect(screen.queryByRole('tooltip')).toBeNull();
 		expect(warn).toHaveBeenCalledTimes(1);
 		expect(warn).toHaveBeenCalledWith(expect.stringContaining('"next tuesday-ish" is not a date'));
 	});

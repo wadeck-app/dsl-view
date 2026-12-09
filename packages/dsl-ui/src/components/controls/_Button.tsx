@@ -37,6 +37,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	loadingStyle?: LoadingStyle;
 	/** Only for the `link` variant: `hover` (default) underlines on hover, `always` underlines at rest too. */
 	underline?: 'hover' | 'always';
+	/**
+	 * Classes for the span that carries the tooltip (present only while the button has a tooltip). A button that fills its container
+	 * (`w-full`, a list row) must size that span too: it is `inline-flex`, so it shrinks around the button otherwise.
+	 */
+	tooltipClassName?: string;
 }
 
 // @formatter:off
@@ -138,6 +143,7 @@ export function Button({
 	loading = false,
 	loadingStyle = 'spinner',
 	underline = 'hover',
+	tooltipClassName,
 	children,
 	...props
 }: ButtonProps) {
@@ -197,7 +203,7 @@ export function Button({
 	const tip = isDisabled && disabledReason ? disabledReason : title;
 	if (tip) {
 		// A tooltip repeating the accessible name (an icon-only button labelled by it) does not describe the button a second time.
-		return <Tooltip content={tip} describe={props['aria-label'] !== tip}>{btn}</Tooltip>;
+		return <Tooltip content={tip} className={tooltipClassName} describe={props['aria-label'] !== tip}>{btn}</Tooltip>;
 	}
 	return btn;
 }

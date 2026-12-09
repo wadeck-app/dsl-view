@@ -140,3 +140,59 @@ export const NoMidWordBreaksOnDarkPanel: Story = {
 		</ThemeScope>
 	),
 };
+
+// badgeIcon / badgeTitle: an icon per value and a tooltip per row inside the badge (hover or focus the badge).
+export const BadgeIconAndTooltip: Story = {
+	render: () => (
+		<Narrow width={520}>
+			<DataTable
+				rows={[
+					{ id: '1', event: 'order.completed', state: 'completed', reason: 'Delivered at 10:30' },
+					{ id: '2', event: 'order.failed', state: 'failed', reason: 'Card declined' },
+					{ id: '3', event: 'invoice.requested', state: 'pending', reason: '' },
+				]}
+				columns={yamlColumns([
+					{ field: 'event', label: 'Event' },
+					{
+						field: 'state',
+						label: 'State',
+						nowrap: true,
+						badge: { completed: 'success', failed: 'danger', pending: 'warning' },
+						badgeIcon: { completed: 'check', failed: 'alert-triangle' },
+						badgeTitle: '{reason}',
+					},
+				])}
+			/>
+		</Narrow>
+	),
+};
+
+const WIDE_COLUMNS = ['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel'];
+const WIDE_ROWS: Row[] = [1, 2, 3, 4].map(n => ({ id: String(n), ...Object.fromEntries(WIDE_COLUMNS.map(c => [c, `${c} value ${n}`])) }));
+
+// Scroll cue: the table is wider than its box, a shadow shows at the edge that hides more columns and follows the scroll position.
+export const ScrollCueOnWideTable: Story = {
+	render: () => (
+		<Narrow width={420}>
+			<DataTable rows={WIDE_ROWS} columns={yamlColumns(WIDE_COLUMNS.map(c => ({ field: c, label: c, nowrap: true })))} />
+		</Narrow>
+	),
+};
+
+// minWidth (rem): 8 columns keep 70rem instead of being squashed into the container, and scroll sideways (with the cue).
+export const MinWidthKeepsColumnsReadable: Story = {
+	render: () => (
+		<Narrow width={600}>
+			<DataTable minWidth={70} rows={WIDE_ROWS} columns={yamlColumns(WIDE_COLUMNS.map(c => ({ field: c, label: c })))} />
+		</Narrow>
+	),
+};
+
+// A table that fills its tile and scrolls both ways: the cue follows the horizontal scroll, the header stays.
+export const ScrollCueInFillTile: Story = {
+	render: () => (
+		<div style={{ width: 420, height: 160, border: '1px dashed currentColor' }}>
+			<DataTable fill minWidth={70} rows={WIDE_ROWS} columns={yamlColumns(WIDE_COLUMNS.map(c => ({ field: c, label: c })))} />
+		</div>
+	),
+};

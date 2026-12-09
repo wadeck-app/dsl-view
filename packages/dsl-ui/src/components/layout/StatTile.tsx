@@ -1,5 +1,6 @@
 import React from 'react';
 import { Skeleton } from '../display/Skeleton.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
 
@@ -82,6 +83,12 @@ export function StatTile({ label, value, trend, icon, loading = false, className
         );
     }
 
+    const valueText = (
+        <p className={joinClasses('font-bold text-content', compact ? 'text-xl' : 'text-2xl', nowrap && 'min-w-0 whitespace-nowrap overflow-hidden text-ellipsis')}>
+            {value}
+        </p>
+    );
+
     const content = (
         <>
             {icon && (
@@ -90,12 +97,14 @@ export function StatTile({ label, value, trend, icon, loading = false, className
                 </div>
             )}
             <p className="text-sm text-muted">{label}</p>
-            <p
-                className={joinClasses('font-bold text-content', compact ? 'text-xl' : 'text-2xl', nowrap && 'whitespace-nowrap overflow-hidden text-ellipsis')}
-                title={nowrap ? String(value) : undefined}
-            >
-                {value}
-            </p>
+            {/* A cut value shows in full in the tooltip; it repeats the visible text, so it is not announced twice. The wrapper may shrink (min-w-0) so the value still truncates. */}
+            {nowrap ? (
+                <Tooltip content={String(value)} describe={false} className="min-w-0">
+                    {valueText}
+                </Tooltip>
+            ) : (
+                valueText
+            )}
             {trend && (
                 <div className={`flex items-center gap-1 text-sm font-medium ${TREND_COLOR[trend.direction]}`}>
                     <span aria-hidden="true">{TREND_ICON[trend.direction]}</span>
