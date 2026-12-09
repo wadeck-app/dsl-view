@@ -441,6 +441,37 @@ Components without `@registryCategory` are silently skipped — no warning.
 
 `@registryLazy` — component is `React.lazy()`-wrapped and split into its own chunk instead of statically imported. Opt in per component, for ones with a heavy own dependency (e.g. `Chart`/recharts cut app-core's bundle ~40%). The generated entry wraps just that component's own output in `LazyBoundary` (exported from `@wadeck-app/dsl-renderer`), so both a loading chunk and a failed chunk load only affect its own slot, not the rest of the page.
 
+### The three layers of an app
+
+| Layer | Where | May contain | Never |
+|---|---|---|---|
+| Views | `src/dsl-views` (YAML) | dsl-ui nodes and your registered components | code, raw colours |
+| Business components | `src/dsl-components` (any folder but `forks/`) | logic, data access, calls to dsl-ui and to other business components | markup (`<div>`), `className`, `style`, stylesheets, styling libraries (`clsx`, `lucide-react`, `@radix-ui/*`...), strings of utility classes |
+| Forks | `src/dsl-components/forks/` | what a business component may not: markup and classes | an undocumented component |
+
+A fork exists because no dsl-ui component does the job; it is a candidate for upstream. It starts with:
+
+```tsx
+/**
+ * @fork
+ * @upstream KeyValueList
+ * @lacks a two-column list of label and value with a mono option; Table does not do it
+ * @considered Table, Text
+ */
+```
+
+`@upstream` is the generic name it would get in dsl-ui (it must not exist yet), or `none` for a domain-specific visual. `@lacks` is a checkable sentence (20 characters at least). `@considered` lists dsl-ui components you looked at; each must exist. Read `inventory.md` first: most forks written so far re-implemented a component dsl-ui has.
+
+Rules of the `violations` runner, shipped by `@wadeck-app/dsl-renderer/violations`, active on `**/dsl-lib-*/src/**/*.tsx` and `**/app-module-*/src/dsl-components/**/*.tsx` (tests, stories and `generated/` are skipped). One file each in `.violations/rules/`:
+
+| File | Content | Checks |
+|---|---|---|
+| `no-styling-in-business.js` | `export { noStylingInBusiness as rule } from '@wadeck-app/dsl-renderer/violations';` | the Never column above, outside `forks/` |
+| `fork-contract.js` | `export { forkContract as rule } from '@wadeck-app/dsl-renderer/violations';` | the `@fork` block, and that nothing marked `@fork` lives outside `forks/` |
+| `no-duplicate-of-dsl-ui.js` | `export { noDuplicateOfDslUi as rule } from '@wadeck-app/dsl-renderer/violations';` | an exported component named like one of dsl-ui |
+
+The rules read `@wadeck-app/dsl-ui/known-keys.json` of the dsl-ui installed in the package, and fail loudly when it cannot be resolved. They report as information while the projects are cleaned up, then move to error.
+
 ---
 
 ## URL-param-backed components
@@ -1201,6 +1232,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.11.27-403` | `Button` `loadingStyle` (sweep, dots, bar, pulse, orbit; also on `ButtonSave`, `ButtonSubmit`, `ActionButton`): the wait animation shows after 150 ms, stays 500 ms, keeps the button look and size. A button that only waits no longer takes the muted "off" look. `ConfirmProvider` (dsl-renderer) + `useConfirmDialog` (dsl-ui) replace the native confirm of `$actions.<n>.confirm` when the host mounts them. ActionBar, CardActions, DialogFooter, NavBar, TableRowActions own the size of their buttons (a different `size` is ignored and reported). A padded `Card` body spaces its children. Clicking a row action no longer also triggers the row click. The `DatePicker` calendar stays open when its input is clicked. `Switch` focus is one outline on and off. |
 | next | **Breaking** `TabButton` is removed (nothing in dsl-ui used it and it was taken for a toggle, drawn as a flat label). New `ToggleButton` (on/off, `aria-pressed`, filled when on, outlined when off) and `SegmentedControl` (one choice among 2 to 5, radio semantics); tab strips are `Tabs`. A page using `$type: TabButton` fails the compile with "Unknown component type". |
 | next | `DataTable` batch bar is neutral (surface fill and border; was the primary tint). `batchActions[].options` / `moreOptions`: a choice made in the bar, sent as `info.optionId` (TSX) or `option` in the batch body (`{ ids, option }`). |
+| next | `@wadeck-app/dsl-renderer/violations`: rules `no-styling-in-business`, `fork-contract`, `no-duplicate-of-dsl-ui` for the hand-written components of an app (see "The three layers of an app"). Information first, error later. |
 | next | New `CompactMultiSelect`: a toolbar filter taking several values (popover of checkboxes, `urlParam` as a comma-separated list, `resetUrlParams`, size `sm`/`md`), accepted in `DataTable.filtersTop`. |
 | next | `Button` `loadingStyle` gains `fill` (a tint creeping from the left) and `ring` (label fades, centred ring); on `ActionButton`, `ButtonSave`, `ButtonSubmit` too. |
 | next | `ButtonAction` and `ActionButton` take `sizeOverrideReason`: inside a bar that owns the button size (ActionBar, CardActions, DialogFooter, NavBar, TableRowActions) a button keeps its own `size` only when it gives a reason; without one the bar wins and the author is told, as before. `ButtonSubmit` outside a Form is off with the reason "Not inside a Form". |

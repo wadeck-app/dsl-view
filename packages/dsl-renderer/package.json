@@ -37,6 +37,10 @@
 			"import": "./dist/build/ContractAdapter.js",
 			"types": "./dist/build/ContractAdapter.d.ts"
 		},
+		"./violations": {
+			"import": "./dist/violations/publicApi.js",
+			"types": "./dist/violations/publicApi.d.ts"
+		},
 		"./build/adapters/ZodContractAdapter": {
 			"import": "./dist/build/adapters/ZodContractAdapter.js",
 			"types": "./dist/build/adapters/ZodContractAdapter.d.ts"

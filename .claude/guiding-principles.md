@@ -14,6 +14,7 @@
 - Stories are excluded from the build config because it emits, so `npm run typecheck:stories` (part of `build`) checks them via `tsconfig.stories.json`. Unchecked, a story can misuse the API it demonstrates — `<Badge>ok</Badge>` compiled silently and rendered nothing, since `Badge` takes a `label`.
 
 ## Consumer responsibilities
+- An app has three layers: views (pure YAML), business components (logic and calls to components, no markup or styling) and forks (`forks/`, each justified by `@fork`, a candidate for upstream). The `@wadeck-app/dsl-renderer/violations` rules enforce it; see the consumer reference, "The three layers of an app".
 - Consumer wires `react-router-dom` routing; renderer does not set up routes.
 - Consumer supplies `fetcher` prop to `GenericPageRunner`; renderer has no default fetcher.
 - Consumer provides `getToken`; renderer does not enforce or validate tokens.
