@@ -25,12 +25,22 @@ describe('icon by name on the button family', () => {
 		expect(container.querySelector('[data-testid="node-icon"]')).not.toBeNull();
 	});
 
-	it('ButtonAction reports an unknown name once and shows no wrong icon text', () => {
+	// A string that is not a name (a text glyph such as "+" that callers passed until 485) keeps being drawn as the text it always was, and is
+	// reported: swapping it for another icon (the external-link fallback) changed a production screen without a word.
+	it('ButtonAction keeps a string that is not an icon name as text and reports it', () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		render(<ButtonAction label="Save" icon="no-such-icon" />);
-		expect(screen.getByRole('button').textContent).toBe('Save');
+		const { container } = render(<ButtonAction label="Save" icon="no-such-icon" />);
+		expect(screen.getByRole('button').textContent).toBe('no-such-iconSave');
+		expect(container.querySelector('svg')).toBeNull();
 		expect(error).toHaveBeenCalled();
 		expect(String(error.mock.calls[0][0])).toContain('no-such-icon');
+	});
+
+	it('IconButton keeps a text glyph as text', () => {
+		vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const { container } = render(<IconButton icon="+" aria-label="Zoom in" />);
+		expect(screen.getByRole('button', { name: 'Zoom in' }).textContent).toBe('+');
+		expect(container.querySelector('svg')).toBeNull();
 	});
 
 	it('ButtonAction with an empty name draws no icon', () => {
