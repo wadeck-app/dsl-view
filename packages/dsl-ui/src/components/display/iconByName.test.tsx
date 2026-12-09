@@ -15,7 +15,9 @@ describe('icon vocabulary', () => {
 			'archive',
 			'arrow-right',
 			'check',
+			'chevron-down',
 			'chevron-right',
+			'chevron-up',
 			'copy',
 			'download',
 			'external-link',
@@ -24,6 +26,8 @@ describe('icon vocabulary', () => {
 			'info',
 			'link',
 			'list',
+			'list-checks',
+			'lock',
 			'pencil',
 			'play',
 			'plus',
@@ -33,6 +37,8 @@ describe('icon vocabulary', () => {
 			'search',
 			'send',
 			'trash',
+			'triangle-alert',
+			'unlock',
 			'x',
 		]);
 	});

@@ -54,6 +54,12 @@ export const ButtonActionNodeSchema = baseNode.extend({
 	autoFocus: dsl(z.boolean()).optional(),
 });
 
+export const CheckboxNodeSchema = baseNode.extend({
+	label: z.string().optional(),
+	indeterminate: dsl(z.boolean()).default(false),
+	ref: z.unknown().optional(),
+});
+
 const CheckboxOptionSchema = z.object({
 	value: z.string(),
 	label: z.string(),
@@ -157,6 +163,10 @@ export const PageSizeSelectNodeSchema = baseNode.extend({
 	value: dsl(z.number()).optional(),
 	options: dsl(z.array(z.number())),
 	default: dsl(z.number()).optional(),
+});
+
+export const RadioNodeSchema = baseNode.extend({
+	ref: z.unknown().optional(),
 });
 
 const RadioOptionSchema = z.object({
@@ -345,6 +355,12 @@ export const HighlightedTextNodeSchema = baseNode.extend({
 	activeMatch: dsl(z.number()).optional(),
 });
 
+export const IconNodeSchema = baseNode.extend({
+	name: z.string(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
+	label: z.string().optional(),
+});
+
 export const JsonViewerNodeSchema = baseNode.extend({
 	row: dsl(z.record(z.string(), z.unknown())).optional(),
 	field: z.string().optional(),
@@ -480,7 +496,10 @@ export const TagNodeSchema = baseNode.extend({
 export const TextNodeSchema = baseNode.extend({
 	text: z.string(),
 	tone: dsl(z.enum(['default', 'muted', 'danger', 'success'])).optional(),
-	size: dsl(z.enum(['inherit', 'xs', 'sm'])).optional(),
+	size: dsl(z.enum(['inherit', 'xs', 'sm', 'base', 'lg'])).optional(),
+	weight: dsl(z.enum(['medium', 'semibold', 'bold'])).optional(),
+	wrap: dsl(z.enum(['words', 'anywhere', 'never'])).optional(),
+	'aria-describedby': z.string().optional(),
 	mono: dsl(z.boolean()).optional(),
 	inlineCode: dsl(z.boolean()).optional(),
 	truncate: dsl(z.boolean()).optional(),
@@ -944,6 +963,10 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	fill: dsl(z.boolean()).default(false),
 	wrap: dsl(z.boolean()).default(false),
 	columns: z.unknown().optional(),
+	as: z.unknown().optional(),
+	role: z.unknown().optional(),
+	ariaLabel: z.string().optional(),
+	id: z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	itemSizes: dsl(z.array(z.enum(['fixed', 'flex']).optional())).optional(),
 });
@@ -976,6 +999,8 @@ export const ScrollAreaNodeSchema = baseNode.extend({
 export const SectionNodeSchema = baseNode.extend({
 	id: z.string().optional(),
 	title: z.string().optional(),
+	level: dsl(z.union([z.literal(2), z.literal(3)])).default(2),
+	hint: z.string().optional(),
 	icon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
 	count: dsl(z.union([z.number(), z.string()])).optional(),
 	actions: dsl(z.array(z.unknown())).optional(),
@@ -1048,6 +1073,10 @@ export const ThemeScopeNodeSchema = baseNode.extend({
 export const VerticalStackNodeSchema = baseNode.extend({
 	gap: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
 	fill: dsl(z.boolean()).default(false),
+	as: z.unknown().optional(),
+	role: z.unknown().optional(),
+	ariaLabel: z.string().optional(),
+	id: z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 

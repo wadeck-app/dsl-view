@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 import { buttonClasses } from '../controls/_Button.js';
+import { renderIconProp } from '../display/renderIconProp.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 
@@ -9,7 +10,7 @@ export interface ButtonLinkProps {
 	/** Route to navigate to. */
 	to: string;
 	label: string;
-	/** Leading icon. */
+	/** Leading icon: a name (the list of `Badge` and `Section`) from a DSL page, or an element from React. */
 	icon?: React.ReactNode;
 	variant?: 'primary' | 'secondary' | 'danger' | 'danger-outline' | 'neutral' | 'success';
 	size?: 'sm' | 'md';
@@ -43,7 +44,7 @@ export function ButtonLink({ to, label, icon, variant = 'secondary', size = 'md'
 		// An anchor cannot be turned off: without a destination it is a span announced as disabled.
 		const off = (
 			<span aria-disabled="true" className={`${buttonClasses(variant, size)} cursor-not-allowed opacity-50`}>
-				{icon}
+				{renderIconProp(icon, `ButtonLink "${label}"`)}
 				{label}
 			</span>
 		);
@@ -51,7 +52,7 @@ export function ButtonLink({ to, label, icon, variant = 'secondary', size = 'md'
 	}
 	return (
 		<Link to={to} className={buttonClasses(variant, size)}>
-			{icon}
+			{renderIconProp(icon, `ButtonLink "${label}"`)}
 			{label}
 		</Link>
 	);

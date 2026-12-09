@@ -3,9 +3,11 @@ import { lockedIconSize, useButtonContext } from './buttonContext.js';
 import { Button } from './_Button.js';
 import type { ButtonProps } from './_Button.js';
 import { Badge } from '../display/Badge.js';
+import { renderIconProp } from '../display/renderIconProp.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 
 export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'size'> {
+	/** The icon: a name (the list of `Badge` and `Section`) from a DSL page, or an element from React. */
 	icon: React.ReactNode;
 	'aria-label': string;
 	size?: 'icon' | 'icon-field' | 'icon-sm' | 'icon-xs';
@@ -36,7 +38,7 @@ export function IconButton({
 	const name = counted ? `${ariaLabel}, ${badge}` : ariaLabel;
 	const plain = (
 		<Button size={resolvedSize} variant={variant} aria-label={name} {...rest}>
-			{icon}
+			{renderIconProp(icon, `IconButton "${ariaLabel}"`)}
 		</Button>
 	);
 	// The count sits beside the button, not inside it: the icon stays centred and the name is read from the label alone.

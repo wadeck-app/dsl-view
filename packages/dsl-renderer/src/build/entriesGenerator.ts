@@ -565,6 +565,18 @@ function discoverComponents(srcDir: string, hookWrappers: Map<string, string[]>)
 	for (const file of (fs.readdirSync(srcDir, { recursive: true }) as string[]).filter(isComponentSourceFile)) {
 		const absPath = path.join(srcDir, file);
 		const sourceFile = project.addSourceFileAtPath(absPath);
+		// Only exported function declarations are read: a component written as `export const X = React.forwardRef(...)` would be left out
+		// silently, so a `@registryCategory` on one stops the build with the way out.
+		for (const statement of sourceFile.getVariableStatements()) {
+			if (!statement.isExported()) continue;
+			const annotated = statement.getJsDocs().some(doc => doc.getTags().some(tag => tag.getTagName() === 'registryCategory'));
+			if (!annotated) continue;
+			const names = statement.getDeclarations().map(declaration => declaration.getName());
+			throw new Error(
+				`[entriesGenerator] ${names.join(', ')} in ${absPath} has @registryCategory but is an exported const: the generator reads only \`export function\` declarations, so it would be missing from the registry and the known-keys manifest. ` +
+					`Write it as \`export function ${names[0]}(props) { ... }\` (React 19 passes \`ref\` as a prop: put \`ref?: React.Ref<...>\` in the props interface).`
+			);
+		}
 		for (const fn of sourceFile.getFunctions()) {
 			if (!fn.isExported()) continue;
 			const name = fn.getName();

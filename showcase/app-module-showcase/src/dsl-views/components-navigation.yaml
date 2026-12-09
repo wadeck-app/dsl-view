@@ -62,7 +62,7 @@ items:
         label: "navigation"
     items:
       - $type: "Markdown"
-        text: "Router link styled as a button (an anchor, so middle-click works); pick it over a button when the action is a navigation to a route. `disabled` drops the destination and shows `disabledReason` in a tooltip."
+        text: "Router link styled as a button (an anchor, so middle-click works); pick it over a button when the action is a navigation to a route. `disabled` drops the destination and shows `disabledReason` in a tooltip. `icon` takes an icon name or an element."
       - $type: "HorizontalStack"
         wrap: true
         items:

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
+import { dataAttributesOf, stackSemantics, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 type TailwindGap = 'gap-0' | 'gap-0.5' | 'gap-1' | 'gap-1.5' | 'gap-2' | 'gap-2.5' | 'gap-3' | 'gap-4' | 'gap-5' | 'gap-6' | 'gap-7' | 'gap-8' | 'gap-9' | 'gap-10' | 'gap-12' | 'gap-16';
@@ -21,6 +22,26 @@ export interface VerticalStackProps {
 	 * @default false
 	 */
 	fill?: boolean;
+	/**
+	 * The HTML element of the stack: `div` (default), `ul` or `ol` (a list: its children are expected to be `li`, not enforced), `li`
+	 * (an item of such a list), `section` or `nav`. A `section` or a `nav` is a landmark and needs `ariaLabel`: without it the
+	 * mistake is reported.
+	 */
+	as?: StackElement;
+	/**
+	 * The role of the stack for assistive technology: `group`, `list`, `listitem`, `region`, `navigation`, `toolbar` or `status`. Any
+	 * other value is reported and not written. Needed only when the element alone does not say it (a `div` that is a toolbar).
+	 */
+	role?: StackRole;
+	/**
+	 * The accessible name of the stack. A `div` that has one is announced as a named `group` (unless `role` says otherwise). Needed on a
+	 * `section`, a `nav`, `role: region` and `role: navigation`.
+	 */
+	ariaLabel?: string;
+	/** The `id` of the element, so a page can link to it or a label can point at it. */
+	id?: string;
+	/** Data attributes (`data-testid`...) are passed to the root element. */
+	[dataAttribute: `data-${string}`]: string | undefined;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
 	children: React.ReactNode;
 }
@@ -29,7 +50,9 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', fill = false, children }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', fill = false, as, role, ariaLabel, id, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
-	return <div className={joinClasses('flex flex-col', gap, fillClasses(fill))}>{children}</div>;
+	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
+	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
+	return <Tag className={joinClasses('flex flex-col', gap, fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }

@@ -1,0 +1,61 @@
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+
+// The semantics both stacks share: the element, the role, the accessible name, the id and the data attributes. One place, so
+// VerticalStack and HorizontalStack never drift apart.
+
+// @formatter:off
+// Values equal keys: `classFor` looks the element up in the map, so a made-up tag can never reach the DOM.
+const ELEMENTS = { div: 'div', ul: 'ul', li: 'li', section: 'section', nav: 'nav', ol: 'ol' } as const;
+// Keyed by the role union, so adding a role to the union without listing it here fails to compile.
+const ROLES: Record<StackRole, true> = { group: true, list: true, listitem: true, region: true, navigation: true, toolbar: true, status: true };
+// @formatter:on
+
+export type StackElement = keyof typeof ELEMENTS;
+export type StackRole = 'group' | 'list' | 'listitem' | 'region' | 'navigation' | 'toolbar' | 'status';
+
+// The props are declared, with their documentation, in each stack's own props interface: the entries generator reads only what an interface declares itself.
+export interface StackSemanticsProps {
+	as?: StackElement;
+	role?: StackRole;
+	ariaLabel?: string;
+	id?: string;
+}
+
+/** The `data-*` entries of a props object: the only keys that reach the root element, any other key a caller spreads in stays out of the DOM. */
+export function dataAttributesOf(rest: Record<string, unknown>): Record<string, unknown> {
+	return Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith('data-')));
+}
+
+function textOf(component: string, prop: string, value: unknown): string | undefined {
+	if (value === undefined || value === null || value === '') return undefined;
+	if (typeof value === 'string') return value;
+	reportAuthoringMistake(`[${component}] ${prop} expects a text but received ${Array.isArray(value) ? 'a list' : typeof value}: it is ignored.`);
+	return undefined;
+}
+
+/** The element and the attributes (role, aria-label, id) of a stack, with the authoring mistakes reported under `component`. */
+export function stackSemantics(component: string, { as, role, ariaLabel, id }: StackSemanticsProps): { Tag: StackElement; attributes: Record<string, string | undefined> } {
+	// classFor answers with a value of ELEMENTS (or its fallback), whose values are the element names.
+	const Tag = classFor<StackElement>(component, 'as', as, ELEMENTS, 'div') as StackElement;
+	const label = textOf(component, 'ariaLabel', ariaLabel);
+	let usableRole: StackRole | undefined;
+	if (role !== undefined && role !== null) {
+		if (typeof role === 'string' && Object.prototype.hasOwnProperty.call(ROLES, role)) {
+			usableRole = role;
+		} else {
+			reportAuthoringMistake(`[${component}] unknown role "${String(role)}": no role is written. Allowed values: ${Object.keys(ROLES).join(', ')}.`);
+		}
+	}
+	if (label === undefined) {
+		if (Tag === 'section' || Tag === 'nav') {
+			reportAuthoringMistake(`[${component}] as "${Tag}" needs an ariaLabel: a landmark without a name cannot be told apart by assistive technology. Add ariaLabel.`);
+		}
+		if (usableRole === 'region' || usableRole === 'navigation') {
+			reportAuthoringMistake(`[${component}] role "${usableRole}" needs an ariaLabel: a landmark without a name cannot be told apart by assistive technology. Add ariaLabel.`);
+		}
+	}
+	// aria-label is not allowed on a generic div: the name only counts once the div is a group.
+	const finalRole = usableRole ?? (label !== undefined && Tag === 'div' ? 'group' : undefined);
+	return { Tag, attributes: { role: finalRole, 'aria-label': label, id: textOf(component, 'id', id) } };
+}

@@ -205,7 +205,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Flex row with configurable gap, alignment and justification, and optional fixed or flex width per child; pick it over VerticalStack to lay children side by side."
+        text: "Flex row with configurable gap, alignment and justification, and optional fixed or flex width per child; pick it over VerticalStack to lay children side by side. Same `as`, `role`, `ariaLabel`, `id` as VerticalStack (`as: ul` with `li` children for a list, `role: toolbar` for a group of buttons)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -288,7 +288,7 @@ items:
         fill: "$vars.HorizontalStack__fill"
         wrap: "$vars.HorizontalStack__wrap"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `align` | items-start / items-center / items-end / items-stretch / items-baseline | no |\n| `justify` | justify-start / justify-center / justify-end / justify-between / justify-around / justify-evenly | no |\n| `fill` | boolean | no |\n| `wrap` | boolean | no |\n| `columns` | unknown | no |\n| `items` | array | no |\n| `itemSizes` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `align` | items-start / items-center / items-end / items-stretch / items-baseline | no |\n| `justify` | justify-start / justify-center / justify-end / justify-between / justify-around / justify-evenly | no |\n| `fill` | boolean | no |\n| `wrap` | boolean | no |\n| `columns` | unknown | no |\n| `as` | unknown | no |\n| `role` | unknown | no |\n| `ariaLabel` | string | no |\n| `id` | string | no |\n| `items` | array | no |\n| `itemSizes` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -411,7 +411,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Plain vertical group with an optional h2 title that becomes a named region, an anchor `id`, an `icon` before the title, a quiet `count` (read as \"Rules, 3\") and an `actions` slot (button/action controls, small size) at the end of the title row (icon, count and actions need a title); pick it over Card when no box is wanted."
+        text: "Plain vertical group with an optional h2 title that becomes a named region, an anchor `id`, an `icon` before the title, a quiet `count` (read as \"Rules, 3\") and an `actions` slot (button/action controls, small size) at the end of the title row (icon, count and actions need a title); pick it over Card when no box is wanted. `level: 3` makes the title an h3 (a section inside another one); `hint` is one muted line under the title, tied to the heading."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -421,7 +421,7 @@ items:
       - $type: "Section"
         fill: "$vars.Section__fill"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `id` | string | no |\n| `title` | string | no |\n| `icon` | unknown | no |\n| `count` | number | no |\n| `actions` | array | no |\n| `fill` | boolean | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `id` | string | no |\n| `title` | string | no |\n| `level` | literal | no |\n| `hint` | string | no |\n| `icon` | unknown | no |\n| `count` | number | no |\n| `actions` | array | no |\n| `fill` | boolean | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -600,7 +600,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Flex column with a configurable gap; pick it over HorizontalStack to stack children top to bottom."
+        text: "Flex column with a configurable gap; pick it over HorizontalStack to stack children top to bottom. `as` (`div`, `ul`, `ol`, `li`, `section`, `nav`), `role` and `ariaLabel` make it a named list, toolbar or navigation (required on `section` and `nav`; a labelled `div` becomes a `group`): never fork a stack to get a name or a role."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -647,7 +647,7 @@ items:
         gap: "$vars.VerticalStack__gap"
         fill: "$vars.VerticalStack__fill"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `fill` | boolean | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `fill` | boolean | no |\n| `as` | unknown | no |\n| `role` | unknown | no |\n| `ariaLabel` | string | no |\n| `id` | string | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

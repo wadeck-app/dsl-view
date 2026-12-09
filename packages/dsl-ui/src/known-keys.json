@@ -398,6 +398,22 @@
 			"YAxis"
 		]
 	},
+	"Checkbox": {
+		"knownKeys": [
+			"indeterminate",
+			"label"
+		],
+		"category": "atomic",
+		"tags": [
+			"checkbox",
+			"field"
+		],
+		"uses": [
+			"Square",
+			"SquareCheck",
+			"SquareMinus"
+		]
+	},
 	"CheckboxGroup": {
 		"knownKeys": [
 			"bind",
@@ -1498,12 +1514,16 @@
 	"HorizontalStack": {
 		"knownKeys": [
 			"align",
+			"ariaLabel",
+			"as",
 			"columns",
 			"fill",
 			"gap",
+			"id",
 			"itemSizes",
 			"items",
 			"justify",
+			"role",
 			"wrap"
 		],
 		"allowedChildren": {
@@ -1516,6 +1536,23 @@
 		"category": "disposition",
 		"tags": [
 			"layout"
+		],
+		"uses": [
+			"Tag"
+		]
+	},
+	"Icon": {
+		"knownKeys": [
+			"label",
+			"name",
+			"size"
+		],
+		"category": "atomic",
+		"tags": [
+			"icon"
+		],
+		"uses": [
+			"Glyph"
 		]
 	},
 	"IconButton": {
@@ -1952,6 +1989,14 @@
 			"RadixProgress.Root"
 		]
 	},
+	"Radio": {
+		"knownKeys": [],
+		"category": "atomic",
+		"tags": [
+			"radio",
+			"field"
+		]
+	},
 	"RadioGroup": {
 		"knownKeys": [
 			"bind",
@@ -2080,9 +2125,11 @@
 			"actions",
 			"count",
 			"fill",
+			"hint",
 			"icon",
 			"id",
 			"items",
+			"level",
 			"title"
 		],
 		"allowedChildren": {
@@ -2102,6 +2149,7 @@
 		],
 		"uses": [
 			"ActionsScale",
+			"Heading",
 			"Icon"
 		]
 	},
@@ -2388,6 +2436,7 @@
 	},
 	"Text": {
 		"knownKeys": [
+			"aria-describedby",
 			"inlineCode",
 			"items",
 			"live",
@@ -2396,7 +2445,9 @@
 			"size",
 			"text",
 			"tone",
-			"truncate"
+			"truncate",
+			"weight",
+			"wrap"
 		],
 		"allowedChildren": {
 			"items": [
@@ -2715,9 +2766,13 @@
 	},
 	"VerticalStack": {
 		"knownKeys": [
+			"ariaLabel",
+			"as",
 			"fill",
 			"gap",
-			"items"
+			"id",
+			"items",
+			"role"
 		],
 		"allowedChildren": {
 			"items": [
@@ -2729,6 +2784,9 @@
 		"category": "disposition",
 		"tags": [
 			"layout"
+		],
+		"uses": [
+			"Tag"
 		]
 	},
 	"VerticalTimeline": {

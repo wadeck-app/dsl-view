@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { renderInlineCode } from './inlineCode.js';
@@ -13,8 +13,18 @@ export interface TextProps {
 	text: string;
 	/** Colour of the text. `muted` is the secondary text of a row (a timestamp, a hint). */
 	tone?: 'default' | 'muted' | 'danger' | 'success';
-	/** `inherit` keeps the size of the surrounding text. */
-	size?: 'inherit' | 'xs' | 'sm';
+	/** `inherit` keeps the size of the surrounding text; `base` is 16px and `lg` 18px, for a run that is the main text of its block. */
+	size?: 'inherit' | 'xs' | 'sm' | 'base' | 'lg';
+	/** Weight of the letters: `medium`, `semibold` or `bold`. Without it the weight is inherited from the surrounding text. */
+	weight?: 'medium' | 'semibold' | 'bold';
+	/**
+	 * Where a long run may break. `words` breaks a long word at the edge of its container, `anywhere` breaks between any two characters
+	 * (a path, a hash, a command), `never` keeps the run on one line. Without it the browser's own behaviour applies. Contradicts `truncate`:
+	 * both together are reported and `truncate` wins.
+	 */
+	wrap?: 'words' | 'anywhere' | 'never';
+	/** The id of the element that describes this run. A `Tooltip` around the run sets it itself; set it only to point at your own description. */
+	'aria-describedby'?: string;
 	/** Monospace: identifiers, hashes, paths, commands. */
 	mono?: boolean;
 	/** Shows the `backtick` pieces of the text in monospace (a command, a file name inside a sentence). Not markdown: no other form. Default false. */
@@ -55,7 +65,31 @@ const SIZE_CLASSES: Record<NonNullable<TextProps['size']>, string> = {
 	inherit: '',
 	xs: 'text-xs',
 	sm: 'text-sm',
+	base: 'text-base',
+	lg: 'text-lg',
 };
+
+// Full class names: Tailwind reads the source text. No entry for "none": a run without a weight or a wrap carries no class.
+const WEIGHT_CLASSES: Record<NonNullable<TextProps['weight']>, string> = {
+	medium: 'font-medium',
+	semibold: 'font-semibold',
+	bold: 'font-bold',
+};
+
+const WRAP_CLASSES: Record<NonNullable<TextProps['wrap']>, string> = {
+	words: 'break-words',
+	anywhere: 'break-all',
+	never: 'whitespace-nowrap',
+};
+
+// The class of an optional closed choice. Nothing (`undefined`, `null`) is no class; a value outside the list is reported once and
+// gives no class either, so a typo never shows up as a class called "undefined".
+function optionalClassFor(prop: string, value: unknown, map: Readonly<Record<string, string>>): string {
+	if (value === undefined || value === null) return '';
+	if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(map, value)) return map[value]!;
+	reportAuthoringMistake(`[Text] unknown ${prop} "${String(value)}": no ${prop} is applied. Allowed values: ${Object.keys(map).join(', ')}.`);
+	return '';
+}
 
 // Full class names: Tailwind reads the source text.
 // The three small steps are arbitrary values: Tailwind's own max-w-3xs / max-w-2xs are 256px / 288px, not 128px / 160px.
@@ -78,7 +112,7 @@ const MAX_WIDTH_CLASSES: Record<NonNullable<TextProps['maxWidth']>, string> = {
  * @registryCategory atomic
  * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, children, tone = 'default', size = 'inherit', mono = false, inlineCode = false, truncate = false, maxWidth, live = false }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, inlineCode = false, truncate = false, maxWidth, live = false, 'aria-describedby': describedBy }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
@@ -110,6 +144,9 @@ export function Text({ text, children, tone = 'default', size = 'inherit', mono 
 	if (!truncate && maxWidth !== undefined && maxWidth !== null) {
 		reportAuthoringError(`[Text] maxWidth "${String(maxWidth)}" is ignored: it only applies together with truncate. Add truncate: true, or remove maxWidth.`);
 	}
+	if (truncate && wrap !== undefined && wrap !== null) {
+		reportAuthoringError(`[Text] wrap "${String(wrap)}" is ignored: truncate keeps the run on one line and cuts it. Remove truncate, or remove wrap.`);
+	}
 	const hasWidth = truncate && maxWidth !== undefined && maxWidth !== null;
 	const truncateClasses = !truncate
 		? ''
@@ -119,13 +156,16 @@ export function Text({ text, children, tone = 'default', size = 'inherit', mono 
 	const classes = [
 		classFor('Text', 'tone', tone, TONE_CLASSES, 'default'),
 		classFor('Text', 'size', size, SIZE_CLASSES, 'inherit'),
+		optionalClassFor('weight', weight, WEIGHT_CLASSES),
+		// truncate wins over wrap (reported above).
+		truncate ? '' : optionalClassFor('wrap', wrap, WRAP_CLASSES),
 		mono ? 'font-mono' : '',
 		truncateClasses,
 	]
 		.filter(Boolean)
 		.join(' ');
 	const run = (
-		<span ref={truncate ? setElement : undefined} className={classes} role={live ? 'status' : undefined} aria-live={live ? 'polite' : undefined}>
+		<span ref={truncate ? setElement : undefined} className={classes} aria-describedby={describedBy} role={live ? 'status' : undefined} aria-live={live ? 'polite' : undefined}>
 			{inlineCode ? renderInlineCode(words) : words}
 			{children}
 		</span>

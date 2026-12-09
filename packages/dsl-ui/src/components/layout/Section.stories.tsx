@@ -37,3 +37,26 @@ export const WithActions: Story = {
 		children: <p className="text-sm text-content">Everything together: icon, count and an action at the end of the title row.</p>,
 	},
 };
+
+// One quiet line under the title; a screen reader reads it as the description of the heading.
+export const WithHint: Story = {
+	args: {
+		title: 'Rules',
+		icon: 'list',
+		count: 3,
+		hint: 'Checked in order; the first match wins.',
+		actions: <Button variant="secondary">Add rule</Button>,
+		children: <p className="text-sm text-content">Icon and action stay on the title row, the hint sits under the title.</p>,
+	},
+};
+
+// A section inside another: an h3 in the outline, still a region named by its title.
+export const NestedLevel3: Story = {
+	render: () => (
+		<Section title="Settings">
+			<Section title="Rules" level={3} hint="Checked in order.">
+				<p className="text-sm text-content">The inner title is an h3.</p>
+			</Section>
+		</Section>
+	),
+};

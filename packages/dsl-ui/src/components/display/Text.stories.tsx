@@ -75,3 +75,37 @@ export const WithMaxWidth: Story = {
 		</div>
 	),
 };
+
+// Every size step and weight on one line each: inherit, xs, sm, base, lg.
+export const SizesAndWeights: Story = {
+	render: () => (
+		<div className="flex flex-col gap-1 rounded border border-border p-2">
+			<Text text="xs regular" size="xs" />
+			<Text text="sm medium" size="sm" weight="medium" />
+			<Text text="base semibold" size="base" weight="semibold" />
+			<Text text="lg bold" size="lg" weight="bold" />
+		</div>
+	),
+};
+
+// A command as the largest text of its block: it breaks anywhere, so a long path never pushes the box open.
+export const CommandLine: Story = {
+	render: () => (
+		<div className="w-64 rounded border border-border p-2">
+			<Text mono size="lg" weight="bold" wrap="anywhere" text="docker run --rm -v /srv/data/very/long/path/to/a/volume:/data registry.example.com/image:1.2.3" />
+		</div>
+	),
+};
+
+// The three break rules in the same narrow box: words (a long word breaks at the edge), anywhere, never (one line, overflows).
+export const WrapRules: Story = {
+	render: () => (
+		<div className="flex w-48 flex-col gap-2 rounded border border-border p-2">
+			<Text wrap="words" text="words: an-extremely-long-identifier-without-a-space and more" />
+			<Text wrap="anywhere" text="anywhere: an-extremely-long-identifier-without-a-space and more" />
+			<div className="overflow-hidden">
+				<Text wrap="never" text="never: stays on one line whatever the width" />
+			</div>
+		</div>
+	),
+};

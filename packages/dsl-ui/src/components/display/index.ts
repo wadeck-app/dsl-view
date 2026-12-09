@@ -20,6 +20,7 @@ export * from './HighlightedText.js';
 export * from './linkifyLine.js';
 export * from './inlineCode.js';
 export * from './Banner.js';
+export * from './Icon.js';
 export * from './InfoTip.js';
 export * from './VerticalTimeline.js';
 export * from './ThresholdValue.js';

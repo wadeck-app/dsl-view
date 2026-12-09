@@ -35,3 +35,21 @@ export const GridColumns: Story = {
 		children: [<input key="f" className={FIELD} aria-label="Passphrase" />, <button key="b" className={`${BUTTON} w-full`}>Unlock</button>],
 	},
 };
+
+// A named toolbar: a screen reader announces "Row actions, toolbar" before the buttons.
+export const NamedToolbar: Story = {
+	args: {
+		role: 'toolbar',
+		ariaLabel: 'Row actions',
+		children: [<button key="a" className={BUTTON}>Edit</button>, <button key="b" className={BUTTON}>Delete</button>],
+	},
+};
+
+// A list of items laid out in a row: `as: ul` with `li` children (the children are not wrapped for you).
+export const AsList: Story = {
+	args: {
+		as: 'ul',
+		ariaLabel: 'Tags',
+		children: [<li key="a" className="text-sm text-content">alpha</li>, <li key="b" className="text-sm text-content">beta</li>],
+	},
+};

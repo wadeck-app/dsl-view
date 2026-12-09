@@ -128,12 +128,13 @@ describe('HorizontalStack data attributes', () => {
 
 	it('forwards them when itemSizes wraps the children, and does not forward anything that is not data-*', () => {
 		const { container } = render(
-			<HorizontalStack itemSizes={['flex']} data-testid="sized" {...{ id: 'nope', onClick: () => undefined }}>
+			<HorizontalStack itemSizes={['flex']} data-testid="sized" {...{ title: 'nope', onClick: () => undefined }}>
 				<span>a</span>
 			</HorizontalStack>
 		);
 		expect(root(container)).toHaveAttribute('data-testid', 'sized');
-		expect(root(container)).not.toHaveAttribute('id');
+		// `id` is a real prop of the stack now, so another key stands for "not data-*".
+		expect(root(container)).not.toHaveAttribute('title');
 	});
 
 	it('leaves the root without data attributes when none is given', () => {

@@ -2,6 +2,7 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 
+import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';
 
 export interface ButtonActionProps {
@@ -14,6 +15,8 @@ export interface ButtonActionProps {
 	 * Without this a caller needing an icon had to hand-roll the whole button, since the
 	 * base Button is internal - and the copy then carried its own padding and font size,
 	 * which is how a row of actions ended up with buttons of three different heights.
+	 *
+	 * A DSL page writes an icon name (the list of `Badge` and `Section`); a React caller may pass an element.
 	 */
 	icon?: React.ReactNode;
 	/** Geometry belongs to the design system; callers pick a size, never a padding. */
@@ -71,7 +74,7 @@ export function ButtonAction({ label, variant = 'primary', icon, size, onClick, 
 			// Read by the focus handling of Dialog and Drawer (focusInitialIn), not React autoFocus: the dialog mounts before it can move focus.
 			data-autofocus={autoFocus ? '' : undefined}
 		>
-			{icon && !loading && icon}
+			{icon && !loading && renderIconProp(icon, `ButtonAction "${label}"`)}
 			{label}
 		</Button>
 	);

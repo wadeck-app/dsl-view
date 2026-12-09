@@ -60,6 +60,8 @@ $vars:
   Text__text: "Text"
   Text__tone: "default"
   Text__size: "inherit"
+  Text__weight: "medium"
+  Text__wrap: "words"
   Text__mono: false
   Text__inlineCode: false
   Text__truncate: false
@@ -741,7 +743,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Inline run of text: muted/danger/success tone, xs/sm size, monospace for ids, hashes and paths; `inlineCode` shows the `backtick` pieces of the text in monospace (code-only helper: `renderInlineCode`). `truncate` keeps it on one line cut with an ellipsis, the full text in a tooltip only when it is actually cut; `maxWidth` (`4xs` 96px, `3xs` 128px, `2xs` 160px for table cells, `xs` to `xl` 320 to 576px) caps how far a truncated run grows (reported and ignored without `truncate`; in a container narrower than the cap it overflows, so omit it to fill and shrink). Child `Text`s (`items`, only `Text` fits: tag `inline-text`) follow `text` in the same run, for a sentence mixing plain words and monospace names (`text` stays required, an empty string starts the sentence with a child); with `truncate` the whole run is cut and the tooltip is its plain text. `live` makes the run a polite status region (`role=\"status\"`, a sentence announced when it changes; put it on a Text already on the page). Adds no block or padding when not truncated; use it inside a sentence, a table cell or a key list instead of a hand-rolled span."
+        text: "Inline run of text: muted/danger/success tone, xs/sm size, monospace for ids, hashes and paths; `inlineCode` shows the `backtick` pieces of the text in monospace (code-only helper: `renderInlineCode`). `truncate` keeps it on one line cut with an ellipsis, the full text in a tooltip only when it is actually cut; `maxWidth` (`4xs` 96px, `3xs` 128px, `2xs` 160px for table cells, `xs` to `xl` 320 to 576px) caps how far a truncated run grows (reported and ignored without `truncate`; in a container narrower than the cap it overflows, so omit it to fill and shrink). Child `Text`s (`items`, only `Text` fits: tag `inline-text`) follow `text` in the same run, for a sentence mixing plain words and monospace names (`text` stays required, an empty string starts the sentence with a child); with `truncate` the whole run is cut and the tooltip is its plain text. `live` makes the run a polite status region (`role=\"status\"`, a sentence announced when it changes; put it on a Text already on the page). Adds no block or padding when not truncated; use it inside a sentence, a table cell or a key list instead of a hand-rolled span. `size` goes up to `base` and `lg`, `weight` (`medium`, `semibold`, `bold`) and `wrap` (`words`, `anywhere`, `never`; contradicts `truncate`, which wins): a command or path as the main text of a block is `mono size=lg weight=bold wrap=anywhere`, not a fork. `aria-describedby` reaches the run when a Tooltip wraps it."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -770,6 +772,30 @@ items:
                 label: "xs"
               - value: "sm"
                 label: "sm"
+              - value: "base"
+                label: "base"
+              - value: "lg"
+                label: "lg"
+          - $type: "FieldSelect"
+            label: "weight"
+            bind: "Text__weight"
+            options:
+              - value: "medium"
+                label: "medium"
+              - value: "semibold"
+                label: "semibold"
+              - value: "bold"
+                label: "bold"
+          - $type: "FieldSelect"
+            label: "wrap"
+            bind: "Text__wrap"
+            options:
+              - value: "words"
+                label: "words"
+              - value: "anywhere"
+                label: "anywhere"
+              - value: "never"
+                label: "never"
           - $type: "Switch"
             label: "mono"
             bind: "Text__mono"
@@ -806,13 +832,15 @@ items:
         text: "$vars.Text__text"
         tone: "$vars.Text__tone"
         size: "$vars.Text__size"
+        weight: "$vars.Text__weight"
+        wrap: "$vars.Text__wrap"
         mono: "$vars.Text__mono"
         inlineCode: "$vars.Text__inlineCode"
         truncate: "$vars.Text__truncate"
         maxWidth: "$vars.Text__maxWidth"
         live: "$vars.Text__live"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success | no |\n| `size` | inherit / xs / sm | no |\n| `mono` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |\n| `live` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success | no |\n| `size` | inherit / xs / sm / base / lg | no |\n| `weight` | medium / semibold / bold | no |\n| `wrap` | words / anywhere / never | no |\n| `aria-describedby` | string | no |\n| `mono` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |\n| `live` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

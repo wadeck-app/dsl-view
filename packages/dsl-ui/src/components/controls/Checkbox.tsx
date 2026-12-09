@@ -10,6 +10,8 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
 	 * @default false
 	 */
 	indeterminate?: boolean;
+	/** The input element, for a page that focuses it or measures it. React only (a function component takes `ref` as a prop). */
+	ref?: React.Ref<HTMLInputElement>;
 }
 
 // One icon per state: unchecked (Square), checked (SquareCheck), mixed (SquareMinus, the `indeterminate` property of the input). The real input stays on top, invisible, so the
@@ -28,10 +30,7 @@ const FOCUS_CLASS = 'pointer-events-none absolute inset-0 rounded peer-focus-vis
  * @registryCategory atomic
  * @registryTags checkbox field
  */
-export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-	{ className, label, indeterminate, onChange, ...rest },
-	ref
-) {
+export function Checkbox({ className, label, indeterminate, onChange, ref, ...rest }: CheckboxProps) {
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	// Only the boolean true switches it on: a YAML string like "false" must not half-apply it.
 	const mixed = indeterminate === true;
@@ -73,4 +72,4 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(functi
 			<span className="text-sm text-content">{label}</span>
 		</label>
 	);
-});
+}

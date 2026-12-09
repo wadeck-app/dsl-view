@@ -2,6 +2,7 @@ import React from 'react';
 
 import { fillClasses, fillItemClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { dataAttributesOf, stackSemantics, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 type TailwindGap = 'gap-0' | 'gap-0.5' | 'gap-1' | 'gap-1.5' | 'gap-2' | 'gap-2.5' | 'gap-3' | 'gap-4' | 'gap-5' | 'gap-6' | 'gap-7' | 'gap-8' | 'gap-9' | 'gap-10' | 'gap-12' | 'gap-16';
@@ -89,6 +90,24 @@ export interface HorizontalStackProps {
 	 * do not (the tracks size the children). A malformed list is reported once and the usual flex row is used.
 	 */
 	columns?: ReadonlyArray<HorizontalStackColumn>;
+	/**
+	 * The HTML element of the stack: `div` (default), `ul` or `ol` (a list: its children are expected to be `li`, not enforced), `li`
+	 * (an item of such a list), `section` or `nav`. A `section` or a `nav` is a landmark and needs `ariaLabel`: without it the
+	 * mistake is reported.
+	 */
+	as?: StackElement;
+	/**
+	 * The role of the stack for assistive technology: `group`, `list`, `listitem`, `region`, `navigation`, `toolbar` or `status`. Any
+	 * other value is reported and not written. Needed only when the element alone does not say it (a `div` that is a toolbar).
+	 */
+	role?: StackRole;
+	/**
+	 * The accessible name of the stack. A `div` that has one is announced as a named `group` (unless `role` says otherwise). Needed on a
+	 * `section`, a `nav`, `role: region` and `role: navigation`.
+	 */
+	ariaLabel?: string;
+	/** The `id` of the element, so a page can link to it or a label can point at it. */
+	id?: string;
 	/** Data attributes (`data-testid`...) are passed to the root element. */
 	[dataAttribute: `data-${string}`]: string | undefined;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
@@ -107,9 +126,10 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, ...rest }: HorizontalStackProps) {
+export function HorizontalStack({ gap = 'gap-3', align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, as, role, ariaLabel, id, ...rest }: HorizontalStackProps) {
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	const dataAttributes = Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith('data-')));
+	const dataAttributes = dataAttributesOf(rest);
+	const { Tag, attributes } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id });
 	warnUnknownChoice('HorizontalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'align', align, ALIGN_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'justify', justify, JUSTIFY_CHOICES);
@@ -123,22 +143,22 @@ export function HorizontalStack({ gap = 'gap-3', align = 'items-center', justify
 			reportAuthoringMistake('[HorizontalStack] itemSizes is ignored when columns is set: the column tracks size the children. Remove one of the two.');
 		}
 		return (
-			<div className={joinClasses('grid', gap, align, justify, fillClasses(fill))} style={{ gridTemplateColumns: grid.template }} {...dataAttributes}>
+			<Tag className={joinClasses('grid', gap, align, justify, fillClasses(fill))} style={{ gridTemplateColumns: grid.template }} {...attributes} {...dataAttributes}>
 				{children}
-			</div>
+			</Tag>
 		);
 	}
 	const containerClass = joinClasses('flex', wrap && 'flex-wrap', gap, align, justify, fillClasses(fill));
 	if (!itemSizes || itemSizes.every(size => !size)) {
-		return <div className={containerClass} {...dataAttributes}>{children}</div>;
+		return <Tag className={containerClass} {...attributes} {...dataAttributes}>{children}</Tag>;
 	}
 	const items = React.Children.toArray(children);
 	return (
-		<div className={containerClass} {...dataAttributes}>
+		<Tag className={containerClass} {...attributes} {...dataAttributes}>
 			{items.map((child, i) => {
 				const size = itemSizes[i];
 				return size ? <div key={i} className={joinClasses(ITEM_SIZE_CLASSES[size], fillItemClasses(fill)) || undefined}>{child}</div> : child;
 			})}
-		</div>
+		</Tag>
 	);
 }

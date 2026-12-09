@@ -6,16 +6,16 @@ import React from 'react';
 const RADIO_CLASS = 'h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-full border border-muted bg-surface transition-colors checked:border-primary checked:bg-primary checked:shadow-[inset_0_0_0_3px_var(--color-surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50';
 // @formatter:on
 
-export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {}
+export interface RadioProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
+	/** The input element, for a page that focuses it or measures it. React only (a function component takes `ref` as a prop). */
+	ref?: React.Ref<HTMLInputElement>;
+}
 
 /**
  * @registryCategory atomic
  * @registryTags radio field
  */
-export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Radio(
-	{ className, ...rest },
-	ref
-) {
+export function Radio({ className, ref, ...rest }: RadioProps) {
 	return (
 		<input
 			ref={ref}
@@ -24,4 +24,4 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
 			{...rest}
 		/>
 	);
-});
+}
