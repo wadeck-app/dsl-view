@@ -1258,9 +1258,9 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.12.9-477` | `DataTable`: a table that scrolls sideways shows a shadow at the edge hiding more columns; in a plain table the `filters` and `filtersTop` bars no longer scroll sideways with the table. New: `badgeIcon`, `badgeTitle`, `minWidth`. |
 | `2026.12.9-477` | `Checkbox` has a 24px pointer target and `indeterminate`; `Radio` is drawn by the library (was the browser look); `Text` `truncate`/`maxWidth`; new components `KeyValueList`, `CodeBlock`, `ListRow`/`ListRowGroup`, `HighlightedText`; `Popover` `anchorPoint`. |
 | `2026.12.9-477` | `@wadeck-app/dsl-renderer/violations/<rule>` subpaths (`no-styling-in-business`, `fork-contract`, `no-duplicate-of-dsl-ui`) register in `.violations/config.ts` with `true`, no local file. |
-| next | Button wait effect: the default `loadingStyle` is `sweep` (was `spinner`), so no button changes size while it waits: `ButtonSave` and `ButtonSubmit` keep their label (`pendingLabel` only shows with `loadingStyle: spinner`). New styles `sparkle`, `shimmer`, `glow`, `stripes`. `ButtonSubmit` takes `size`. |
-| next | `Form` messages: an error with `blocks: false` reports the last attempt (a refused PIN) and no longer blocks the submit; `FormMessages` draws it. |
-| next | `BulkActionsToolbar` takes only buttons (`@slot tag:button, tag:action-bar-item`, also inline) and has a `floating` pill (`minSelected`, `insetStart`, `reserveVariable`). New `NoticeList`/`NoticeRow`, `VerticalTimeline` status `failed` + `titleContent` + `live`, `HorizontalStack` `columns` (grid tracks) and `data-*`. |
+| `2026.12.9-478` | Button wait effect: the default `loadingStyle` is `sweep` (was `spinner`), so no button changes size while it waits: `ButtonSave` and `ButtonSubmit` keep their label (`pendingLabel` only shows with `loadingStyle: spinner`). New styles `sparkle`, `shimmer`, `glow`, `stripes`. `ButtonSubmit` takes `size`. |
+| `2026.12.9-478` | `Form` messages: an error with `blocks: false` reports the last attempt (a refused PIN) and no longer blocks the submit; `FormMessages` draws it. |
+| `2026.12.9-478` | `BulkActionsToolbar` takes only buttons (`@slot tag:button, tag:action-bar-item`, also inline) and has a `floating` pill (`minSelected`, `insetStart`, `reserveVariable`). New `NoticeList`/`NoticeRow`, `VerticalTimeline` status `failed` + `titleContent` + `live`, `HorizontalStack` `columns` (grid tracks) and `data-*`. |
 
 ## Pitfalls
 
