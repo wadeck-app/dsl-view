@@ -40,6 +40,7 @@ export const ButtonActionNodeSchema = baseNode.extend({
 	label: z.string(),
 	variant: dsl(z.enum(['primary', 'secondary', 'neutral', 'danger', 'danger-outline', 'success', 'ghost', 'link'])).optional(),
 	icon: dsl(z.array(z.unknown())).optional(),
+	iconOnly: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	sizeOverrideReason: z.string().optional(),
 	ariaLabel: z.string().optional(),

@@ -221,6 +221,7 @@
 			"disabledReason",
 			"form",
 			"icon",
+			"iconOnly",
 			"label",
 			"loading",
 			"onClick",

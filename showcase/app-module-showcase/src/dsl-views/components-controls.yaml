@@ -9,6 +9,7 @@ $vars:
   ActionButton__loadingStyle: "spinner"
   ButtonAction__label: "ButtonAction"
   ButtonAction__variant: "primary"
+  ButtonAction__iconOnly: false
   ButtonAction__size: "xs"
   ButtonAction__disabled: false
   ButtonAction__loading: false
@@ -187,6 +188,9 @@ items:
                 label: "ghost"
               - value: "link"
                 label: "link"
+          - $type: "Switch"
+            label: "iconOnly"
+            bind: "ButtonAction__iconOnly"
           - $type: "FieldSelect"
             label: "size"
             bind: "ButtonAction__size"
@@ -228,6 +232,7 @@ items:
       - $type: "ButtonAction"
         label: "$vars.ButtonAction__label"
         variant: "$vars.ButtonAction__variant"
+        iconOnly: "$vars.ButtonAction__iconOnly"
         size: "$vars.ButtonAction__size"
         disabled: "$vars.ButtonAction__disabled"
         loading: "$vars.ButtonAction__loading"
@@ -236,7 +241,7 @@ items:
         underline: "$vars.ButtonAction__underline"
         autoFocus: "$vars.ButtonAction__autoFocus"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | primary / secondary / neutral / danger / danger-outline / success / ghost / link | no |\n| `icon` | array | no |\n| `size` | xs / sm / md | no |\n| `sizeOverrideReason` | string | no |\n| `ariaLabel` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `loading` | boolean | no |\n| `type` | button / submit | no |\n| `form` | string | no |\n| `ariaExpanded` | boolean | no |\n| `ariaControls` | string | no |\n| `underline` | hover / always | no |\n| `autoFocus` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | primary / secondary / neutral / danger / danger-outline / success / ghost / link | no |\n| `icon` | array | no |\n| `iconOnly` | boolean | no |\n| `size` | xs / sm / md | no |\n| `sizeOverrideReason` | string | no |\n| `ariaLabel` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `loading` | boolean | no |\n| `type` | button / submit | no |\n| `form` | string | no |\n| `ariaExpanded` | boolean | no |\n| `ariaControls` | string | no |\n| `underline` | hover / always | no |\n| `autoFocus` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

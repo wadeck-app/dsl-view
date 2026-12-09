@@ -19,6 +19,11 @@ export interface ButtonActionProps {
 	 * A DSL page writes an icon name (the list of `Badge` and `Section`); a React caller may pass an element.
 	 */
 	icon?: React.ReactNode;
+	/**
+	 * Show only the icon (needs `icon`), in the square icon geometry of `size`. `label` stays the accessible name (or `ariaLabel`, when it must say more)
+	 * and the tooltip. For row actions such as Allow / Dismiss that would otherwise squeeze the text columns of a table.
+	 */
+	iconOnly?: boolean;
 	/** Geometry belongs to the design system; callers pick a size, never a padding. */
 	size?: 'xs' | 'sm' | 'md';
 	/** Inside a bar that owns the button size, keeps `size` and says why (without a reason the bar wins and the author is told). */
@@ -52,14 +57,22 @@ export interface ButtonActionProps {
  * @registryCategory atomic
  * @registryTags button action
  */
-export function ButtonAction({ label, variant = 'primary', icon, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, ariaExpanded, ariaControls, underline, autoFocus, sizeOverrideReason }: ButtonActionProps) {
+export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, ariaExpanded, ariaControls, underline, autoFocus, sizeOverrideReason }: ButtonActionProps) {
 	if (form !== undefined && type !== 'submit') {
 		reportAuthoringMistake(`[ButtonAction] "${label}" has form="${form}" but type="${type}": only a submit button submits a form. Set type="submit".`);
 	}
+	const iconOnlyWithoutIcon = iconOnly && !icon;
+	React.useEffect(() => {
+		if (iconOnlyWithoutIcon) {
+			reportAuthoringMistake(`[ButtonAction] "${label}": iconOnly needs an icon, showing the label instead.`, console.error);
+		}
+	}, [iconOnlyWithoutIcon, label]);
+	const showOnlyIcon = iconOnly && Boolean(icon);
+	const resolvedSize = showOnlyIcon ? (size === 'xs' ? 'icon-xs' : size === 'sm' ? 'icon-sm' : 'icon') : size;
 	return (
 		<Button
 			variant={variant}
-			size={size}
+			size={resolvedSize}
 			sizeOverrideReason={sizeOverrideReason}
 			onClick={onClick}
 			disabled={disabled}
@@ -67,7 +80,8 @@ export function ButtonAction({ label, variant = 'primary', icon, size, onClick, 
 			loading={loading}
 			type={type}
 			form={form}
-			aria-label={ariaLabel}
+			aria-label={showOnlyIcon ? (ariaLabel ?? label) : ariaLabel}
+			title={showOnlyIcon ? label : undefined}
 			aria-expanded={ariaExpanded}
 			aria-controls={ariaControls}
 			underline={underline}
@@ -75,7 +89,7 @@ export function ButtonAction({ label, variant = 'primary', icon, size, onClick, 
 			data-autofocus={autoFocus ? '' : undefined}
 		>
 			{icon && !loading && renderIconProp(icon, `ButtonAction "${label}"`)}
-			{label}
+			{showOnlyIcon ? null : label}
 		</Button>
 	);
 }
