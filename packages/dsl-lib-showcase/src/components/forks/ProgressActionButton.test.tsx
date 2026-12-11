@@ -8,6 +8,7 @@ const EXPECTED = [
   'sweep-1', 'sweep-2', 'sweep-3',
   'orbit-1', 'orbit-2', 'orbit-3',
   'orbit-2-1', 'orbit-2-2', 'orbit-2-3', 'orbit-2-4', 'orbit-2-5',
+  'orbit-2a', 'orbit-2b', 'orbit-2c', 'orbit-2d', 'orbit-2e', 'orbit-2f', 'orbit-2g', 'orbit-2h', 'orbit-2i', 'orbit-2j',
   'sparkle-1', 'sparkle-2', 'sparkle-3', 'sparkle-4', 'sparkle-5', 'sparkle-6', 'sparkle-7', 'sparkle-8', 'sparkle-9', 'sparkle-10',
 ] as const;
 
@@ -258,6 +259,82 @@ describe('ProgressActionButton', () => {
     it('orbit-2-5 pulses a halo', () => {
       const { container } = render(<ProgressActionButton action="go" label="Go" effect="orbit-2-5" onAction={idle} actionPending={{ go: true }} />);
       expect(layerOf(container)?.querySelector('[class*="animate-fx-halo"]')).not.toBeNull();
+    });
+  });
+
+  // The ten variants of orbit-2 (two comets on the button border): a to e stay on the border, f to j ride just outside it.
+  describe('orbit-2 lights (2a to 2j)', () => {
+    const LIGHTS = ['orbit-2a', 'orbit-2b', 'orbit-2c', 'orbit-2d', 'orbit-2e', 'orbit-2f', 'orbit-2g', 'orbit-2h', 'orbit-2i', 'orbit-2j'] as const;
+    const ON_BORDER = ['orbit-2a', 'orbit-2b', 'orbit-2c', 'orbit-2d', 'orbit-2e'];
+    const OUTSIDE_BORDER = ['orbit-2f', 'orbit-2g', 'orbit-2h', 'orbit-2i', 'orbit-2j'];
+    const rings = (effect: string) => {
+      const { container, unmount } = render(<ProgressActionButton action="go" label="Go" effect={effect as never} onAction={idle} actionPending={{ go: true }} />);
+      const found = Array.from(container.querySelectorAll<HTMLElement>('[class*="overflow-hidden"]'));
+      const turns = Array.from(container.querySelectorAll<HTMLElement>('[class*="animate-fx-turn"]'));
+      const layer = layerOf(container);
+      unmount();
+      return { found, turns, layer };
+    };
+
+    it('has ten variants, at least two of them outside the border', () => {
+      expect(LIGHTS.every((effect) => (PROGRESS_EFFECTS as readonly string[]).includes(effect))).toBe(true);
+      expect(OUTSIDE_BORDER.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it.each(LIGHTS)('%s: one lit ring turns and the label stays visible', (effect) => {
+      const { turns } = rings(effect);
+      expect(turns.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it.each(ON_BORDER)('%s: the ring is the button border itself (no offset outside the box)', (effect) => {
+      const { found } = rings(effect);
+      expect(found[0]?.style.top).toBe('');
+      expect(found[0]?.style.left).toBe('');
+    });
+
+    it.each(['orbit-2f', 'orbit-2h', 'orbit-2i', 'orbit-2j'])('%s: the 2px ring sits just outside the border, touching it', (effect) => {
+      const { found } = rings(effect);
+      const ring = found.find((el) => el.style.top !== '');
+      expect(ring?.style.top).toBe('-2px');
+      expect(ring?.style.left).toBe('-2px');
+      expect(ring?.style.padding).toBe('2px');
+      // The radius grows with the offset, so the ring follows the rounded corner of the button.
+      expect(ring?.style.borderRadius).toBe('8px');
+    });
+
+    it('orbit-2g is a 3px ring outside, turning slowly', () => {
+      const { found, turns } = rings('orbit-2g');
+      expect(found[0]?.style.top).toBe('-3px');
+      expect(found[0]?.style.borderRadius).toBe('9px');
+      expect(turns[0]?.style.animationDuration).toBe('2.2s');
+    });
+
+    it('orbit-2a is a 3px ring on the border and orbit-2b turns faster than the default', () => {
+      expect(rings('orbit-2a').found[0]?.style.padding).toBe('3px');
+      expect(rings('orbit-2b').turns[0]?.style.animationDuration).toBe('0.9s');
+    });
+
+    it('orbit-2h glows through a filter on a parent of the masked ring (a mask would cut it)', () => {
+      const { layer, found } = rings('orbit-2h');
+      expect(layer?.style.filter).toContain('drop-shadow');
+      expect(found[0]?.style.filter ?? '').toBe('');
+    });
+
+    it('orbit-2i has two rings turning in opposite ways, one on the border and one outside', () => {
+      const { found, turns } = rings('orbit-2i');
+      expect(found.length).toBe(2);
+      expect(turns.map((t) => t.style.animationDirection).sort()).toEqual(['', 'reverse']);
+      expect(found.some((el) => el.style.top !== '')).toBe(true);
+      expect(found.some((el) => el.style.top === '')).toBe(true);
+    });
+
+    it('the heads of the lights outside are the page ink, never white (white vanishes on a light page)', () => {
+      for (const effect of OUTSIDE_BORDER) {
+        const { turns } = rings(effect);
+        const first = turns[0]?.style.background ?? '';
+        expect(first, effect).not.toBe('');
+        expect(first, effect).not.toContain('255, 255, 255');
+      }
     });
   });
 

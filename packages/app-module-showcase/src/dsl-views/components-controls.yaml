@@ -20,6 +20,7 @@ $vars:
   Checkbox__indeterminate: false
   CheckboxGroup__orientation: "vertical"
   ChipButton__active: false
+  ChipButton__tone: "warning"
   ChipButton__shape: "pill"
   ChipButton__emphasis: "subtle"
   ChipButton__aria-pressed: false
@@ -301,6 +302,14 @@ items:
             label: "active"
             bind: "ChipButton__active"
           - $type: "FieldSelect"
+            label: "tone"
+            bind: "ChipButton__tone"
+            options:
+              - value: "warning"
+                label: "warning"
+              - value: "danger"
+                label: "danger"
+          - $type: "FieldSelect"
             label: "shape"
             bind: "ChipButton__shape"
             options:
@@ -324,12 +333,13 @@ items:
             bind: "ChipButton__disabled"
       - $type: "ChipButton"
         active: "$vars.ChipButton__active"
+        tone: "$vars.ChipButton__tone"
         shape: "$vars.ChipButton__shape"
         emphasis: "$vars.ChipButton__emphasis"
         aria-pressed: "$vars.ChipButton__aria-pressed"
         disabled: "$vars.ChipButton__disabled"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `active` | boolean | no |\n| `color` | unknown | no |\n| `items` | array | no |\n| `shape` | pill / square | no |\n| `emphasis` | subtle / strong | no |\n| `icon` | array | no |\n| `aria-pressed` | boolean | no |\n| `aria-label` | string | no |\n| `title` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `active` | boolean | no |\n| `color` | unknown | no |\n| `tone` | warning / danger | no |\n| `items` | array | no |\n| `shape` | pill / square | no |\n| `emphasis` | subtle / strong | no |\n| `icon` | array | no |\n| `aria-pressed` | boolean | no |\n| `aria-label` | string | no |\n| `title` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

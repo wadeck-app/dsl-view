@@ -192,7 +192,7 @@ describe('HorizontalStack', () => {
 		expect(messages[1]).toContain('unknown justify "justify-spread"');
 	});
 
-	it('an unknown item size is reported with fixed and flex, and its wrapper is rendered without a class', () => {
+	it('an unknown item size is reported with every known size, and its wrapper is rendered without a class', () => {
 		const warn = spyWarn();
 		render(
 			<HorizontalStack itemSizes={['huge' as never, 'flex', undefined]}>
@@ -204,7 +204,7 @@ describe('HorizontalStack', () => {
 
 		expect(warn).toHaveBeenCalledTimes(1);
 		expect(String(warn.mock.calls[0]![0])).toContain('[HorizontalStack] unknown itemSizes "huge"');
-		expect(String(warn.mock.calls[0]![0])).toContain('Allowed values: fixed, flex.');
+		expect(String(warn.mock.calls[0]![0])).toContain('Allowed values: fixed, flex, auto, shrink, end.');
 		expect(screen.getByText('a').parentElement).not.toHaveAttribute('class');
 		expect(screen.getByText('b').parentElement).toHaveClass('flex-1', 'min-w-0');
 		// An entry left undefined renders its child unwrapped, as before.

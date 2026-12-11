@@ -14,7 +14,7 @@ export interface TextProps {
 	 */
 	text: string;
 	/** Colour of the text. `muted` is the secondary text of a row (a timestamp, a hint). */
-	tone?: 'default' | 'muted' | 'danger' | 'success' | 'warning';
+	tone?: 'default' | 'muted' | 'danger' | 'success' | 'warning' | 'info';
 	/** `inherit` keeps the size of the surrounding text; `base` is 16px and `lg` 18px, for a run that is the main text of its block. */
 	size?: 'inherit' | 'xs' | 'sm' | 'base' | 'lg';
 	/** Weight of the letters: `medium`, `semibold` or `bold`. Without it the weight is inherited from the surrounding text. */
@@ -29,6 +29,8 @@ export interface TextProps {
 	'aria-describedby'?: string;
 	/** Monospace: identifiers, hashes, paths, commands. */
 	mono?: boolean;
+	/** Slanted letters: an event, a quoted aside. */
+	italic?: boolean;
 	/** Shows the `backtick` pieces of the text in monospace (a command, a file name inside a sentence). Not markdown: no other form. Default false. */
 	inlineCode?: boolean;
 	/**
@@ -131,7 +133,7 @@ const FOCUSABLE_CLASSES = 'rounded-sm focus-visible:outline focus-visible:outlin
  * @registryCategory atomic
  * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, data, 'aria-describedby': describedBy }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, italic = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, data, 'aria-describedby': describedBy }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
@@ -179,6 +181,7 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 		// truncate wins over wrap (reported above).
 		truncate ? '' : optionalClassFor('wrap', wrap, WRAP_CLASSES),
 		mono ? 'font-mono' : '',
+		italic ? 'italic' : '',
 		tabular ? 'tabular-nums' : '',
 		optionalClassFor('reserve', reserve, RESERVE_CLASSES),
 		focusable ? FOCUSABLE_CLASSES : '',

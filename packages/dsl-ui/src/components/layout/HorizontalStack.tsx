@@ -9,12 +9,20 @@ type TailwindGap = 'gap-0' | 'gap-0.5' | 'gap-1' | 'gap-1.5' | 'gap-2' | 'gap-2.
 type TailwindAlign = 'items-start' | 'items-center' | 'items-end' | 'items-stretch' | 'items-baseline';
 type TailwindJustify = 'justify-start' | 'justify-center' | 'justify-end' | 'justify-between' | 'justify-around' | 'justify-evenly';
 
-export type HorizontalStackItemSize = 'fixed' | 'flex';
+/**
+ * How one child behaves in the row: `fixed` a 20rem column, `flex` takes the free space and may shrink, `auto` its natural width and never shrinks
+ * (a clock, a badge), `shrink` its natural width but may shrink below it (a label that truncates or wraps), `end` pushes itself and the next children to
+ * the end of the row and never shrinks (the trailing actions).
+ */
+export type HorizontalStackItemSize = 'fixed' | 'flex' | 'auto' | 'shrink' | 'end';
 
 // @formatter:off
 const ITEM_SIZE_CLASSES: Record<HorizontalStackItemSize, string> = {
 	fixed: 'w-80 shrink-0',
 	flex: 'flex-1 min-w-0',
+	auto: 'shrink-0',
+	shrink: 'min-w-0',
+	end: 'ml-auto shrink-0',
 };
 // Records keyed by the prop unions, so adding a value to a union without listing it here fails to compile.
 const GAP_CHOICES: Record<TailwindGap, true> = {

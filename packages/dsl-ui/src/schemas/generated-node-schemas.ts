@@ -77,6 +77,7 @@ export const CheckboxGroupNodeSchema = baseNode.extend({
 export const ChipButtonNodeSchema = baseNode.extend({
 	active: dsl(z.boolean()).optional(),
 	color: z.unknown().optional(),
+	tone: dsl(z.enum(['warning', 'danger'])).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	shape: dsl(z.enum(['pill', 'square'])).optional(),
 	emphasis: dsl(z.enum(['subtle', 'strong'])).optional(),
@@ -285,6 +286,8 @@ export const BadgeNodeSchema = baseNode.extend({
 
 export const BannerNodeSchema = baseNode.extend({
 	variant: dsl(z.enum(['danger', 'warning', 'info'])).optional(),
+	ariaLabel: z.string().optional(),
+	announce: z.unknown().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	action: dsl(z.array(z.unknown())).optional(),
 });
@@ -318,6 +321,8 @@ export const CodeBlockNodeSchema = baseNode.extend({
 	maxHeight: z.string().optional(),
 	maxChars: dsl(z.number()).optional(),
 	maxLines: dsl(z.number()).optional(),
+	copyLabel: z.string().default('Copy'),
+	tone: dsl(z.literal('danger')).optional(),
 	ariaLabel: z.string().default('Code block'),
 });
 
@@ -326,6 +331,9 @@ export const DateTextNodeSchema = baseNode.extend({
 	dateStyle: z.unknown().optional(),
 	part: z.unknown().optional(),
 	relative: dsl(z.boolean()).optional(),
+	milliseconds: dsl(z.boolean()).optional(),
+	tone: dsl(z.enum(['default', 'muted', 'danger', 'success', 'warning', 'info'])).optional(),
+	size: dsl(z.enum(['xs', 'sm', 'base', 'lg'])).optional(),
 });
 
 export const FetchSpinnerNodeSchema = baseNode.extend({
@@ -512,12 +520,13 @@ export const TagNodeSchema = baseNode.extend({
 
 export const TextNodeSchema = baseNode.extend({
 	text: z.string(),
-	tone: dsl(z.enum(['default', 'muted', 'danger', 'success', 'warning'])).optional(),
+	tone: dsl(z.enum(['default', 'muted', 'danger', 'success', 'warning', 'info'])).optional(),
 	size: dsl(z.enum(['inherit', 'xs', 'sm', 'base', 'lg'])).optional(),
 	weight: dsl(z.enum(['medium', 'semibold', 'bold'])).optional(),
 	wrap: dsl(z.enum(['words', 'anywhere', 'never'])).optional(),
 	'aria-describedby': z.string().optional(),
 	mono: dsl(z.boolean()).optional(),
+	italic: dsl(z.boolean()).optional(),
 	inlineCode: dsl(z.boolean()).optional(),
 	truncate: dsl(z.boolean()).optional(),
 	maxWidth: dsl(z.enum(['4xs', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl'])).optional(),
@@ -994,7 +1003,7 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	ariaLabel: z.string().optional(),
 	id: z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
-	itemSizes: dsl(z.array(z.enum(['fixed', 'flex']).optional())).optional(),
+	itemSizes: dsl(z.array(z.enum(['fixed', 'flex', 'auto', 'shrink', 'end']).optional())).optional(),
 });
 
 export const NavBarNodeSchema = baseNode.extend({
@@ -1019,6 +1028,9 @@ export const ScrollAreaNodeSchema = baseNode.extend({
 	scheme: dsl(z.enum(['auto', 'dark', 'light'])).optional(),
 	axis: dsl(z.enum(['vertical', 'horizontal', 'both'])).optional(),
 	fill: dsl(z.boolean()).default(false),
+	ariaLabel: z.string().optional(),
+	focusable: dsl(z.boolean()).default(false),
+	padding: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
 	className: z.string().optional(),
 });
 
@@ -1100,6 +1112,8 @@ export const ThemeScopeNodeSchema = baseNode.extend({
 export const VerticalStackNodeSchema = baseNode.extend({
 	gap: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
 	align: z.unknown().optional(),
+	divided: dsl(z.boolean()).default(false),
+	indent: z.unknown().optional(),
 	fill: dsl(z.boolean()).default(false),
 	as: z.unknown().optional(),
 	role: z.unknown().optional(),

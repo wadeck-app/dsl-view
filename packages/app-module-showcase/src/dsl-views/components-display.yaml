@@ -21,6 +21,9 @@ $vars:
   Chart__showLegend: false
   Chart__fill: false
   DateText__relative: false
+  DateText__milliseconds: false
+  DateText__tone: "default"
+  DateText__size: "xs"
   FetchSpinner__loading: false
   JsonViewer__wrap: false
   JsonViewer__copyable: false
@@ -64,6 +67,7 @@ $vars:
   Text__weight: "medium"
   Text__wrap: "words"
   Text__mono: false
+  Text__italic: false
   Text__inlineCode: false
   Text__truncate: false
   Text__maxWidth: "4xs"
@@ -166,7 +170,7 @@ items:
       - $type: "Banner"
         variant: "$vars.Banner__variant"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | danger / warning / info | no |\n| `items` | array | no |\n| `action` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | danger / warning / info | no |\n| `ariaLabel` | string | no |\n| `announce` | unknown | no |\n| `items` | array | no |\n| `action` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -358,7 +362,7 @@ items:
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: value)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `value` | unknown | yes |\n| `dateStyle` | unknown | no |\n| `part` | unknown | no |\n| `relative` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `value` | unknown | yes |\n| `dateStyle` | unknown | no |\n| `part` | unknown | no |\n| `relative` | boolean | no |\n| `milliseconds` | boolean | no |\n| `tone` | default / muted / danger / success / warning / info | no |\n| `size` | xs / sm / base / lg | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -448,7 +452,7 @@ items:
         wrap: "$vars.CodeBlock__wrap"
         copyable: "$vars.CodeBlock__copyable"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `wrap` | boolean | no |\n| `copyable` | boolean | no |\n| `maxHeight` | string | no |\n| `maxChars` | number | no |\n| `maxLines` | number | no |\n| `ariaLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `wrap` | boolean | no |\n| `copyable` | boolean | no |\n| `maxHeight` | string | no |\n| `maxChars` | number | no |\n| `maxLines` | number | no |\n| `copyLabel` | string | no |\n| `tone` | literal | no |\n| `ariaLabel` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -776,6 +780,8 @@ items:
                 label: "success"
               - value: "warning"
                 label: "warning"
+              - value: "info"
+                label: "info"
           - $type: "FieldSelect"
             label: "size"
             bind: "Text__size"
@@ -813,6 +819,9 @@ items:
           - $type: "Switch"
             label: "mono"
             bind: "Text__mono"
+          - $type: "Switch"
+            label: "italic"
+            bind: "Text__italic"
           - $type: "Switch"
             label: "inlineCode"
             bind: "Text__inlineCode"
@@ -867,6 +876,7 @@ items:
         weight: "$vars.Text__weight"
         wrap: "$vars.Text__wrap"
         mono: "$vars.Text__mono"
+        italic: "$vars.Text__italic"
         inlineCode: "$vars.Text__inlineCode"
         truncate: "$vars.Text__truncate"
         maxWidth: "$vars.Text__maxWidth"
@@ -875,7 +885,7 @@ items:
         reserve: "$vars.Text__reserve"
         focusable: "$vars.Text__focusable"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success / warning | no |\n| `size` | inherit / xs / sm / base / lg | no |\n| `weight` | medium / semibold / bold | no |\n| `wrap` | words / anywhere / never | no |\n| `aria-describedby` | string | no |\n| `mono` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |\n| `live` | boolean | no |\n| `tabular` | boolean | no |\n| `reserve` | 8ch / 10ch / 12ch / 16ch | no |\n| `focusable` | boolean | no |\n| `data` | record | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success / warning / info | no |\n| `size` | inherit / xs / sm / base / lg | no |\n| `weight` | medium / semibold / bold | no |\n| `wrap` | words / anywhere / never | no |\n| `aria-describedby` | string | no |\n| `mono` | boolean | no |\n| `italic` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |\n| `live` | boolean | no |\n| `tabular` | boolean | no |\n| `reserve` | 8ch / 10ch / 12ch / 16ch | no |\n| `focusable` | boolean | no |\n| `data` | record | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

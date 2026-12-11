@@ -1,7 +1,7 @@
 import { Info, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 /** Same names as `Badge.variant` and `Notice.variant`, limited to the ones a banner needs. */
 export type BannerVariant = 'danger' | 'warning' | 'info';
@@ -22,9 +22,15 @@ const BANNER_CLASS = 'flex flex-wrap items-start gap-x-2 gap-y-1 rounded border 
 const ICON_CLASS = 'mt-0.5 h-4 w-4 shrink-0';
 const BODY_CLASS = 'min-w-[10rem] flex-1 break-words';
 
+const ANNOUNCE_CHOICES = { alert: true, status: true } as const;
+
 export interface BannerProps {
 	/** Same names as `Badge.variant`. Default `info`. */
 	variant?: BannerVariant;
+	/** The accessible name of the banner, when the message alone does not say what it is about (several banners on a page). */
+	ariaLabel?: string;
+	/** How it is announced: `alert` (at once) or `status` (politely). Unset: `alert` for danger, `status` for the others. A warning that must interrupt takes `alert` and keeps its colours. */
+	announce?: keyof typeof ANNOUNCE_CHOICES;
 	/**
 	 * The message: text, or text with emphasis and links.
 	 * @slot tag:atomic, tag:composite
@@ -45,10 +51,11 @@ export interface BannerProps {
  * @registryCategory composite
  * @registryTags banner message feedback alert action
  */
-export function Banner({ variant = 'info', children, action }: BannerProps) {
+export function Banner({ variant = 'info', ariaLabel, announce, children, action }: BannerProps) {
+	warnUnknownChoice('Banner', 'announce', announce, ANNOUNCE_CHOICES);
 	const Icon = bannerIconOf(variant);
 	return (
-		<div role={variant === 'danger' ? 'alert' : 'status'} data-variant={Object.prototype.hasOwnProperty.call(VARIANT_CLASS, variant) ? variant : 'info'} className={`${BANNER_CLASS} ${classFor('Banner', 'variant', variant, VARIANT_CLASS, 'info')}`}>
+		<div role={announce !== undefined && Object.prototype.hasOwnProperty.call(ANNOUNCE_CHOICES, announce) ? announce : variant === 'danger' ? 'alert' : 'status'} aria-label={ariaLabel} data-variant={Object.prototype.hasOwnProperty.call(VARIANT_CLASS, variant) ? variant : 'info'} className={`${BANNER_CLASS} ${classFor('Banner', 'variant', variant, VARIANT_CLASS, 'info')}`}>
 			<Icon aria-hidden="true" className={ICON_CLASS} />
 			<div className={BODY_CLASS}>{children}</div>
 			{action}

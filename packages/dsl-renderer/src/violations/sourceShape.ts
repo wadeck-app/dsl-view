@@ -38,7 +38,7 @@ export function isCompiledStylesheet(source: string): boolean {
 }
 
 // What a test reads when it pins how a component looks instead of what it does.
-const LOOK_ASSERTIONS = [/\.toHaveClass\(/, /\.not\.toHaveClass\(/, /\.className\b/, /\bclassList\b/, /toHaveStyle\(/, /\.style\.[a-zA-Z]+/, /getComputedStyle\(/];
+const LOOK_ASSERTIONS = [/\.toHaveClass\(/, /\.not\.toHaveClass\(/, /\.className\b/, /\bclassList\.(contains|value|length)\b/, /\bclassList\)/, /toHaveStyle\(/, /\.style\.[a-zA-Z]+/, /getComputedStyle\(/];
 
 /** Lines of a test that assert a class or a style. */
 export function findLookAssertions(source: string): number[] {

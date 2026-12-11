@@ -29,6 +29,11 @@ describe('findLookAssertions', () => {
 		expect(findLookAssertions(test)).toEqual([1, 2, 3, 4]);
 	});
 
+	it('reads a class list as a look, writing to it as the shell theme input is not one', () => {
+		expect(findLookAssertions(`expect(el.classList.contains('x')).toBe(true);`)).toEqual([1]);
+		expect(findLookAssertions(`document.documentElement.classList.add('dark');\ndocument.documentElement.classList.remove('dark');`)).toEqual([]);
+	});
+
 	it('ignores a comment and behaviour assertions', () => {
 		expect(findLookAssertions(`// toHaveClass is how we used to do it\nexpect(screen.getByRole('button')).toBeEnabled();`)).toEqual([]);
 	});

@@ -14,12 +14,18 @@ const GAP_CHOICES: Record<TailwindGap, true> = {
 };
 // Across the stack (the horizontal axis of a column), with the names of HorizontalStack.align. Unset keeps the children stretched.
 const ALIGN_CLASSES = { 'items-start': 'items-start', 'items-center': 'items-center', 'items-end': 'items-end', 'items-stretch': 'items-stretch' } as const;
+// Full class names, Tailwind reads source text. The margin starts the stack from its start edge (a nested group under its title).
+const INDENT_CLASSES = { 1: 'ml-1', 2: 'ml-2', 3: 'ml-3', 4: 'ml-4', 6: 'ml-6', 8: 'ml-8' } as const;
 // @formatter:on
 
 export interface VerticalStackProps {
 	gap?: TailwindGap;
 	/** Where the children sit across the stack: `items-start`, `items-center`, `items-end` (each as wide as its content) or `items-stretch`. Unset: they stretch to the stack's width. */
 	align?: keyof typeof ALIGN_CLASSES;
+	/** A rule between the children (a list with dividers), in the border color. @default false */
+	divided?: boolean;
+	/** Moves the whole stack from its start edge by this step of the spacing scale (1, 2, 3, 4, 6 or 8): a nested group under its title. Unset: no indent. */
+	indent?: keyof typeof INDENT_CLASSES;
 	/**
 	 * Takes the height its parent gives it (a dashboard tile) instead of the height of its content, so children that
 	 * also `fill` (a Chart, a nested stack, a Card) share the room left. The parent needs a definite height.
@@ -54,10 +60,11 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', align, fill = false, as, role, ariaLabel, id, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', align, divided = false, indent, fill = false, as, role, ariaLabel, id, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
+	warnUnknownChoice('VerticalStack', 'indent', indent, INDENT_CLASSES);
 	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	return <Tag className={joinClasses('flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
+	return <Tag className={joinClasses('flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { type ChipColor, CHIP_COLOR_CLASSES, DEFAULT_CHIP_COLORS } from '@dsl-ui/utils/chipColors.js';
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';
@@ -8,6 +9,8 @@ export interface ChipButtonProps {
 	/** Whether the chip is on. Leave it out for a chip that is not a toggle (a label that acts): it then has no pressed state and the resting look. */
 	active?: boolean;
 	color?: ChipColor;
+	/** Tints the RESTING chip as a warning or an error (a blocked or failed state shown as a chip, not a filter). An active chip keeps its active look. Unset: the neutral chip. */
+	tone?: 'warning' | 'danger';
 	onClick: () => void;
 	/** @slot tag:atomic */
 	children: React.ReactNode;
@@ -44,6 +47,12 @@ const chipBaseClass = 'border px-2.5 py-0.5 text-xs leading-4 font-medium transi
 
 // Reuses the same token as the primary button, so a selected chip and a primary action cannot
 // drift to different blues.
+// Full class names: Tailwind reads source text.
+const TONE_CLASSES = {
+	warning: 'border-warning bg-warning-bg text-warning-text hover:opacity-80',
+	danger: 'border-danger bg-danger-bg text-danger hover:opacity-80',
+} as const;
+
 const STRONG_ACTIVE = 'border-transparent bg-[var(--color-primary-solid)] text-primary-ink hover:bg-[var(--color-primary-solid-hover)]';
 
 /**
@@ -53,6 +62,7 @@ const STRONG_ACTIVE = 'border-transparent bg-[var(--color-primary-solid)] text-p
 export function ChipButton({
 	active,
 	color,
+	tone,
 	onClick,
 	children,
 	shape = 'pill',
@@ -68,9 +78,11 @@ export function ChipButton({
 	// An explicit `color` still wins when strong is asked for: a caller that named a palette meant
 	// that palette. Strong only replaces the default tint.
 	const strongActive = emphasis === 'strong' && !color;
+	warnUnknownChoice('ChipButton', 'tone', tone, TONE_CLASSES);
+	const tonePicked = tone !== undefined && Object.prototype.hasOwnProperty.call(TONE_CLASSES, tone) ? tone : undefined;
 	const stateClasses = active === true
 		? (strongActive ? STRONG_ACTIVE : colors.active)
-		: colors.inactive;
+		: tonePicked ? TONE_CLASSES[tonePicked] : colors.inactive;
 	return (
 		<Button
 			// `chip`, not `ghost`: ghost names a text colour and a border colour, and both collided with
@@ -90,6 +102,7 @@ export function ChipButton({
 				.filter(Boolean)
 				.join(' ')}
 			aria-pressed={active}
+			data-tone={tonePicked}
 			{...rest}
 		>
 			{iconNode}

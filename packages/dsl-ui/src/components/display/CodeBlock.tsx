@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import React, { useId, useState } from 'react';
 
+import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { CopyButton } from '../controls/CopyButton.js';
 import { reportOnce } from '../dev/reportOnce.js';
 import { maxCharsOf, truncateText } from './_truncateText.js';
@@ -25,11 +26,17 @@ export interface CodeBlockProps {
 	 * characters. With `maxChars` the shorter cut applies. A value that is not a positive whole number is reported and the whole text is shown.
 	 */
 	maxLines?: number;
+	/** Visible text and accessible name of the Copy button ("Copy stdout" when a page has several blocks). @default 'Copy' */
+	copyLabel?: string;
+	/** `danger` draws the block as an error output (danger border, tinted background and text). Unset: the neutral block. */
+	tone?: 'danger';
 	/** Accessible name of the text region, read when it scrolls and takes focus. @default 'Code block' */
 	ariaLabel?: string;
 }
 
 const BOX_CLASS = 'rounded border border-border bg-surface-deeper text-content';
+const DANGER_BOX_CLASS = 'rounded border border-danger bg-danger-bg text-hue-red';
+const TONE_CHOICES = { danger: true } as const;
 const TOGGLE_CLASS =
 	'm-1 inline-flex items-center gap-1 text-xs text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-solid)]';
 
@@ -102,7 +109,9 @@ function offsetAfterLines(full: string, lines: number): number | undefined {
  * @registryCategory atomic
  * @registryTags code block text
  */
-export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxChars, maxLines, ariaLabel }: CodeBlockProps) {
+export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxChars, maxLines, copyLabel, tone, ariaLabel }: CodeBlockProps) {
+	warnUnknownChoice('CodeBlock', 'tone', tone, TONE_CHOICES);
+	const danger = tone === 'danger';
 	const [expanded, setExpanded] = useState(false);
 	const preId = useId();
 	const full = textOf(text);
@@ -120,11 +129,11 @@ export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxC
 	const label = typeof ariaLabel === 'string' && ariaLabel !== '' ? ariaLabel : 'Code block';
 
 	return (
-		<div className={BOX_CLASS}>
+		<div className={danger ? DANGER_BOX_CLASS : BOX_CLASS} data-tone={danger ? 'danger' : undefined}>
 			{/* Own row above the text, never an overlay: it cannot cover the first line on a narrow width. */}
 			{copyable !== false && full !== '' && (
 				<div className="flex justify-end px-2 pt-2">
-					<CopyButton text={full} />
+					<CopyButton text={full} label={copyLabel} />
 				</div>
 			)}
 			<pre

@@ -1,5 +1,8 @@
 import React from 'react';
 import { ActionButton, reportAuthoringMistake } from '@wadeck-app/dsl-ui';
+import { ACCENT, BUTTON_RADIUS, comets, FAINT_RING, INK_HEAD } from './orbitGradients.js';
+import { LegacyEffect } from './ProgressEffectsLegacy.js';
+import { type Fly, type Shape, type Spec, SPARKLE_PARTICLES } from './sparkleSpecs.js';
 
 export const PROGRESS_EFFECTS = [
   'dots', 'dots-1', 'dots-2', 'dots-3',
@@ -7,6 +10,7 @@ export const PROGRESS_EFFECTS = [
   'sweep-1', 'sweep-2', 'sweep-3',
   'orbit-1', 'orbit-2', 'orbit-3',
   'orbit-2-1', 'orbit-2-2', 'orbit-2-3', 'orbit-2-4', 'orbit-2-5',
+  'orbit-2a', 'orbit-2b', 'orbit-2c', 'orbit-2d', 'orbit-2e', 'orbit-2f', 'orbit-2g', 'orbit-2h', 'orbit-2i', 'orbit-2j',
   'sparkle-1', 'sparkle-2', 'sparkle-3', 'sparkle-4', 'sparkle-5', 'sparkle-6', 'sparkle-7', 'sparkle-8', 'sparkle-9', 'sparkle-10',
 ] as const;
 export type ProgressEffect = (typeof PROGRESS_EFFECTS)[number];
@@ -41,6 +45,8 @@ export interface ProgressActionButtonProps {
    * orbit-1 (a gradient light travelling along the border), orbit-2 (two comets on the border), orbit-3 (a hard border segment pulsing on a faint ring);
    * orbit-2-1 (two big balls with a trail riding outside the border), orbit-2-2 (three medium balls evenly spaced on the border line), orbit-2-3 (two long comets running in opposite ways),
    * orbit-2-4 (two balls whose track swings out and back), orbit-2-5 (a pulsing halo and two small comets);
+   * orbit-2a to orbit-2e stay on the button's own border (the light of orbit-2): 2a (a thick 3px border), 2b (fast, short tails), 2c (three comets), 2d (two long tails over a faint ring), 2e (heads in the page ink instead of white);
+   * orbit-2f to orbit-2j ride JUST OUTSIDE the button border, touching it, so the trail shows on a filled and on an outline button alike: 2f (2px, two comets), 2g (3px, long slow tails), 2h (2px with a soft glow), 2i (outside and inside, turning in opposite ways), 2j (three comets over a faint ring);
    * sparkle-1 (round dots rising from the top edge), sparkle-2 (a synchronized radial burst of dots from the whole border), sparkle-3 (diamonds drifting up-right at 45 degrees),
    * sparkle-4 (short streaks leaving the left and right sides), sparkle-5 (drops falling from the bottom edge), sparkle-6 (dots spiralling out of both ends),
    * sparkle-7 (small rings expanding as they rise), sparkle-8 (a fan of diamonds from the top), sparkle-9 (vertical streaks rising through the button), sparkle-10 (mixed pops from the four corners).
@@ -82,8 +88,6 @@ function isProgressEffect(value: unknown): value is ProgressEffect {
 
 type Vars = React.CSSProperties & Record<`--${string}`, string>;
 
-// Accent of the lights: the theme's solid primary, readable on the page behind an outline button; the heads are white, readable on a filled one.
-const ACCENT = 'var(--color-primary-solid)';
 
 /** Keeps only the outer 2px of the layer (the button's own border): the light is ON the border, not inside it. */
 const BORDER_ONLY: React.CSSProperties = {
@@ -97,15 +101,37 @@ const BORDER_ONLY: React.CSSProperties = {
  * A border light: `gradient` is a conic gradient on a square turning around the button's centre, seen only through the border.
  * With reduced motion the turning square is replaced by a calm, still ring.
  */
-function BorderLight({ effect, gradient, turn, extra }: { effect: ProgressEffect; gradient: string; turn: string; extra?: React.ReactNode }) {
-  return (
-    <span aria-hidden="true" data-progress-effect={effect} className={`${BASE} overflow-hidden`} style={BORDER_ONLY}>
+function BorderLight({
+  effect, gradient, turn, extra, width = 2, outside = false, seconds, reverse = false, glow = false,
+}: {
+  effect: ProgressEffect; gradient: string; turn: string; extra?: React.ReactNode;
+  /** Thickness of the lit ring, in px. */
+  width?: number;
+  /** The ring sits just outside the button border (touching it) instead of on it. */
+  outside?: boolean;
+  /** One turn lasts this many seconds (default: the duration of the turn class). */
+  seconds?: number;
+  reverse?: boolean;
+  /** A soft glow of the accent around the ring. */
+  glow?: boolean;
+}) {
+  const place: React.CSSProperties = outside ? { top: -width, right: -width, bottom: -width, left: -width, borderRadius: BUTTON_RADIUS + width } : {};
+  const spin: React.CSSProperties = { ...(seconds === undefined ? {} : { animationDuration: `${seconds}s` }), ...(reverse ? { animationDirection: 'reverse' } : {}) };
+  const ring = (
+    <span aria-hidden="true" data-progress-effect={glow ? undefined : effect} className={`${BASE} overflow-hidden`} style={{ ...BORDER_ONLY, padding: width, ...place }}>
       {extra}
-      <span className={`absolute left-1/2 top-1/2 aspect-square w-[260%] ${turn} motion-reduce:hidden`} style={{ background: gradient }} />
+      <span className={`absolute left-1/2 top-1/2 aspect-square w-[260%] ${turn} motion-reduce:hidden`} style={{ background: gradient, ...spin }} />
       <span className="absolute inset-0 hidden motion-reduce:block" style={{ background: `color-mix(in srgb, ${ACCENT} 55%, white)` }} />
     </span>
   );
+  // The mask would cut a glow drawn by the ring itself: the glow is a filter on a parent of the ring.
+  return glow ? (
+    <span aria-hidden="true" data-progress-effect={effect} className="pointer-events-none absolute inset-0" style={{ filter: `drop-shadow(0 0 3px ${ACCENT})` }}>
+      {ring}
+    </span>
+  ) : ring;
 }
+
 
 /** The sparkle and orbit-2 families float outside the button box: the layer is never clipped, takes no room and catches no click. */
 const RIM_COLOR = 'color-mix(in srgb, var(--color-surface) 80%, transparent)';
@@ -124,31 +150,6 @@ function OutsideLayer({ effect, ring = 'reduced', children }: { effect: Progress
       <span className={`absolute -inset-[3px] rounded-[7px] border border-current opacity-40 ${ring === 'visible' ? 'block' : 'hidden'} motion-reduce:block`} />
     </span>
   );
-}
-
-type Shape = 'dot' | 'diamond' | 'line' | 'ring';
-/** shoot: a straight departure along its angle; streak: the same, stretched while it flies; fall: gravity (fx, fy); spiral: turns around its start while it leaves. */
-type Fly = 'shoot' | 'streak' | 'fall' | 'spiral';
-interface Spec {
-  /** Where the particle starts, as CSS left/top inside the button box. */
-  x: string;
-  y: string;
-  /** Direction of the departure in degrees (0 = right, -90 = up, 90 = down); for a spiral, the starting angle. */
-  angle?: number;
-  /** Distance travelled in px (shoot, streak, spiral). */
-  dist?: number;
-  /** End offset in px (fall). */
-  fx?: number;
-  fy?: number;
-  shape: Shape;
-  size: number;
-  fly: Fly;
-  dur: number;
-  /** Negative: the first frame is already populated. */
-  delay: number;
-  ease: string;
-  /** Final scale (default 0.3). */
-  end?: number;
 }
 
 const FLY_CLASS: Record<Fly, string> = {
@@ -187,89 +188,6 @@ function Particle({ p }: { p: Spec }) {
   );
 }
 
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const lerp = (a: number, b: number, i: number, n: number) => (n <= 1 ? a : a + ((b - a) * i) / (n - 1));
-const pct = (v: number) => `${v}%`;
-/** Negative delay of the i-th particle: they are spread over the loop and the first frame is already populated. */
-const lag = (i: number, step: number, base = 0) => -Math.round((base + i * step) * 100) / 100;
-
-const UP = [-10, 6, -4, 12, -8, 4, -12];
-const BURST: ReadonlyArray<readonly [number, number, number]> = [
-  [25, 0, -115], [50, 0, -90], [75, 0, -65],
-  [25, 100, 115], [50, 100, 90], [75, 100, 65],
-  [0, 30, 195], [0, 70, 165], [100, 30, -15], [100, 70, 15],
-  [0, 0, -140], [100, 0, -40], [0, 100, 140], [100, 100, 40],
-];
-const CORNERS: ReadonlyArray<readonly [number, number, readonly number[]]> = [
-  [0, 0, [-150, -135, -120]],
-  [100, 0, [-60, -45, -30]],
-  [100, 100, [30, 45, 60]],
-  [0, 100, [120, 135, 150]],
-];
-const POP_SHAPES: readonly Shape[] = ['dot', 'diamond', 'dot'];
-const POP_SIZES = [3, 3.5, 2.5] as const;
-
-/** The ten sparkle variants, each a different mix of direction, shape, speed, easing and count. */
-const SPARKLE_PARTICLES: Record<Extract<ProgressEffect, `sparkle-${number}`>, Spec[]> = {
-  // Round dots rising from the top edge, slightly tilted (the original dsl-ui sparkle, rounder and neutral).
-  'sparkle-1': range(7).map((i) => ({
-    x: pct(lerp(8, 92, i, 7)), y: '0%', angle: -90 + (UP[i] ?? 0), dist: 24 + ((i * 7) % 11),
-    shape: 'dot', size: [3, 4, 2.5, 3.5, 3, 2.5, 4][i] ?? 3, fly: 'shoot', dur: 1.5 + (i % 3) * 0.2, delay: lag(i, 0.26), ease: 'ease-out',
-  })),
-  // A radial burst from the whole border, every dot leaving at once and decelerating.
-  'sparkle-2': BURST.map(([x, y, angle], i) => ({
-    x: pct(x), y: pct(y), angle, dist: 26 + (i % 3) * 7,
-    shape: 'dot', size: 3, fly: 'shoot', dur: 1.6, delay: lag(i % 2, 0.04, 0.1), ease: 'cubic-bezier(0.1, 0.7, 0.3, 1)', end: 0.2,
-  })),
-  // Tiny diamonds drifting up and to the right at 45 degrees, at a constant pace.
-  'sparkle-3': range(6).map((i) => ({
-    x: i < 4 ? pct(lerp(6, 70, i, 4)) : '100%', y: i < 4 ? '0%' : pct(i === 4 ? 25 : 60), angle: -45, dist: 34,
-    shape: 'diamond', size: [4, 3, 5, 3.5, 4.5, 3][i] ?? 4, fly: 'shoot', dur: 2, delay: lag(i, 0.33), ease: 'linear',
-  })),
-  // Short streaks shooting out of the left and right sides.
-  'sparkle-4': range(7).map((i) => ({
-    x: i < 4 ? '0%' : '100%', y: pct(i < 4 ? [18, 42, 66, 88][i] ?? 50 : [30, 54, 78][i - 4] ?? 50), angle: i < 4 ? 180 : 0,
-    dist: [30, 40, 34, 44, 36, 42, 32][i] ?? 36, shape: 'line', size: [3, 3.5, 3, 4, 3.5, 3, 3.5][i] ?? 3, fly: 'streak',
-    dur: 1 + (i % 3) * 0.15, delay: lag(i, 0.17), ease: 'ease-in-out',
-  })),
-  // Drops leaving the bottom edge and falling with gravity.
-  'sparkle-5': range(7).map((i) => ({
-    x: pct(lerp(10, 90, i, 7)), y: '100%', fx: [-5, 4, -3, 6, -6, 3, -4][i] ?? 0, fy: [34, 42, 38, 46, 36, 44, 40][i] ?? 38,
-    shape: 'dot', size: [3, 4, 3, 3.5, 3, 4, 3][i] ?? 3, fly: 'fall', dur: 1.2 + (i % 3) * 0.2, delay: lag(i, 0.23), ease: 'linear',
-  })),
-  // Dots turning as they leave both ends of the button.
-  'sparkle-6': range(8).map((i) => ({
-    x: i < 4 ? '6%' : '94%', y: '50%', angle: (i % 4) * 90 + (i < 4 ? 0 : 45), dist: i < 4 ? 30 : 34,
-    shape: 'dot', size: 3, fly: 'spiral', dur: 2.2, delay: lag(i, 0.28), ease: 'ease-out',
-  })),
-  // Small rings that grow as they rise, with a few tiny dots between them.
-  'sparkle-7': [
-    ...range(5).map((i): Spec => ({
-      x: pct([14, 32, 52, 70, 88][i] ?? 50), y: '0%', angle: -90 + ([-6, 5, -3, 8, -7][i] ?? 0), dist: [22, 28, 24, 30, 26][i] ?? 25,
-      shape: 'ring', size: 7, fly: 'shoot', dur: 1.9, delay: lag(i, 0.38), ease: 'ease-out', end: 2.2,
-    })),
-    ...range(3).map((i): Spec => ({
-      x: pct([24, 60, 80][i] ?? 50), y: '0%', angle: -90, dist: 18, shape: 'dot', size: 2.5, fly: 'shoot', dur: 1.5, delay: lag(i, 0.5, 0.3), ease: 'ease-out',
-    })),
-  ],
-  // A fountain of diamonds fanning out from the top centre in three waves.
-  'sparkle-8': range(9).map((i) => ({
-    x: pct(50 + (i - 4) * 2.5), y: '0%', angle: -90 + (i - 4) * 14, dist: 26 + (4 - Math.abs(i - 4)) * 3,
-    shape: 'diamond', size: 3.5, fly: 'shoot', dur: 1.3, delay: lag(i % 3, 0.43), ease: 'ease-out',
-  })),
-  // Thin vertical streaks rising from the bottom edge, through the button and beyond its top.
-  'sparkle-9': range(6).map((i) => ({
-    x: pct(lerp(10, 90, i, 6)), y: '100%', angle: -90, dist: 46,
-    shape: 'line', size: 3.5, fly: 'streak', dur: [1.1, 1.4, 1.2, 1.5, 1.15, 1.35][i] ?? 1.2, delay: lag(i, 0.22), ease: 'ease-in',
-  })),
-  // Short mixed pops from the four corners, one corner after the other.
-  'sparkle-10': CORNERS.flatMap(([x, y, angles], c) =>
-    angles.map((angle, k): Spec => ({
-      x: pct(x), y: pct(y), angle, dist: 14 + k * 4, shape: POP_SHAPES[k] ?? 'dot', size: POP_SIZES[k] ?? 3,
-      fly: 'shoot', dur: 1.4, delay: lag(k, 0.04, c * 0.35), ease: 'cubic-bezier(0.2, 0.9, 0.3, 1)', end: 0.2,
-    })),
-  ),
-};
 
 /**
  * The rails of the orbit-2 variants: a box a few px LARGER than the button (`-inset-*`), so what rides on it goes outside the border.
@@ -316,7 +234,6 @@ function Comet({ size, dur, delay, trail, lag: lagS, reverse }: { size: number; 
 }
 
 const BASE = 'pointer-events-none absolute inset-0 rounded-md';
-const DIM = `${BASE} flex items-center justify-center bg-black/30 text-white`;
 
 /** The dots and ring families are drawn where the label is: the label gives way to them (it stays the accessible name). An unknown effect shows dots. */
 function givesWay(effect: string, known: boolean): boolean {
@@ -327,109 +244,17 @@ function givesWay(effect: string, known: boolean): boolean {
 function EffectLayer({ effect }: { effect: ProgressEffect }) {
   switch (effect) {
     case 'dots':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={`${DIM} gap-1`}>
-          {[0, 160, 320].map((delay) => (
-            <span key={delay} className="h-1.5 w-1.5 rounded-full bg-current animate-dsl-dot motion-reduce:animate-none" style={{ animationDelay: `${delay}ms` }} />
-          ))}
-        </span>
-      );
     case 'dots-1':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={`${DIM} gap-1.5`}>
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="h-2 w-2 rounded-full bg-current animate-fx-bounce motion-reduce:animate-none" style={{ animationDelay: `${-0.9 + i * 0.14}s` }} />
-          ))}
-        </span>
-      );
     case 'dots-2':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={`${DIM} gap-1`}>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <span key={i} className="h-1.5 w-1.5 rounded-full bg-current animate-fx-wave motion-reduce:animate-none" style={{ animationDelay: `${-1.2 + i * 0.12}s` }} />
-          ))}
-        </span>
-      );
     case 'dots-3':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={DIM}>
-          <span className="relative h-5 w-5 animate-spin motion-reduce:animate-none" style={{ animationDuration: '1.1s' }}>
-            <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 rounded-full bg-current" />
-            <span className="absolute bottom-0.5 left-0.5 h-1.5 w-1.5 rounded-full bg-current opacity-70" />
-            <span className="absolute bottom-0.5 right-0.5 h-1 w-1 rounded-full bg-current opacity-40" />
-          </span>
-        </span>
-      );
     case 'ring':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={DIM}>
-          <svg viewBox="0 0 24 24" fill="none" strokeWidth="3" strokeLinecap="round" className="h-4 w-4">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" opacity="0.25" />
-            <g className="origin-center animate-spin motion-reduce:animate-none">
-              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" />
-            </g>
-          </svg>
-        </span>
-      );
     case 'ring-1':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={DIM}>
-          <span
-            className="h-5 w-5 rounded-full animate-spin motion-reduce:animate-none"
-            style={{
-              animationDuration: '0.9s',
-              background: 'conic-gradient(from 0deg, transparent 0%, currentColor 100%)',
-              mask: 'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px))',
-              WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px))',
-            }}
-          />
-        </span>
-      );
     case 'ring-2':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={DIM}>
-          <span className="relative flex h-6 w-6 items-center justify-center">
-            <span className="absolute inset-0 rounded-full border-2 border-white/90 border-t-transparent animate-spin motion-reduce:animate-none" style={{ animationDuration: '1.2s' }} />
-            <span className="h-3 w-3 rounded-full border-2 border-white/70 border-b-transparent animate-spin motion-reduce:animate-none" style={{ animationDuration: '0.8s', animationDirection: 'reverse' }} />
-          </span>
-        </span>
-      );
     case 'ring-3':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={DIM}>
-          <svg viewBox="0 0 24 24" fill="none" strokeWidth="3" strokeLinecap="round" className="h-5 w-5 animate-spin motion-reduce:animate-none" style={{ animationDuration: '2s' }}>
-            <circle cx="12" cy="12" r="9" stroke="currentColor" opacity="0.2" />
-            <circle cx="12" cy="12" r="9" pathLength={100} stroke="currentColor" strokeDasharray="30 100" className="animate-fx-dash motion-reduce:animate-none" />
-          </svg>
-        </span>
-      );
     case 'sweep-1':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={`${BASE} overflow-hidden bg-black/10`}>
-          <span
-            className="absolute inset-y-0 left-0 w-1/4 animate-fx-gloss motion-reduce:animate-none motion-reduce:hidden"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.55) 50%, transparent)', animationDelay: '-0.4s' }}
-          />
-        </span>
-      );
     case 'sweep-2':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={`${BASE} overflow-hidden bg-black/15`}>
-          <span
-            className="absolute inset-y-0 left-0 w-1/3 animate-fx-pingpong blur-[6px] motion-reduce:animate-none motion-reduce:hidden"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.7) 50%, transparent)', animationDelay: '-0.5s' }}
-          />
-        </span>
-      );
     case 'sweep-3':
-      return (
-        <span aria-hidden="true" data-progress-effect={effect} className={`${BASE} overflow-hidden`}>
-          <span
-            className="absolute inset-0 origin-left animate-fx-wipe motion-reduce:animate-none"
-            style={{ background: 'linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.28) 80%, rgba(255,255,255,0.7))', animationDelay: '-0.3s' }}
-          />
-        </span>
-      );
+      return <LegacyEffect effect={effect} />;
     case 'orbit-1':
       return (
         <BorderLight
@@ -453,6 +278,46 @@ function EffectLayer({ effect }: { effect: ProgressEffect }) {
           turn="animate-fx-turn-slow motion-reduce:animate-none"
           gradient={`conic-gradient(from 0deg, transparent 0% 70%, #fff 70% 74%, ${ACCENT} 74% 100%)`}
           extra={<span className="absolute inset-0 animate-fx-breathe motion-reduce:hidden" style={{ background: `color-mix(in srgb, ${ACCENT} 45%, transparent)` }} />}
+        />
+      );
+    case 'orbit-2a':
+      return <BorderLight effect={effect} turn="animate-fx-turn motion-reduce:animate-none" width={3} gradient={comets(2, 14, '#fff')} />;
+    case 'orbit-2b':
+      return <BorderLight effect={effect} turn="animate-fx-turn motion-reduce:animate-none" seconds={0.9} gradient={comets(2, 9, '#fff')} />;
+    case 'orbit-2c':
+      return <BorderLight effect={effect} turn="animate-fx-turn motion-reduce:animate-none" gradient={comets(3, 12, '#fff')} />;
+    case 'orbit-2d':
+      return (
+        <BorderLight
+          effect={effect}
+          turn="animate-fx-turn motion-reduce:animate-none"
+          gradient={comets(2, 24, '#fff')}
+          extra={<span className="absolute inset-0" style={{ background: FAINT_RING }} />}
+        />
+      );
+    case 'orbit-2e':
+      return <BorderLight effect={effect} turn="animate-fx-turn motion-reduce:animate-none" gradient={comets(2, 14, INK_HEAD)} />;
+    case 'orbit-2f':
+      return <BorderLight effect={effect} turn="animate-fx-turn motion-reduce:animate-none" outside gradient={comets(2, 14, INK_HEAD)} />;
+    case 'orbit-2g':
+      return <BorderLight effect={effect} turn="animate-fx-turn motion-reduce:animate-none" outside width={3} seconds={2.2} gradient={comets(2, 24, INK_HEAD)} />;
+    case 'orbit-2h':
+      return <BorderLight effect={effect} turn="animate-fx-turn motion-reduce:animate-none" outside glow gradient={comets(2, 14, INK_HEAD)} />;
+    case 'orbit-2i':
+      return (
+        <>
+          <BorderLight effect={effect} turn="animate-fx-turn motion-reduce:animate-none" outside gradient={comets(2, 14, INK_HEAD)} />
+          <BorderLight effect={effect} turn="animate-fx-turn motion-reduce:animate-none" reverse gradient={comets(2, 14, '#fff')} />
+        </>
+      );
+    case 'orbit-2j':
+      return (
+        <BorderLight
+          effect={effect}
+          turn="animate-fx-turn motion-reduce:animate-none"
+          outside
+          gradient={comets(3, 12, INK_HEAD)}
+          extra={<span className="absolute inset-0" style={{ background: FAINT_RING }} />}
         />
       );
     case 'orbit-2-1':

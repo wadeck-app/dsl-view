@@ -1,6 +1,9 @@
 import React from 'react';
 
 import { fillClasses } from '@dsl-ui/utils/fillClasses.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { dataAttributesOf } from '@dsl-ui/utils/stackSemantics.js';
+import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 export interface ScrollAreaProps {
 	children: React.ReactNode;
@@ -24,6 +27,14 @@ export interface ScrollAreaProps {
 	 * @default false
 	 */
 	fill?: boolean;
+	/** The accessible name of the pane. With `focusable` it is a named region; alone it is a named group. */
+	ariaLabel?: string;
+	/** Makes the pane a keyboard tab stop (arrow keys then scroll it) and a region: needs `ariaLabel`, reported without. @default false */
+	focusable?: boolean;
+	/** Inner space of the pane: `sm` 8px, `md` 12px, `lg` 16px. Unset: no padding. */
+	padding?: 'sm' | 'md' | 'lg';
+	/** Data attributes (`data-testid`...) are passed to the pane. */
+	[dataAttribute: `data-${string}`]: string | undefined;
 	className?: string;
 }
 
@@ -40,6 +51,7 @@ const AXIS_CLS: Record<NonNullable<ScrollAreaProps['axis']>, string> = {
 	horizontal: 'overflow-x-auto overflow-y-hidden',
 	both:       'overflow-auto',
 };
+const PADDING_CLS = { sm: 'p-2', md: 'p-3', lg: 'p-4' } as const;
 // @formatter:on
 
 /**
@@ -58,10 +70,26 @@ export function ScrollArea({
 	scheme = 'auto',
 	axis = 'vertical',
 	fill = false,
+	ariaLabel,
+	focusable = false,
+	padding,
 	className = '',
+	...rest
 }: ScrollAreaProps): React.ReactElement {
+	warnUnknownChoice('ScrollArea', 'padding', padding, PADDING_CLS);
+	const named = typeof ariaLabel === 'string' && ariaLabel !== '';
+	if (focusable && !named) {
+		reportAuthoringMistake('[ScrollArea] focusable needs an ariaLabel: a keyboard stop with no name is announced as nothing. Add ariaLabel.');
+	}
+	const role = focusable && named ? 'region' : named ? 'group' : undefined;
 	return (
-		<div className={`min-h-0 ${AXIS_CLS[axis]} ${SCHEME_CLS[scheme]} ${fillClasses(fill)} ${className}`.trim().replace(/\s+/g, ' ')}>
+		<div
+			role={role}
+			aria-label={named ? ariaLabel : undefined}
+			tabIndex={focusable ? 0 : undefined}
+			className={`min-h-0 ${AXIS_CLS[axis]} ${SCHEME_CLS[scheme]} ${fillClasses(fill)} ${padding === undefined ? '' : (PADDING_CLS[padding] ?? '')} ${className}`.trim().replace(/\s+/g, ' ')}
+			{...dataAttributesOf(rest)}
+		>
 			{children}
 		</div>
 	);

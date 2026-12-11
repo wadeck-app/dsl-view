@@ -10,6 +10,23 @@ const RGB_PATTERN = new RegExp(`^rgba?\\(\\s*(${NUMBER})[\\s,]+(${NUMBER})[\\s,]
 const SRGB_PATTERN = new RegExp(`^color\\(\\s*srgb\\s+(${NUMBER})\\s+(${NUMBER})\\s+(${NUMBER})(?:\\s*/\\s*(${NUMBER})(%?))?\\s*\\)$`);
 const LINEAR_PATTERN = new RegExp(`^color\\(\\s*srgb-linear\\s+(${NUMBER})\\s+(${NUMBER})\\s+(${NUMBER})(?:\\s*/\\s*(${NUMBER})(%?))?\\s*\\)$`);
 
+const OKLCH_PATTERN = new RegExp(`^oklch\\(\\s*(${NUMBER})(%?)\\s+(${NUMBER})(%?)\\s+(${NUMBER})(?:deg)?(?:\\s*/\\s*(${NUMBER})(%?))?\\s*\\)$`);
+
+/** OKLCH to the 0 to 255 sRGB channels (Ottosson's matrices), clamped to the gamut. */
+function oklchToRgb(lightness: number, chroma: number, hueDegrees: number): Pick<Rgba, 'r' | 'g' | 'b'> {
+	const hue = (hueDegrees * Math.PI) / 180;
+	const a = chroma * Math.cos(hue);
+	const b = chroma * Math.sin(hue);
+	const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+	const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+	const n = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+	return {
+		r: toSrgbChannel(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * n),
+		g: toSrgbChannel(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * n),
+		b: toSrgbChannel(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * n),
+	};
+}
+
 /** Linear-light channel (0 to 1) to the 0 to 255 sRGB value. */
 function toSrgbChannel(linear: number): number {
 	const clamped = Math.min(1, Math.max(0, linear));
@@ -25,7 +42,7 @@ function alphaOf(raw: string | undefined, percent: string | undefined): number {
 	return percent === '%' ? value / 100 : value;
 }
 
-/** Reads what `getComputedStyle` returns for a colour: `rgb()`, `rgba()` and `color(srgb ...)`. Anything else is `null`: the caller decides how to say so. */
+/** Reads what `getComputedStyle` returns for a colour: `rgb()`, `rgba()`, `color(srgb ...)`, `color(srgb-linear ...)` and `oklch()`. Anything else is `null`: the caller decides how to say so. */
 export function parseCssColor(css: string): Rgba | null {
 	const text = css.trim();
 	const rgb = RGB_PATTERN.exec(text);
@@ -40,6 +57,13 @@ export function parseCssColor(css: string): Rgba | null {
 	const linear = LINEAR_PATTERN.exec(text);
 	if (linear) {
 		return { r: toSrgbChannel(Number(linear[1])), g: toSrgbChannel(Number(linear[2])), b: toSrgbChannel(Number(linear[3])), a: alphaOf(linear[4], linear[5]) };
+	}
+	// What a browser returns for the accent text of a host colour: `oklch(L C H)`, lightness as a number or a percentage.
+	const oklch = OKLCH_PATTERN.exec(text);
+	if (oklch) {
+		const lightness = oklch[2] === '%' ? Number(oklch[1]) / 100 : Number(oklch[1]);
+		const chroma = oklch[4] === '%' ? (Number(oklch[3]) / 100) * 0.4 : Number(oklch[3]);
+		return { ...oklchToRgb(lightness, chroma, Number(oklch[5])), a: alphaOf(oklch[6], oklch[7]) };
 	}
 	return null;
 }
