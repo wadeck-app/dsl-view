@@ -67,16 +67,17 @@ const preset = {
 			spacing: {
 				'shell-bar': 'var(--app-shell-bar-height, 0px)',
 			},
-			// The wait animation of a loading Button (`loadingStyle: orbit`): `animate-dsl-orbit`, a square centred on its parent turning around the
+			// Named dsl-ring-turn, not dsl-orbit: a module stylesheet built with an older dsl-ui still defines a `dsl-orbit` without the translate, and the sheet loaded last wins.
+			// The wait animation of a loading Button (`loadingStyle: orbit`): `animate-dsl-ring-turn`, a square centred on its parent turning around the
 			// parent's centre (the translate is part of every frame, so it stays centred while it turns).
 			keyframes: {
-				'dsl-orbit': {
+				'dsl-ring-turn': {
 					'0%': { transform: 'translate(-50%, -50%) rotate(0deg)' },
 					'100%': { transform: 'translate(-50%, -50%) rotate(360deg)' },
 				},
 			},
 			animation: {
-				'dsl-orbit': 'dsl-orbit 1.4s linear infinite',
+				'dsl-ring-turn': 'dsl-ring-turn 1.4s linear infinite',
 			},
 			colors: {
 				primary: 'var(--color-primary)',

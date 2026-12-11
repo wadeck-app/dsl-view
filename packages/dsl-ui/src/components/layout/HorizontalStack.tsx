@@ -3,6 +3,7 @@ import React from 'react';
 import { fillClasses, fillItemClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
+import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
 import { stackPaddingClasses, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
@@ -75,6 +76,12 @@ function columnsTemplate(columns: unknown): { template: string } | { problem: st
 
 export interface HorizontalStackProps {
 	gap?: TailwindGap;
+	/** Lets a long word with no space (a command, a path, an id) wrap inside the stack instead of pushing it wider: `overflow-wrap: anywhere`, and the stack may shrink in its parent. @default false */
+	breakWords?: boolean;
+	/** A different gap along the row (between columns), with the values of `gap`, which it overrides for that axis only (a wrapping row with wide columns and tight lines). */
+	gapX?: TailwindGap;
+	/** A different gap along the column (between lines), with the values of `gap`, which it overrides for that axis only (a wrapping row with wide columns and tight lines). */
+	gapY?: TailwindGap;
 	align?: TailwindAlign;
 	justify?: TailwindJustify;
 	/**
@@ -106,7 +113,7 @@ export interface HorizontalStackProps {
 	 */
 	as?: StackElement;
 	/**
-	 * The role of the stack for assistive technology: `group`, `list`, `listitem`, `region`, `navigation`, `toolbar` or `status`. Any
+	 * The role of the stack for assistive technology: `group`, `list`, `listitem`, `region`, `navigation`, `toolbar`, `status` or `note`. Any
 	 * other value is reported and not written. Needed only when the element alone does not say it (a `div` that is a toolbar).
 	 */
 	role?: StackRole;
@@ -143,7 +150,7 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, ...rest }: HorizontalStackProps) {
+export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, ...rest }: HorizontalStackProps) {
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
 	const dataAttributes = dataAttributesOf(rest);
 	const { Tag, attributes } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id });
@@ -160,12 +167,12 @@ export function HorizontalStack({ gap = 'gap-3', align = 'items-center', justify
 			reportAuthoringMistake('[HorizontalStack] itemSizes is ignored when columns is set: the column tracks size the children. Remove one of the two.');
 		}
 		return (
-			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', gap, align, justify, ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY }), fillClasses(fill))} style={{ gridTemplateColumns: grid.template }} {...attributes} {...dataAttributes}>
+			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY }), fillClasses(fill))} style={{ gridTemplateColumns: grid.template }} {...attributes} {...dataAttributes}>
 				{children}
 			</Tag>
 		);
 	}
-	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', wrap && 'flex-wrap', gap, align, justify, ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY }), fillClasses(fill));
+	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', wrap && 'flex-wrap', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY }), fillClasses(fill));
 	if (!itemSizes || itemSizes.every(size => !size)) {
 		return <Tag ref={usableRef('HorizontalStack', elementRef) as never} className={containerClass} {...attributes} {...dataAttributes}>{children}</Tag>;
 	}

@@ -2,6 +2,7 @@ import React from 'react';
 
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
+import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
 import { stackPaddingClasses, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
@@ -21,6 +22,12 @@ const INDENT_CLASSES = { 1: 'ml-1', 2: 'ml-2', 3: 'ml-3', 4: 'ml-4', 6: 'ml-6', 
 
 export interface VerticalStackProps {
 	gap?: TailwindGap;
+	/** Lets a long word with no space (a command, a path, an id) wrap inside the stack instead of pushing it wider: `overflow-wrap: anywhere`, and the stack may shrink in its parent. @default false */
+	breakWords?: boolean;
+	/** A different gap along the row (between columns), with the values of `gap`, which it overrides for that axis only (a wrapping row with wide columns and tight lines). */
+	gapX?: TailwindGap;
+	/** A different gap along the column (between lines), with the values of `gap`, which it overrides for that axis only (a wrapping row with wide columns and tight lines). */
+	gapY?: TailwindGap;
 	/** Where the children sit across the stack: `items-start`, `items-center`, `items-end` (each as wide as its content) or `items-stretch`. Unset: they stretch to the stack's width. */
 	align?: keyof typeof ALIGN_CLASSES;
 	/** A rule between the children (a list with dividers), in the border color. @default false */
@@ -40,7 +47,7 @@ export interface VerticalStackProps {
 	 */
 	as?: StackElement;
 	/**
-	 * The role of the stack for assistive technology: `group`, `list`, `listitem`, `region`, `navigation`, `toolbar` or `status`. Any
+	 * The role of the stack for assistive technology: `group`, `list`, `listitem`, `region`, `navigation`, `toolbar`, `status` or `note`. Any
 	 * other value is reported and not written. Needed only when the element alone does not say it (a `div` that is a toolbar).
 	 */
 	role?: StackRole;
@@ -69,11 +76,11 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', align, divided = false, indent, fill = false, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, fill = false, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
 	warnUnknownChoice('VerticalStack', 'indent', indent, INDENT_CLASSES);
 	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
+	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }

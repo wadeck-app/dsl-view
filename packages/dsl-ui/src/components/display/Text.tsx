@@ -14,7 +14,7 @@ export interface TextProps {
 	 */
 	text: string;
 	/** Colour of the text. `muted` is the secondary text of a row (a timestamp, a hint). */
-	tone?: 'default' | 'muted' | 'danger' | 'success' | 'warning' | 'info';
+	tone?: 'default' | 'muted' | 'danger' | 'success' | 'warning' | 'info' | 'inherit';
 	/** `inherit` keeps the size of the surrounding text; `base` is 16px and `lg` 18px, for a run that is the main text of its block. */
 	size?: 'inherit' | 'xs' | 'sm' | 'base' | 'lg';
 	/** Weight of the letters: `medium`, `semibold` or `bold`. Without it the weight is inherited from the surrounding text. */
@@ -24,7 +24,7 @@ export interface TextProps {
 	 * (a path, a hash, a command), `never` keeps the run on one line. Without it the browser's own behaviour applies. Contradicts `truncate`:
 	 * both together are reported and `truncate` wins.
 	 */
-	wrap?: 'words' | 'anywhere' | 'never';
+	wrap?: 'words' | 'anywhere' | 'fit' | 'never';
 	/** The id of the element that describes this run. A `Tooltip` around the run sets it itself; set it only to point at your own description. */
 	'aria-describedby'?: string;
 	/** Monospace: identifiers, hashes, paths, commands. */
@@ -68,9 +68,14 @@ export interface TextProps {
 	 * word, an abbreviation). Leave it off for plain text: a tab stop that does nothing is noise. Default false.
 	 */
 	focusable?: boolean;
+	/** Draws the run as a block of its own (a line of text under another) instead of inline. `truncate` is already a block. Not used with `reserve` (reported). Default false. */
+	block?: boolean;
 	/** Data attributes written on the run (`{ kind: 'job' }` gives `data-kind="job"`), for a host that finds it again. Same as `data` on `Badge`. */
 	data?: Record<string, string | number | boolean>;
 }
+
+// The shared tones, plus `inherit`: a run inside a banner, a link or a button keeps the colour of what surrounds it.
+const TEXT_TONES: Record<NonNullable<TextProps['tone']>, string> = { ...TEXT_TONE_CLASSES, inherit: 'text-inherit' };
 
 const SIZE_CLASSES: Record<NonNullable<TextProps['size']>, string> = {
 	inherit: '',
@@ -90,6 +95,8 @@ const WEIGHT_CLASSES: Record<NonNullable<TextProps['weight']>, string> = {
 const WRAP_CLASSES: Record<NonNullable<TextProps['wrap']>, string> = {
 	words: 'break-words',
 	anywhere: 'break-all',
+	// Breaks a long word (a command, a path) only where it does not fit; `anywhere` breaks at every character.
+	fit: '[overflow-wrap:anywhere]',
 	never: 'whitespace-nowrap',
 };
 
@@ -133,7 +140,7 @@ const FOCUSABLE_CLASSES = 'rounded-sm focus-visible:outline focus-visible:outlin
  * @registryCategory atomic
  * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, italic = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, data, 'aria-describedby': describedBy }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, italic = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, block = false, data, 'aria-describedby': describedBy }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
@@ -168,6 +175,9 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 	if (truncate && wrap !== undefined && wrap !== null) {
 		reportAuthoringError(`[Text] wrap "${String(wrap)}" is ignored: truncate keeps the run on one line and cuts it. Remove truncate, or remove wrap.`);
 	}
+	if (block && reserve !== undefined && reserve !== null) {
+		reportAuthoringError('[Text] block is ignored with reserve: the reserved box is an inline box. Remove one of them.');
+	}
 	const hasWidth = truncate && maxWidth !== undefined && maxWidth !== null;
 	const truncateClasses = !truncate
 		? ''
@@ -175,7 +185,7 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 			? `inline-block min-w-0 align-bottom truncate ${classFor('Text', 'maxWidth', maxWidth, MAX_WIDTH_CLASSES, 'xl')}`
 			: 'block min-w-0 truncate';
 	const classes = [
-		classFor('Text', 'tone', tone, TEXT_TONE_CLASSES, 'default'),
+		classFor('Text', 'tone', tone, TEXT_TONES, 'default'),
 		classFor('Text', 'size', size, SIZE_CLASSES, 'inherit'),
 		optionalClassFor('weight', weight, WEIGHT_CLASSES),
 		// truncate wins over wrap (reported above).
@@ -185,6 +195,7 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 		tabular ? 'tabular-nums' : '',
 		optionalClassFor('reserve', reserve, RESERVE_CLASSES),
 		focusable ? FOCUSABLE_CLASSES : '',
+		block && !truncate && (reserve === undefined || reserve === null) ? 'block' : '',
 		truncateClasses,
 	]
 		.filter(Boolean)

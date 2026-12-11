@@ -478,6 +478,7 @@ const ProgressSegmentSchema = z.object({
 export const ProgressNodeSchema = baseNode.extend({
 	value: dsl(z.number()).optional(),
 	max: dsl(z.number()).optional(),
+	from: dsl(z.number()).optional(),
 	variant: dsl(z.enum(['default', 'success', 'danger', 'warning', 'muted'])).optional(),
 	segments: dsl(z.array(ProgressSegmentSchema)).optional(),
 	label: z.string().optional(),
@@ -521,10 +522,10 @@ export const TagNodeSchema = baseNode.extend({
 
 export const TextNodeSchema = baseNode.extend({
 	text: z.string(),
-	tone: dsl(z.enum(['default', 'muted', 'danger', 'success', 'warning', 'info'])).optional(),
+	tone: dsl(z.enum(['default', 'muted', 'danger', 'success', 'warning', 'info', 'inherit'])).optional(),
 	size: dsl(z.enum(['inherit', 'xs', 'sm', 'base', 'lg'])).optional(),
 	weight: dsl(z.enum(['medium', 'semibold', 'bold'])).optional(),
-	wrap: dsl(z.enum(['words', 'anywhere', 'never'])).optional(),
+	wrap: dsl(z.enum(['words', 'anywhere', 'fit', 'never'])).optional(),
 	'aria-describedby': z.string().optional(),
 	mono: dsl(z.boolean()).optional(),
 	italic: dsl(z.boolean()).optional(),
@@ -536,6 +537,7 @@ export const TextNodeSchema = baseNode.extend({
 	tabular: dsl(z.boolean()).optional(),
 	reserve: dsl(z.enum(['8ch', '10ch', '12ch', '16ch'])).optional(),
 	focusable: dsl(z.boolean()).optional(),
+	block: dsl(z.boolean()).optional(),
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
@@ -994,6 +996,9 @@ const HorizontalStackColumnSchema = z.object({
 
 export const HorizontalStackNodeSchema = baseNode.extend({
 	gap: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
+	breakWords: dsl(z.boolean()).default(false),
+	gapX: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
+	gapY: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
 	align: dsl(z.enum(['items-start', 'items-center', 'items-end', 'items-stretch', 'items-baseline'])).optional(),
 	justify: dsl(z.enum(['justify-start', 'justify-center', 'justify-end', 'justify-between', 'justify-around', 'justify-evenly'])).optional(),
 	fill: dsl(z.boolean()).default(false),
@@ -1116,6 +1121,9 @@ export const ThemeScopeNodeSchema = baseNode.extend({
 
 export const VerticalStackNodeSchema = baseNode.extend({
 	gap: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
+	breakWords: dsl(z.boolean()).default(false),
+	gapX: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
+	gapY: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
 	align: z.unknown().optional(),
 	divided: dsl(z.boolean()).default(false),
 	indent: z.unknown().optional(),

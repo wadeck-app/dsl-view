@@ -18,6 +18,12 @@ export interface ProgressProps {
     /** The filled part, 0 to `max`. Give it, or `segments`. */
     value?: number;
     max?: number;
+    /**
+     * Where the filled part starts (0 to `value`), so the bar covers a span of the total: a step that ran from 20 s to 60 s of a 100 s run.
+     * `value` is then the END of the span. A `from` that is negative, not a number or not below `value` is reported (the first two are ignored,
+     * the last draws an empty bar); it is not used with `segments` (reported).
+     */
+    from?: number;
     variant?: ProgressVariant;
     /**
      * Splits the bar into parts side by side, each in its own variant (running, failed, waiting, done), instead of one filled part. The total is
@@ -82,6 +88,21 @@ function cappedSegments(segments: ProgressSegment[], max: number): ProgressSegme
     return kept;
 }
 
+// A start the bar can use: a finite number of 0 or more. Anything else is reported and ignored; a start not below the end is reported too (the span is empty).
+function usableStart(from: number | undefined, value: number | undefined): number | undefined {
+    if (from === undefined) {
+        return undefined;
+    }
+    if (typeof from !== 'number' || !Number.isFinite(from) || from < 0) {
+        reportAuthoringError(`[Progress] from is ${String(from)}: it takes a number of 0 or more, it is ignored.`);
+        return undefined;
+    }
+    if (from >= (value ?? 0)) {
+        reportAuthoringError(`[Progress] from (${from}) is not below value (${value ?? 0}): the span is empty, nothing is drawn.`);
+    }
+    return from;
+}
+
 const segmentWords = (segments: ProgressSegment[]): string | undefined => {
     const words = segments.map((segment) => segment.label).filter((label): label is string => typeof label === 'string' && label !== '');
     return words.length === 0 ? undefined : words.join(', ');
@@ -94,6 +115,7 @@ const segmentWords = (segments: ProgressSegment[]): string | undefined => {
 export function Progress({
     value,
     max = 100,
+    from,
     variant = 'default',
     segments,
     label,
@@ -108,11 +130,17 @@ export function Progress({
     if (segments === undefined && value === undefined) {
         reportAuthoringError('[Progress] needs a value or segments: the bar is drawn empty.');
     }
+    if (from !== undefined && segments !== undefined) {
+        reportAuthoringError('[Progress] from is not used with segments: it is ignored.');
+    }
+    const usableFrom = segments === undefined ? usableStart(from, value) : undefined;
     const parts = segments === undefined ? [] : cappedSegments(segments, max);
     const total = segments === undefined ? (value ?? 0) : parts.reduce((sum, part) => sum + part.value, 0);
     // A zero max or a non-numeric value would give NaN% (an invalid width): an unknown fraction draws as empty.
     const rawPct = (total / max) * 100;
     const pct = Number.isFinite(rawPct) ? Math.min(100, Math.max(0, rawPct)) : 0;
+    const fromPct = usableFrom === undefined || !Number.isFinite((usableFrom / max) * 100) ? 0 : Math.min(100, (usableFrom / max) * 100);
+    const spanEmpty = usableFrom !== undefined && usableFrom >= (value ?? 0);
     const shownValue = valueLabel ?? `${Math.round(pct)}%`;
     const isInline = layout === 'inline';
 
@@ -122,13 +150,13 @@ export function Progress({
             value={total}
             max={max}
             // Radix gives a percentage; a precise label (99.94% available) is what a screen reader should hear, and the words of the parts for a split bar.
-            aria-valuetext={valueLabel ?? (segments === undefined ? undefined : segmentWords(segments))}
+            aria-valuetext={valueLabel ?? (segments === undefined ? (usableFrom === undefined ? undefined : `from ${usableFrom} to ${value ?? 0} of ${max}`) : segmentWords(segments))}
             className={`${classFor('Progress', 'layout', layout, TRACK_WIDTH, 'stacked')} overflow-hidden rounded-full bg-muted-bg ring-1 ring-progress-track ${classFor('Progress', 'size', size, TRACK_HEIGHT, 'md')}`}
         >
             {segments === undefined ? (
                 <RadixProgress.Indicator
                     className={`h-full transition-all duration-300 ${classFor('Progress', 'variant', variant, INDICATOR_CLASSES, 'default')}`}
-                    style={{ width: `${pct}%` }}
+                    style={usableFrom === undefined ? { width: `${pct}%` } : { marginLeft: `${fromPct}%`, width: `${spanEmpty ? 0 : Math.max(0, pct - fromPct)}%` }}
                 />
             ) : (
                 <div className="flex h-full w-full">

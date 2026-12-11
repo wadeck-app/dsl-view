@@ -74,7 +74,7 @@ export function comets(count: number, tail: number, head: string): string {
 	return `conic-gradient(from 0deg, ${stops.join(', ')})`;
 }
 
-const TURNING_CLASSES = 'absolute left-1/2 top-1/2 aspect-square w-[260%] animate-dsl-orbit motion-reduce:hidden';
+const TURNING_CLASSES = 'absolute left-1/2 top-1/2 aspect-square w-[260%] animate-dsl-ring-turn motion-reduce:hidden';
 
 // Keeps only the outer 2px of the layer (its padding box minus its content box): the light is seen through that ring and nowhere else.
 const RING_ONLY: React.CSSProperties = {

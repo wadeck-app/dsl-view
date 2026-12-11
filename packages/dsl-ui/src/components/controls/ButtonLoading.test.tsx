@@ -83,7 +83,7 @@ describe('the ring', () => {
 
 	it('turns, and has a calm still answer to reduced motion', () => {
 		render(<Button loading>Save</Button>);
-		const turning = button().querySelector('.animate-dsl-orbit')!;
+		const turning = button().querySelector('.animate-dsl-ring-turn')!;
 		expect(turning).toHaveClass('motion-reduce:hidden');
 		const still = Array.from(ring()!.querySelectorAll<HTMLElement>('span')).find(el => el.classList.contains('motion-reduce:block'))!;
 		expect(still).toHaveClass('hidden');
@@ -92,7 +92,7 @@ describe('the ring', () => {
 
 	it('shows two comets of the page ink and the accent, with the tokens of the theme (no hard-coded colour)', () => {
 		render(<Button loading>Save</Button>);
-		const gradient = button().querySelector<HTMLElement>('.animate-dsl-orbit')!.style.background;
+		const gradient = button().querySelector<HTMLElement>('.animate-dsl-ring-turn')!.style.background;
 		expect(gradient).toContain('conic-gradient');
 		expect(gradient.match(/var\(--color-content\)/g)).toHaveLength(2);
 		expect(gradient).toContain('var(--color-primary-solid)');

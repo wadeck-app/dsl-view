@@ -75,6 +75,7 @@ $vars:
   Text__tabular: false
   Text__reserve: "8ch"
   Text__focusable: false
+  Text__block: false
   Tag__label: "Tag"
   Tag__color: "default"
   TimeBrush__valueKey: "sample"
@@ -599,7 +600,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Radix progress bar (`valueLabel` is also the aria-valuetext) with variant colours, optional label and value text, stacked or inline layout; use for a known fraction, Spinner when unknown. The unfilled track is outlined with the theme token `--color-progress-track` (3:1 against every surface level in both themes, WCAG 1.4.11). `variant` also takes `warning` and `muted`. `segments` (`[{ value, variant, label }]`) splits one bar into side-by-side parts (running, failed, waiting, done), capped at `max`, with the labels read together as the value of the bar; use it instead of stacking bars or drawing the parts with styled elements."
+        text: "Radix progress bar (`valueLabel` is also the aria-valuetext) with variant colours, optional label and value text, stacked or inline layout; use for a known fraction, Spinner when unknown. The unfilled track is outlined with the theme token `--color-progress-track` (3:1 against every surface level in both themes, WCAG 1.4.11). `variant` also takes `warning` and `muted`. `segments` (`[{ value, variant, label }]`) splits one bar into side-by-side parts (running, failed, waiting, done), capped at `max`, with the labels read together as the value of the bar; use it instead of stacking bars or drawing the parts with styled elements. `from` starts the filled part later (a span of the total: from 20 to value 60 of 100, spoken as \"from 20 to 60 of 100\"), for a step bar or a Gantt-like row."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -646,7 +647,7 @@ items:
         layout: "$vars.Progress__layout"
         valueLabel: "$vars.Progress__valueLabel"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `value` | number | no |\n| `max` | number | no |\n| `variant` | default / success / danger / warning / muted | no |\n| `segments` | array | no |\n| `label` | string | no |\n| `showValue` | boolean | no |\n| `size` | sm / md | no |\n| `layout` | stacked / inline | no |\n| `valueLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `value` | number | no |\n| `max` | number | no |\n| `from` | number | no |\n| `variant` | default / success / danger / warning / muted | no |\n| `segments` | array | no |\n| `label` | string | no |\n| `showValue` | boolean | no |\n| `size` | sm / md | no |\n| `layout` | stacked / inline | no |\n| `valueLabel` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -759,7 +760,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Inline run of text: muted/danger/success/warning tone, xs/sm size, monospace for ids, hashes and paths; `inlineCode` shows the `backtick` pieces of the text in monospace (code-only helper: `renderInlineCode`). `truncate` keeps it on one line cut with an ellipsis, the full text in a tooltip only when it is actually cut; `maxWidth` (`4xs` 96px, `3xs` 128px, `2xs` 160px for table cells, `xs` to `xl` 320 to 576px) caps how far a truncated run grows (reported and ignored without `truncate`; in a container narrower than the cap it overflows, so omit it to fill and shrink). Child `Text`s (`items`, only `Text` fits: tag `inline-text`) follow `text` in the same run, for a sentence mixing plain words and monospace names (`text` stays required, an empty string starts the sentence with a child); with `truncate` the whole run is cut and the tooltip is its plain text. `live` makes the run a polite status region (`role=\"status\"`, a sentence announced when it changes; put it on a Text already on the page). Adds no block or padding when not truncated; use it inside a sentence, a table cell or a key list instead of a hand-rolled span. `size` goes up to `base` and `lg`, `weight` (`medium`, `semibold`, `bold`) and `wrap` (`words`, `anywhere`, `never`; contradicts `truncate`, which wins): a command or path as the main text of a block is `mono size=lg weight=bold wrap=anywhere`, not a fork. `aria-describedby` reaches the run when a Tooltip wraps it. `data` (`{ kind: \"job\" }` gives `data-kind=\"job\"`) writes data attributes on the run, as `Badge` does. `tabular` gives digits of one width (a count or duration that changes does not move its neighbours); `reserve` (`8ch`, `10ch`, `12ch`, `16ch`) keeps a minimum room so a word that changes (a delivery state) does not either; `focusable` puts the run in the tab order with a focus ring, for a run that carries a `Tooltip` the keyboard must open."
+        text: "Inline run of text: muted/danger/success/warning tone, xs/sm size, monospace for ids, hashes and paths; `inlineCode` shows the `backtick` pieces of the text in monospace (code-only helper: `renderInlineCode`). `truncate` keeps it on one line cut with an ellipsis, the full text in a tooltip only when it is actually cut; `maxWidth` (`4xs` 96px, `3xs` 128px, `2xs` 160px for table cells, `xs` to `xl` 320 to 576px) caps how far a truncated run grows (reported and ignored without `truncate`; in a container narrower than the cap it overflows, so omit it to fill and shrink). Child `Text`s (`items`, only `Text` fits: tag `inline-text`) follow `text` in the same run, for a sentence mixing plain words and monospace names (`text` stays required, an empty string starts the sentence with a child); with `truncate` the whole run is cut and the tooltip is its plain text. `live` makes the run a polite status region (`role=\"status\"`, a sentence announced when it changes; put it on a Text already on the page). Adds no block or padding when not truncated; use it inside a sentence, a table cell or a key list instead of a hand-rolled span. `size` goes up to `base` and `lg`, `weight` (`medium`, `semibold`, `bold`) and `wrap` (`words`, `anywhere`, `never`; contradicts `truncate`, which wins): a command or path as the main text of a block is `mono size=lg weight=bold wrap=anywhere`, not a fork. `aria-describedby` reaches the run when a Tooltip wraps it. `data` (`{ kind: \"job\" }` gives `data-kind=\"job\"`) writes data attributes on the run, as `Badge` does. `tabular` gives digits of one width (a count or duration that changes does not move its neighbours); `reserve` (`8ch`, `10ch`, `12ch`, `16ch`) keeps a minimum room so a word that changes (a delivery state) does not either; `focusable` puts the run in the tab order with a focus ring, for a run that carries a `Tooltip` the keyboard must open. `block` draws the run as its own line; `wrap: fit` breaks a long word (a command, a path) only where it does not fit, `anywhere` breaks at every character."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -782,6 +783,8 @@ items:
                 label: "warning"
               - value: "info"
                 label: "info"
+              - value: "inherit"
+                label: "inherit"
           - $type: "FieldSelect"
             label: "size"
             bind: "Text__size"
@@ -814,6 +817,8 @@ items:
                 label: "words"
               - value: "anywhere"
                 label: "anywhere"
+              - value: "fit"
+                label: "fit"
               - value: "never"
                 label: "never"
           - $type: "Switch"
@@ -869,6 +874,9 @@ items:
           - $type: "Switch"
             label: "focusable"
             bind: "Text__focusable"
+          - $type: "Switch"
+            label: "block"
+            bind: "Text__block"
       - $type: "Text"
         text: "$vars.Text__text"
         tone: "$vars.Text__tone"
@@ -884,8 +892,9 @@ items:
         tabular: "$vars.Text__tabular"
         reserve: "$vars.Text__reserve"
         focusable: "$vars.Text__focusable"
+        block: "$vars.Text__block"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success / warning / info | no |\n| `size` | inherit / xs / sm / base / lg | no |\n| `weight` | medium / semibold / bold | no |\n| `wrap` | words / anywhere / never | no |\n| `aria-describedby` | string | no |\n| `mono` | boolean | no |\n| `italic` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |\n| `live` | boolean | no |\n| `tabular` | boolean | no |\n| `reserve` | 8ch / 10ch / 12ch / 16ch | no |\n| `focusable` | boolean | no |\n| `data` | record | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success / warning / info / inherit | no |\n| `size` | inherit / xs / sm / base / lg | no |\n| `weight` | medium / semibold / bold | no |\n| `wrap` | words / anywhere / fit / never | no |\n| `aria-describedby` | string | no |\n| `mono` | boolean | no |\n| `italic` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |\n| `live` | boolean | no |\n| `tabular` | boolean | no |\n| `reserve` | 8ch / 10ch / 12ch / 16ch | no |\n| `focusable` | boolean | no |\n| `block` | boolean | no |\n| `data` | record | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

@@ -1570,10 +1570,13 @@
 			"align",
 			"ariaLabel",
 			"as",
+			"breakWords",
 			"columns",
 			"elementRef",
 			"fill",
 			"gap",
+			"gapX",
+			"gapY",
 			"id",
 			"itemSizes",
 			"items",
@@ -2042,6 +2045,7 @@
 	},
 	"Progress": {
 		"knownKeys": [
+			"from",
 			"label",
 			"layout",
 			"max",
@@ -2518,6 +2522,7 @@
 	"Text": {
 		"knownKeys": [
 			"aria-describedby",
+			"block",
 			"data",
 			"focusable",
 			"inlineCode",
@@ -2857,10 +2862,13 @@
 			"align",
 			"ariaLabel",
 			"as",
+			"breakWords",
 			"divided",
 			"elementRef",
 			"fill",
 			"gap",
+			"gapX",
+			"gapY",
 			"id",
 			"indent",
 			"items",
