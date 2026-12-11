@@ -267,7 +267,7 @@ export function extractAllowedChildren(
 	sourceFile: ReturnType<InstanceType<typeof Project>['addSourceFileAtPath']>,
 	componentName: string
 ): Record<string, string[]> {
-	const propsInterface = sourceFile.getInterface(componentName + 'Props');
+	const propsInterface = findPropsInterface(sourceFile, componentName);
 	if (!propsInterface) return {};
 
 	const result: Record<string, string[]> = {};
@@ -303,7 +303,7 @@ export function extractMapSlots(
 	sourceFile: ReturnType<InstanceType<typeof Project>['addSourceFileAtPath']>,
 	componentName: string
 ): Record<string, MapSlotSpec> {
-	const propsInterface = sourceFile.getInterface(componentName + 'Props');
+	const propsInterface = findPropsInterface(sourceFile, componentName);
 	if (!propsInterface) return {};
 
 	const result: Record<string, MapSlotSpec> = {};
@@ -337,6 +337,28 @@ export function extractMapSlots(
 
 type TsSourceFile = ReturnType<InstanceType<typeof Project>['addSourceFileAtPath']>;
 
+/**
+ * The `<Component>Props` interface of a component: declared in its own file, or else imported from a relative file
+ * (`import type { LogStreamProps } from './LogStreamProps.js'`, one hop, a .ts or .tsx file or its index). An import from a package is not
+ * followed: the component then has no readable props interface, as before.
+ */
+function findPropsInterface(sourceFile: TsSourceFile, componentName: string) {
+	const name = componentName + 'Props';
+	const local = sourceFile.getInterface(name);
+	if (local) return local;
+	for (const declaration of sourceFile.getImportDeclarations()) {
+		const specifier = declaration.getModuleSpecifierValue();
+		if (!specifier.startsWith('.') || !declaration.getNamedImports().some((named) => named.getName() === name && named.getAliasNode() === undefined)) continue;
+		const base = path.resolve(path.dirname(sourceFile.getFilePath()), specifier.replace(/\.js$/, ''));
+		for (const candidate of [`${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts'), path.join(base, 'index.tsx')]) {
+			const imported = sourceFile.getProject().getSourceFile(candidate) ?? sourceFile.getProject().addSourceFileAtPathIfExists(candidate);
+			const found = imported?.getInterface(name);
+			if (found) return found;
+		}
+	}
+	return undefined;
+}
+
 function propertyNames(iface: { getProperties(): Array<{ getName(): string }> }): string[] {
 	return iface.getProperties().map((p) => unquotePropName(p.getName()));
 }
@@ -369,7 +391,7 @@ function itemSpecOf(sourceFile: TsSourceFile, interfaceName: string, where: stri
 // literal and describes all other items. Array-of-interface properties are followed (an actions column's `items`).
 // Fails loudly (build error) when the shape cannot be derived: a silently unchecked prop would leave typos unflagged.
 export function extractItemKeys(sourceFile: TsSourceFile, componentName: string): Record<string, ItemKeysSpec> {
-	const propsInterface = sourceFile.getInterface(componentName + 'Props');
+	const propsInterface = findPropsInterface(sourceFile, componentName);
 	if (!propsInterface) return {};
 
 	const result: Record<string, ItemKeysSpec> = {};
@@ -413,7 +435,7 @@ export function extractKnownKeys(
 	componentName: string,
 	bindPattern: string[] | null
 ): string[] {
-	const propsInterface = sourceFile.getInterface(componentName + 'Props');
+	const propsInterface = findPropsInterface(sourceFile, componentName);
 	// No Props interface: the fallback render only forwards `items`.
 	if (!propsInterface) return ['items'];
 
@@ -695,7 +717,7 @@ function generateSimpleEntry(
 	project: Project
 ): string {
 	const sourceFile = project.getSourceFile(component.sourcePath) ?? project.addSourceFileAtPath(component.sourcePath);
-	const propsInterface = sourceFile.getInterface(`${component.name}Props`);
+	const propsInterface = findPropsInterface(sourceFile, component.name);
 
 	if (!propsInterface) {
 		// No Props interface found — check if the component accepts children via HTML attributes
@@ -1003,7 +1025,20 @@ export interface BuildEntriesOptions {
  */
 export function generateKnownKeysManifest(componentDirs: string[]): DslKeysManifest {
 	const hookWrappers = collectContextHookWrappers(componentDirs);
-	return buildKnownKeysManifest(componentDirs.flatMap((dir) => discoverComponents(dir, hookWrappers)));
+	const manifest = buildKnownKeysManifest(componentDirs.flatMap((dir) => discoverComponents(dir, hookWrappers)));
+	if (Object.keys(manifest).length === 0) {
+		// A manifest `{}` for components that exist is worse than no file: a check then reports unknown-component-type for each of them.
+		const sources = componentDirs.flatMap((dir) => (fs.existsSync(dir) ? (fs.readdirSync(dir, { recursive: true }) as string[]).filter(isComponentSourceFile).map((file) => path.join(dir, file)) : []));
+		// A component candidate: a file exporting a function whose name starts with a capital (a file of helpers is not one).
+		const candidates = sources.filter((file) => /export\s+function\s+[A-Z]/.test(fs.readFileSync(file, 'utf8')));
+		if (candidates.length > 0) {
+			throw new Error(
+				`[generateKnownKeysManifest] no component carries @registryCategory under ${componentDirs.join(', ')}, although ${candidates.length} file(s) export a component-like function (${candidates.slice(0, 3).join(', ')}${candidates.length > 3 ? ', ...' : ''}): the manifest would be empty, and a check would then report unknown-component-type for every component of the views. ` +
+					`If the components are registered by hand, put the JSDoc tag \`@registryCategory atomic|composite|disposition\` on each \`export function\` so the generator reads it, or do not write a known-keys.json.`
+			);
+		}
+	}
+	return manifest;
 }
 
 // The generated entries read `process.env.NODE_ENV` (the form bundlers replace). A browser-targeted TypeScript project

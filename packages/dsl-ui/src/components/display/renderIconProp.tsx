@@ -1,7 +1,7 @@
 import type React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { ICON_NAMES, iconByName } from './iconByName.js';
+import { ICON_NAMES, iconByName, unknownIconAdvice } from './iconByName.js';
 
 /**
  * The `icon` prop of a component that draws it as a child (a button): a node from a React caller is kept as it is, a string that is an icon NAME
@@ -19,6 +19,6 @@ export function renderIconProp(icon: React.ReactNode, where: string, className =
 	if ((ICON_NAMES as string[]).includes(icon)) {
 		return iconByName(icon, where, className);
 	}
-	reportAuthoringMistake(`[${where}] icon "${icon}" is not an icon name, so it is drawn as text. Supported icons: ${ICON_NAMES.join(', ')}. For a text glyph pass an element.`, console.error);
+	reportAuthoringMistake(`[${where}] icon "${icon}" is not an icon name, so it is drawn as text.${unknownIconAdvice(icon)} Supported icons: ${ICON_NAMES.join(', ')}. For a text glyph pass an element.`, console.error);
 	return icon;
 }

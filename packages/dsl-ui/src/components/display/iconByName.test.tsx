@@ -13,12 +13,14 @@ describe('icon vocabulary', () => {
 	it('lists exactly these names', () => {
 		expect([...ICON_NAMES].sort()).toEqual([
 			'archive',
+			'arrow-down',
 			'arrow-right',
 			'calendar-clock',
 			'check',
 			'chevron-down',
 			'chevron-right',
 			'chevron-up',
+			'circle-off',
 			'clock',
 			'copy',
 			'download',
@@ -34,6 +36,9 @@ describe('icon vocabulary', () => {
 			'list',
 			'list-checks',
 			'lock',
+			'maximize',
+			'minimize',
+			'pause',
 			'pencil',
 			'play',
 			'plus',
@@ -41,11 +46,13 @@ describe('icon vocabulary', () => {
 			'refresh-cw',
 			'rocket',
 			'rotate-ccw',
+			'rotate-cw',
 			'search',
 			'send',
 			'trash',
 			'triangle-alert',
 			'unlock',
+			'wand',
 			'x',
 		]);
 	});

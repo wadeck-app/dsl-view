@@ -1,12 +1,14 @@
 import React from 'react';
 import {
 	Archive,
+	ArrowDown,
 	ArrowRight,
 	CalendarClock,
 	Check,
 	ChevronDown,
 	ChevronRight,
 	ChevronUp,
+	CircleOff,
 	Clock,
 	Copy,
 	Download,
@@ -22,18 +24,23 @@ import {
 	List,
 	ListChecks,
 	Lock,
+	Maximize,
+	Minimize,
 	Pencil,
+	Pause,
 	Play,
 	Plus,
 	Power,
 	RefreshCw,
 	Rocket,
 	RotateCcw,
+	RotateCw,
 	Search,
 	Send,
 	Trash2,
 	TriangleAlert,
 	Unlock,
+	Wand,
 	X,
 } from 'lucide-react';
 
@@ -46,12 +53,14 @@ export type IconComponent = React.ComponentType<{ className?: string; 'aria-hidd
 
 const ICONS = {
 	'archive':       Archive,
+	'arrow-down':    ArrowDown,
 	'arrow-right':   ArrowRight,
 	'calendar-clock': CalendarClock,
 	'check':         Check,
 	'chevron-down':  ChevronDown,
 	'chevron-right': ChevronRight,
 	'chevron-up':    ChevronUp,
+	'circle-off':    CircleOff,
 	'clock': Clock,
 	'copy':          Copy,
 	'download':      Download,
@@ -67,18 +76,23 @@ const ICONS = {
 	'list':          List,
 	'list-checks':   ListChecks,
 	'lock':          Lock,
+	'maximize':      Maximize,
+	'minimize':      Minimize,
 	'pencil':        Pencil,
+	'pause':         Pause,
 	'play':          Play,
 	'plus':          Plus,
 	'power': Power,
 	'refresh-cw':    RefreshCw,
 	'rocket':        Rocket,
 	'rotate-ccw':    RotateCcw,
+	'rotate-cw':     RotateCw,
 	'search':        Search,
 	'send':          Send,
 	'trash':         Trash2,
 	'triangle-alert': TriangleAlert,
 	'unlock':        Unlock,
+	'wand':          Wand,
 	'x':             X,
 } satisfies Record<string, IconComponent>;
 // @formatter:on
@@ -86,6 +100,58 @@ const ICONS = {
 /** The names a YAML node may use for an icon. */
 export type IconName = keyof typeof ICONS;
 export const ICON_NAMES = Object.keys(ICONS) as IconName[];
+/** Letters and digits only, lowercase: "ArrowDown", "arrow_down" and "arrow-down" are one word. */
+const squash = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function editDistance(a: string, b: string): number {
+	let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+	for (let i = 1; i <= a.length; i++) {
+		const current = [i];
+		for (let j = 1; j <= b.length; j++) {
+			current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+		}
+		previous = current;
+	}
+	return previous[b.length];
+}
+
+/**
+ * Up to three icon names that look like `name`: the same word written another way ("Plus", "ArrowDown"), a name that contains it or is contained
+ * in it ("wand2" for "wand", "trash-2" for "trash"), or one or two typos away. Nothing when none resembles it.
+ */
+export function closestIconNames(name: string): IconName[] {
+	const wanted = squash(name);
+	if (wanted === '') {
+		return [];
+	}
+	const exact = ICON_NAMES.filter(candidate => squash(candidate) === wanted);
+	if (exact.length > 0) {
+		return exact.slice(0, 3);
+	}
+	return ICON_NAMES.map(candidate => {
+		const flat = squash(candidate);
+		const related = (flat.length >= 4 && wanted.includes(flat)) || (wanted.length >= 3 && flat.includes(wanted));
+		return { candidate, score: related ? 0 : editDistance(wanted, flat) };
+	})
+		.filter(({ score, candidate }) => score <= (squash(candidate).length >= 5 ? 2 : 1) && score <= Math.floor(wanted.length / 2))
+		.sort((a, b) => a.score - b.score)
+		.slice(0, 3)
+		.map(({ candidate }) => candidate);
+}
+
+/** The tail of an unknown-icon report: the closest names, and that names are lowercase when the one given is not. */
+export function unknownIconAdvice(name: string): string {
+	const closest = closestIconNames(name);
+	const parts = [];
+	if (closest.length > 0) {
+		parts.push(`Did you mean: ${closest.join(', ')}?`);
+	}
+	if (name !== name.toLowerCase()) {
+		parts.push('Icon names are lowercase with dashes.');
+	}
+	return parts.length > 0 ? ` ${parts.join(' ')}` : '';
+}
+
 // Looked up by the text a node carries, which may be any string.
 const ICON_LOOKUP: Readonly<Record<string, IconComponent | undefined>> = ICONS;
 
@@ -97,7 +163,7 @@ export function iconByName(name: string | undefined, where: string, className = 
 	const key = name ?? 'external-link';
 	const Icon = ICON_LOOKUP[key];
 	if (!Icon) {
-		reportAuthoringMistake(`[${where}] unknown icon "${key}": showing "external-link". Supported icons: ${ICON_NAMES.join(', ')}.`, console.error);
+		reportAuthoringMistake(`[${where}] unknown icon "${key}": showing "external-link".${unknownIconAdvice(key)} Supported icons: ${ICON_NAMES.join(', ')}.`, console.error);
 	}
 	const Resolved = Icon ?? ExternalLink;
 	return <Resolved className={className} aria-hidden="true" />;
@@ -111,7 +177,7 @@ export function iconByName(name: string | undefined, where: string, className = 
 export function iconComponentByName(name: string, where: string): IconComponent | undefined {
 	const Icon = ICON_LOOKUP[name];
 	if (!Icon) {
-		reportAuthoringMistake(`[${where}] unknown icon "${name}": no icon is shown. Supported icons: ${ICON_NAMES.join(', ')}.`, console.error);
+		reportAuthoringMistake(`[${where}] unknown icon "${name}": no icon is shown.${unknownIconAdvice(name)} Supported icons: ${ICON_NAMES.join(', ')}.`, console.error);
 	}
 	return Icon;
 }
