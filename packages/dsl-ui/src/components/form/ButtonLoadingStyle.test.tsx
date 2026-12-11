@@ -23,9 +23,10 @@ describe('ButtonSave while saving', () => {
 		expect(screen.getByRole('button')).not.toHaveTextContent('Saving...');
 	});
 
-	it('says "Saving..." with the spinner, the one style that changes the width', () => {
+	it('keeps its label with the spinner too: the arc is drawn over it, the width never changes', () => {
 		render(<ButtonSave isPending loadingStyle="spinner" />);
-		expect(screen.getByRole('button')).toHaveTextContent('Saving...');
+		expect(screen.getByRole('button')).toHaveTextContent('Save');
+		expect(screen.getByRole('button')).not.toHaveTextContent('Saving...');
 	});
 
 	it('is still off, with its reason, when there is nothing to save', () => {
@@ -46,13 +47,13 @@ describe('ButtonSubmit while the form saves', () => {
 });
 
 describe('ActionButton while its action runs', () => {
-	it('keeps its icon with an animated style, and drops it with the spinner', () => {
+	it('keeps its icon with an animated style, and with the spinner (the arc is added over it)', () => {
 		const { rerender } = render(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} loadingStyle="bar" />);
 		expect(screen.getByRole('button', { name: 'Push' }).querySelectorAll('svg')).toHaveLength(1);
 		rerender(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} loadingStyle="spinner" />);
-		// The spinner starts at once and takes the icon's place: the only svg left is the arc.
-		const svgs = screen.getByRole('button', { name: 'Push' }).querySelectorAll('svg');
-		expect(svgs).toHaveLength(1);
-		expect(svgs[0]?.getAttribute('class')).toContain('animate-spin');
+		// The spinner starts at once, over the icon: the icon and the arc.
+		const svgs = Array.from(screen.getByRole('button', { name: 'Push' }).querySelectorAll('svg'));
+		expect(svgs).toHaveLength(2);
+		expect(svgs.filter(svg => (svg.getAttribute('class') ?? '').includes('animate-spin'))).toHaveLength(1);
 	});
 });

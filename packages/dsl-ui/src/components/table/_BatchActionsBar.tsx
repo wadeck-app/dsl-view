@@ -69,7 +69,7 @@ export function BatchActionsBar<T extends Row>({ actions, selectedRows, count, o
 	}
 	return (
 		<div className={className} role="toolbar" aria-label="Batch actions">
-			<span className="text-xs font-medium text-content">{count} selected</span>
+			<span className="text-xs font-medium tabular-nums text-content">{count} selected</span>
 			{actions.map(action => {
 				const { applicable, skipped } = splitByApplicability(selectedRows, action.appliesTo);
 				const some = action.mode === 'some';

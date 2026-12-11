@@ -70,7 +70,7 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Button that runs a named `$actions` entry from anywhere on a page; use instead of ButtonAction when the page runner should dispatch the request and track pending state. `loadingStyle` picks the wait effect (default `sweep`); `none` draws no effect, for a wrapper that draws its own. While it waits the cursor shows progress and the effect starts on the click."
+        text: "Button that runs a named `$actions` entry from anywhere on a page; use instead of ButtonAction when the page runner should dispatch the request and track pending state. `loadingStyle` picks the wait effect (default `sweep`); `none` draws no effect, for a wrapper that draws its own. The effect starts on the click render, the cursor does not change, and the icon stays (the button never changes size)."
       - $type: "HorizontalStack"
         wrap: true
         items:

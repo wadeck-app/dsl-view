@@ -44,11 +44,11 @@ describe('ButtonAction', () => {
 			expect(btn.firstElementChild).toHaveAttribute('data-testid', 'play');
 		});
 
-		// A spinner already occupies the leading slot, so showing both would be two glyphs.
-		it('drops the icon while loading, since the spinner takes that slot', () => {
+		// The wait effect is drawn over the button: it keeps its icon, hence its size.
+		it('keeps the icon while loading', () => {
 			render(<ButtonAction label="Running" icon={<svg data-testid="play" />} loading />);
 
-			expect(screen.getByRole('button').querySelector('[data-testid="play"]')).toBeNull();
+			expect(screen.getByRole('button').querySelector('[data-testid="play"]')).not.toBeNull();
 		});
 
 		it('renders without an icon exactly as before', () => {

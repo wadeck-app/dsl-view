@@ -107,7 +107,7 @@ items:
         label: "form"
     items:
       - $type: "Markdown"
-        text: "Submit button that follows the form: off with the first error as its reason while an error blocks the form, `pendingLabel` while the save runs, on with the warning count; enabled with nothing modified unless `requireChanges` (a confirm-delete form has no field). Pick it over `ButtonSave` when the form is not a plain \"save my edits\"."
+        text: "Submit button that follows the form: off with the first error as its reason while an error blocks the form, keeps its label while the save runs (`pendingLabel` is deprecated, no longer shown), on with the warning count; enabled with nothing modified unless `requireChanges` (a confirm-delete form has no field). Pick it over `ButtonSave` when the form is not a plain \"save my edits\"."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -197,7 +197,7 @@ items:
         label: "form"
     items:
       - $type: "Markdown"
-        text: "Primary save button; inside a Form it submits and takes pending/unsaved state from the form, outside it uses onClick. `loadingStyle` (default `sweep`; also dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes: none changes the button size or label; only `spinner` swaps in \"Saving...\" and widens it) shows the wait."
+        text: "Primary save button; inside a Form it submits and takes pending/unsaved state from the form, outside it uses onClick. `loadingStyle` (default `sweep`; also dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes: none changes the button size or label, `spinner` draws its arc over the label) shows the wait."
       - $type: "HorizontalStack"
         wrap: true
         items:

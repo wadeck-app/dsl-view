@@ -109,7 +109,7 @@ export function BulkActionsToolbar({
 					onKeyDown={onKeyDown}
 				>
 					{/* Re-rendering with the same count leaves this text untouched, so a screen reader announces the count only when it changes. */}
-					<span role="status" className="whitespace-nowrap px-1 text-sm font-medium text-content">
+					<span role="status" className="whitespace-nowrap px-1 text-sm font-medium tabular-nums text-content">
 						{selectedCount} selected
 					</span>
 					<IconButton
@@ -142,7 +142,7 @@ export function BulkActionsToolbar({
 				visible ? 'max-h-16 opacity-100 pointer-events-auto' : 'max-h-0 opacity-0 pointer-events-none',
 			].join(' ')}
 		>
-			<span className="text-sm font-medium text-primary">
+			<span className="text-sm font-medium tabular-nums text-primary">
 				{selectedCount} item{selectedCount !== 1 ? 's' : ''} selected
 			</span>
 			<Button

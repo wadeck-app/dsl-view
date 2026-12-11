@@ -1,7 +1,7 @@
 // A form knows whether it can be submitted: its messages (info, warning, error) come from the page (`messages`), from a validator
 // (`validate`) and from its fields (`FieldWrapper` `error`). An error blocks the submit; a warning does not; info never matters.
 // ButtonSubmit and FormMessages read that state, so the page wires nothing by hand.
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
@@ -124,12 +124,13 @@ describe('ButtonSubmit', () => {
 		expect(screen.getByRole('tooltip')).toHaveTextContent('No changes to save');
 	});
 
-	it('shows pendingLabel and stays off while the save runs', async () => {
+	it('keeps its label (never pendingLabel) and stays off while the save runs', async () => {
 		let release: () => void = () => undefined;
 		const onSubmit = vi.fn(() => new Promise<void>(resolve => (release = resolve)));
 		renderForm({ onSubmit, actions: <ButtonSubmit pendingLabel="Saving..." loadingStyle="spinner" /> });
 		fireEvent.submit(screen.getByRole('button', { name: 'Save' }).closest('form')!);
-		expect(await screen.findByRole('button', { name: 'Saving...' })).toBeDisabled();
+		await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled());
+		expect(screen.queryByRole('button', { name: 'Saving...' })).toBeNull();
 		await act(async () => release());
 		expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
 	});

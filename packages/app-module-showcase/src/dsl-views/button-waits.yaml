@@ -113,12 +113,54 @@ $actions:
   wait_fork_dots:
     url: POST /api/modules/showcase/wait
     successMessage: fork dots done
-  wait_fork_bar:
+  wait_fork_dots_1:
     url: POST /api/modules/showcase/wait
-    successMessage: fork bar done
+    successMessage: fork dots-1 done
+  wait_fork_dots_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork dots-2 done
+  wait_fork_dots_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork dots-3 done
   wait_fork_ring:
     url: POST /api/modules/showcase/wait
     successMessage: fork ring done
+  wait_fork_ring_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork ring-1 done
+  wait_fork_ring_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork ring-2 done
+  wait_fork_ring_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork ring-3 done
+  wait_fork_sweep_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork sweep-1 done
+  wait_fork_sweep_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork sweep-2 done
+  wait_fork_sweep_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork sweep-3 done
+  wait_fork_orbit_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork orbit-1 done
+  wait_fork_orbit_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork orbit-2 done
+  wait_fork_orbit_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork orbit-3 done
+  wait_fork_sparkle_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork sparkle-1 done
+  wait_fork_sparkle_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork sparkle-2 done
+  wait_fork_sparkle_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork sparkle-3 done
 
 $type: VerticalStack
 items:
@@ -338,14 +380,82 @@ items:
         wrap: true
         items:
           - $type: showcase:ProgressActionButton
-            label: Dots
+            label: dots
             action: wait_fork_dots
             effect: dots
           - $type: showcase:ProgressActionButton
-            label: Bar
-            action: wait_fork_bar
-            effect: bar
+            label: dots-1
+            action: wait_fork_dots_1
+            effect: dots-1
           - $type: showcase:ProgressActionButton
-            label: Ring
+            label: dots-2
+            action: wait_fork_dots_2
+            effect: dots-2
+          - $type: showcase:ProgressActionButton
+            label: dots-3
+            action: wait_fork_dots_3
+            effect: dots-3
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: ring
             action: wait_fork_ring
             effect: ring
+          - $type: showcase:ProgressActionButton
+            label: ring-1
+            action: wait_fork_ring_1
+            effect: ring-1
+          - $type: showcase:ProgressActionButton
+            label: ring-2
+            action: wait_fork_ring_2
+            effect: ring-2
+          - $type: showcase:ProgressActionButton
+            label: ring-3
+            action: wait_fork_ring_3
+            effect: ring-3
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: sweep-1
+            action: wait_fork_sweep_1
+            effect: sweep-1
+          - $type: showcase:ProgressActionButton
+            label: sweep-2
+            action: wait_fork_sweep_2
+            effect: sweep-2
+          - $type: showcase:ProgressActionButton
+            label: sweep-3
+            action: wait_fork_sweep_3
+            effect: sweep-3
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: orbit-1
+            action: wait_fork_orbit_1
+            effect: orbit-1
+          - $type: showcase:ProgressActionButton
+            label: orbit-2
+            action: wait_fork_orbit_2
+            effect: orbit-2
+          - $type: showcase:ProgressActionButton
+            label: orbit-3
+            action: wait_fork_orbit_3
+            effect: orbit-3
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: sparkle-1
+            action: wait_fork_sparkle_1
+            effect: sparkle-1
+          - $type: showcase:ProgressActionButton
+            label: sparkle-2
+            action: wait_fork_sparkle_2
+            effect: sparkle-2
+          - $type: showcase:ProgressActionButton
+            label: sparkle-3
+            action: wait_fork_sparkle_3
+            effect: sparkle-3

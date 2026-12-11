@@ -33,9 +33,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	loading?: boolean;
 	/**
 	 * How the wait is shown while `loading`: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes
-	 * (the list is `LOADING_STYLES` in buttonLoading.tsx). Every style keeps the button the size it has at rest, except `spinner`, which adds the arc;
-	 * `sparkle` and `glow` float outside the box without taking room, and every style has a calm answer to reduced motion.
-	 * The animation shows only after 150 ms and stays at least 500 ms, so an instant request does not flash it.
+	 * (the list is `LOADING_STYLES` in buttonLoading.tsx). Every style keeps the button the size it has at rest (`spinner` draws its arc over the
+	 * hidden label); `sparkle` and `glow` float outside the box without taking room, and every style has a calm answer to reduced motion.
+	 * The animation shows on the click render itself and stays at least 500 ms, so an instant request does not flash it.
 	 * @default 'sweep'
 	 */
 	loadingStyle?: LoadingStyle;
@@ -54,7 +54,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const BASE =
 	'inline-flex items-center justify-center rounded font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed cursor-pointer';
 
-const BASE_WAITING = BASE.replace('disabled:cursor-not-allowed cursor-pointer', 'cursor-progress disabled:cursor-progress');
+// A button that only waits keeps the pointer it has at rest: no forbidden cursor (it is not "off"), no progress cursor (the animation says it waits).
+const BASE_WAITING = BASE.replace('disabled:cursor-not-allowed cursor-pointer', 'cursor-pointer disabled:cursor-pointer');
 
 // An unavailable action. A filled button turns muted: its accent at half opacity reads as ANOTHER colour (on a dark panel, a washed-out
 // orange next to the live orange of a chip). The other variants are neutral or outlines and just fade.
@@ -186,6 +187,7 @@ export function Button({
 	const sizeForVariant = linkSizeClasses(resolvedVariant, classFor('Button', 'size', resolvedSize, SIZE_CLASSES, 'md'));
 	const layered = visualLoading && loadingStyle !== 'spinner' && loadingStyle !== 'none' && !isStack;
 	const layerStyle = loadingStyle as LayeredLoadingStyle;
+	const spinning = visualLoading && loadingStyle === 'spinner' && !isStack;
 	const btn = (
 		// violations-suppress: react/no-raw-button Button IS the atomic wrapper - this is intentional
 		<button
@@ -198,12 +200,15 @@ export function Button({
 			data-loading={visualLoading ? loadingStyle : undefined}
 			data-dsl-button={resolvedVariant}
 			// A button that only waits shows the progress cursor: the forbidden one says "you cannot", which is not what a pending request means.
-			className={[waitingOnly ? BASE_WAITING : BASE, !isStack && NOWRAP, !isStack && (waitingOnly ? withoutDisabledLook(variantClasses) : variantClasses), !isStack && sizeForVariant, classFor('Button', 'shape', shape, SHAPE_CLASSES, 'default'), layered && LOADING_BUTTON_CLASSES[layerStyle], className]
+			className={[waitingOnly ? BASE_WAITING : BASE, !isStack && NOWRAP, !isStack && (waitingOnly ? withoutDisabledLook(variantClasses) : variantClasses), !isStack && sizeForVariant, classFor('Button', 'shape', shape, SHAPE_CLASSES, 'default'), layered && LOADING_BUTTON_CLASSES[layerStyle], spinning && 'relative', className]
 				.filter(Boolean)
 				.join(' ')}
 		>
-			{visualLoading && loadingStyle === 'spinner' && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-			{layered ? (
+			{spinning && <Loader2 className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 animate-spin" aria-hidden="true" />}
+			{spinning ? (
+				// The label stays in the flow, transparent (so still the accessible name), under the arc: the button keeps the size it has at rest.
+				<span className="opacity-0 inline-flex items-center justify-center [gap:inherit]">{children}</span>
+			) : layered ? (
 				<>
 					<LoadingLayer style={layerStyle} />
 					{/* The label stays in the flow (so the button keeps its size) and above the animated layer; [gap:inherit] keeps the icon-to-text gap. */}

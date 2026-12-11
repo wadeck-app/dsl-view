@@ -53,6 +53,18 @@ export function warnUnknownNodeKeys(
 	type: string,
 	entry: { knownKeys?: string[]; itemKeys?: Record<string, ItemKeysSpec> }
 ): void {
+	// An empty list is what a lib built with NODE_ENV=production leaves in a generated entry (`knownKeys = cond ? [...] : []`, kept as an
+	// array because the registry fingerprint reads its presence): the real keys are gone, so judging against it would call every key unknown.
+	if (Array.isArray(entry.knownKeys) && entry.knownKeys.length === 0) {
+		if (Object.keys(node).some(key => !key.startsWith('$'))) {
+			warnOnce(
+				`stripped|${type}`,
+				`[${type}] keys not checked: its key list is empty, which is what a production build of a component library leaves. ` +
+					'Load the library built the same way as this page (both production, or both development) to get the check.'
+			);
+		}
+		return;
+	}
 	const diagnostics: CompiledDslDiagnostic[] = checkNodeKeys(node, type, '$', entry);
 	for (const [propKey, spec] of Object.entries(entry.itemKeys ?? {})) {
 		checkItemKeys(node[propKey], propKey, spec, type, propKey, diagnostics);

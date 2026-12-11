@@ -2,14 +2,13 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { Button } from '../controls/_Button.js';
-import { DEFAULT_LOADING_STYLE } from '../controls/buttonLoading.js';
 import { useFormContext, isBlocking } from './Form.js';
 
 export interface ButtonSubmitProps {
 	label?: string;
 	/** Default `primary`; `danger` for a confirm-delete form. */
 	variant?: 'primary' | 'danger' | 'success' | 'secondary';
-	/** Shown while the save runs. */
+	/** Not shown any more: the button keeps its label while the save runs (the wait effect says "saving", the size never changes). Kept so existing pages still validate. @deprecated */
 	pendingLabel?: string;
 	/** Scale of the button, to match the controls beside it (a field and its confirm button in one row). Without it the form's own scale applies. */
 	size?: 'xs' | 'sm' | 'md';
@@ -19,8 +18,8 @@ export interface ButtonSubmitProps {
 	 */
 	requireChanges?: boolean;
 	/**
-	 * How the wait is shown while the request runs: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes. Every style but `spinner` keeps the
-	 * button the size it has at rest and keeps its label (no `pendingLabel`).
+	 * How the wait is shown while the request runs: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes. Every style keeps the
+	 * button the size it has at rest and keeps its label.
 	 * @default 'sweep'
 	 */
 	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring' | 'sparkle' | 'shimmer' | 'glow' | 'stripes' | 'none';
@@ -34,7 +33,7 @@ export interface ButtonSubmitProps {
  * @registryCategory atomic
  * @registryTags button form-specific
  */
-export function ButtonSubmit({ label = 'Save', variant = 'primary', pendingLabel = 'Saving...', requireChanges = false, loadingStyle, size }: ButtonSubmitProps) {
+export function ButtonSubmit({ label = 'Save', variant = 'primary', requireChanges = false, loadingStyle, size }: ButtonSubmitProps) {
 	const form = useFormContext();
 	React.useEffect(() => {
 		if (form === null) {
@@ -51,11 +50,9 @@ export function ButtonSubmit({ label = 'Save', variant = 'primary', pendingLabel
 	const firstError = form.messages?.find(isBlocking);
 	const unchanged = requireChanges && form.hasChanges === false;
 	const off = form.isPending || form.blocking === true || unchanged;
-	// An animated style says "saving" itself and keeps the label, so the button does not change size; the default style keeps pendingLabel.
-	const keepsLabel = (loadingStyle ?? DEFAULT_LOADING_STYLE) !== 'spinner';
 	const reason = firstError ? (firstError.field ? `${firstError.field}: ${firstError.text}` : firstError.text) : unchanged ? 'No changes to save' : undefined;
 	const warnings = form.warnings ?? 0;
-	const text = form.isPending && !keepsLabel ? pendingLabel : warnings > 0 ? `${label} · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}` : label;
+	const text = warnings > 0 ? `${label} · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}` : label;
 	return (
 		<Button type="submit" variant={variant} size={size} disabled={off && !form.isPending} loading={form.isPending} loadingStyle={loadingStyle} disabledReason={off && !form.isPending ? reason : undefined}>
 			{text}

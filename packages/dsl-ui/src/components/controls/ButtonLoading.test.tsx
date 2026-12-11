@@ -132,6 +132,14 @@ describe('spinner', () => {
 		render(<Button loading loadingStyle="spinner">Save</Button>);
 		expect(button().querySelector('svg')).not.toBeNull();
 	});
+
+	it('takes no room: the arc is placed over the label, which stays in the flow unseen', () => {
+		render(<Button loading loadingStyle="spinner">Save</Button>);
+		const arc = button().querySelector('svg')!;
+		expect(arc.getAttribute('class')).toContain('absolute');
+		expect(button()).toHaveClass('relative');
+		expect(screen.getByText('Save').className).toContain('opacity-0');
+	});
 });
 
 describe('fill', () => {
@@ -211,10 +219,11 @@ describe('stripes', () => {
 });
 
 describe('cursor while waiting', () => {
-	it('shows a progress cursor, never the forbidden one, while a button only waits', () => {
+	it('keeps the cursor the button has at rest while it waits: no progress cursor, no forbidden one', () => {
 		render(<Button loading>Save</Button>);
-		expect(button()).toHaveClass('cursor-progress');
+		expect(button()).toHaveClass('cursor-pointer', 'disabled:cursor-pointer');
 		expect(button().className).not.toContain('cursor-not-allowed');
+		expect(button().className).not.toContain('cursor-progress');
 	});
 
 	it('keeps the forbidden cursor for a button that is off', () => {

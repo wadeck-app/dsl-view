@@ -10,7 +10,7 @@ export interface ButtonActionProps {
 	/** `ghost` (muted text, no fill, a hover tint) and `link` are the quiet ones: list rows, disclosure headers, footers. `neutral` is a soft grey fill. */
 	variant?: 'primary' | 'secondary' | 'neutral' | 'danger' | 'danger-outline' | 'success' | 'ghost' | 'link';
 	/**
-	 * Leading icon. Dropped while `loading`, where the spinner occupies that slot.
+	 * Leading icon. Kept while `loading` (the wait effect is drawn over the button, which keeps its size).
 	 *
 	 * Without this a caller needing an icon had to hand-roll the whole button, since the
 	 * base Button is internal - and the copy then carried its own padding and font size,
@@ -90,7 +90,7 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 			// Read by the focus handling of Dialog and Drawer (focusInitialIn), not React autoFocus: the dialog mounts before it can move focus.
 			data-autofocus={autoFocus ? '' : undefined}
 		>
-			{icon && !loading && renderIconProp(icon, `ButtonAction "${label}"`)}
+			{icon && renderIconProp(icon, `ButtonAction "${label}"`)}
 			{showOnlyIcon ? null : label}
 		</Button>
 	);

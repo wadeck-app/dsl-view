@@ -1011,11 +1011,11 @@ items: $sources.stats.figures
 
 ## A button that answers while its request runs
 
-`ActionButton`, `ButtonSave` and `ButtonSubmit` are busy from the click until the request ends, with no code: not clickable, `aria-busy`, and an animation chosen by `loadingStyle`. The animation shows after 150 ms and stays 500 ms, so a fast request does not flash it.
+`ActionButton`, `ButtonSave` and `ButtonSubmit` are busy from the click until the request ends, with no code: not clickable, `aria-busy`, and an animation chosen by `loadingStyle`. The animation starts on the click render itself and stays 500 ms, so a fast request does not flash it. The cursor does not change while it waits, and the label and icon stay (no "Saving...").
 
 | `loadingStyle` | Looks like | Button size |
 |---|---|---|
-| `spinner` (default) | arc before the label | grows by the arc |
+| `spinner` | arc drawn over the label | unchanged |
 | `sweep` | band of light crosses | unchanged |
 | `dots` | label gives way to three waving dots | unchanged |
 | `bar` | thin line slides along the bottom edge | unchanged |

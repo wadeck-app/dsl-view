@@ -27,9 +27,10 @@ describe('ButtonSave', () => {
 		expect(screen.getByRole('button')).toBeDisabled();
 	});
 
-	it('shows "Saving..." when isPending=true with the spinner style', () => {
+	it('keeps its label when isPending=true with the spinner style', () => {
 		render(<ButtonSave onClick={vi.fn()} isPending={true} loadingStyle="spinner" />);
-		expect(screen.getByText('Saving...')).toBeInTheDocument();
+		expect(screen.getByText('Save')).toBeInTheDocument();
+		expect(screen.queryByText('Saving...')).toBeNull();
 	});
 
 	it('is disabled when hasChanges=false', () => {
@@ -76,7 +77,7 @@ describe('ButtonSave', () => {
 			/>
 		);
 		fireEvent.submit(container.querySelector('form')!);
-		await waitFor(() => expect(screen.getByRole('button', { name: 'Saving...' })).toBeInTheDocument());
+		await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-busy', 'true'));
 		resolve();
 	});
 

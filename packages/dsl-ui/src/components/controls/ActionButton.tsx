@@ -2,7 +2,6 @@ import React from 'react';
 
 import { iconByName } from '../display/iconByName.js';
 import { Button } from './_Button.js';
-import { DEFAULT_LOADING_STYLE } from './buttonLoading.js';
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 
 export interface ActionButtonProps {
@@ -118,8 +117,8 @@ export function ActionButton({
 
 	const busy = pending || actionPending?.[action] === true;
 	const showOnlyIcon = iconOnly && Boolean(icon);
-	// The spinner takes the icon's place; the other styles keep the icon, so the button keeps its size.
-	const iconElement = icon && !(busy && (loadingStyle ?? DEFAULT_LOADING_STYLE) === 'spinner') ? iconByName(icon, 'ActionButton.icon') : null;
+	// Every style keeps the icon (the spinner draws its arc over it), so the button keeps its size.
+	const iconElement = icon ? iconByName(icon, 'ActionButton.icon') : null;
 	const resolvedSize = showOnlyIcon ? (size === 'xs' ? 'icon-xs' : size === 'sm' ? 'icon-sm' : 'icon') : size;
 
 	return (

@@ -1,6 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ProgressActionButton } from './ProgressActionButton.js';
+import { PROGRESS_EFFECTS, ProgressActionButton } from './ProgressActionButton.js';
+
+const EXPECTED = [
+  'dots', 'dots-1', 'dots-2', 'dots-3',
+  'ring', 'ring-1', 'ring-2', 'ring-3',
+  'sweep-1', 'sweep-2', 'sweep-3',
+  'orbit-1', 'orbit-2', 'orbit-3',
+  'sparkle-1', 'sparkle-2', 'sparkle-3',
+] as const;
 
 const LAYER = '[data-progress-effect]';
 const idle = () => Promise.resolve();
@@ -42,27 +50,60 @@ describe('ProgressActionButton', () => {
     expect(layerOf(container)).toBeNull();
   });
 
-  it('draws a different layer for each effect', () => {
-    const markup = (['dots', 'bar', 'ring'] as const).map((effect) => {
-      const { container, unmount } = render(<ProgressActionButton action="go" label="Go" effect={effect} onAction={idle} actionPending={{ go: true }} />);
-      const html = layerOf(container)?.outerHTML ?? '';
+  it('offers exactly the documented effects', () => {
+    expect([...PROGRESS_EFFECTS]).toEqual(EXPECTED);
+  });
+
+  describe.each(EXPECTED)('effect %s', (effect) => {
+    const props = { action: 'go', label: 'Go', effect, onAction: idle } as const;
+
+    it('draws its own layer while busy', () => {
+      const { container } = render(<ProgressActionButton {...props} actionPending={{ go: true }} />);
       expect(layerOf(container)).toHaveAttribute('data-progress-effect', effect);
-      unmount();
-      return html;
     });
-    expect(markup.every((html) => html !== '')).toBe(true);
-    expect(new Set(markup).size).toBe(3);
+
+    it('draws nothing at rest', () => {
+      const { container } = render(<ProgressActionButton {...props} actionPending={{}} />);
+      expect(layerOf(container)).toBeNull();
+    });
+
+    it('draws its layer on the click render', () => {
+      const { container } = render(<ProgressActionButton {...props} onAction={() => new Promise<void>(() => {})} actionPending={{}} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Go' }));
+      expect(layerOf(container)).toHaveAttribute('data-progress-effect', effect);
+    });
+
+    it('is hidden from assistive tech, never in the pointer path, never in the layout', () => {
+      const { container } = render(<ProgressActionButton {...props} actionPending={{ go: true }} />);
+      const layer = layerOf(container);
+      expect(layer).toHaveAttribute('aria-hidden', 'true');
+      expect(layer?.className).toContain('pointer-events-none');
+      expect(layer?.className).toContain('absolute');
+    });
+
+    it('answers motion-reduce: no moving element keeps running', () => {
+      const { container } = render(<ProgressActionButton {...props} actionPending={{ go: true }} />);
+      const animated = Array.from(container.querySelectorAll<HTMLElement>('[class*="animate-fx-"], [class*="animate-spin"]'));
+      for (const el of animated) {
+        const cls = el.getAttribute('class') ?? '';
+        expect(cls.includes('motion-reduce:animate-none') || cls.includes('motion-reduce:hidden'), cls).toBe(true);
+      }
+    });
   });
 
-  it('keeps the layer out of the accessibility tree and out of the pointer path', () => {
-    const { container } = render(<ProgressActionButton action="go" label="Go" onAction={idle} actionPending={{ go: true }} />);
-    const layer = layerOf(container);
-    expect(layer).toHaveAttribute('aria-hidden', 'true');
-    expect(layer?.className).toContain('pointer-events-none');
-    expect(layer?.className).toContain('absolute');
+  it('draws a different layer for each effect', () => {
+    const markup = new Set(
+      EXPECTED.map((effect) => {
+        const { container, unmount } = render(<ProgressActionButton action="go" label="Go" effect={effect} onAction={idle} actionPending={{ go: true }} />);
+        const html = layerOf(container)?.outerHTML ?? '';
+        unmount();
+        return html;
+      }),
+    );
+    expect(markup.size).toBe(EXPECTED.length);
   });
 
-  it('reports an unknown effect once and falls back to dots', () => {
+    it('reports an unknown effect once and falls back to dots', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { container } = render(<ProgressActionButton action="go" label="Go" effect={'confetti-test' as never} onAction={idle} actionPending={{ go: true }} />);
     expect(layerOf(container)).toHaveAttribute('data-progress-effect', 'dots');
