@@ -6,11 +6,6 @@ export const PACKAGE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.u
 export const PACKAGES_DIR = path.resolve(PACKAGE_DIR, '..');
 export const MODULE_DIR = path.join(PACKAGES_DIR, 'app-module-showcase');
 export const SRC_DIR = path.join(PACKAGE_DIR, 'src');
-export const COMPONENTS_DIR = path.join(SRC_DIR, 'components');
-/** Entries generated from dsl-ui and src/components by scripts/generate-entries.ts (committed, like any generated source). */
-export const LIB_ENTRIES = path.join(SRC_DIR, 'generated', 'entries.tsx');
-/** Manifest of the components of src/components (keys, children, uses), written next to the entries (committed). */
-export const LIB_KNOWN_KEYS = path.join(SRC_DIR, 'generated', 'known-keys.json');
 /** Stylesheet source: what dsl-ui does not own. */
 export const LIB_CSS = path.join(SRC_DIR, 'styles', 'showcase.css');
 export const MODULE_VIEWS_DIR = path.join(MODULE_DIR, 'src', 'dsl-views');

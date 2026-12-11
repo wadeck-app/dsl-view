@@ -36,7 +36,7 @@ export const Disabled: Story = { args: { disabled: true, disabledReason: 'Select
 
 export const NotInAPage: Story = { args: { onAction: undefined } };
 
-// The twelve ways of showing the wait. Click a button: it stands for a request of 2.5 s, driven by a promise exactly as in a TSX page
+// The ways of showing the wait. Click a button: it stands for a request of 2.5 s, driven by a promise exactly as in a TSX page
 // (`const [pending, setPending] = useState(false)`; set it before the call and clear it in `finally`).
 function PromiseButton({ style, variant }: { style: NonNullable<ActionButtonProps['loadingStyle']>; variant: 'primary' | 'secondary' | 'danger' }) {
 	const [pending, setPending] = React.useState(false);

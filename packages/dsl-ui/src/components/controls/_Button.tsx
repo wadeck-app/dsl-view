@@ -1,10 +1,7 @@
 import React from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 
-import { Loader2 } from 'lucide-react';
-
-import type { LayeredLoadingStyle } from './buttonLoading.js';
-import { LOADING_BUTTON_CLASSES, LOADING_LABEL_CLASSES, LoadingLayer, useVisualLoading, withoutDisabledLook } from './buttonLoading.js';
+import { LOADING_BUTTON_CLASS, LoadingRing, useVisualLoading, withoutDisabledLook } from './buttonLoading.js';
 import type { LoadingStyle } from './buttonLoading.js';
 import { DEFAULT_LOADING_STYLE } from './buttonLoading.js';
 
@@ -32,11 +29,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	disabledReason?: string;
 	loading?: boolean;
 	/**
-	 * How the wait is shown while `loading`: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes
-	 * (the list is `LOADING_STYLES` in buttonLoading.tsx). Every style keeps the button the size it has at rest (`spinner` draws its arc over the
-	 * hidden label); `sparkle` and `glow` float outside the box without taking room, and every style has a calm answer to reduced motion.
+	 * How the wait is shown while `loading`: orbit (default; a lit ring turning just outside the border, the button keeps its size and its label)
+	 * or none (no effect, for a wrapper that draws its own). The list is `LOADING_STYLES` in buttonLoading.tsx; orbit has a calm still ring for reduced motion.
 	 * The animation shows on the click render itself and stays at least 500 ms, so an instant request does not flash it.
-	 * @default 'sweep'
+	 * @default 'orbit'
 	 */
 	loadingStyle?: LoadingStyle;
 	/** Only for the `link` variant: `hover` (default) underlines on hover, `always` underlines at rest too. */
@@ -185,9 +181,7 @@ export function Button({
 	const baseVariantClasses = classFor('Button', 'variant', resolvedVariant, VARIANT_CLASSES, 'primary');
 	const variantClasses = linkVariantClasses(resolvedVariant, underline, baseVariantClasses);
 	const sizeForVariant = linkSizeClasses(resolvedVariant, classFor('Button', 'size', resolvedSize, SIZE_CLASSES, 'md'));
-	const layered = visualLoading && loadingStyle !== 'spinner' && loadingStyle !== 'none' && !isStack;
-	const layerStyle = loadingStyle as LayeredLoadingStyle;
-	const spinning = visualLoading && loadingStyle === 'spinner' && !isStack;
+	const ringed = visualLoading && loadingStyle === 'orbit' && !isStack;
 	const btn = (
 		// violations-suppress: react/no-raw-button Button IS the atomic wrapper - this is intentional
 		<button
@@ -200,23 +194,13 @@ export function Button({
 			data-loading={visualLoading ? loadingStyle : undefined}
 			data-dsl-button={resolvedVariant}
 			// A button that only waits shows the progress cursor: the forbidden one says "you cannot", which is not what a pending request means.
-			className={[waitingOnly ? BASE_WAITING : BASE, !isStack && NOWRAP, !isStack && (waitingOnly ? withoutDisabledLook(variantClasses) : variantClasses), !isStack && sizeForVariant, classFor('Button', 'shape', shape, SHAPE_CLASSES, 'default'), layered && LOADING_BUTTON_CLASSES[layerStyle], spinning && 'relative', className]
+			className={[waitingOnly ? BASE_WAITING : BASE, !isStack && NOWRAP, !isStack && (waitingOnly ? withoutDisabledLook(variantClasses) : variantClasses), !isStack && sizeForVariant, classFor('Button', 'shape', shape, SHAPE_CLASSES, 'default'), ringed && LOADING_BUTTON_CLASS, className]
 				.filter(Boolean)
 				.join(' ')}
 		>
-			{spinning && <Loader2 className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 animate-spin" aria-hidden="true" />}
-			{spinning ? (
-				// The label stays in the flow, transparent (so still the accessible name), under the arc: the button keeps the size it has at rest.
-				<span className="opacity-0 inline-flex items-center justify-center [gap:inherit]">{children}</span>
-			) : layered ? (
-				<>
-					<LoadingLayer style={layerStyle} />
-					{/* The label stays in the flow (so the button keeps its size) and above the animated layer; [gap:inherit] keeps the icon-to-text gap. */}
-					<span className={['relative inline-flex items-center justify-center [gap:inherit]', LOADING_LABEL_CLASSES[layerStyle]].filter(Boolean).join(' ')}>{children}</span>
-				</>
-			) : (
-				children
-			)}
+			{children}
+			{/* The ring is absolutely placed outside the border: it takes no room and the label is untouched. */}
+			{ringed && <LoadingRing />}
 		</button>
 	);
 	// The tooltip of a button is the dsl-ui one, never the native `title` attribute: the reason it is off while it is, the `title` otherwise.

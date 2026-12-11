@@ -67,54 +67,16 @@ const preset = {
 			spacing: {
 				'shell-bar': 'var(--app-shell-bar-height, 0px)',
 			},
-			// The wait animations of a loading Button (`loadingStyle`): `animate-dsl-sweep`, `-dot`, `-bar`, `-pulse`, `-breathe`, `-orbit`, `-fill`, `-ring-in`, `-fade-out`, `-sparkle`, `-shimmer`, `-glow`, `-stripes`.
+			// The wait animation of a loading Button (`loadingStyle: orbit`): `animate-dsl-orbit`, a square centred on its parent turning around the
+			// parent's centre (the translate is part of every frame, so it stays centred while it turns).
 			keyframes: {
-				'dsl-sweep': { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(200%)' } },
-				'dsl-dot': {
-					'0%, 80%, 100%': { transform: 'translateY(0)', opacity: '0.45' },
-					'40%': { transform: 'translateY(-3px)', opacity: '1' },
+				'dsl-orbit': {
+					'0%': { transform: 'translate(-50%, -50%) rotate(0deg)' },
+					'100%': { transform: 'translate(-50%, -50%) rotate(360deg)' },
 				},
-				'dsl-bar': { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'translateX(250%)' } },
-				'dsl-pulse': {
-					'0%': { boxShadow: '0 0 0 0 color-mix(in srgb, var(--color-primary-solid) 55%, transparent)' },
-					'70%, 100%': { boxShadow: '0 0 0 7px transparent' },
-				},
-				'dsl-breathe': { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.6' } },
-				'dsl-orbit': { to: { transform: 'rotate(360deg)' } },
-				'dsl-fill': { '0%': { transform: 'scaleX(0.04)' }, '100%': { transform: 'scaleX(0.92)' } },
-				'dsl-ring-in': { '0%': { transform: 'scale(0.5)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } },
-				'dsl-fade-out': { '0%': { opacity: '1' }, '100%': { opacity: '0' } },
-				// One star: appears small, grows, drifts up by --dsl-dx sideways and fades while turning.
-				'dsl-sparkle': {
-					'0%': { transform: 'translate(0, 4px) scale(0.2) rotate(0deg)', opacity: '0' },
-					'25%': { transform: 'translate(calc(var(--dsl-dx, 0px) * 0.4), -8px) scale(1) rotate(30deg)', opacity: '1' },
-					'100%': { transform: 'translate(var(--dsl-dx, 0px), -26px) scale(0.3) rotate(110deg)', opacity: '0' },
-				},
-				// A bright band moving through text clipped background (the label of the shimmer style).
-				'dsl-shimmer': { '0%': { backgroundPosition: '100% 0' }, '100%': { backgroundPosition: '-100% 0' } },
-				'dsl-glow': {
-					'0%, 100%': { boxShadow: '0 0 3px 0 color-mix(in srgb, currentColor 18%, transparent)' },
-					'50%': { boxShadow: '0 0 11px 3px color-mix(in srgb, currentColor 48%, transparent)' },
-				},
-				// The stripe tile is 16px wide: moving it by exactly one tile loops without a jump.
-				'dsl-stripes': { '0%': { backgroundPosition: '0 0' }, '100%': { backgroundPosition: '16px 0' } },
 			},
 			animation: {
-				'dsl-sweep': 'dsl-sweep 1.3s ease-in-out infinite',
-				'dsl-dot': 'dsl-dot 1s ease-in-out infinite',
-				'dsl-bar': 'dsl-bar 1.1s ease-in-out infinite',
-				'dsl-pulse': 'dsl-pulse 1.4s ease-out infinite',
-				'dsl-breathe': 'dsl-breathe 1.4s ease-in-out infinite',
-				'dsl-orbit': 'dsl-orbit 1.2s linear infinite',
-				// Fast then ever slower and never complete: the wait has no known length. forwards keeps the last frame instead of snapping back.
-				'dsl-fill': 'dsl-fill 9s cubic-bezier(0.1, 0.7, 0.2, 1) forwards',
-				'dsl-ring-in': 'dsl-ring-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both',
-				'dsl-fade-out': 'dsl-fade-out 140ms ease-out forwards',
-				// Duration and delay of each star are inline (staggered); the value here is the fallback.
-				'dsl-sparkle': 'dsl-sparkle 1.8s ease-out infinite',
-				'dsl-shimmer': 'dsl-shimmer 1.8s linear infinite',
-				'dsl-glow': 'dsl-glow 1.8s ease-in-out infinite',
-				'dsl-stripes': 'dsl-stripes 1.2s linear infinite',
+				'dsl-orbit': 'dsl-orbit 1.4s linear infinite',
 			},
 			colors: {
 				primary: 'var(--color-primary)',

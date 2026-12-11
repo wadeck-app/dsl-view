@@ -13,7 +13,7 @@
     "forceConsistentCasingInFileNames": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["vitest/globals", "node", "@testing-library/jest-dom"]
+    "types": ["node"]
   },
-  "include": ["src", "scripts", "tailwind.config.ts", "vitest.config.ts"]
+  "include": ["src", "scripts", "tailwind.config.ts"]
 }

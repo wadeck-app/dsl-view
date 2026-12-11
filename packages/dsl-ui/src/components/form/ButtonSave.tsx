@@ -10,11 +10,11 @@ export interface ButtonSaveProps {
 	hasChanges?: boolean;
 	disabledReason?: string;
 	/**
-	 * How the wait is shown while the save runs: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes. Every style keeps the
-	 * button the size it has at rest and keeps its label (no "Saving...").
-	 * @default 'sweep'
+	 * How the wait is shown while the save runs: orbit (default: a lit ring turning just outside the border) or none (no effect, for a wrapper that draws its own).
+	 * The button keeps the size it has at rest and keeps its label (no "Saving...").
+	 * @default 'orbit'
 	 */
-	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring' | 'sparkle' | 'shimmer' | 'glow' | 'stripes' | 'none';
+	loadingStyle?: 'orbit' | 'none';
 }
 
 /**

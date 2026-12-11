@@ -1,6 +1,6 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import React, { createContext, useContext, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 import { focusInitialIn } from '@dsl-ui/utils/focusTrap.js';
 
@@ -39,6 +39,18 @@ export interface DialogProps {
 	 * title when the dialog opens (`aria-describedby`). Leave it unset when the body is a form or a list with no single sentence to read.
 	 */
 	descriptionId?: string;
+	/**
+	 * The form in the body has unsaved changes. Escape, a click on the backdrop and the header close button then ask first, inside the dialog:
+	 * "Discard changes?" with "Keep editing" (the focus) and "Discard". A button of the dialog that closes it itself (Save) is not asked about.
+	 * `dismissible: false` still locks everything. @default false
+	 */
+	dirty?: boolean;
+	/** The question shown when a dirty dialog is dismissed. @default 'Discard changes?' */
+	discardPrompt?: string;
+	/** The button that goes back to the form. @default 'Keep editing' */
+	keepEditingLabel?: string;
+	/** The button that closes the dialog and drops the changes. @default 'Discard' */
+	discardLabel?: string;
 }
 
 // @formatter:off
@@ -68,6 +80,10 @@ export function Dialog({
 	size = 'md',
 	dismissible = true,
 	descriptionId,
+	dirty = false,
+	discardPrompt = 'Discard changes?',
+	keepEditingLabel = 'Keep editing',
+	discardLabel = 'Discard',
 }: DialogProps) {
 	const isControlled = controlledOpen !== undefined;
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -81,7 +97,26 @@ export function Dialog({
 		onOpenChange?.(next);
 	}
 
+	const [asking, setAsking] = useState(false);
+	const discardBarRef = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (!isOpen) setAsking(false);
+	}, [isOpen]);
+	useEffect(() => {
+		if (asking) discardBarRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+	}, [asking]);
+
+	// A button that closes the dialog itself (Save) is a decision already made: it never asks.
 	function handleClose() {
+		setOpen(false);
+	}
+
+	// What the person does to leave (Escape, the backdrop, the close button): with unsaved changes it asks first.
+	function handleDismiss() {
+		if (dirty && dismissible) {
+			setAsking(true);
+			return;
+		}
 		setOpen(false);
 	}
 
@@ -96,7 +131,7 @@ export function Dialog({
 					{trigger}
 				</span>
 			)}
-			<RadixDialog.Root open={isOpen} onOpenChange={setOpen}>
+			<RadixDialog.Root open={isOpen} onOpenChange={next => (next ? setOpen(true) : handleDismiss())}>
 				<RadixDialog.Portal>
 					<RadixDialog.Overlay className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="dialog-backdrop">
 						<RadixDialog.Content
@@ -113,7 +148,14 @@ export function Dialog({
 								event.preventDefault();
 								restoreOpenerFocus();
 							}}
-							onEscapeKeyDown={event => handleModalEscape(event, contentRef.current, dismissible)}
+							onEscapeKeyDown={event => {
+								handleModalEscape(event, contentRef.current, dismissible);
+								// The question answers Escape by going back to the form; a dirty form asks instead of closing.
+								if (!event.defaultPrevented && asking) {
+									event.preventDefault();
+									setAsking(false);
+								}
+							}}
 							onPointerDownOutside={event => {
 								if (!dismissible) event.preventDefault();
 							}}
@@ -127,7 +169,7 @@ export function Dialog({
 									type="button"
 									variant="ghost"
 									size="icon-sm"
-									onClick={handleClose}
+									onClick={handleDismiss}
 									aria-label="Close dialog"
 									disabled={!dismissible}
 									disabledReason={dismissible ? undefined : 'Not available while the operation runs'}
@@ -140,6 +182,14 @@ export function Dialog({
 							<DialogCloseContext.Provider value={handleClose}>
 								{/* Body */}
 								<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-sm text-content">{children}</div>
+
+								{asking && (
+									<div ref={discardBarRef} role="alertdialog" aria-label={discardPrompt} className={footerBarClass}>
+										<span className="mr-auto text-sm text-content">{discardPrompt}</span>
+										<Button type="button" variant="secondary" size="sm" onClick={() => setAsking(false)}>{keepEditingLabel}</Button>
+										<Button type="button" variant="danger" size="sm" onClick={handleClose}>{discardLabel}</Button>
+									</div>
+								)}
 
 								{/* Footer */}
 								{actions && <div className={footerBarClass}>{actions}</div>}

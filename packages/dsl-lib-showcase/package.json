@@ -6,12 +6,10 @@
   "exports": {
     ".": "./src/index.ts"
   },
-  "description": "Module components of the showcase app: forks of dsl-ui components (first: ProgressActionButton). Loaded in the app-core shell, same origin.",
+  "description": "Library of the showcase app module: no components yet (the views use dsl-ui only), builds the module stylesheet. Loaded in the app-core shell, same origin.",
   "scripts": {
     "css": "node scripts/build-css.ts",
-    "entries": "node scripts/generate-entries.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --bail=1"
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@wadeck-app/dsl-renderer": "*",
@@ -22,13 +20,9 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "*",
-    "@testing-library/react": "*",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^4.0.0",
     "autoprefixer": "^10.5.4",
-    "jsdom": "*",
     "postcss": "^8.5.26",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

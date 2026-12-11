@@ -1,35 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 /**
- * How a button that waits for a request shows it. Every style keeps the button the exact size it has at rest: the label is never
- * swapped for a longer or shorter one and nothing is added to the flow.
+ * How a button that waits for a request shows it. The button keeps the exact size it has at rest and its label is untouched.
  *
- * - `spinner`: a small rotating arc before the label (the original look; it widens the button by the arc and its gap).
- * - `sweep`: a soft band of light crosses the button, label untouched.
- * - `dots`: the label gives way to three dots that wave.
- * - `bar`: a thin line slides along the bottom edge, label slightly dimmed.
- * - `pulse`: the button breathes and a ring ripples out of it.
- * - `orbit`: a point of light travels around the border (best on a filled button).
- * - `fill`: a tint fills the button from the left, fast then ever slower (it never reaches the end by itself), like the progress line of a page load.
- * - `ring`: the label fades out and a ring spins at the centre (the button keeps its width), like a payment button.
- * - `sparkle`: tiny stars float up from the top edge and fade, outside the box (the button does not clip them).
- * - `shimmer`: a highlight moves through the letters of the label; the box stays still.
- * - `glow`: a soft halo of the accent breathes around the button, outside the box.
- * - `stripes`: low-contrast diagonal barber-pole stripes move across the button, clipped to its shape.
+ * - `orbit` (default): a 2px lit ring turns just OUTSIDE the button border, touching it: two comets (the page ink at their heads, the accent
+ *   in their tails) with a soft glow of the accent. It reads on a filled and on an outline button alike. With `prefers-reduced-motion`
+ *   nothing turns: a calm, still ring of the accent mixed with white answers.
  * - `none`: no effect; the button is still busy and not clickable. For a wrapper that draws its own effect around the button (a module's fork).
  *
- * Every layer is absolutely placed, `aria-hidden` and `pointer-events-none`; each style has a calm static answer to `prefers-reduced-motion`.
+ * The ring layer is absolutely placed over the border (inset -2px): it takes no room, is never clipped (the button does not hide its overflow),
+ * is `aria-hidden` and `pointer-events-none`. Its corners follow the button's radius (`inherit`) plus the 2px of the ring: they are approximate,
+ * not an exact offset curve, which is invisible at 2px. A `stack` shaped button draws no ring.
  */
-export const LOADING_STYLES = ['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes', 'none'] as const;
+export const LOADING_STYLES = ['orbit', 'none'] as const;
 export type LoadingStyle = (typeof LOADING_STYLES)[number];
-/** The styles that draw a layer over the button: every one but the arc of `spinner` and the nothing of `none`. */
-export type LayeredLoadingStyle = Exclude<LoadingStyle, 'spinner' | 'none'>;
 
-/**
- * The style of every button that does not name one: `sweep`, because it works on every variant and never changes the size of the button
- * (the `spinner` widens it, and a swapped label such as "Saving..." does too). One effect everywhere keeps the apps consistent.
- */
-export const DEFAULT_LOADING_STYLE: LoadingStyle = 'sweep';
+/** The style of every button that does not name one: one effect everywhere keeps the apps consistent. */
+export const DEFAULT_LOADING_STYLE: LoadingStyle = 'orbit';
 
 /** Once shown, the animation stays at least this long, so it reads as "something happened" and not as a flicker (an instant action still answers the click). */
 export const LOADING_MIN_VISIBLE_MS = 500;
@@ -62,161 +49,54 @@ export function useVisualLoading(loading: boolean): boolean {
 	return loading || holding;
 }
 
-/** Classes added to the button itself while a style is on screen. */
-export const LOADING_BUTTON_CLASSES: Record<LayeredLoadingStyle, string> = {
-	sweep: 'relative overflow-hidden',
-	dots: 'relative overflow-hidden',
-	bar: 'relative overflow-hidden',
-	pulse: 'relative animate-dsl-pulse motion-reduce:animate-none',
-	orbit: 'relative overflow-hidden',
-	fill: 'relative overflow-hidden',
-	ring: 'relative overflow-hidden',
-	// No overflow-hidden for the two that float outside the box.
-	sparkle: 'relative',
-	shimmer: 'relative',
-	glow: 'relative',
-	stripes: 'relative overflow-hidden',
-};
+/** Class added to the button itself while the ring is on screen: the ring is positioned against it. No overflow-hidden: the ring lives outside the box. */
+export const LOADING_BUTTON_CLASS = 'relative';
 
-/** Classes of the wrapper around the label while a style is on screen (the label stays in the flow, above the layer). */
-export const LOADING_LABEL_CLASSES: Record<LayeredLoadingStyle, string> = {
-	sweep: '',
-	dots: 'opacity-0',
-	bar: 'opacity-80',
-	pulse: 'animate-dsl-breathe motion-reduce:animate-none',
-	orbit: '',
-	fill: '',
-	// Fades out as the ring arrives; with reduced motion it is simply gone.
-	ring: 'animate-dsl-fade-out motion-reduce:animate-none motion-reduce:opacity-0',
-	// The letters carry a moving highlight: -webkit-text-fill-color (not `color`) keeps currentColor usable in the gradient. Reduced motion: plain, slightly dimmed text.
-	shimmer:
-		'animate-dsl-shimmer bg-clip-text bg-[length:200%_100%] bg-[linear-gradient(100deg,color-mix(in_srgb,currentColor_82%,transparent)_34%,currentColor_50%,color-mix(in_srgb,currentColor_82%,transparent)_66%)] [-webkit-text-fill-color:transparent] motion-reduce:animate-none motion-reduce:bg-none motion-reduce:opacity-75 motion-reduce:[-webkit-text-fill-color:currentColor]',
-	sparkle: '',
-	glow: '',
-	stripes: '',
-};
+// The accent of the lights: the theme's solid primary, readable on the page behind an outline button.
+const ACCENT = 'var(--color-primary-solid)';
+// The head of a comet rides over the page (outside the button): the page ink, readable on a light and a dark page.
+const INK_HEAD = 'var(--color-content)';
 
-const DOT_DELAYS = ['0ms', '160ms', '320ms'] as const;
-
-// The accent of the floating effects: they spill outside the button, over the page, so the ink of a filled button (white) would vanish there.
-const ACCENT_INK = 'text-primary [[data-dsl-button=danger]_&]:text-danger [[data-dsl-button=danger-outline]_&]:text-danger [[data-dsl-button=success]_&]:text-success';
-
-// Each sparkle: where it starts on the top band (left, top), how far it drifts sideways, its size, and a NEGATIVE delay so the first frame is already populated.
-const SPARKLES = [
-	{ left: '8%', top: '10%', dx: '-5px', size: 8, delay: '-0.1s', duration: '1.7s' },
-	{ left: '24%', top: '-2%', dx: '3px', size: 11, delay: '-0.9s', duration: '1.9s' },
-	{ left: '41%', top: '0%', dx: '-3px', size: 7, delay: '-0.5s', duration: '1.6s' },
-	{ left: '58%', top: '-4%', dx: '4px', size: 10, delay: '-1.3s', duration: '2s' },
-	{ left: '74%', top: '0%', dx: '-2px', size: 8, delay: '-0.3s', duration: '1.8s' },
-	{ left: '92%', top: '12%', dx: '6px', size: 9, delay: '-1.1s', duration: '1.75s' },
-] as const;
-const STAR = 'polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%)';
-
-/** The animated layer of a style, absolutely placed over the button: it never takes room in the layout. */
-export function LoadingLayer({ style }: { style: LayeredLoadingStyle }): React.ReactElement | null {
-	switch (style) {
-		case 'sweep':
-			return (
-				<span
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-y-0 -left-full w-full animate-dsl-sweep motion-reduce:hidden"
-					style={{ background: 'linear-gradient(100deg, transparent 20%, color-mix(in srgb, currentColor 38%, transparent) 50%, transparent 80%)' }}
-				/>
-			);
-		case 'dots':
-			return (
-				<span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center gap-1">
-					{DOT_DELAYS.map(delay => (
-						<span key={delay} className="h-1.5 w-1.5 rounded-full bg-current animate-dsl-dot motion-reduce:animate-none" style={{ animationDelay: delay }} />
-					))}
-				</span>
-			);
-		case 'bar':
-			return (
-				<span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden">
-					<span className="block h-full w-2/5 animate-dsl-bar rounded-full bg-current motion-reduce:hidden" />
-				</span>
-			);
-		case 'orbit':
-			return (
-				<span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden rounded-[inherit] bg-inherit">
-					<span
-						className="aspect-square w-[250%] shrink-0 animate-dsl-orbit motion-reduce:animate-none"
-						style={{ background: 'conic-gradient(from 0deg, transparent 0 62%, currentColor 100%)' }}
-					/>
-					<span className="absolute inset-[2px] rounded-[inherit] bg-inherit" />
-				</span>
-			);
-		case 'fill':
-			return (
-				<span
-					aria-hidden="true"
-					data-loading-fill=""
-					className="pointer-events-none absolute inset-0 origin-left animate-dsl-fill motion-reduce:hidden"
-					style={{ background: 'color-mix(in srgb, currentColor 24%, transparent)' }}
-				/>
-			);
-		case 'ring':
-			return (
-				<span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-					<svg viewBox="0 0 24 24" fill="none" strokeWidth="3" strokeLinecap="round" className="h-4 w-4 animate-dsl-ring-in motion-reduce:animate-none">
-						<circle cx="12" cy="12" r="9" stroke="currentColor" opacity="0.25" />
-						<g className="origin-center animate-spin motion-reduce:animate-none">
-							<path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" />
-						</g>
-					</svg>
-				</span>
-			);
-		case 'sparkle':
-			return (
-				<span aria-hidden="true" className={`pointer-events-none absolute inset-0 ${ACCENT_INK}`}>
-					{SPARKLES.map(p => (
-						<span
-							key={p.left}
-							data-sparkle=""
-							className="absolute block animate-dsl-sparkle bg-current opacity-90 motion-reduce:animate-none"
-							style={
-								{
-									left: p.left,
-									top: p.top,
-									width: p.size,
-									height: p.size,
-									clipPath: STAR,
-									animationDelay: p.delay,
-									animationDuration: p.duration,
-									'--dsl-dx': p.dx,
-								} as React.CSSProperties
-							}
-						/>
-					))}
-				</span>
-			);
-		case 'glow':
-			return (
-				<span
-					aria-hidden="true"
-					className={`pointer-events-none absolute inset-0 rounded-[inherit] animate-dsl-glow motion-reduce:animate-none ${ACCENT_INK}`}
-					// The resting halo is the reduced-motion look; the keyframes breathe around it.
-					style={{ boxShadow: '0 0 7px 2px color-mix(in srgb, currentColor 35%, transparent)' }}
-				/>
-			);
-		case 'stripes':
-			return (
-				<span
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-0 animate-dsl-stripes motion-reduce:animate-none"
-					style={{
-						backgroundImage:
-							'linear-gradient(45deg, color-mix(in srgb, currentColor 16%, transparent) 25%, transparent 25%, transparent 50%, color-mix(in srgb, currentColor 16%, transparent) 50%, color-mix(in srgb, currentColor 16%, transparent) 75%, transparent 75%)',
-						backgroundSize: '16px 16px',
-					}}
-				/>
-			);
-		// No layer: pulse animates the button and its label, shimmer only the letters of the label.
-		case 'pulse':
-		case 'shimmer':
-			return null;
+/**
+ * A conic gradient of `count` comets evenly spaced around the turn: each tail fades in over `tail` percent of the turn and ends on its head.
+ * `tail` must stay under the share of one comet (100 / count).
+ */
+export function comets(count: number, tail: number, head: string): string {
+	const at = (n: number) => Math.round(n * 100) / 100;
+	const stops = ['transparent 0%'];
+	for (let i = 1; i <= count; i += 1) {
+		const end = at((100 / count) * i);
+		stops.push(`transparent ${at(end - tail)}%`, `${ACCENT} ${at(end - tail / 5)}%`, `${head} ${end}%`);
+		if (end < 100) {
+			stops.push(`transparent ${at(end + 0.1)}%`);
+		}
 	}
+	return `conic-gradient(from 0deg, ${stops.join(', ')})`;
+}
+
+const TURNING_CLASSES = 'absolute left-1/2 top-1/2 aspect-square w-[260%] animate-dsl-orbit motion-reduce:hidden';
+
+// Keeps only the outer 2px of the layer (its padding box minus its content box): the light is seen through that ring and nowhere else.
+const RING_ONLY: React.CSSProperties = {
+	padding: 2,
+	WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+	WebkitMaskComposite: 'xor',
+	mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',
+};
+
+/**
+ * The lit ring of a waiting button, absolutely placed just outside its border: it never takes room in the layout nor catches a click.
+ * The glow is a filter on the parent of the masked ring: a mask would cut a glow drawn by the ring itself.
+ */
+export function LoadingRing(): React.ReactElement {
+	return (
+		<span aria-hidden="true" data-loading-ring="" className="pointer-events-none absolute -inset-[2px] rounded-[inherit]" style={{ filter: `drop-shadow(0 0 3px ${ACCENT})` }}>
+			<span className="absolute inset-0 overflow-hidden rounded-[inherit]" style={RING_ONLY}>
+				<span className={TURNING_CLASSES} style={{ background: comets(2, 14, INK_HEAD) }} />
+				<span className="absolute inset-0 hidden motion-reduce:block" style={{ background: `color-mix(in srgb, ${ACCENT} 55%, white)` }} />
+			</span>
+		</span>
+	);
 }
 
 /** The disabled look (faded or muted fill) of a variant, which a button that is only waiting must not take. */

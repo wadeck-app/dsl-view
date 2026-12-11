@@ -131,12 +131,14 @@ describe('ActionButton (component)', () => {
 		expect(error).toHaveBeenCalledWith(expect.stringContaining('[ActionButton] "Needs an icon": iconOnly needs an icon name'));
 	});
 
-	it('keeps its icon under the spinner arc while busy with the spinner style (the size never changes)', () => {
-		render(<ActionButton action="a" label="Push" icon="rocket" loadingStyle="spinner" onAction={vi.fn()} actionPending={{ a: true }} />);
+	it('keeps its icon and label while busy and draws the ring outside the border (the size never changes)', () => {
+		render(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} />);
 		const button = screen.getByRole('button', { name: 'Push' });
-		const svgs = Array.from(button.querySelectorAll('svg'));
-		expect(svgs).toHaveLength(2);
-		expect(svgs.filter(svg => svg.classList.contains('animate-spin'))).toHaveLength(1);
+		expect(button).toHaveAttribute('data-loading', 'orbit');
+		expect(button.querySelector('[data-loading-ring]')).not.toBeNull();
+		// Only the icon is an svg: the ring is made of spans.
+		expect(button.querySelectorAll('svg')).toHaveLength(1);
+		expect(button.textContent).toBe('Push');
 	});
 
 	it('is disabled with an explanation and logs an error when rendered outside a page (no onAction)', () => {

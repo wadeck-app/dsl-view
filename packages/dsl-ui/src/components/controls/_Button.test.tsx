@@ -37,11 +37,11 @@ describe('Button', () => {
 
 	it('loading disables the button, shows the wait and swallows the click', async () => {
 		const onClick = vi.fn();
-		render(<Button loading loadingStyle="spinner" onClick={onClick}>Go</Button>);
+		render(<Button loading onClick={onClick}>Go</Button>);
 		const button = screen.getByRole('button', { name: 'Go' });
 		expect(button).toBeDisabled();
-		// The arc shows after a short delay (an instant request must not flash it).
-		await waitFor(() => expect(button.querySelector('svg')).not.toBeNull());
+		// The ring shows on the click render itself.
+		await waitFor(() => expect(button.querySelector('[data-loading-ring]')).not.toBeNull());
 		fireEvent.click(button);
 		expect(onClick).not.toHaveBeenCalled();
 	});

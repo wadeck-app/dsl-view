@@ -127,7 +127,7 @@ describe('ButtonSubmit', () => {
 	it('keeps its label (never pendingLabel) and stays off while the save runs', async () => {
 		let release: () => void = () => undefined;
 		const onSubmit = vi.fn(() => new Promise<void>(resolve => (release = resolve)));
-		renderForm({ onSubmit, actions: <ButtonSubmit pendingLabel="Saving..." loadingStyle="spinner" /> });
+		renderForm({ onSubmit, actions: <ButtonSubmit pendingLabel="Saving..." loadingStyle="orbit" /> });
 		fireEvent.submit(screen.getByRole('button', { name: 'Save' }).closest('form')!);
 		await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled());
 		expect(screen.queryByRole('button', { name: 'Saving...' })).toBeNull();

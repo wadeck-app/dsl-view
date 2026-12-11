@@ -33,7 +33,7 @@ export const ActionButtonNodeSchema = baseNode.extend({
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
 	actionPending: dsl(z.record(z.string(), z.boolean())).optional(),
-	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes', 'none'])).default('sweep'),
+	loadingStyle: dsl(z.enum(['orbit', 'none'])).default('orbit'),
 });
 
 export const ButtonActionNodeSchema = baseNode.extend({
@@ -654,7 +654,7 @@ export const ButtonSaveNodeSchema = baseNode.extend({
 	isPending: dsl(z.boolean()).optional(),
 	hasChanges: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
-	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes', 'none'])).default('sweep'),
+	loadingStyle: dsl(z.enum(['orbit', 'none'])).default('orbit'),
 });
 
 export const ButtonSubmitNodeSchema = baseNode.extend({
@@ -663,7 +663,7 @@ export const ButtonSubmitNodeSchema = baseNode.extend({
 	pendingLabel: z.string().optional(),
 	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	requireChanges: dsl(z.boolean()).optional(),
-	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes', 'none'])).default('sweep'),
+	loadingStyle: dsl(z.enum(['orbit', 'none'])).default('orbit'),
 });
 
 export const CronBuilderNodeSchema = baseNode.extend({
@@ -1003,6 +1003,9 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	role: z.unknown().optional(),
 	ariaLabel: z.string().optional(),
 	id: z.string().optional(),
+	padding: z.unknown().optional(),
+	paddingX: z.unknown().optional(),
+	paddingY: z.unknown().optional(),
 	elementRef: z.unknown().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	itemSizes: dsl(z.array(z.enum(['fixed', 'flex', 'auto', 'shrink', 'end']).optional())).optional(),
@@ -1121,6 +1124,9 @@ export const VerticalStackNodeSchema = baseNode.extend({
 	role: z.unknown().optional(),
 	ariaLabel: z.string().optional(),
 	id: z.string().optional(),
+	padding: z.unknown().optional(),
+	paddingX: z.unknown().optional(),
+	paddingY: z.unknown().optional(),
 	elementRef: z.unknown().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
@@ -1244,6 +1250,10 @@ export const DialogNodeSchema = baseNode.extend({
 	size: dsl(z.enum(['sm', 'md', 'lg', 'xl'])).optional(),
 	dismissible: dsl(z.boolean()).optional(),
 	descriptionId: z.string().optional(),
+	dirty: dsl(z.boolean()).default(false),
+	discardPrompt: z.string().default('Discard changes?'),
+	keepEditingLabel: z.string().default('Keep editing'),
+	discardLabel: z.string().default('Discard'),
 });
 
 export const DialogButtonNodeSchema = baseNode.extend({

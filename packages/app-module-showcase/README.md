@@ -38,7 +38,7 @@ A component with a required prop that is not a scalar (a list, a node) is "descr
 | Interactions | A brain re-run by a page variable, a filter kept in the URL, a forced dark `ThemeScope` |
 | Settings | `Tabs`, `Collapsible`, `Switch`, `ThemePicker` |
 | States | Error toasts (short, long path, 100-character word), source failure, loading, empty list |
-| Button waits (route `/button-waits`) | Every wait style of `ActionButton` (`loadingStyle`) on a filled, an outline and a danger-outline button, each clickable at once; the call answers after 4 seconds |
+| Button waits (route `/button-waits`) | The one wait effect of every button (a lit ring just outside the border) on a filled, an outline, a danger, a danger-outline, an icon-only and an icon button, each clickable at once; the call answers after 4 seconds |
 | Menu figures | The "Assets" (tone warning) and "Reservations" (tone info) entries carry a `count` in `manifest.json`, read from `/counts/loaned` and `/counts/reservations` every 10 s: the indicator badge of the side menu |
 | Header trail | `PageHeader placement: trail` with `headerActions` (a list) moved into the shell's trail row |
 | Collapsible menu | The manifest flag `navigation: collapsible` and the menu-only flags |

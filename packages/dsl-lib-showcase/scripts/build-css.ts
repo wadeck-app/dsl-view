@@ -14,19 +14,16 @@ import tailwindcss from 'tailwindcss';
 import baseTailwind from '../tailwind.config.ts';
 // @ts-expect-error - plain JS preset shipped by dsl-ui, no type declarations
 import { dslUiContent } from '@wadeck-app/dsl-ui/tailwind-preset';
-import { MODULE_STYLE_CSS, MODULE_VIEWS_DIR, LIB_CSS, SRC_DIR } from '../src/paths.ts';
+import { MODULE_STYLE_CSS, MODULE_VIEWS_DIR, LIB_CSS } from '../src/paths.ts';
 
 const toGlob = (p: string): string => p.replace(/\\/g, '/');
 
-/** The utilities the components and the module's YAML use; the shell scans only its own sources and dsl-ui. No preflight (the shell has it). */
+/** The utilities the module's YAML uses; the shell scans only its own sources and dsl-ui. No preflight (the shell has it). */
 export async function buildCss(outfile: string = MODULE_STYLE_CSS): Promise<void> {
   const source = fs.readFileSync(LIB_CSS, 'utf8');
   const config = {
     ...baseTailwind,
     content: [
-      toGlob(path.join(SRC_DIR, '**', '*.{ts,tsx}')),
-      `!${toGlob(path.join(SRC_DIR, '**', '*.{test,stories}.{ts,tsx}'))}`,
-      `!${toGlob(path.join(SRC_DIR, 'generated', '**'))}`,
       toGlob(path.join(MODULE_VIEWS_DIR, '*.yaml')),
       // dsl-ui too, exactly as the shell does, so the two sheets agree on utility order (same reason as dsl-lib-machine).
       ...(dslUiContent as string[]),

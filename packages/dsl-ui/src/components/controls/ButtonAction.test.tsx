@@ -14,7 +14,7 @@ describe('ButtonAction', () => {
 		expect(onClick).toHaveBeenCalled();
 	});
 
-	it('disables and shows a spinner while loading', () => {
+	it('disables and shows the wait ring while loading', () => {
 		render(<ButtonAction label="Saving" loading />);
 
 		expect(screen.getByRole('button')).toBeDisabled();

@@ -54,11 +54,11 @@ export interface ActionButtonProps {
 	 */
 	actionPending?: Record<string, boolean>;
 	/**
-	 * How the wait is shown while the action runs: spinner (default), sweep, dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes. Every style but `spinner` keeps the
-	 * button the size it has at rest (and keeps its icon).
-	 * @default 'sweep'
+	 * How the wait is shown while the action runs: orbit (default: a lit ring turning just outside the border) or none (no effect, for a wrapper that draws its own).
+	 * The button keeps the size it has at rest and keeps its icon and label.
+	 * @default 'orbit'
 	 */
-	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring' | 'sparkle' | 'shimmer' | 'glow' | 'stripes' | 'none';
+	loadingStyle?: 'orbit' | 'none';
 }
 
 /**
@@ -117,7 +117,7 @@ export function ActionButton({
 
 	const busy = pending || actionPending?.[action] === true;
 	const showOnlyIcon = iconOnly && Boolean(icon);
-	// Every style keeps the icon (the spinner draws its arc over it), so the button keeps its size.
+	// The icon stays while busy (the ring is drawn outside the border), so the button keeps its size.
 	const iconElement = icon ? iconByName(icon, 'ActionButton.icon') : null;
 	const resolvedSize = showOnlyIcon ? (size === 'xs' ? 'icon-xs' : size === 'sm' ? 'icon-sm' : 'icon') : size;
 

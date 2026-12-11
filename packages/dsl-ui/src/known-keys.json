@@ -922,8 +922,12 @@
 		"knownKeys": [
 			"actions",
 			"descriptionId",
+			"dirty",
+			"discardLabel",
+			"discardPrompt",
 			"dismissible",
 			"items",
+			"keepEditingLabel",
 			"onOpenChange",
 			"open",
 			"size",
@@ -1574,6 +1578,9 @@
 			"itemSizes",
 			"items",
 			"justify",
+			"padding",
+			"paddingX",
+			"paddingY",
 			"role",
 			"wrap"
 		],
@@ -2857,6 +2864,9 @@
 			"id",
 			"indent",
 			"items",
+			"padding",
+			"paddingX",
+			"paddingY",
 			"role"
 		],
 		"allowedChildren": {

@@ -1,54 +1,139 @@
-// A button waiting for a request used to flash (an instant request toggled its look twice in a frame) and, with its spinner or its
-// "Saving..." label, changed width. The animation now shows only after a short delay, stays long enough to be read, keeps the look of
-// the button, and each style leaves the button its size at rest.
+// A button waiting for a request shows one effect: a lit ring just outside its border. It starts on the click render, stays long enough
+// to be read, never changes the box of the button nor its label, and has a calm still answer to reduced motion.
 import { act, render, screen } from '@testing-library/react';
+import { Home } from 'lucide-react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { ActionButton } from './ActionButton.js';
 import { Button } from './_Button.js';
-import { LOADING_MIN_VISIBLE_MS, LOADING_STYLES } from './buttonLoading.js';
+import { DEFAULT_LOADING_STYLE, LOADING_MIN_VISIBLE_MS, LOADING_STYLES, comets } from './buttonLoading.js';
+import { IconButton } from './IconButton.js';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 const button = () => screen.getByRole('button');
+const ring = () => button().querySelector<HTMLElement>('[data-loading-ring]');
 const advance = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 
+describe('the styles', () => {
+	it('are orbit and none, and orbit is the default', () => {
+		expect([...LOADING_STYLES]).toStrictEqual(['orbit', 'none']);
+		expect(DEFAULT_LOADING_STYLE).toBe('orbit');
+	});
+});
+
 describe('loading animation timing', () => {
-	it('starts on the very render that is loading: nothing to wait for after a click', () => {
-		render(<Button loading loadingStyle="dots">Save</Button>);
-		expect(button()).toHaveAttribute('data-loading', 'dots');
+	it('starts on the very render that is loading, without any style named: nothing to wait for after a click', () => {
+		render(<Button loading>Save</Button>);
+		expect(button()).toHaveAttribute('data-loading', 'orbit');
+		expect(ring()).not.toBeNull();
 	});
 
-	it('an instant request still shows the animation for the minimum, then it goes', () => {
-		const { rerender } = render(<Button loading loadingStyle="dots">Save</Button>);
-		rerender(<Button loadingStyle="dots">Save</Button>);
+	it('an instant request still shows the ring for the minimum, then it goes', () => {
+		const { rerender } = render(<Button loading>Save</Button>);
+		rerender(<Button>Save</Button>);
 		advance(LOADING_MIN_VISIBLE_MS - 50);
-		expect(button()).toHaveAttribute('data-loading', 'dots');
+		expect(ring()).not.toBeNull();
+		expect(button()).toHaveAttribute('data-loading', 'orbit');
 		advance(100);
+		expect(ring()).toBeNull();
 		expect(button()).not.toHaveAttribute('data-loading');
 	});
 
-	it('stays at least the minimum once shown', () => {
-		const { rerender } = render(<Button loading loadingStyle="dots">Save</Button>);
-		expect(button()).toHaveAttribute('data-loading', 'dots');
-		rerender(<Button loadingStyle="dots">Save</Button>);
-		advance(LOADING_MIN_VISIBLE_MS - 50);
-		expect(button()).toHaveAttribute('data-loading', 'dots');
-		advance(100);
-		expect(button()).not.toHaveAttribute('data-loading');
-	});
-
-	it('is busy and not clickable at once, even before the animation shows', () => {
+	it('is busy and not clickable at once', () => {
 		render(<Button loading>Save</Button>);
 		expect(button()).toBeDisabled();
 		expect(button()).toHaveAttribute('aria-busy', 'true');
 	});
+
+	it('is back to a clickable button with no ring once it stops', () => {
+		const { rerender } = render(<Button loading>Save</Button>);
+		rerender(<Button>Save</Button>);
+		advance(LOADING_MIN_VISIBLE_MS + 1);
+		expect(button().querySelector('[aria-hidden="true"]')).toBeNull();
+		expect(button()).not.toBeDisabled();
+	});
 });
 
-describe('the look while waiting', () => {
+describe('the ring', () => {
+	it('is one aria-hidden, pointer-events-none, absolutely placed layer, 2px outside the border box', () => {
+		render(<Button loading>Save</Button>);
+		const layer = ring()!;
+		expect(layer.parentElement).toBe(button());
+		expect(layer.getAttribute('aria-hidden')).toBe('true');
+		expect(layer).toHaveClass('absolute', 'pointer-events-none', '-inset-[2px]');
+		// Every layer inside it is absolutely placed too: nothing takes room.
+		for (const inner of Array.from(layer.querySelectorAll('span'))) {
+			expect(inner).toHaveClass('absolute');
+		}
+		// The glow is a filter on the parent of the masked ring: a mask would cut it.
+		expect(layer.style.filter).toContain('drop-shadow');
+		expect((layer.firstElementChild as HTMLElement).style.padding).toBe('2px');
+	});
+
+	it('is never clipped: the button does not hide its overflow, and it is the positioning context of the ring', () => {
+		render(<Button loading>Save</Button>);
+		expect(button()).toHaveClass('relative');
+		expect(button().className).not.toContain('overflow-hidden');
+	});
+
+	it('turns, and has a calm still answer to reduced motion', () => {
+		render(<Button loading>Save</Button>);
+		const turning = button().querySelector('.animate-dsl-orbit')!;
+		expect(turning).toHaveClass('motion-reduce:hidden');
+		const still = Array.from(ring()!.querySelectorAll<HTMLElement>('span')).find(el => el.classList.contains('motion-reduce:block'))!;
+		expect(still).toHaveClass('hidden');
+		expect(still.style.background).toContain('white');
+	});
+
+	it('shows two comets of the page ink and the accent, with the tokens of the theme (no hard-coded colour)', () => {
+		render(<Button loading>Save</Button>);
+		const gradient = button().querySelector<HTMLElement>('.animate-dsl-orbit')!.style.background;
+		expect(gradient).toContain('conic-gradient');
+		expect(gradient.match(/var\(--color-content\)/g)).toHaveLength(2);
+		expect(gradient).toContain('var(--color-primary-solid)');
+		// (the #000 of the mask only says "opaque"; it is never drawn)
+		expect(button().outerHTML).not.toContain('dark:');
+		expect(gradient).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+	});
+
+	it('is not drawn on a stack-shaped button, which owns its own look', () => {
+		render(<Button loading shape="stack">Pick</Button>);
+		expect(ring()).toBeNull();
+	});
+});
+
+describe('comets', () => {
+	it('spreads `count` comets evenly: each one ends on its head at an equal share of the turn', () => {
+		expect(comets(2, 14, 'HEAD')).toBe(
+			'conic-gradient(from 0deg, transparent 0%, transparent 36%, var(--color-primary-solid) 47.2%, HEAD 50%, transparent 50.1%, transparent 86%, var(--color-primary-solid) 97.2%, HEAD 100%)',
+		);
+	});
+});
+
+describe('the box and the label', () => {
+	// Any utility that can change the box of the button: spacing, size, gap, border width.
+	const BOX_TOKEN = /^(-?[mp][trblxyse]?-|w-|h-|min-|max-|size-|gap-|border(-[xytrbl])?(-\d+)?$|space-)/;
+
+	it.each(['primary', 'secondary', 'ghost', 'danger'] as const)('adds nothing that can resize a %s button and keeps its label as it is', variant => {
+		const rest = render(<Button variant={variant}>Save</Button>);
+		const restTokens = button().className.split(' ');
+		rest.unmount();
+		render(<Button variant={variant} loading>Save</Button>);
+		const loadingTokens = button().className.split(' ');
+		expect(loadingTokens.filter(token => !restTokens.includes(token) && BOX_TOKEN.test(token))).toStrictEqual([]);
+		// The only tokens that go away are the disabled look and the pointer cursor (replaced by the one of a waiting button).
+		expect(restTokens.filter(token => !loadingTokens.includes(token) && !token.startsWith('disabled:') && token !== 'cursor-pointer')).toStrictEqual([]);
+		// The label is the very text node of the button, not wrapped, dimmed or swapped.
+		expect(button().firstChild!.nodeType).toBe(Node.TEXT_NODE);
+		expect(button().firstChild!.textContent).toBe('Save');
+		expect(button().className).not.toMatch(/opacity-/);
+	});
+
 	it('keeps the colour of the variant: the muted "off" fill is for a button that is off', () => {
 		render(<Button variant="primary" loading>Save</Button>);
 		expect(button().className).not.toMatch(/disabled:bg-muted-bg|disabled:text-muted|disabled:opacity/);
@@ -61,165 +146,47 @@ describe('the look while waiting', () => {
 	});
 });
 
-// The four floating / label-level styles added after the first eight: they must be registered, not just implemented.
-const NEW_STYLES = ['sparkle', 'shimmer', 'glow', 'stripes'] as const;
-
-describe('the new loading styles are registered', () => {
-	it.each(NEW_STYLES)('%s', style => {
-		expect(LOADING_STYLES as readonly string[]).toContain(style);
-	});
-});
-
-const VARIANTS = ['primary', 'secondary', 'ghost', 'danger'] as const;
-// Any utility that can change the box of the button: spacing, size, gap, border width.
-const BOX_TOKEN = /^(-?[mp][trblxyse]?-|w-|h-|min-|max-|size-|gap-|border(-[xytrbl])?(-\d+)?$|space-)/;
-
-describe.each(LOADING_STYLES.filter(style => style !== 'spinner' && style !== 'none'))('style %s', style => {
-	it.each(VARIANTS)('leaves the box of a %s button untouched and the busy state visible', variant => {
-		const rest = render(<Button variant={variant} loadingStyle={style}>Save</Button>);
+describe('none', () => {
+	it('is busy and not clickable but draws nothing, adds no class and keeps the label: a wrapper draws its own', () => {
+		const rest = render(<Button>Save</Button>);
 		const restTokens = button().className.split(' ');
 		rest.unmount();
-		render(<Button variant={variant} loading loadingStyle={style}>Save</Button>);
-		const loadingTokens = button().className.split(' ');
-		// Nothing that could resize the button is added...
-		expect(loadingTokens.filter(token => !restTokens.includes(token) && BOX_TOKEN.test(token))).toStrictEqual([]);
-		// ...and the only token that goes away is a disabled look (a waiting button keeps its colour).
-		// (and the pointer cursor, which the progress cursor replaces)
-		expect(restTokens.filter(token => !loadingTokens.includes(token) && !token.startsWith('disabled:') && token !== 'cursor-pointer')).toStrictEqual([]);
-		expect(button()).toHaveAttribute('data-loading', style);
+		render(<Button loading loadingStyle="none">Save</Button>);
+		expect(button()).toBeDisabled();
 		expect(button()).toHaveAttribute('aria-busy', 'true');
-		// Reduced motion has an answer for this style (a calm static cue), and the markup only uses tokens / currentColor.
-		expect(button().outerHTML).toContain('motion-reduce:');
-		expect(button().outerHTML).not.toMatch(/dark:|#[0-9a-fA-F]{3,8}\b|(?:bg|text|border|ring|shadow)-(?:red|blue|green|yellow|orange|purple|pink|gray|slate|zinc|white|black)\b/);
-	});
-
-	it('has every layer aria-hidden, pointer-events-none and absolutely placed', () => {
-		render(<Button loading loadingStyle={style}>Save</Button>);
-		// A direct child of the button is either the label wrapper (the one thing in the flow) or a layer.
-		const children = Array.from(button().children).filter(child => child.textContent !== 'Save');
-		for (const layer of children) {
-			expect(layer.getAttribute('aria-hidden')).toBe('true');
-			expect(layer.className).toContain('absolute');
-			expect(layer.className).toContain('pointer-events-none');
-		}
-	});
-
-	it('keeps the label in the flow and adds nothing around the button', () => {
-		render(<Button loading loadingStyle={style}>Save</Button>);
-		expect(button()).toHaveAttribute('data-loading', style);
+		expect(button().querySelector('[aria-hidden="true"]')).toBeNull();
+		expect(button()).not.toHaveClass('relative');
+		expect(button().className.split(' ').filter(token => !restTokens.includes(token) && !token.startsWith('disabled:'))).toStrictEqual([]);
 		expect(button()).toHaveTextContent('Save');
-		// No icon of the wait is announced or in the flow: an svg (the ring) lives only inside an aria-hidden layer.
-		for (const svg of Array.from(button().querySelectorAll('svg'))) {
-			expect(svg.closest('[aria-hidden="true"]')).not.toBeNull();
-		}
-		// Nothing animated takes room in the flow: layers are absolutely placed.
-		for (const layer of Array.from(button().querySelectorAll('[aria-hidden="true"]'))) {
-			expect(layer.className).toContain('absolute');
-		}
-	});
-
-	it('gives the button its own size back as soon as it stops', () => {
-		const { rerender } = render(<Button loading loadingStyle={style}>Save</Button>);
-		rerender(<Button loadingStyle={style}>Save</Button>);
-		advance(LOADING_MIN_VISIBLE_MS + 1);
-		expect(button().querySelector('[aria-hidden="true"]')).toBeNull();
-		expect(button()).not.toBeDisabled();
 	});
 });
 
-describe('spinner', () => {
-	it('shows the arc at once', () => {
-		render(<Button loading loadingStyle="spinner">Save</Button>);
-		expect(button().querySelector('svg')).not.toBeNull();
+describe('through the buttons built on Button', () => {
+	it('IconButton with loading shows the ring and keeps its square size', () => {
+		render(<IconButton icon={<Home />} aria-label="Home" size="icon-sm" loading />);
+		expect(ring()).not.toBeNull();
+		expect(button()).toBeDisabled();
+		expect(button()).toHaveClass('h-[1.625rem]', 'w-[1.625rem]', 'p-0');
+		// The icon stays the first thing in the flow.
+		expect(button().firstElementChild!.tagName.toLowerCase()).toBe('svg');
 	});
 
-	it('takes no room: the arc is placed over the label, which stays in the flow unseen', () => {
-		render(<Button loading loadingStyle="spinner">Save</Button>);
-		const arc = button().querySelector('svg')!;
-		expect(arc.getAttribute('class')).toContain('absolute');
-		expect(button()).toHaveClass('relative');
-		expect(screen.getByText('Save').className).toContain('opacity-0');
-	});
-});
-
-describe('fill', () => {
-	it('is a tint that grows from the left edge and never completes by itself', () => {
-		render(<Button loading loadingStyle="fill">Save</Button>);
-		const layer = button().querySelector('[data-loading-fill]')!;
-		expect(layer.className).toContain('origin-left');
-		expect(layer.className).toContain('animate-dsl-fill');
-		expect(layer.className).toContain('motion-reduce:hidden');
-	});
-});
-
-describe('ring', () => {
-	it('fades the label out and shows one aria-hidden ring at the centre', () => {
-		render(<Button loading loadingStyle="ring">Save</Button>);
+	it('ActionButton shows the ring while its action runs, and keeps its icon and label', () => {
+		render(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} />);
+		expect(ring()).not.toBeNull();
+		expect(button()).toHaveTextContent('Push');
 		expect(button().querySelectorAll('svg')).toHaveLength(1);
-		expect(button().querySelector('svg')!.closest('[aria-hidden="true"]')!.className).toContain('justify-center');
-		expect(screen.getByText('Save').className).toContain('animate-dsl-fade-out');
 	});
-});
 
-describe('sparkle', () => {
-	it('floats 5 to 7 aria-hidden particles that are all out of the flow', () => {
-		render(<Button loading loadingStyle="sparkle">Save</Button>);
-		const particles = Array.from(button().querySelectorAll('[data-sparkle]'));
-		expect(particles.length).toBeGreaterThanOrEqual(5);
-		expect(particles.length).toBeLessThanOrEqual(7);
-		for (const particle of particles) {
-			expect(particle.className).toContain('absolute');
-			expect(particle.className).toContain('animate-dsl-sparkle');
-			expect(particle.className).toContain('motion-reduce:animate-none');
-		}
-		// Staggered: no two particles start together, and they do not all rise from the same x.
-		expect(new Set(particles.map(p => (p as HTMLElement).style.animationDelay)).size).toBe(particles.length);
-		expect(new Set(particles.map(p => (p as HTMLElement).style.left)).size).toBe(particles.length);
-		// They must be able to leave the box: the button does not clip.
-		expect(button().className).not.toContain('overflow-hidden');
-	});
-});
-
-describe('shimmer', () => {
-	it('moves a highlight inside the label only: no layer at all, the label is clipped to text', () => {
-		render(<Button loading loadingStyle="shimmer">Save</Button>);
-		expect(button().querySelector('[aria-hidden="true"]')).toBeNull();
-		const label = screen.getByText('Save');
-		expect(label.className).toContain('bg-clip-text');
-		expect(label.className).toContain('animate-dsl-shimmer');
-		// Reduced motion: the text is plain again (calm, a little dimmed), not left transparent.
-		expect(label.className).toContain('motion-reduce:animate-none');
-		expect(label.className).toContain('motion-reduce:[-webkit-text-fill-color:currentColor]');
-	});
-});
-
-describe('glow', () => {
-	it('is a halo layer that sits on the button box and spreads outside it, without clipping', () => {
-		render(<Button loading loadingStyle="glow">Save</Button>);
-		const layer = button().querySelector('[aria-hidden="true"]')!;
-		expect(layer.className).toContain('animate-dsl-glow');
-		expect(layer.className).toContain('motion-reduce:animate-none');
-		expect(layer.className).toContain('inset-0');
-		expect(button().className).not.toContain('overflow-hidden');
-		// The static halo of reduced motion is in the base style, so it shows when the animation is off.
-		expect((layer as HTMLElement).style.boxShadow).not.toBe('');
-	});
-});
-
-describe('stripes', () => {
-	it('moves low-contrast diagonal stripes clipped to the button shape', () => {
-		render(<Button loading loadingStyle="stripes">Save</Button>);
-		const layer = button().querySelector('[aria-hidden="true"]') as HTMLElement;
-		expect(button().className).toContain('overflow-hidden');
-		expect(layer.className).toContain('animate-dsl-stripes');
-		expect(layer.className).toContain('motion-reduce:animate-none');
-		expect(layer.style.backgroundImage).toContain('linear-gradient');
-		expect(layer.style.backgroundImage).toContain('currentColor');
+	it('ActionButton with none draws no ring while its action runs', () => {
+		render(<ActionButton action="a" label="Push" onAction={vi.fn()} actionPending={{ a: true }} loadingStyle="none" />);
+		expect(ring()).toBeNull();
+		expect(button()).toBeDisabled();
 	});
 });
 
 describe('cursor while waiting', () => {
-	it('keeps the cursor the button has at rest while it waits: no progress cursor, no forbidden one', () => {
+	it('keeps the cursor the button has at rest while it waits: no forbidden one', () => {
 		render(<Button loading>Save</Button>);
 		expect(button()).toHaveClass('cursor-pointer', 'disabled:cursor-pointer');
 		expect(button().className).not.toContain('cursor-not-allowed');
