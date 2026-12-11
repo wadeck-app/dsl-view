@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 
 import { Button } from '../controls/_Button.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
@@ -34,6 +34,23 @@ const STRIP_SIZES = { md: 'mb-5', sm: 'mb-3' } as const;
 const PANEL_PADDING = { sm: 'p-2', md: 'p-3', lg: 'p-4' } as const;
 const PANEL_SIZES = { md: 'space-y-4', sm: 'space-y-2' } as const;
 
+// A strip wider than its container scrolls by itself (scrollbar hidden: the tabs are reached by click, arrow keys and focus). The 1px line under
+// the tabs is an inset shadow of the strip's own padding row, so the selected tab's underline still overlaps it without being clipped by the overflow.
+// @formatter:off
+const STRIP_CLASSES = 'relative flex min-w-0 gap-1 overflow-x-auto pb-px shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+// @formatter:on
+
+// Brings a tab into view inside its strip by setting the strip's own scroll: scrollIntoView would also move every scrolling ancestor (the panel around).
+function revealTab(strip: HTMLElement, tab: HTMLElement): void {
+	const start = tab.offsetLeft;
+	const end = start + tab.offsetWidth;
+	if (start < strip.scrollLeft) {
+		strip.scrollLeft = start;
+	} else if (end > strip.scrollLeft + strip.clientWidth) {
+		strip.scrollLeft = end - strip.clientWidth;
+	}
+}
+
 /**
  * @registryCategory disposition
  * @registryTags tabs layout
@@ -49,6 +66,7 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 	const [internalActive, setInternalActive] = useState(defaultTab ?? tabs[0]?.key ?? '');
 	const active = controlledValue ?? internalActive;
 	const idBase = useId();
+	const stripRef = useRef<HTMLDivElement>(null);
 
 	function handleChange(key: string) {
 		if (controlledValue === undefined) {
@@ -58,6 +76,15 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 	}
 
 	const activeTab = tabs.find(t => t.key === active) ?? tabs[0];
+
+	// The chosen tab (a click, the arrow keys, the page's own value) is kept in view of the strip.
+	useEffect(() => {
+		const strip = stripRef.current;
+		const chosen = strip?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+		if (strip && chosen) {
+			revealTab(strip, chosen);
+		}
+	}, [active]);
 
 	// Arrow keys, Home and End move between tabs (roving tabindex); the focused tab is also selected.
 	function handleKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -76,7 +103,7 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 
 	return (
 		<div className={fill ? 'flex h-full min-h-0 flex-col' : undefined}>
-			<div role="tablist" aria-label={ariaLabel} className={`${look.strip} flex gap-1 border-b border-border${fill ? ' shrink-0' : ''}`}>
+			<div ref={stripRef} role="tablist" aria-label={ariaLabel} className={`${look.strip} ${STRIP_CLASSES}${fill ? ' shrink-0' : ''}`}>
 				{tabs.map(({ key, label }, index) => (
 					<Button
 						key={key}
@@ -90,8 +117,9 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 						size="none"
 						onClick={() => handleChange(key)}
 						onKeyDown={e => handleKeyDown(e, index)}
+						onFocus={e => stripRef.current && revealTab(stripRef.current, e.currentTarget)}
 						className={[
-							`-mb-px ${look.tab} font-medium transition-colors`,
+							`-mb-px shrink-0 ${look.tab} font-medium focus-visible:ring-inset focus-visible:ring-offset-0 transition-colors`,
 							// Only the border *colour* is set here - chip's own border-width (1px, all
 							// sides) is left untouched to avoid a width collision on the same element.
 							activeTab?.key === key
