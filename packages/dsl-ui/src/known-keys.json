@@ -567,9 +567,17 @@
 			"ariaLabel",
 			"bind",
 			"disabled",
+			"label",
+			"onOpenChange",
+			"open",
 			"options",
 			"placeholder",
 			"resetUrlParams",
+			"searchLabel",
+			"searchable",
+			"selectAll",
+			"selectAllLabel",
+			"showSelectedCount",
 			"size",
 			"urlParam"
 		],
@@ -582,13 +590,15 @@
 			"filter"
 		],
 		"uses": [
+			"Badge",
 			"Button",
 			"Checkbox",
 			"ChevronDown",
 			"Popover.Content",
 			"Popover.Portal",
 			"Popover.Root",
-			"Popover.Trigger"
+			"Popover.Trigger",
+			"SearchBar"
 		]
 	},
 	"CompactSelect": {

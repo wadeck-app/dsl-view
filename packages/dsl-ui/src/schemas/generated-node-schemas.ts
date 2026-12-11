@@ -101,15 +101,28 @@ export const ColorPickerNodeSchema = baseNode.extend({
 	options: dsl(z.array(ColorOptionSchema)),
 });
 
+const CompactMultiSelectOptionSchema = z.object({
+	value: z.string(),
+	label: z.string(),
+	count: z.number().optional(),
+});
+
 export const CompactMultiSelectNodeSchema = baseNode.extend({
 	bind: z.string().optional(),
 	urlParam: z.string().optional(),
 	resetUrlParams: dsl(z.array(z.string())).optional(),
-	options: dsl(z.array(z.unknown())),
+	options: dsl(z.array(CompactMultiSelectOptionSchema)),
 	ariaLabel: z.string(),
 	placeholder: z.string().optional(),
 	disabled: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['md', 'sm'])).optional(),
+	searchable: dsl(z.boolean()).optional(),
+	searchLabel: z.string().optional(),
+	selectAll: dsl(z.boolean()).optional(),
+	selectAllLabel: z.string().optional(),
+	open: dsl(z.boolean()).optional(),
+	label: z.string().optional(),
+	showSelectedCount: dsl(z.boolean()).optional(),
 });
 
 export const CompactSelectNodeSchema = baseNode.extend({

@@ -32,6 +32,10 @@ $vars:
   CompactMultiSelect__ariaLabel: "sample"
   CompactMultiSelect__disabled: false
   CompactMultiSelect__size: "md"
+  CompactMultiSelect__searchable: false
+  CompactMultiSelect__selectAll: false
+  CompactMultiSelect__open: false
+  CompactMultiSelect__showSelectedCount: false
   CompactSelect__ariaLabel: "sample"
   CompactSelect__disabled: false
   CompactSelect__size: "md"
@@ -379,11 +383,11 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Toolbar filter that takes several values (a `filtersTop` \"Machine\" filter): compact, no visible label, a popover of checkboxes, `Clear` when something is chosen. Trigger shows the placeholder, the one label, or \"first +n\". `urlParam` keeps the values comma-separated in the URL (an option value must not contain a comma). Pick CompactSelect for one value, FieldMultiSelect for a labelled form field, FilterChips for a few visible chips."
+        text: "Toolbar filter that takes several values (a `filtersTop` \"Machine\" filter): compact, no visible label, a popover of checkboxes, `Clear` when something is chosen. Trigger shows the placeholder, the one label, or \"first +n\" (`label` replaces that text). `urlParam` keeps the values comma-separated in the URL (an option value must not contain a comma). `options[].count` draws a muted number at the row end, read after the label. `searchable` adds a search field (case-insensitive substring of the label, chosen values stay chosen, text reset on close, \"No match\" line; `searchLabel` names it). `selectAll` adds a \"Select all\" row acting on the visible rows (`selectAllLabel`). `open`/`onOpenChange` let the page control the list. `showSelectedCount` adds a count badge and names the trigger \"<ariaLabel>, <n> selected\". Pick CompactSelect for one value, FieldMultiSelect for a labelled form field, FilterChips for a few visible chips."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: options)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `urlParam` | string | no |\n| `resetUrlParams` | array | no |\n| `options` | array | yes |\n| `ariaLabel` | string | yes |\n| `placeholder` | string | no |\n| `disabled` | boolean | no |\n| `size` | md / sm | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `urlParam` | string | no |\n| `resetUrlParams` | array | no |\n| `options` | array | yes |\n| `ariaLabel` | string | yes |\n| `placeholder` | string | no |\n| `disabled` | boolean | no |\n| `size` | md / sm | no |\n| `searchable` | boolean | no |\n| `searchLabel` | string | no |\n| `selectAll` | boolean | no |\n| `selectAllLabel` | string | no |\n| `open` | boolean | no |\n| `label` | string | no |\n| `showSelectedCount` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
