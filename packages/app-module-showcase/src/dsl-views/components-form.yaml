@@ -54,6 +54,8 @@ $vars:
   FieldText__label: "FieldText"
   FieldText__hideLabel: false
   FieldText__size: "md"
+  FieldText__width: "sm"
+  FieldText__mono: false
   FieldText__readOnly: false
   FieldText__required: false
   FieldTextarea__label: "FieldTextarea"
@@ -573,6 +575,21 @@ items:
                 label: "md"
               - value: "sm"
                 label: "sm"
+          - $type: "FieldSelect"
+            label: "width"
+            bind: "FieldText__width"
+            options:
+              - value: "sm"
+                label: "sm"
+              - value: "md"
+                label: "md"
+              - value: "lg"
+                label: "lg"
+              - value: "full"
+                label: "full"
+          - $type: "Switch"
+            label: "mono"
+            bind: "FieldText__mono"
           - $type: "Switch"
             label: "readOnly"
             bind: "FieldText__readOnly"
@@ -583,10 +600,12 @@ items:
         label: "$vars.FieldText__label"
         hideLabel: "$vars.FieldText__hideLabel"
         size: "$vars.FieldText__size"
+        width: "$vars.FieldText__width"
+        mono: "$vars.FieldText__mono"
         readOnly: "$vars.FieldText__readOnly"
         required: "$vars.FieldText__required"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `hideLabel` | boolean | no |\n| `size` | md / sm | no |\n| `description` | string | no |\n| `helpText` | string | no |\n| `readOnly` | boolean | no |\n| `required` | boolean | no |\n| `error` | string | no |\n| `icon` | array | no |\n| `counter` | string | no |\n| `title` | string | no |\n| `ref` | unknown | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `hideLabel` | boolean | no |\n| `size` | md / sm | no |\n| `width` | sm / md / lg / full | no |\n| `mono` | boolean | no |\n| `description` | string | no |\n| `helpText` | string | no |\n| `readOnly` | boolean | no |\n| `required` | boolean | no |\n| `error` | string | no |\n| `icon` | array | no |\n| `counter` | string | no |\n| `title` | string | no |\n| `ref` | unknown | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

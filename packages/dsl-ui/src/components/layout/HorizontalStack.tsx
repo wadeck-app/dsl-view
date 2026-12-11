@@ -130,6 +130,10 @@ export interface HorizontalStackProps {
 	paddingX?: StackPaddingStep;
 	/** Inner space above and below only (wins over `padding` on that axis). */
 	paddingY?: StackPaddingStep;
+	/** Inner space above only (wins over `paddingY` and `padding` for the top side; the bottom keeps them). */
+	paddingTop?: StackPaddingStep;
+	/** Inner space below only (wins over `paddingY` and `padding` for the bottom side; the top keeps them). */
+	paddingBottom?: StackPaddingStep;
 	/** Code only: receives the root element of the stack (to measure its width, to find it when scrolling). A ref object or a callback. */
 	elementRef?: React.Ref<HTMLElement>;
 	/** Data attributes (`data-testid`...) are passed to the root element. */
@@ -150,7 +154,7 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, ...rest }: HorizontalStackProps) {
+export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
 	const dataAttributes = dataAttributesOf(rest);
 	const { Tag, attributes } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id });
@@ -167,12 +171,12 @@ export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false,
 			reportAuthoringMistake('[HorizontalStack] itemSizes is ignored when columns is set: the column tracks size the children. Remove one of the two.');
 		}
 		return (
-			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY }), fillClasses(fill))} style={{ gridTemplateColumns: grid.template }} {...attributes} {...dataAttributes}>
+			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill))} style={{ gridTemplateColumns: grid.template }} {...attributes} {...dataAttributes}>
 				{children}
 			</Tag>
 		);
 	}
-	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', wrap && 'flex-wrap', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY }), fillClasses(fill));
+	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', wrap && 'flex-wrap', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill));
 	if (!itemSizes || itemSizes.every(size => !size)) {
 		return <Tag ref={usableRef('HorizontalStack', elementRef) as never} className={containerClass} {...attributes} {...dataAttributes}>{children}</Tag>;
 	}

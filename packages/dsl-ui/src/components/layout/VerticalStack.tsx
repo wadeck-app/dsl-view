@@ -75,6 +75,10 @@ export interface VerticalStackProps {
 	paddingX?: StackPaddingStep;
 	/** Inner space above and below only (wins over `padding` on that axis). */
 	paddingY?: StackPaddingStep;
+	/** Inner space above only (wins over `paddingY` and `padding` for the top side; the bottom keeps them). */
+	paddingTop?: StackPaddingStep;
+	/** Inner space below only (wins over `paddingY` and `padding` for the bottom side; the top keeps them). */
+	paddingBottom?: StackPaddingStep;
 	/** Code only: receives the root element of the stack (to measure its width, to find it when scrolling). A ref object or a callback. */
 	elementRef?: React.Ref<HTMLElement>;
 	/** Data attributes (`data-testid`...) are passed to the root element. */
@@ -87,7 +91,7 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, fill = false, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, fill = false, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
 	warnUnknownChoice('VerticalStack', 'indent', indent, INDENT_CLASSES);
@@ -98,5 +102,5 @@ export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, a
 	}
 	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), ruleColour !== undefined && RULE_CLASSES)} style={ruleColour === undefined ? undefined : hueVariables(ruleColour)} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
+	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), ruleColour !== undefined && RULE_CLASSES)} style={ruleColour === undefined ? undefined : hueVariables(ruleColour)} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }

@@ -765,6 +765,8 @@ export interface DataTableProps<T extends Record<string, unknown>> {
 	/** @slot tag:filter */
 	filters?: React.ReactNode;
 	id?: string;
+	/** The accessible name of the table (`getByRole('table', { name })`, a screen reader's table list): tells tables of one page apart. Without it the table is unnamed. */
+	ariaLabel?: string;
 	/**
 	 * Row field that identifies a row for selection (and the batch action's rows). Default `id`. A row without a value
 	 * falls back to its position in `rows` and a warning explains it; two rows with the same value warn too (selecting
@@ -878,6 +880,7 @@ export function DataTable<T extends Record<string, unknown>>({
 	filtersTop,
 	filters,
 	id,
+	ariaLabel,
 	rowKey = 'id',
 	sortCol,
 	onSortColChange,
@@ -1084,6 +1087,15 @@ export function DataTable<T extends Record<string, unknown>>({
 	const allSelected = currentPageIds.length > 0 && currentPageIds.every(id => selectedIds.includes(id));
 	const someSelected = selectedIds.length > 0 && !allSelected;
 
+	// Only a non-empty string names the table; anything else is reported and leaves it unnamed.
+	let tableName: string | undefined;
+	if (ariaLabel !== undefined && ariaLabel !== null) {
+		if (typeof ariaLabel === 'string' && ariaLabel.trim() !== '') {
+			tableName = ariaLabel;
+		} else {
+			reportAuthoringMistake(`[DataTable] ariaLabel expects a non-empty string but received ${typeof ariaLabel === 'string' ? 'an empty string' : typeof ariaLabel}: the table stays unnamed.`);
+		}
+	}
 	// `fill`: the rows scroll in their own region. Only the boolean true switches it on (a YAML "yes" must not).
 	const fills = fill === true;
 	// The region joins the tab order only while it actually scrolls: that is when a keyboard user cannot reach the
@@ -1151,6 +1163,7 @@ export function DataTable<T extends Record<string, unknown>>({
 					<table
 							className={fills && emptyBody ? 'h-full w-full text-sm' : 'w-full text-sm'}
 							style={minWidthRem === undefined ? undefined : { minWidth: `${minWidthRem}rem` }}
+							aria-label={tableName}
 							aria-busy={loading || refreshing || undefined}>
 						<thead>
 							<tr className={theadRowClass}>

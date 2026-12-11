@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+
 import { Tooltip } from '../overlay/Tooltip.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
@@ -7,6 +9,10 @@ const inputBase =
 	'block w-full rounded border border-border bg-surface text-content px-3 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
 // sm matches ButtonAction sm (26px): py-1 text-xs.
 const SIZE_CLASS = { md: 'py-2 text-sm', sm: 'py-1 text-xs' } as const;
+// The closed width vocabulary of SearchBar (10rem, 13rem, 18rem), as a maximum: the field still shrinks in a narrow container. Full class names: Tailwind reads source text.
+// @formatter:off
+const WIDTH_CLASS = { sm: 'max-w-[10rem]', md: 'max-w-[13rem]', lg: 'max-w-[18rem]', full: 'max-w-full' } as const;
+// @formatter:on
 
 export interface FieldTextProps
 	extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'size'> {
@@ -15,6 +21,10 @@ export interface FieldTextProps
 	hideLabel?: boolean;
 	/** `md` (default, 38px) or `sm` (26px, as ButtonAction sm). */
 	size?: 'md' | 'sm';
+	/** Limits how wide the field grows: `sm` 10rem, `md` 13rem, `lg` 18rem, `full` the whole container. Without it the field fills its container. */
+	width?: 'sm' | 'md' | 'lg' | 'full';
+	/** Monospace text in the input: identifiers, hashes, paths, commands. Default false. */
+	mono?: boolean;
 	description?: string;
 	/** Small muted text under the field (a format, a hint). It describes the control (aria-describedby). `description` sits above the field. */
 	helpText?: string;
@@ -40,10 +50,14 @@ export interface FieldTextProps
  * @registryTags field
  * @registryBind formData onChange
  */
-export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size = 'md', icon, counter, title, ...rest }: FieldTextProps) {
+export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size = 'md', width, mono = false, icon, counter, title, ...rest }: FieldTextProps) {
 	const counterId = React.useId();
-	const inputClass = `${hideLabel ? '' : 'mt-1 '}${inputBase} ${SIZE_CLASS[size] ?? SIZE_CLASS.md}${icon ? ' pl-9' : ''}${counter === undefined ? '' : ' pr-14'}`;
-	const classes = `${inputClass}${className ? ` ${className}` : ''}`;
+	warnUnknownChoice('FieldText', 'width', width, WIDTH_CLASS);
+	const widthClass = typeof width === 'string' && Object.prototype.hasOwnProperty.call(WIDTH_CLASS, width) ? WIDTH_CLASS[width] : undefined;
+	const inputClass = `${hideLabel ? '' : 'mt-1 '}${inputBase} ${SIZE_CLASS[size] ?? SIZE_CLASS.md}${mono ? ' font-mono' : ''}${icon ? ' pl-9' : ''}${counter === undefined ? '' : ' pr-14'}`;
+	// The limit sits on the outermost element of the control: the tooltip wrapper, else the icon/counter box, else the input.
+	const wrapped = icon || counter !== undefined || title !== undefined;
+	const classes = `${inputClass}${className ? ` ${className}` : ''}${widthClass && !wrapped ? ` ${widthClass}` : ''}`;
 	// An id the caller gave is the control's id (the label points at it); the wrapper adds ARIA state without erasing the caller's.
 	return (
 		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel} id={rest.id}>
@@ -57,7 +71,7 @@ export function FieldText({ label, description, helpText, value, onChange, readO
 				);
 					const decorated =
 						icon || counter !== undefined ? (
-							<div className="relative">
+							<div className={`relative${widthClass && title === undefined ? ` ${widthClass}` : ''}`}>
 								{icon && (
 									<span aria-hidden="true" className={`pointer-events-none absolute left-3 flex items-center text-muted ${hideLabel ? 'inset-y-0' : 'bottom-0 top-1'}`}>
 										{icon}
@@ -76,7 +90,7 @@ export function FieldText({ label, description, helpText, value, onChange, readO
 					return title === undefined ? (
 						decorated
 					) : (
-						<Tooltip content={title} className="w-full">
+						<Tooltip content={title} className={`w-full${widthClass ? ` ${widthClass}` : ''}`}>
 							{decorated}
 						</Tooltip>
 					);

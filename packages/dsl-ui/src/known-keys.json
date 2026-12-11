@@ -726,6 +726,7 @@
 		"knownKeys": [
 			"actionPending",
 			"actionPendingRows",
+			"ariaLabel",
 			"batchActions",
 			"batchActionsPosition",
 			"collapseLabel",
@@ -1393,10 +1394,12 @@
 			"hideLabel",
 			"icon",
 			"label",
+			"mono",
 			"readOnly",
 			"required",
 			"size",
-			"title"
+			"title",
+			"width"
 		],
 		"category": "atomic",
 		"tags": [
@@ -1604,6 +1607,8 @@
 			"items",
 			"justify",
 			"padding",
+			"paddingBottom",
+			"paddingTop",
 			"paddingX",
 			"paddingY",
 			"role",
@@ -2901,6 +2906,8 @@
 			"indent",
 			"items",
 			"padding",
+			"paddingBottom",
+			"paddingTop",
 			"paddingX",
 			"paddingY",
 			"role",

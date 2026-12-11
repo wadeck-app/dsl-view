@@ -21,10 +21,10 @@ export interface TextProps {
 	weight?: 'medium' | 'semibold' | 'bold';
 	/**
 	 * Where a long run may break. `words` breaks a long word at the edge of its container, `anywhere` breaks between any two characters
-	 * (a path, a hash, a command), `never` keeps the run on one line. Without it the browser's own behaviour applies. Contradicts `truncate`:
+	 * (a path, a hash, a command), `never` keeps the run on one line, `preserve` keeps the line breaks and the spaces of the text (a log line, a multi-line note) while it still wraps and breaks a long word. Without it the browser's own behaviour applies. Contradicts `truncate`:
 	 * both together are reported and `truncate` wins.
 	 */
-	wrap?: 'words' | 'anywhere' | 'fit' | 'never';
+	wrap?: 'words' | 'anywhere' | 'fit' | 'never' | 'preserve';
 	/** The id of the element that describes this run. A `Tooltip` around the run sets it itself; set it only to point at your own description. */
 	'aria-describedby'?: string;
 	/** Monospace: identifiers, hashes, paths, commands. */
@@ -100,6 +100,7 @@ const WRAP_CLASSES: Record<NonNullable<TextProps['wrap']>, string> = {
 	// Breaks a long word (a command, a path) only where it does not fit; `anywhere` breaks at every character.
 	fit: '[overflow-wrap:anywhere]',
 	never: 'whitespace-nowrap',
+	preserve: 'whitespace-pre-wrap break-words',
 };
 
 // The class of an optional closed choice. Nothing (`undefined`, `null`) is no class; a value outside the list is reported once and

@@ -86,7 +86,7 @@ describe('Text wrap', () => {
 		expect(warn).toHaveBeenCalledTimes(1);
 		const message = String(warn.mock.calls[0]![0]);
 		expect(message).toContain('[Text] unknown wrap "all"');
-		expect(message).toContain('Allowed values: words, anywhere, fit, never.');
+		expect(message).toContain('Allowed values: words, anywhere, fit, never, preserve.');
 	});
 
 	it('with truncate a wrap is contradictory: reported, truncate wins and no wrap class is applied', () => {
