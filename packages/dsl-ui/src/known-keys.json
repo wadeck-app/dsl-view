@@ -515,6 +515,7 @@
 			"defaultOpen",
 			"expandable",
 			"header",
+			"id",
 			"items",
 			"onOpenChange",
 			"open",
@@ -2491,6 +2492,7 @@
 			"defaultTab",
 			"fill",
 			"onChange",
+			"size",
 			"tabs",
 			"value"
 		],

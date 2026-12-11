@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 
 import { Button } from '../controls/_Button.js';
+import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { nextTabIndex } from './tabKeyboard.js';
 
 export interface TabDef {
@@ -21,13 +22,26 @@ export interface TabsProps {
 	 * only the panel scrolls (it is then a tab stop, so the keyboard can scroll it). The parent must give a height. Default false.
 	 */
 	fill?: boolean;
+	/** `sm` is compact, for a dense panel (a step detail): smaller tabs, a tighter strip and less space between the blocks of the panel. @default 'md' */
+	size?: 'md' | 'sm';
 }
+
+// Full class names: Tailwind reads the source text.
+const TAB_SIZES = { md: 'px-4 py-1.5 text-sm', sm: 'px-2.5 py-1 text-xs' } as const;
+const STRIP_SIZES = { md: 'mb-5', sm: 'mb-3' } as const;
+const PANEL_SIZES = { md: 'space-y-4', sm: 'space-y-2' } as const;
 
 /**
  * @registryCategory disposition
  * @registryTags tabs layout
  */
-export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false }: TabsProps) {
+export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false, size = 'md' }: TabsProps) {
+	const look = {
+		tab: classFor('Tabs', 'size', size, TAB_SIZES, 'md'),
+		// The size is reported once, by the first lookup.
+		strip: STRIP_SIZES[size === 'sm' ? 'sm' : 'md'],
+		panel: PANEL_SIZES[size === 'sm' ? 'sm' : 'md'],
+	};
 	const [internalActive, setInternalActive] = useState(defaultTab ?? tabs[0]?.key ?? '');
 	const active = controlledValue ?? internalActive;
 	const idBase = useId();
@@ -58,7 +72,7 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 
 	return (
 		<div className={fill ? 'flex h-full min-h-0 flex-col' : undefined}>
-			<div role="tablist" aria-label={ariaLabel} className={`mb-5 flex gap-1 border-b border-border${fill ? ' shrink-0' : ''}`}>
+			<div role="tablist" aria-label={ariaLabel} className={`${look.strip} flex gap-1 border-b border-border${fill ? ' shrink-0' : ''}`}>
 				{tabs.map(({ key, label }, index) => (
 					<Button
 						key={key}
@@ -73,7 +87,7 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 						onClick={() => handleChange(key)}
 						onKeyDown={e => handleKeyDown(e, index)}
 						className={[
-							'-mb-px px-4 py-1.5 text-sm font-medium transition-colors',
+							`-mb-px ${look.tab} font-medium transition-colors`,
 							// Only the border *colour* is set here - chip's own border-width (1px, all
 							// sides) is left untouched to avoid a width collision on the same element.
 							activeTab?.key === key
@@ -89,7 +103,7 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 				role="tabpanel"
 				id={`${idBase}-panel`}
 				aria-labelledby={activeTab ? `${idBase}-tab-${activeTab.key}` : undefined}
-				className={fill ? 'min-h-0 flex-1 space-y-4 overflow-auto' : 'space-y-4'}
+				className={fill ? `min-h-0 flex-1 ${look.panel} overflow-auto` : look.panel}
 				tabIndex={fill ? 0 : undefined}
 			>
 				{activeTab?.children}

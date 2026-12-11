@@ -974,6 +974,7 @@ export const CollapsibleNodeSchema = baseNode.extend({
 	defaultOpen: dsl(z.boolean()).optional(),
 	open: dsl(z.boolean()).optional(),
 	expandable: dsl(z.boolean()).optional(),
+	id: z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 
@@ -1202,6 +1203,7 @@ export const TabsNodeSchema = baseNode.extend({
 	value: z.string().optional(),
 	ariaLabel: z.string().optional(),
 	fill: dsl(z.boolean()).optional(),
+	size: dsl(z.enum(['md', 'sm'])).default('md'),
 });
 
 const TreeNodeSchema = z.object({

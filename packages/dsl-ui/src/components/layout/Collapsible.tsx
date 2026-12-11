@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { dataAttributesOf, textOf } from '@dsl-ui/utils/stackSemantics.js';
 import * as RadixCollapsible from '@radix-ui/react-collapsible';
 import { ChevronDown } from 'lucide-react';
 
@@ -22,6 +23,10 @@ export interface CollapsibleProps {
      * button, the content is not rendered, and the room of the chevron is kept so the titles line up with the rows that expand. Default true.
      */
     expandable?: boolean;
+    /** The id of the row, so a link (`#step-3`) can jump to it; it then keeps clear of the sticky bar of the shell when scrolled to. */
+    id?: string;
+    /** Data attributes (`data-step`...) are passed to the root element. */
+    [dataAttribute: `data-${string}`]: string | undefined;
     /**
      * @slot tag:atomic, tag:composite, tag:disposition
      */
@@ -41,13 +46,16 @@ const CHEVRON_CLASS =
  * @registryCategory disposition
  * @registryTags collapsible accordion expandable
  */
-export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, children }: CollapsibleProps) {
+export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, id, children, ...rest }: CollapsibleProps) {
     if (title === undefined && (header === undefined || header === null)) {
         reportAuthoringMistake('[Collapsible] needs a `title` or a `header`: the toggle row would be empty.');
     }
+    const rowId = textOf('Collapsible', 'id', id);
+    const anchor = rowId === undefined ? '' : ' scroll-mt-shell-bar';
+    const dataAttributes = dataAttributesOf(rest);
     if (expandable === false) {
         return (
-            <div className="group w-full">
+            <div id={rowId} className={`group w-full${anchor}`} {...dataAttributes}>
                 <div className={STATIC_ROW_CLASS}>
                     <span data-collapsible-spacer="" aria-hidden="true" className="h-4 w-4 shrink-0" />
                     {header !== undefined && header !== null ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
@@ -56,7 +64,7 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
         );
     }
     return (
-        <RadixCollapsible.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} className="group w-full">
+        <RadixCollapsible.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} id={rowId} className={`group w-full${anchor}`} {...dataAttributes}>
             <RadixCollapsible.Trigger className={TRIGGER_CLASS}>
                 <ChevronDown className={CHEVRON_CLASS} aria-hidden="true" />
                 {header !== undefined && header !== null ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}

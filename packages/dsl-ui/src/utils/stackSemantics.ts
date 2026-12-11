@@ -29,7 +29,8 @@ export function dataAttributesOf(rest: Record<string, unknown>): Record<string, 
 	return Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith('data-')));
 }
 
-function textOf(component: string, prop: string, value: unknown): string | undefined {
+/** A text prop that may be absent: `undefined` for nothing or an empty text; anything but a text is reported under `component` and ignored. */
+export function textOf(component: string, prop: string, value: unknown): string | undefined {
 	if (value === undefined || value === null || value === '') return undefined;
 	if (typeof value === 'string') return value;
 	reportAuthoringMistake(`[${component}] ${prop} expects a text but received ${Array.isArray(value) ? 'a list' : typeof value}: it is ignored.`);
