@@ -19,3 +19,5 @@ debug-storybook.log
 .claude/w-guardrails/
 # `violations` run from a sub-folder (no config.ts there) drops a cache folder next to it; the real one is the root .violations/.
 packages/**/.violations/
+# Built by `npm run css --workspace=@wadeck-app/dsl-lib-showcase` (app-core-cli package copies it as built).
+packages/app-module-showcase/src/dsl-components/style.css

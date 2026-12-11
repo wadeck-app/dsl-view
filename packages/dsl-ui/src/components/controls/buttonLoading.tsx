@@ -16,11 +16,14 @@ import React, { useEffect, useRef, useState } from 'react';
  * - `shimmer`: a highlight moves through the letters of the label; the box stays still.
  * - `glow`: a soft halo of the accent breathes around the button, outside the box.
  * - `stripes`: low-contrast diagonal barber-pole stripes move across the button, clipped to its shape.
+ * - `none`: no effect; the button is still busy and not clickable. For a wrapper that draws its own effect around the button (a module's fork).
  *
  * Every layer is absolutely placed, `aria-hidden` and `pointer-events-none`; each style has a calm static answer to `prefers-reduced-motion`.
  */
-export const LOADING_STYLES = ['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes'] as const;
+export const LOADING_STYLES = ['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes', 'none'] as const;
 export type LoadingStyle = (typeof LOADING_STYLES)[number];
+/** The styles that draw a layer over the button: every one but the arc of `spinner` and the nothing of `none`. */
+export type LayeredLoadingStyle = Exclude<LoadingStyle, 'spinner' | 'none'>;
 
 /**
  * The style of every button that does not name one: `sweep`, because it works on every variant and never changes the size of the button
@@ -60,7 +63,7 @@ export function useVisualLoading(loading: boolean): boolean {
 }
 
 /** Classes added to the button itself while a style is on screen. */
-export const LOADING_BUTTON_CLASSES: Record<Exclude<LoadingStyle, 'spinner'>, string> = {
+export const LOADING_BUTTON_CLASSES: Record<LayeredLoadingStyle, string> = {
 	sweep: 'relative overflow-hidden',
 	dots: 'relative overflow-hidden',
 	bar: 'relative overflow-hidden',
@@ -76,7 +79,7 @@ export const LOADING_BUTTON_CLASSES: Record<Exclude<LoadingStyle, 'spinner'>, st
 };
 
 /** Classes of the wrapper around the label while a style is on screen (the label stays in the flow, above the layer). */
-export const LOADING_LABEL_CLASSES: Record<Exclude<LoadingStyle, 'spinner'>, string> = {
+export const LOADING_LABEL_CLASSES: Record<LayeredLoadingStyle, string> = {
 	sweep: '',
 	dots: 'opacity-0',
 	bar: 'opacity-80',
@@ -110,7 +113,7 @@ const SPARKLES = [
 const STAR = 'polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%)';
 
 /** The animated layer of a style, absolutely placed over the button: it never takes room in the layout. */
-export function LoadingLayer({ style }: { style: Exclude<LoadingStyle, 'spinner'> }): React.ReactElement | null {
+export function LoadingLayer({ style }: { style: LayeredLoadingStyle }): React.ReactElement | null {
 	switch (style) {
 		case 'sweep':
 			return (

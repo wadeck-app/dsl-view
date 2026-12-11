@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes } from 'react';
 
 import { Loader2 } from 'lucide-react';
 
+import type { LayeredLoadingStyle } from './buttonLoading.js';
 import { LOADING_BUTTON_CLASSES, LOADING_LABEL_CLASSES, LoadingLayer, useVisualLoading, withoutDisabledLook } from './buttonLoading.js';
 import type { LoadingStyle } from './buttonLoading.js';
 import { DEFAULT_LOADING_STYLE } from './buttonLoading.js';
@@ -183,8 +184,8 @@ export function Button({
 	const baseVariantClasses = classFor('Button', 'variant', resolvedVariant, VARIANT_CLASSES, 'primary');
 	const variantClasses = linkVariantClasses(resolvedVariant, underline, baseVariantClasses);
 	const sizeForVariant = linkSizeClasses(resolvedVariant, classFor('Button', 'size', resolvedSize, SIZE_CLASSES, 'md'));
-	const layered = visualLoading && loadingStyle !== 'spinner' && !isStack;
-	const layerStyle = loadingStyle as Exclude<LoadingStyle, 'spinner'>;
+	const layered = visualLoading && loadingStyle !== 'spinner' && loadingStyle !== 'none' && !isStack;
+	const layerStyle = loadingStyle as LayeredLoadingStyle;
 	const btn = (
 		// violations-suppress: react/no-raw-button Button IS the atomic wrapper - this is intentional
 		<button

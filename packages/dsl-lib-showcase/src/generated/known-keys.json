@@ -1,0 +1,32 @@
+{
+  "ProgressActionButton": {
+    "knownKeys": [
+      "action",
+      "actionPending",
+      "body",
+      "disabled",
+      "disabledReason",
+      "effect",
+      "icon",
+      "iconOnly",
+      "label",
+      "onAction",
+      "params",
+      "size",
+      "variant"
+    ],
+    "category": "atomic",
+    "tags": [
+      "button",
+      "action",
+      "progress"
+    ],
+    "uses": [
+      "ActionButton",
+      "EffectLayer"
+    ],
+    "iconProps": [
+      "icon"
+    ]
+  }
+}

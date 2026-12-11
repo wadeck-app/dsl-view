@@ -74,7 +74,7 @@ const VARIANTS = ['primary', 'secondary', 'ghost', 'danger'] as const;
 // Any utility that can change the box of the button: spacing, size, gap, border width.
 const BOX_TOKEN = /^(-?[mp][trblxyse]?-|w-|h-|min-|max-|size-|gap-|border(-[xytrbl])?(-\d+)?$|space-)/;
 
-describe.each(LOADING_STYLES.filter(style => style !== 'spinner'))('style %s', style => {
+describe.each(LOADING_STYLES.filter(style => style !== 'spinner' && style !== 'none'))('style %s', style => {
 	it.each(VARIANTS)('leaves the box of a %s button untouched and the busy state visible', variant => {
 		const rest = render(<Button variant={variant} loadingStyle={style}>Save</Button>);
 		const restTokens = button().className.split(' ');

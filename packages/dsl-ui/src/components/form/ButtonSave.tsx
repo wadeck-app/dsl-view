@@ -15,7 +15,7 @@ export interface ButtonSaveProps {
 	 * button the size it has at rest and keeps its label (no "Saving...").
 	 * @default 'sweep'
 	 */
-	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring' | 'sparkle' | 'shimmer' | 'glow' | 'stripes';
+	loadingStyle?: 'spinner' | 'sweep' | 'dots' | 'bar' | 'pulse' | 'orbit' | 'fill' | 'ring' | 'sparkle' | 'shimmer' | 'glow' | 'stripes' | 'none';
 }
 
 /**

@@ -70,7 +70,7 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Button that runs a named `$actions` entry from anywhere on a page; use instead of ButtonAction when the page runner should dispatch the request and track pending state."
+        text: "Button that runs a named `$actions` entry from anywhere on a page; use instead of ButtonAction when the page runner should dispatch the request and track pending state. `loadingStyle` picks the wait effect (default `sweep`); `none` draws no effect, for a wrapper that draws its own. While it waits the cursor shows progress and the effect starts on the click."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -142,6 +142,8 @@ items:
                 label: "glow"
               - value: "stripes"
                 label: "stripes"
+              - value: "none"
+                label: "none"
       - $type: "ActionButton"
         action: "$vars.ActionButton__action"
         label: "$vars.ActionButton__label"
@@ -151,7 +153,7 @@ items:
         disabled: "$vars.ActionButton__disabled"
         loadingStyle: "$vars.ActionButton__loadingStyle"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `action` | string | yes |\n| `label` | string | yes |\n| `params` | record | no |\n| `body` | record | no |\n| `icon` | string | no |\n| `iconOnly` | boolean | no |\n| `variant` | primary / secondary / danger / danger-outline / success / neutral / ghost | no |\n| `size` | xs / sm / md | no |\n| `sizeOverrideReason` | string | no |\n| `ariaLabel` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `actionPending` | record | no |\n| `loadingStyle` | spinner / sweep / dots / bar / pulse / orbit / fill / ring / sparkle / shimmer / glow / stripes | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `action` | string | yes |\n| `label` | string | yes |\n| `params` | record | no |\n| `body` | record | no |\n| `icon` | string | no |\n| `iconOnly` | boolean | no |\n| `variant` | primary / secondary / danger / danger-outline / success / neutral / ghost | no |\n| `size` | xs / sm / md | no |\n| `sizeOverrideReason` | string | no |\n| `ariaLabel` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `actionPending` | record | no |\n| `loadingStyle` | spinner / sweep / dots / bar / pulse / orbit / fill / ring / sparkle / shimmer / glow / stripes / none | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

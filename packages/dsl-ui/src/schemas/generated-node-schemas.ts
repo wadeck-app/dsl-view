@@ -33,7 +33,7 @@ export const ActionButtonNodeSchema = baseNode.extend({
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
 	actionPending: dsl(z.record(z.string(), z.boolean())).optional(),
-	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes'])).default('sweep'),
+	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes', 'none'])).default('sweep'),
 });
 
 export const ButtonActionNodeSchema = baseNode.extend({
@@ -629,7 +629,7 @@ export const ButtonSaveNodeSchema = baseNode.extend({
 	isPending: dsl(z.boolean()).optional(),
 	hasChanges: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
-	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes'])).default('sweep'),
+	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes', 'none'])).default('sweep'),
 });
 
 export const ButtonSubmitNodeSchema = baseNode.extend({
@@ -638,7 +638,7 @@ export const ButtonSubmitNodeSchema = baseNode.extend({
 	pendingLabel: z.string().optional(),
 	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	requireChanges: dsl(z.boolean()).optional(),
-	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes'])).default('sweep'),
+	loadingStyle: dsl(z.enum(['spinner', 'sweep', 'dots', 'bar', 'pulse', 'orbit', 'fill', 'ring', 'sparkle', 'shimmer', 'glow', 'stripes', 'none'])).default('sweep'),
 });
 
 export const CronBuilderNodeSchema = baseNode.extend({

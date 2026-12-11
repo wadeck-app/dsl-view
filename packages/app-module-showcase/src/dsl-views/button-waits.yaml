@@ -110,6 +110,15 @@ $actions:
   wait_danger_outline_stripes:
     url: POST /api/modules/showcase/wait
     successMessage: stripes done
+  wait_fork_dots:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork dots done
+  wait_fork_bar:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork bar done
+  wait_fork_ring:
+    url: POST /api/modules/showcase/wait
+    successMessage: fork ring done
 
 $type: VerticalStack
 items:
@@ -320,3 +329,23 @@ items:
             action: wait_danger_outline_stripes
             variant: danger-outline
             loadingStyle: stripes
+  - $type: Card
+    header:
+      - $type: Tag
+        label: "Fork: wrapper effects (ProgressActionButton)"
+    items:
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: Dots
+            action: wait_fork_dots
+            effect: dots
+          - $type: showcase:ProgressActionButton
+            label: Bar
+            action: wait_fork_bar
+            effect: bar
+          - $type: showcase:ProgressActionButton
+            label: Ring
+            action: wait_fork_ring
+            effect: ring
