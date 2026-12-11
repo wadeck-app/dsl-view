@@ -3,6 +3,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { parseForkBlock } from './forkBlock.js';
+import { findForkMarkup, type ForkMarkupKind } from './forkMarkup.js';
+import { codeLines, findLookAssertions, isCompiledStylesheet, MAX_BUSINESS_FILE_LINES, MAX_FORK_FILE_LINES, MAX_HANDWRITTEN_CSS_LINES } from './sourceShape.js';
 import { findStylingInComponent } from './stylingInComponent.js';
 
 /**
@@ -236,4 +238,111 @@ export const forkBudget: DslLibRule = {
 	},
 };
 
-export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget];
+// A fork may use what dsl-ui has no component for, nothing else: the native controls and the native tooltip are dsl-ui's job.
+function forkMarkupRule(id: string, kinds: ForkMarkupKind[]): DslLibRule {
+	return {
+		id,
+		tags: 'react',
+		defaultScope: DEFAULT_SCOPE,
+		defaultSeverity: SEVERITY,
+		alwaysActive: true,
+		async check(files) {
+			const violations: Violation[] = [];
+			for (const file of files) {
+				if (!isForkFile(file) || !isComponentFile(file) || !isTsx(file)) {
+					continue;
+				}
+				for (const finding of findForkMarkup(file, fs.readFileSync(file, 'utf8'))) {
+					if (kinds.includes(finding.kind)) {
+						violations.push({ file, line: finding.line, message: finding.message });
+					}
+				}
+			}
+			return violations;
+		},
+	};
+}
+
+export const forkNativeControls = forkMarkupRule('dsl-renderer/fork-native-controls', ['native-control', 'native-title']);
+export const forkDrawsSomething = forkMarkupRule('dsl-renderer/fork-draws-something', ['layout-only']);
+
+const STYLESHEET_SCOPE = ['**/dsl-lib-*/src/**/*.css', '**/app-module-*/src/dsl-components/**/*.css'];
+const TEST_SCOPE = ['**/dsl-lib-*/src/**/*.test.ts', '**/dsl-lib-*/src/**/*.test.tsx', '**/app-module-*/src/dsl-components/**/*.test.ts', '**/app-module-*/src/dsl-components/**/*.test.tsx'];
+const isGeneratedPath = (file: string) => file.split(/[\\/]/).includes('generated');
+
+// The hand-written sheets of a package are the Tailwind entry and a few tokens: a design system of its own belongs to dsl-ui or to a fork.
+export const noHandwrittenCss: DslLibRule = {
+	id: 'dsl-renderer/no-handwritten-css',
+	tags: 'react',
+	defaultScope: STYLESHEET_SCOPE,
+	defaultSeverity: SEVERITY,
+	alwaysActive: true,
+	async check(files) {
+		const violations: Violation[] = [];
+		for (const file of files) {
+			if (!file.endsWith('.css') || isForkFile(file) || isGeneratedPath(file)) {
+				continue;
+			}
+			const source = fs.readFileSync(file, 'utf8');
+			const lines = codeLines(source);
+			if (!isCompiledStylesheet(source) && lines > MAX_HANDWRITTEN_CSS_LINES) {
+				violations.push({
+					file,
+					line: 1,
+					message: `${lines} lines of hand-written CSS (the limit is ${MAX_HANDWRITTEN_CSS_LINES}, outside forks/): densities, fonts, row tints and popup surfaces are the design system's. Ask the dsl-view owner for the token or the prop, or move the drawing to a documented fork.`,
+				});
+			}
+		}
+		return violations;
+	},
+};
+
+// A test of a business component says what it does; a class it reads is how it looks, which dsl-ui decides and tests.
+export const noLookPinningTests: DslLibRule = {
+	id: 'dsl-renderer/no-look-pinning-tests',
+	tags: 'react',
+	defaultScope: TEST_SCOPE,
+	defaultSeverity: SEVERITY,
+	alwaysActive: true,
+	async check(files) {
+		const violations: Violation[] = [];
+		for (const file of files) {
+			if (!/\.test\.tsx?$/.test(file) || isForkFile(file) || isGeneratedPath(file)) {
+				continue;
+			}
+			for (const line of findLookAssertions(fs.readFileSync(file, 'utf8'))) {
+				violations.push({ file, line, message: 'this assertion pins a class or a style: a business component is tested by what it does (role, text, state, data-*). The look belongs to dsl-ui, which tests it.' });
+			}
+		}
+		return violations;
+	},
+};
+
+// A big component file mixes the model, the hooks and the views: split them, then the views usually turn into dsl-ui calls.
+export const componentSize: DslLibRule = {
+	id: 'dsl-renderer/component-size',
+	tags: 'react',
+	defaultScope: DEFAULT_SCOPE,
+	defaultSeverity: SEVERITY,
+	alwaysActive: true,
+	async check(files) {
+		const violations: Violation[] = [];
+		for (const file of files) {
+			if (!isComponentFile(file) || !isTsx(file)) {
+				continue;
+			}
+			const lines = codeLines(fs.readFileSync(file, 'utf8'));
+			const limit = isForkFile(file) ? MAX_FORK_FILE_LINES : MAX_BUSINESS_FILE_LINES;
+			if (lines > limit) {
+				violations.push({
+					file,
+					line: 1,
+					message: `${lines} lines of code (the limit is ${limit}${isForkFile(file) ? ', a fork' : ', a business component'}): split the pure model, the hooks and the views into their own files; a view that only calls dsl-ui is short.`,
+				});
+			}
+		}
+		return violations;
+	},
+};
+
+export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize];

@@ -30,8 +30,8 @@ export function ${name}() { return <dl />; }
 const business = (name: string) => `export function ${name}() { return null; }\n`;
 
 describe('fork-budget', () => {
-	it('is part of the rules app-core-cli runs, with the other three', () => {
-		expect(dslLibRules.map((rule) => rule.id)).toEqual([noStylingInBusiness.id, forkContract.id, noDuplicateOfDslUi.id, 'dsl-renderer/fork-budget']);
+	it('is part of the rules app-core-cli runs, with the first three', () => {
+		expect(dslLibRules.map((rule) => rule.id)).toEqual(expect.arrayContaining([noStylingInBusiness.id, forkContract.id, noDuplicateOfDslUi.id, 'dsl-renderer/fork-budget']));
 	});
 
 	it('says nothing about a package with few forks, whatever the share', async () => {

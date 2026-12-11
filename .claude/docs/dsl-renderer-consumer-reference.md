@@ -470,6 +470,11 @@ Rules of the `violations` runner, shipped by `@wadeck-app/dsl-renderer`, active 
 | `'@wadeck-app/dsl-renderer/violations/fork-contract': true` | the `@fork` block, and that nothing marked `@fork` lives outside `forks/` |
 | `'@wadeck-app/dsl-renderer/violations/no-duplicate-of-dsl-ui': true` | an exported component named like one of dsl-ui |
 | `'@wadeck-app/dsl-renderer/violations/fork-budget': true` | per package: forks are at most 25% of its components (judged from 4 forks on), and at most 40% of them say `@upstream none`. A package that forks most of its components re-implements dsl-ui behind a justification: compose dsl-ui, or ask the dsl-view owner for the missing prop and delete the fork |
+| `'@wadeck-app/dsl-renderer/violations/fork-native-controls': true` | in a fork: `<input>`, `<select>`, `<textarea>`, `<button>`, `<table>`, `<dialog>` and the native `title=` tooltip. dsl-ui has the component, with its focus, keyboard and theme |
+| `'@wadeck-app/dsl-renderer/violations/fork-draws-something': true` | a fork whose elements only lay out components (flex, gap, padding, width, with no colour, border, radius, font or shadow): `VerticalStack` and `HorizontalStack` do that |
+| `'@wadeck-app/dsl-renderer/violations/no-handwritten-css': true` | more than 60 lines of hand-written CSS outside `forks/` (the Tailwind entry and a few tokens fit; compiled sheets, recognised by their `--tw-*` properties, and `generated/` do not count) |
+| `'@wadeck-app/dsl-renderer/violations/no-look-pinning-tests': true` | in the tests of business components: `toHaveClass`, `className`, `classList`, `toHaveStyle`, `getComputedStyle`. A test says what the component does (role, text, state, `data-*`), not how it looks |
+| `'@wadeck-app/dsl-renderer/violations/component-size': true` | a business component file over 200 lines of code (a fork: 350). Comments and blank lines do not count. Split the pure model, the hooks and the views |
 
 An older renderer does not export these keys: the runner then stops with the command to update it.
 

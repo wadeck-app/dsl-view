@@ -61,6 +61,26 @@
 			"types": "./dist/violations/entries/forkBudget.d.ts",
 			"default": "./dist/violations/entries/forkBudget.js"
 		},
+		"./violations/fork-native-controls": {
+			"types": "./dist/violations/entries/forkNativeControls.d.ts",
+			"default": "./dist/violations/entries/forkNativeControls.js"
+		},
+		"./violations/fork-draws-something": {
+			"types": "./dist/violations/entries/forkDrawsSomething.d.ts",
+			"default": "./dist/violations/entries/forkDrawsSomething.js"
+		},
+		"./violations/no-handwritten-css": {
+			"types": "./dist/violations/entries/noHandwrittenCss.d.ts",
+			"default": "./dist/violations/entries/noHandwrittenCss.js"
+		},
+		"./violations/no-look-pinning-tests": {
+			"types": "./dist/violations/entries/noLookPinningTests.d.ts",
+			"default": "./dist/violations/entries/noLookPinningTests.js"
+		},
+		"./violations/component-size": {
+			"types": "./dist/violations/entries/componentSize.d.ts",
+			"default": "./dist/violations/entries/componentSize.js"
+		},
 		"./build/adapters/ZodContractAdapter": {
 			"import": "./dist/build/adapters/ZodContractAdapter.js",
 			"types": "./dist/build/adapters/ZodContractAdapter.d.ts"

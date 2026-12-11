@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import * as rules from '../rules.js';
 import { forkBudget, forkContract, noDuplicateOfDslUi, noStylingInBusiness } from '../rules.js';
 import { rule as forkBudgetRule } from './forkBudget.js';
+import { rule as componentSizeRule } from './componentSize.js';
+import { rule as noLookPinningTestsRule } from './noLookPinningTests.js';
+import { rule as noHandwrittenCssRule } from './noHandwrittenCss.js';
+import { rule as forkDrawsSomethingRule } from './forkDrawsSomething.js';
+import { rule as forkNativeControlsRule } from './forkNativeControls.js';
 import { rule as forkContractRule } from './forkContract.js';
 import { rule as noDuplicateRule } from './noDuplicateOfDslUi.js';
 import { rule as noStylingRule } from './noStylingInBusiness.js';
@@ -16,5 +22,10 @@ describe('one subpath per rule for the violations runner', () => {
 		expect(forkContractRule).toBe(forkContract);
 		expect(noDuplicateRule).toBe(noDuplicateOfDslUi);
 		expect(forkBudgetRule).toBe(forkBudget);
+		expect(componentSizeRule).toBe(rules.componentSize);
+		expect(noLookPinningTestsRule).toBe(rules.noLookPinningTests);
+		expect(noHandwrittenCssRule).toBe(rules.noHandwrittenCss);
+		expect(forkDrawsSomethingRule).toBe(rules.forkDrawsSomething);
+		expect(forkNativeControlsRule).toBe(rules.forkNativeControls);
 	});
 });
