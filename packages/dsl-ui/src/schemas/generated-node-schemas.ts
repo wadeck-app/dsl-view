@@ -419,6 +419,7 @@ export const MarkdownNodeSchema = baseNode.extend({
 	collapsed: dsl(z.boolean()).optional(),
 	allowImages: dsl(z.boolean()).optional(),
 	maxChars: dsl(z.number()).optional(),
+	breaks: dsl(z.boolean()).default(false),
 });
 
 export const NoticeNodeSchema = baseNode.extend({
@@ -440,6 +441,7 @@ export const NoticeRowNodeSchema = baseNode.extend({
 	command: z.string().optional(),
 	copyLabel: z.string().optional(),
 	copiedLabel: z.string().optional(),
+	failureLabel: z.string().optional(),
 	action: dsl(NoticeRowActionSchema).optional(),
 	dismissLabel: z.string().optional(),
 });
@@ -822,6 +824,9 @@ export const FieldTagsNodeSchema = baseNode.extend({
 	placeholder: z.string().optional(),
 	maxTags: dsl(z.number()).optional(),
 	allowDuplicates: dsl(z.boolean()).default(false),
+	suggestions: dsl(z.array(z.string())).optional(),
+	maxSuggestions: dsl(z.number()).default(8),
+	listLabel: z.string().default('Tag suggestions'),
 });
 
 export const FieldTextNodeSchema = baseNode.extend({

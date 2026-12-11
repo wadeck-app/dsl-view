@@ -32,6 +32,8 @@ export interface NoticeRowProps {
 	copyLabel?: string;
 	/** Text of the copy button once copied. A refusal of the clipboard is shown next to the button with its reason. Default "Copied". */
 	copiedLabel?: string;
+	/** Start of the message shown next to the copy button when the clipboard refuses ("<failureLabel>: <reason>"). Default "Copy failed". */
+	failureLabel?: string;
 	/** One more secondary button after the copy button (open a setting, retry). Unset: none. */
 	action?: NoticeRowAction;
 	/** Called by the X button. Unset: the row cannot be dismissed and draws no X. Code-only. */
@@ -83,7 +85,7 @@ const ROW_CLASS = 'flex items-start gap-3 border-l-2 px-3 py-2 text-sm text-cont
  * @registryCategory disposition
  * @registryTags notice-row notice row severity
  */
-export function NoticeRow({ variant = 'info', summary, details, command, copyLabel = 'Copy fix', copiedLabel = 'Copied', action, onDismiss, dismissLabel = 'Dismiss' }: NoticeRowProps) {
+export function NoticeRow({ variant = 'info', summary, details, command, copyLabel = 'Copy fix', copiedLabel = 'Copied', failureLabel, action, onDismiss, dismissLabel = 'Dismiss' }: NoticeRowProps) {
 	const headId = useId();
 	if (typeof summary !== 'string' || summary.trim() === '') {
 		reportAuthoringMistake('[NoticeRow] has no summary: the row has no one-line name and its dismiss button is unnamed. Set `summary`.');
@@ -113,7 +115,7 @@ export function NoticeRow({ variant = 'info', summary, details, command, copyLab
 				{hasCommand && <CodeBlock text={command} wrap copyable={false} ariaLabel="Command" />}
 				{(hasCommand || runnable !== undefined) && (
 					<div className="flex flex-wrap items-center gap-2">
-						{hasCommand && <CopyButton text={command} label={copyLabel} copiedLabel={copiedLabel} />}
+						{hasCommand && <CopyButton text={command} label={copyLabel} copiedLabel={copiedLabel} failureLabel={failureLabel} />}
 						{runnable !== undefined && <ButtonAction label={runnable.label} variant="secondary" size="sm" onClick={() => runnable.onRun()} />}
 					</div>
 				)}

@@ -45,6 +45,8 @@ export default defineConfig({
 		include: ['src/**/*.test.tsx', 'src/**/*.test.ts'],
 		environment: 'jsdom',
 		globals: true,
+		// At most 4 test workers: parallel runs of several agents slow the desktop (one worker reached 1.1 GB).
+		maxWorkers: 4,
 		setupFiles: ['./src/test-setup.ts'],
 		testTimeout: 30000,
 		// A spy, stubbed env var or global left over by a failing test would otherwise leak into the next

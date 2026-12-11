@@ -42,8 +42,8 @@ export interface DialogProps {
 }
 
 // @formatter:off
-const headerBarClass = 'flex items-center justify-between border-b border-border px-6 py-4';
-const footerBarClass = 'flex items-center justify-end gap-3 border-t border-border px-6 py-4';
+const headerBarClass = 'flex items-center justify-between border-b border-border px-4 py-2.5';
+const footerBarClass = 'flex items-center justify-end gap-3 border-t border-border px-4 py-3';
 // @formatter:on
 
 const SIZE_CLASSES: Record<NonNullable<DialogProps['size']>, string> = {
@@ -126,7 +126,7 @@ export function Dialog({
 								<Button
 									type="button"
 									variant="ghost"
-									size="sm"
+									size="icon-sm"
 									onClick={handleClose}
 									aria-label="Close dialog"
 									disabled={!dismissible}
@@ -139,7 +139,7 @@ export function Dialog({
 							{/* Body and footer share the close context so action buttons can call handleClose */}
 							<DialogCloseContext.Provider value={handleClose}>
 								{/* Body */}
-								<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-6 py-4 text-sm text-content">{children}</div>
+								<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-sm text-content">{children}</div>
 
 								{/* Footer */}
 								{actions && <div className={footerBarClass}>{actions}</div>}

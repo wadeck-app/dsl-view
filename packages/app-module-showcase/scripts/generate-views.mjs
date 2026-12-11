@@ -6,8 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const MODULE_DIR = path.resolve(HERE, '../app-module-showcase');
-const INVENTORY = path.resolve(HERE, '../../.claude/docs/inventory.md');
+const MODULE_DIR = path.resolve(HERE, '..');
+const INVENTORY = path.resolve(HERE, '../../../.claude/docs/inventory.md');
 const VIEWS_DIR = path.join(MODULE_DIR, 'src/dsl-views');
 const SAMPLES_FILE = path.join(HERE, 'samples.json');
 
@@ -68,13 +68,13 @@ export function describeProp(schema) {
 const SKIPPED_KEYS = new Set(['className', 'style']);
 
 function loadSchemas() {
-	const file = path.resolve(HERE, '../../packages/dsl-ui/dist/schemas/generated-node-schemas.js');
+	const file = path.resolve(HERE, '../../dsl-ui/dist/schemas/generated-node-schemas.js');
 	if (!fs.existsSync(file)) {
 		fail(`${file} is missing: build dsl-ui first (npm run build in packages/dsl-ui).`);
 	}
 	// A dist older than its source describes props that no longer match: the committed views would then differ from what
 	// CI (which builds first) generates. Say so instead of writing wrong views.
-	const source = path.resolve(HERE, '../../packages/dsl-ui/src/schemas/generated-node-schemas.ts');
+	const source = path.resolve(HERE, '../../dsl-ui/src/schemas/generated-node-schemas.ts');
 	if (fs.statSync(file).mtimeMs < fs.statSync(source).mtimeMs) {
 		fail(`${file} is older than ${source}: rebuild dsl-ui first (npm run build in packages/dsl-ui).`);
 	}

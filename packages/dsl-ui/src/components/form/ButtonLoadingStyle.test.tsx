@@ -50,7 +50,9 @@ describe('ActionButton while its action runs', () => {
 		const { rerender } = render(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} loadingStyle="bar" />);
 		expect(screen.getByRole('button', { name: 'Push' }).querySelectorAll('svg')).toHaveLength(1);
 		rerender(<ActionButton action="a" label="Push" icon="rocket" onAction={vi.fn()} actionPending={{ a: true }} loadingStyle="spinner" />);
-		// The spinner arrives after its delay; until then the icon is already gone, as before.
-		expect(screen.getByRole('button', { name: 'Push' }).querySelectorAll('svg')).toHaveLength(0);
+		// The spinner starts at once and takes the icon's place: the only svg left is the arc.
+		const svgs = screen.getByRole('button', { name: 'Push' }).querySelectorAll('svg');
+		expect(svgs).toHaveLength(1);
+		expect(svgs[0]?.getAttribute('class')).toContain('animate-spin');
 	});
 });

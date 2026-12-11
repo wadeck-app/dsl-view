@@ -28,39 +28,35 @@ export type LoadingStyle = (typeof LOADING_STYLES)[number];
  */
 export const DEFAULT_LOADING_STYLE: LoadingStyle = 'sweep';
 
-/** A request shorter than this never shows the animation: an instant action would only flash it. */
-export const LOADING_SHOW_DELAY_MS = 150;
-/** Once shown, the animation stays at least this long, so it reads as "something happened" and not as a flicker. */
+/** Once shown, the animation stays at least this long, so it reads as "something happened" and not as a flicker (an instant action still answers the click). */
 export const LOADING_MIN_VISIBLE_MS = 500;
 
 /**
- * Whether the wait animation is on screen. It follows `loading` with two guards against flicker: it appears only after
- * LOADING_SHOW_DELAY_MS, and once it appeared it stays for LOADING_MIN_VISIBLE_MS. The button is still disabled the whole time `loading`
- * is on: only the animation is smoothed.
+ * Whether the wait animation is on screen. It starts on the very render that is `loading` (the click frame: a wait that shows nothing for a
+ * moment reads as a dead button) and, once `loading` ends, stays until LOADING_MIN_VISIBLE_MS has passed since it started.
+ * The button is disabled the whole time `loading` is on: only the end of the animation is smoothed.
  */
 export function useVisualLoading(loading: boolean): boolean {
-	const [visual, setVisual] = useState(false);
-	const shownAt = useRef(0);
-	const visualRef = useRef(false);
-	visualRef.current = visual;
+	const [holding, setHolding] = useState(loading);
+	const shownAt = useRef(loading ? Date.now() : 0);
+	const holdingRef = useRef(holding);
+	holdingRef.current = holding;
 
 	useEffect(() => {
 		if (loading) {
-			const timer = setTimeout(() => {
-				shownAt.current = Date.now();
-				setVisual(true);
-			}, LOADING_SHOW_DELAY_MS);
-			return () => clearTimeout(timer);
+			shownAt.current = Date.now();
+			setHolding(true);
+			return undefined;
 		}
-		if (!visualRef.current) {
+		if (!holdingRef.current) {
 			return undefined;
 		}
 		const remaining = Math.max(0, LOADING_MIN_VISIBLE_MS - (Date.now() - shownAt.current));
-		const timer = setTimeout(() => setVisual(false), remaining);
+		const timer = setTimeout(() => setHolding(false), remaining);
 		return () => clearTimeout(timer);
 	}, [loading]);
 
-	return visual;
+	return loading || holding;
 }
 
 /** Classes added to the button itself while a style is on screen. */

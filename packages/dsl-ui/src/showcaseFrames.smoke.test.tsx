@@ -19,7 +19,7 @@ const packagesDir = path.resolve(here, '../..');
 const generatorPath = path.resolve(packagesDir, 'dsl-renderer/dist/build/entriesGenerator.js');
 // The generated entries file imports ../../../dsl-ui/src relative to its own location (see generatedEntries.bind.test.tsx).
 const appRoot = path.join(packagesDir, '__entries-showcase-smoke-app');
-const viewsDir = path.resolve(packagesDir, '../showcase/app-module-showcase/src/dsl-views');
+const viewsDir = path.resolve(packagesDir, './app-module-showcase/src/dsl-views');
 const COMPONENT_GROUPS = ['controls', 'dev', 'display', 'form', 'layout', 'navigation', 'overlay', 'table'];
 
 type Renderer = typeof import('../../dsl-renderer/dist/index.js');

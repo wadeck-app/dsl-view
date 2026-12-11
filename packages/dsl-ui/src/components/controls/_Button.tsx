@@ -53,6 +53,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const BASE =
 	'inline-flex items-center justify-center rounded font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed cursor-pointer';
 
+const BASE_WAITING = BASE.replace('disabled:cursor-not-allowed cursor-pointer', 'cursor-progress disabled:cursor-progress');
+
 // An unavailable action. A filled button turns muted: its accent at half opacity reads as ANOTHER colour (on a dark panel, a washed-out
 // orange next to the live orange of a chip). The other variants are neutral or outlines and just fade.
 const FADED = ' disabled:opacity-50';
@@ -194,7 +196,8 @@ export function Button({
 			aria-busy={props['aria-busy'] ?? (loading || undefined)}
 			data-loading={visualLoading ? loadingStyle : undefined}
 			data-dsl-button={resolvedVariant}
-			className={[BASE, !isStack && NOWRAP, !isStack && (waitingOnly ? withoutDisabledLook(variantClasses) : variantClasses), !isStack && sizeForVariant, classFor('Button', 'shape', shape, SHAPE_CLASSES, 'default'), layered && LOADING_BUTTON_CLASSES[layerStyle], className]
+			// A button that only waits shows the progress cursor: the forbidden one says "you cannot", which is not what a pending request means.
+			className={[waitingOnly ? BASE_WAITING : BASE, !isStack && NOWRAP, !isStack && (waitingOnly ? withoutDisabledLook(variantClasses) : variantClasses), !isStack && sizeForVariant, classFor('Button', 'shape', shape, SHAPE_CLASSES, 'default'), layered && LOADING_BUTTON_CLASSES[layerStyle], className]
 				.filter(Boolean)
 				.join(' ')}
 		>

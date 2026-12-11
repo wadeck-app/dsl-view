@@ -4,7 +4,7 @@ An app-module (`app-module-showcase`, id `showcase`) that shows every dsl-ui reg
 
 | Path | Content |
 |---|---|
-| `app-module-showcase/` | The module. `src/dsl-views/components-*.yaml` are generated; `home.yaml` is hand-written. |
+| (this package) | The module: `manifest.json` and `src/`. `src/dsl-views/components-*.yaml` are generated; `home.yaml` is hand-written. |
 | `scripts/generate-views.mjs` | Writes the generated views from `.claude/docs/inventory.md` and dsl-ui's shipped node schemas. |
 | `scripts/samples.json` | Per-component overrides: `defaults`, `controls` (optional free props to expose), `props` (literal props for required non-scalar props), `skip`. |
 
@@ -14,10 +14,10 @@ Outside the module folder on purpose: `app-core-cli check` rejects any extra fol
 
 ```sh
 # dsl-ui must be built first (the generator reads packages/dsl-ui/dist)
-node showcase/scripts/generate-views.mjs
-node --test showcase/scripts/generate-views.test.mjs   # fails when a generated view is stale
-app-core-cli check showcase/app-module-showcase
-app-core-cli dev showcase/app-module-showcase --watch --port 4871   # 4850 is the real app-core
+node packages/app-module-showcase/scripts/generate-views.mjs
+node --test packages/app-module-showcase/scripts/generate-views.test.mjs   # fails when a generated view is stale
+app-core-cli check packages/app-module-showcase
+app-core-cli dev packages/app-module-showcase --watch --port 4871   # 4850 is the real app-core
 ```
 
 ## Frames
@@ -38,6 +38,7 @@ A component with a required prop that is not a scalar (a list, a node) is "descr
 | Interactions | A brain re-run by a page variable, a filter kept in the URL, a forced dark `ThemeScope` |
 | Settings | `Tabs`, `Collapsible`, `Switch`, `ThemePicker` |
 | States | Error toasts (short, long path, 100-character word), source failure, loading, empty list |
+| Button waits (route `/button-waits`) | Every wait style of `ActionButton` (`loadingStyle`) on a filled, an outline and a danger-outline button, each clickable at once; the call answers after 4 seconds |
 | Menu figures | The "Assets" (tone warning) and "Reservations" (tone info) entries carry a `count` in `manifest.json`, read from `/counts/loaned` and `/counts/reservations` every 10 s: the indicator badge of the side menu |
 | Header trail | `PageHeader placement: trail` with `headerActions` (a list) moved into the shell's trail row |
 | Collapsible menu | The manifest flag `navigation: collapsible` and the menu-only flags |
@@ -53,7 +54,7 @@ A component with a required prop that is not a scalar (a list, a node) is "descr
 `dev` runs a separate app-core. To see the module in the one on this machine (port 4850), package it and register the manifest by path; app-core has no `register` command, the call is the one of the SDK `register` subpath:
 
 ```sh
-cd showcase/app-module-showcase
+cd packages/app-module-showcase
 BUNDLE_VERSION=<yyyy.mm.dd>-<n> app-core-cli package .      # no leading zero in <n>: it must be valid semver
 curl -X POST localhost:4850/api/modules/register -H 'Content-Type: application/json' \
   -d '{"id":"showcase","source":{"type":"file","path":"<absolute path of dist-module/manifest.json>"}}'

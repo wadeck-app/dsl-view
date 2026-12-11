@@ -1320,17 +1320,24 @@
 	},
 	"FieldTags": {
 		"knownKeys": [
+			"addLabel",
 			"allowDuplicates",
 			"bind",
+			"countLabel",
+			"createLabel",
 			"description",
 			"disabled",
 			"error",
 			"helpText",
 			"label",
+			"listLabel",
+			"matchCountLabel",
+			"maxSuggestions",
 			"maxTags",
 			"name",
 			"placeholder",
-			"required"
+			"required",
+			"suggestions"
 		],
 		"category": "atomic",
 		"tags": [
@@ -1777,6 +1784,7 @@
 	"Markdown": {
 		"knownKeys": [
 			"allowImages",
+			"breaks",
 			"collapsed",
 			"maxChars",
 			"maxHeight",
@@ -1848,6 +1856,7 @@
 			"copyLabel",
 			"details",
 			"dismissLabel",
+			"failureLabel",
 			"onDismiss",
 			"summary",
 			"variant"

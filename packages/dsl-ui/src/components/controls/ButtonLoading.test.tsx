@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { Button } from './_Button.js';
-import { LOADING_MIN_VISIBLE_MS, LOADING_SHOW_DELAY_MS, LOADING_STYLES } from './buttonLoading.js';
+import { LOADING_MIN_VISIBLE_MS, LOADING_STYLES } from './buttonLoading.js';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -17,18 +17,22 @@ const button = () => screen.getByRole('button');
 const advance = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
 
 describe('loading animation timing', () => {
-	it('is off for a request that ends before the delay: no flash', () => {
+	it('starts on the very render that is loading: nothing to wait for after a click', () => {
+		render(<Button loading loadingStyle="dots">Save</Button>);
+		expect(button()).toHaveAttribute('data-loading', 'dots');
+	});
+
+	it('an instant request still shows the animation for the minimum, then it goes', () => {
 		const { rerender } = render(<Button loading loadingStyle="dots">Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS - 10);
-		expect(button()).not.toHaveAttribute('data-loading');
 		rerender(<Button loadingStyle="dots">Save</Button>);
-		advance(1000);
+		advance(LOADING_MIN_VISIBLE_MS - 50);
+		expect(button()).toHaveAttribute('data-loading', 'dots');
+		advance(100);
 		expect(button()).not.toHaveAttribute('data-loading');
 	});
 
-	it('appears after the delay and stays at least the minimum once shown', () => {
+	it('stays at least the minimum once shown', () => {
 		const { rerender } = render(<Button loading loadingStyle="dots">Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		expect(button()).toHaveAttribute('data-loading', 'dots');
 		rerender(<Button loadingStyle="dots">Save</Button>);
 		advance(LOADING_MIN_VISIBLE_MS - 50);
@@ -76,12 +80,12 @@ describe.each(LOADING_STYLES.filter(style => style !== 'spinner'))('style %s', s
 		const restTokens = button().className.split(' ');
 		rest.unmount();
 		render(<Button variant={variant} loading loadingStyle={style}>Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		const loadingTokens = button().className.split(' ');
 		// Nothing that could resize the button is added...
 		expect(loadingTokens.filter(token => !restTokens.includes(token) && BOX_TOKEN.test(token))).toStrictEqual([]);
 		// ...and the only token that goes away is a disabled look (a waiting button keeps its colour).
-		expect(restTokens.filter(token => !loadingTokens.includes(token) && !token.startsWith('disabled:'))).toStrictEqual([]);
+		// (and the pointer cursor, which the progress cursor replaces)
+		expect(restTokens.filter(token => !loadingTokens.includes(token) && !token.startsWith('disabled:') && token !== 'cursor-pointer')).toStrictEqual([]);
 		expect(button()).toHaveAttribute('data-loading', style);
 		expect(button()).toHaveAttribute('aria-busy', 'true');
 		// Reduced motion has an answer for this style (a calm static cue), and the markup only uses tokens / currentColor.
@@ -91,7 +95,6 @@ describe.each(LOADING_STYLES.filter(style => style !== 'spinner'))('style %s', s
 
 	it('has every layer aria-hidden, pointer-events-none and absolutely placed', () => {
 		render(<Button loading loadingStyle={style}>Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		// A direct child of the button is either the label wrapper (the one thing in the flow) or a layer.
 		const children = Array.from(button().children).filter(child => child.textContent !== 'Save');
 		for (const layer of children) {
@@ -103,7 +106,6 @@ describe.each(LOADING_STYLES.filter(style => style !== 'spinner'))('style %s', s
 
 	it('keeps the label in the flow and adds nothing around the button', () => {
 		render(<Button loading loadingStyle={style}>Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		expect(button()).toHaveAttribute('data-loading', style);
 		expect(button()).toHaveTextContent('Save');
 		// No icon of the wait is announced or in the flow: an svg (the ring) lives only inside an aria-hidden layer.
@@ -118,7 +120,6 @@ describe.each(LOADING_STYLES.filter(style => style !== 'spinner'))('style %s', s
 
 	it('gives the button its own size back as soon as it stops', () => {
 		const { rerender } = render(<Button loading loadingStyle={style}>Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		rerender(<Button loadingStyle={style}>Save</Button>);
 		advance(LOADING_MIN_VISIBLE_MS + 1);
 		expect(button().querySelector('[aria-hidden="true"]')).toBeNull();
@@ -127,10 +128,8 @@ describe.each(LOADING_STYLES.filter(style => style !== 'spinner'))('style %s', s
 });
 
 describe('spinner', () => {
-	it('shows the arc after the delay', () => {
+	it('shows the arc at once', () => {
 		render(<Button loading loadingStyle="spinner">Save</Button>);
-		expect(button().querySelector('svg')).toBeNull();
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		expect(button().querySelector('svg')).not.toBeNull();
 	});
 });
@@ -138,7 +137,6 @@ describe('spinner', () => {
 describe('fill', () => {
 	it('is a tint that grows from the left edge and never completes by itself', () => {
 		render(<Button loading loadingStyle="fill">Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		const layer = button().querySelector('[data-loading-fill]')!;
 		expect(layer.className).toContain('origin-left');
 		expect(layer.className).toContain('animate-dsl-fill');
@@ -149,7 +147,6 @@ describe('fill', () => {
 describe('ring', () => {
 	it('fades the label out and shows one aria-hidden ring at the centre', () => {
 		render(<Button loading loadingStyle="ring">Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		expect(button().querySelectorAll('svg')).toHaveLength(1);
 		expect(button().querySelector('svg')!.closest('[aria-hidden="true"]')!.className).toContain('justify-center');
 		expect(screen.getByText('Save').className).toContain('animate-dsl-fade-out');
@@ -159,7 +156,6 @@ describe('ring', () => {
 describe('sparkle', () => {
 	it('floats 5 to 7 aria-hidden particles that are all out of the flow', () => {
 		render(<Button loading loadingStyle="sparkle">Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		const particles = Array.from(button().querySelectorAll('[data-sparkle]'));
 		expect(particles.length).toBeGreaterThanOrEqual(5);
 		expect(particles.length).toBeLessThanOrEqual(7);
@@ -179,7 +175,6 @@ describe('sparkle', () => {
 describe('shimmer', () => {
 	it('moves a highlight inside the label only: no layer at all, the label is clipped to text', () => {
 		render(<Button loading loadingStyle="shimmer">Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		expect(button().querySelector('[aria-hidden="true"]')).toBeNull();
 		const label = screen.getByText('Save');
 		expect(label.className).toContain('bg-clip-text');
@@ -193,7 +188,6 @@ describe('shimmer', () => {
 describe('glow', () => {
 	it('is a halo layer that sits on the button box and spreads outside it, without clipping', () => {
 		render(<Button loading loadingStyle="glow">Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		const layer = button().querySelector('[aria-hidden="true"]')!;
 		expect(layer.className).toContain('animate-dsl-glow');
 		expect(layer.className).toContain('motion-reduce:animate-none');
@@ -207,13 +201,26 @@ describe('glow', () => {
 describe('stripes', () => {
 	it('moves low-contrast diagonal stripes clipped to the button shape', () => {
 		render(<Button loading loadingStyle="stripes">Save</Button>);
-		advance(LOADING_SHOW_DELAY_MS + 1);
 		const layer = button().querySelector('[aria-hidden="true"]') as HTMLElement;
 		expect(button().className).toContain('overflow-hidden');
 		expect(layer.className).toContain('animate-dsl-stripes');
 		expect(layer.className).toContain('motion-reduce:animate-none');
 		expect(layer.style.backgroundImage).toContain('linear-gradient');
 		expect(layer.style.backgroundImage).toContain('currentColor');
+	});
+});
+
+describe('cursor while waiting', () => {
+	it('shows a progress cursor, never the forbidden one, while a button only waits', () => {
+		render(<Button loading>Save</Button>);
+		expect(button()).toHaveClass('cursor-progress');
+		expect(button().className).not.toContain('cursor-not-allowed');
+	});
+
+	it('keeps the forbidden cursor for a button that is off', () => {
+		render(<Button disabled>Save</Button>);
+		expect(button().className).toContain('cursor-not-allowed');
+		expect(button()).not.toHaveClass('cursor-progress');
 	});
 });
 

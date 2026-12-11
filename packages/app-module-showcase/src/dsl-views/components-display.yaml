@@ -30,6 +30,7 @@ $vars:
   HighlightedText__caseSensitive: false
   Markdown__collapsed: false
   Markdown__allowImages: false
+  Markdown__breaks: false
   LogPane__ariaLive: "off"
   LogPane__follow: false
   LogPane__defaultFollow: false
@@ -186,7 +187,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "One notice: severity icon plus a left edge in the tone colour, a bold `summary`, the full `details` (selectable, wraps, never cut), an optional `command` in a monospace box with a \"Copy fix\" button (click = copy, never runs it), one extra `action` and a dismiss X; not announced as an alert (a list of many must not storm), so use `Banner` for one message that must interrupt."
+        text: "One notice: severity icon plus a left edge in the tone colour, a bold `summary`, the full `details` (selectable, wraps, never cut), an optional `command` in a monospace box with a \"Copy fix\" button (click = copy, never runs it), one extra `action` and a dismiss X; not announced as an alert (a list of many must not storm), so use `Banner` for one message that must interrupt. A refused clipboard reads \"<failureLabel>: <reason>\" (\"Copy failed\" by default)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -200,7 +201,7 @@ items:
         summary: "$vars.NoticeRow__summary"
         details: "$vars.NoticeRow__details"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | unknown | no |\n| `summary` | string | yes |\n| `details` | string | yes |\n| `command` | string | no |\n| `copyLabel` | string | no |\n| `copiedLabel` | string | no |\n| `action` | object | no |\n| `dismissLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | unknown | no |\n| `summary` | string | yes |\n| `details` | string | yes |\n| `command` | string | no |\n| `copyLabel` | string | no |\n| `copiedLabel` | string | no |\n| `failureLabel` | string | no |\n| `action` | object | no |\n| `dismissLabel` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -491,7 +492,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Safe markdown renderer (raw HTML as text, http/https/mailto links only, images off by default) with GFM tables, optional collapsed preview, max height and `maxChars` (long logs or model output: first N characters plus \"Show more (N more characters)\")."
+        text: "Safe markdown renderer (raw HTML as text, http/https/mailto links only, images off by default) with GFM tables, optional collapsed preview, max height and `maxChars` (long logs or model output: first N characters plus \"Show more (N more characters)\"). `breaks` keeps single newlines as line breaks (log lines, agent messages); a refused link shows its address as text after the link text."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -501,11 +502,15 @@ items:
           - $type: "Switch"
             label: "allowImages"
             bind: "Markdown__allowImages"
+          - $type: "Switch"
+            label: "breaks"
+            bind: "Markdown__breaks"
       - $type: "Markdown"
         collapsed: "$vars.Markdown__collapsed"
         allowImages: "$vars.Markdown__allowImages"
+        breaks: "$vars.Markdown__breaks"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | no |\n| `maxHeight` | string | no |\n| `collapsed` | boolean | no |\n| `allowImages` | boolean | no |\n| `maxChars` | number | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | no |\n| `maxHeight` | string | no |\n| `collapsed` | boolean | no |\n| `allowImages` | boolean | no |\n| `maxChars` | number | no |\n| `breaks` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

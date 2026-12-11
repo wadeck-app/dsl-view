@@ -12,6 +12,7 @@
     { "kind": "page", "slot": "nav", "label": "Interactions", "path": "/interactions", "view": { "type": "path", "value": "./src/dsl-views/interactions.yaml" } },
     { "kind": "page", "slot": "nav", "label": "Depth", "path": "/depth", "view": { "type": "path", "value": "./src/dsl-views/depth.yaml" } },
     { "kind": "page", "slot": "nav", "label": "States", "path": "/states", "separatorBefore": true, "groupLabel": "Behaviour", "view": { "type": "path", "value": "./src/dsl-views/states.yaml" } },
+    { "kind": "page", "slot": "nav", "label": "Button waits", "path": "/button-waits", "view": { "type": "path", "value": "./src/dsl-views/button-waits.yaml" } },
     { "kind": "page", "slot": "nav", "label": "Header trail", "path": "/shell/header-trail", "separatorBefore": true, "groupLabel": "Shell", "view": { "type": "path", "value": "./src/dsl-views/shell-header-trail.yaml" } },
     { "kind": "page", "slot": "nav", "label": "Collapsible menu", "path": "/shell/collapsible-menu", "navigation": "collapsible", "view": { "type": "path", "value": "./src/dsl-views/shell-collapsible-menu.yaml" } },
     { "kind": "page", "slot": "nav", "label": "Controls", "path": "/components/controls", "separatorBefore": true, "groupLabel": "Components", "view": { "type": "path", "value": "./src/dsl-views/components-controls.yaml" } },

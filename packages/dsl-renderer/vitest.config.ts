@@ -29,6 +29,8 @@ export default defineConfig({
 		include: ['src/**/*.test.tsx', 'src/**/*.test.ts'],
 		environment: 'jsdom',
 		globals: true,
+		// At most 4 test workers: parallel runs of several agents slow the desktop (one worker reached 1.1 GB).
+		maxWorkers: 4,
 		setupFiles: ['./src/test-setup.ts'],
 		// The generator tests parse real component sources with ts-morph (1 to 3 s each on a quiet machine). On a busy
 		// one (several agents and CI jobs at once) the default 5 s made a different one of them time out on each run.

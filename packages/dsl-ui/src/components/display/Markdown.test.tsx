@@ -78,7 +78,9 @@ describe('Markdown safety', () => {
 	])('keeps the text of a link to %s but renders no anchor', (_name, source) => {
 		const { container } = render(<Markdown text={source} />);
 		expect(container.querySelector('a')).toBeNull();
-		expect(container.textContent).toBe('click');
+		// The link text stays, and the refused address is shown after it as plain text (the reader sees what was refused).
+		const target = source.slice(source.indexOf('](') + 2, -1);
+		expect(container.textContent).toBe(`click (${target})`);
 	});
 
 	it('opens http, https and mailto links in a new tab without opener or referrer', () => {

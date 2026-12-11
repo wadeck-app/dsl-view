@@ -1,0 +1,322 @@
+# Button waits: every wait style of an ActionButton side by side, each on a button that is clickable at once (no field to change first).
+# Each button calls a route that answers after 4 seconds, so the effect can be watched. One action per button: the busy state is per action, so the
+# other buttons keep their own look. Components used - ActionButton (loadingStyle), Card, Markdown, HorizontalStack.
+$actions:
+  wait_primary_spinner:
+    url: POST /api/modules/showcase/wait
+    successMessage: spinner done
+  wait_primary_sweep:
+    url: POST /api/modules/showcase/wait
+    successMessage: sweep done
+  wait_primary_dots:
+    url: POST /api/modules/showcase/wait
+    successMessage: dots done
+  wait_primary_bar:
+    url: POST /api/modules/showcase/wait
+    successMessage: bar done
+  wait_primary_pulse:
+    url: POST /api/modules/showcase/wait
+    successMessage: pulse done
+  wait_primary_orbit:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit done
+  wait_primary_fill:
+    url: POST /api/modules/showcase/wait
+    successMessage: fill done
+  wait_primary_ring:
+    url: POST /api/modules/showcase/wait
+    successMessage: ring done
+  wait_primary_sparkle:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle done
+  wait_primary_shimmer:
+    url: POST /api/modules/showcase/wait
+    successMessage: shimmer done
+  wait_primary_glow:
+    url: POST /api/modules/showcase/wait
+    successMessage: glow done
+  wait_primary_stripes:
+    url: POST /api/modules/showcase/wait
+    successMessage: stripes done
+  wait_secondary_spinner:
+    url: POST /api/modules/showcase/wait
+    successMessage: spinner done
+  wait_secondary_sweep:
+    url: POST /api/modules/showcase/wait
+    successMessage: sweep done
+  wait_secondary_dots:
+    url: POST /api/modules/showcase/wait
+    successMessage: dots done
+  wait_secondary_bar:
+    url: POST /api/modules/showcase/wait
+    successMessage: bar done
+  wait_secondary_pulse:
+    url: POST /api/modules/showcase/wait
+    successMessage: pulse done
+  wait_secondary_orbit:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit done
+  wait_secondary_fill:
+    url: POST /api/modules/showcase/wait
+    successMessage: fill done
+  wait_secondary_ring:
+    url: POST /api/modules/showcase/wait
+    successMessage: ring done
+  wait_secondary_sparkle:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle done
+  wait_secondary_shimmer:
+    url: POST /api/modules/showcase/wait
+    successMessage: shimmer done
+  wait_secondary_glow:
+    url: POST /api/modules/showcase/wait
+    successMessage: glow done
+  wait_secondary_stripes:
+    url: POST /api/modules/showcase/wait
+    successMessage: stripes done
+  wait_danger_outline_spinner:
+    url: POST /api/modules/showcase/wait
+    successMessage: spinner done
+  wait_danger_outline_sweep:
+    url: POST /api/modules/showcase/wait
+    successMessage: sweep done
+  wait_danger_outline_dots:
+    url: POST /api/modules/showcase/wait
+    successMessage: dots done
+  wait_danger_outline_bar:
+    url: POST /api/modules/showcase/wait
+    successMessage: bar done
+  wait_danger_outline_pulse:
+    url: POST /api/modules/showcase/wait
+    successMessage: pulse done
+  wait_danger_outline_orbit:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit done
+  wait_danger_outline_fill:
+    url: POST /api/modules/showcase/wait
+    successMessage: fill done
+  wait_danger_outline_ring:
+    url: POST /api/modules/showcase/wait
+    successMessage: ring done
+  wait_danger_outline_sparkle:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle done
+  wait_danger_outline_shimmer:
+    url: POST /api/modules/showcase/wait
+    successMessage: shimmer done
+  wait_danger_outline_glow:
+    url: POST /api/modules/showcase/wait
+    successMessage: glow done
+  wait_danger_outline_stripes:
+    url: POST /api/modules/showcase/wait
+    successMessage: stripes done
+
+$type: VerticalStack
+items:
+  - $type: PageHeader
+    title: Button waits
+    subtitle: Click any button; the wait lasts 4 seconds. The effect starts on the click and the cursor shows progress, never a forbidden sign.
+  - $type: Card
+    header:
+      - $type: Tag
+        label: Filled (primary)
+    items:
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: ActionButton
+            label: Spinner
+            action: wait_primary_spinner
+            variant: primary
+            loadingStyle: spinner
+          - $type: ActionButton
+            label: Sweep
+            action: wait_primary_sweep
+            variant: primary
+            loadingStyle: sweep
+          - $type: ActionButton
+            label: Dots
+            action: wait_primary_dots
+            variant: primary
+            loadingStyle: dots
+          - $type: ActionButton
+            label: Bar
+            action: wait_primary_bar
+            variant: primary
+            loadingStyle: bar
+          - $type: ActionButton
+            label: Pulse
+            action: wait_primary_pulse
+            variant: primary
+            loadingStyle: pulse
+          - $type: ActionButton
+            label: Orbit
+            action: wait_primary_orbit
+            variant: primary
+            loadingStyle: orbit
+          - $type: ActionButton
+            label: Fill
+            action: wait_primary_fill
+            variant: primary
+            loadingStyle: fill
+          - $type: ActionButton
+            label: Ring
+            action: wait_primary_ring
+            variant: primary
+            loadingStyle: ring
+          - $type: ActionButton
+            label: Sparkle
+            action: wait_primary_sparkle
+            variant: primary
+            loadingStyle: sparkle
+          - $type: ActionButton
+            label: Shimmer
+            action: wait_primary_shimmer
+            variant: primary
+            loadingStyle: shimmer
+          - $type: ActionButton
+            label: Glow
+            action: wait_primary_glow
+            variant: primary
+            loadingStyle: glow
+          - $type: ActionButton
+            label: Stripes
+            action: wait_primary_stripes
+            variant: primary
+            loadingStyle: stripes
+  - $type: Card
+    header:
+      - $type: Tag
+        label: Outline (secondary)
+    items:
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: ActionButton
+            label: Spinner
+            action: wait_secondary_spinner
+            variant: secondary
+            loadingStyle: spinner
+          - $type: ActionButton
+            label: Sweep
+            action: wait_secondary_sweep
+            variant: secondary
+            loadingStyle: sweep
+          - $type: ActionButton
+            label: Dots
+            action: wait_secondary_dots
+            variant: secondary
+            loadingStyle: dots
+          - $type: ActionButton
+            label: Bar
+            action: wait_secondary_bar
+            variant: secondary
+            loadingStyle: bar
+          - $type: ActionButton
+            label: Pulse
+            action: wait_secondary_pulse
+            variant: secondary
+            loadingStyle: pulse
+          - $type: ActionButton
+            label: Orbit
+            action: wait_secondary_orbit
+            variant: secondary
+            loadingStyle: orbit
+          - $type: ActionButton
+            label: Fill
+            action: wait_secondary_fill
+            variant: secondary
+            loadingStyle: fill
+          - $type: ActionButton
+            label: Ring
+            action: wait_secondary_ring
+            variant: secondary
+            loadingStyle: ring
+          - $type: ActionButton
+            label: Sparkle
+            action: wait_secondary_sparkle
+            variant: secondary
+            loadingStyle: sparkle
+          - $type: ActionButton
+            label: Shimmer
+            action: wait_secondary_shimmer
+            variant: secondary
+            loadingStyle: shimmer
+          - $type: ActionButton
+            label: Glow
+            action: wait_secondary_glow
+            variant: secondary
+            loadingStyle: glow
+          - $type: ActionButton
+            label: Stripes
+            action: wait_secondary_stripes
+            variant: secondary
+            loadingStyle: stripes
+  - $type: Card
+    header:
+      - $type: Tag
+        label: Danger outline
+    items:
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: ActionButton
+            label: Spinner
+            action: wait_danger_outline_spinner
+            variant: danger-outline
+            loadingStyle: spinner
+          - $type: ActionButton
+            label: Sweep
+            action: wait_danger_outline_sweep
+            variant: danger-outline
+            loadingStyle: sweep
+          - $type: ActionButton
+            label: Dots
+            action: wait_danger_outline_dots
+            variant: danger-outline
+            loadingStyle: dots
+          - $type: ActionButton
+            label: Bar
+            action: wait_danger_outline_bar
+            variant: danger-outline
+            loadingStyle: bar
+          - $type: ActionButton
+            label: Pulse
+            action: wait_danger_outline_pulse
+            variant: danger-outline
+            loadingStyle: pulse
+          - $type: ActionButton
+            label: Orbit
+            action: wait_danger_outline_orbit
+            variant: danger-outline
+            loadingStyle: orbit
+          - $type: ActionButton
+            label: Fill
+            action: wait_danger_outline_fill
+            variant: danger-outline
+            loadingStyle: fill
+          - $type: ActionButton
+            label: Ring
+            action: wait_danger_outline_ring
+            variant: danger-outline
+            loadingStyle: ring
+          - $type: ActionButton
+            label: Sparkle
+            action: wait_danger_outline_sparkle
+            variant: danger-outline
+            loadingStyle: sparkle
+          - $type: ActionButton
+            label: Shimmer
+            action: wait_danger_outline_shimmer
+            variant: danger-outline
+            loadingStyle: shimmer
+          - $type: ActionButton
+            label: Glow
+            action: wait_danger_outline_glow
+            variant: danger-outline
+            loadingStyle: glow
+          - $type: ActionButton
+            label: Stripes
+            action: wait_danger_outline_stripes
+            variant: danger-outline
+            loadingStyle: stripes

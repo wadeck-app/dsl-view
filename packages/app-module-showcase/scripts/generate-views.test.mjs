@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describeProp, generate, parseInventory, toYaml } from './generate-views.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const VIEWS = path.resolve(HERE, '../app-module-showcase/src/dsl-views');
+const VIEWS = path.resolve(HERE, '../src/dsl-views');
 
 test('committed generated views are up to date', async () => {
 	const { files } = await generate();
@@ -22,7 +22,7 @@ test('committed generated views are up to date', async () => {
 });
 
 test('every inventory component has a frame', async () => {
-	const rows = parseInventory(fs.readFileSync(path.resolve(HERE, '../../.claude/docs/inventory.md'), 'utf8'));
+	const rows = parseInventory(fs.readFileSync(path.resolve(HERE, '../../../.claude/docs/inventory.md'), 'utf8'));
 	const { files } = await generate();
 	const all = [...files.values()].join('\n');
 	for (const row of rows) {
@@ -35,7 +35,7 @@ test('toYaml writes nested data', () => {
 });
 
 test('describeProp reads enum, boolean and optional wrappers from a node schema', async () => {
-	const schemas = await import(`file:///${path.resolve(HERE, '../../packages/dsl-ui/dist/schemas/generated-node-schemas.js').replaceAll(path.sep, '/')}`);
+	const schemas = await import(`file:///${path.resolve(HERE, '../../dsl-ui/dist/schemas/generated-node-schemas.js').replaceAll(path.sep, '/')}`);
 	const shape = schemas.BadgeNodeSchema.shape;
 	assert.deepEqual(describeProp(shape.variant), { kind: 'enum', values: ['default', 'primary', 'success', 'warning', 'danger', 'info'], optional: true });
 	assert.deepEqual(describeProp(shape.external), { kind: 'boolean', optional: true });

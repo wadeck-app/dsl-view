@@ -1,0 +1,10 @@
+{
+  "name": "app-module-showcase",
+  "version": "0.0.0",
+  "private": true,
+  "files": ["dist-module"],
+  "scripts": {
+    "generate-views": "node scripts/generate-views.mjs",
+    "test": "node --test --test-concurrency=4 scripts/generate-views.test.mjs"
+  }
+}

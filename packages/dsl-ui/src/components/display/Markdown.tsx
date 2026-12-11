@@ -27,6 +27,12 @@ export interface MarkdownProps {
 	 * a value that is not a positive whole number is reported and the whole text is shown.
 	 */
 	maxChars?: number;
+	/**
+	 * Keeps a single newline as a line break (log lines, agent messages that are not written as markdown paragraphs). Off by default, as in standard
+	 * markdown, where a single newline is a space.
+	 * @default false
+	 */
+	breaks?: boolean;
 }
 
 // Only these schemes become links or images. react-markdown's default also lets irc/xmpp and relative URLs through.
@@ -34,8 +40,15 @@ export interface MarkdownProps {
 const SAFE_URL = /^(?:https?:\/\/|mailto:)[^\s\u0000-\u001f\u007f]+$/i;
 
 // A blocked url comes back empty: react-markdown then renders the element without the attribute.
+// A refused address is not dropped: it comes back behind this marker so the renderer can show it as text (the reader sees what was refused).
+const BLOCKED_PREFIX = '#dsl-blocked:';
+
 function safeUrl(url: string): string {
-	return SAFE_URL.test(url) ? url : '';
+	return SAFE_URL.test(url) ? url : `${BLOCKED_PREFIX}${encodeURIComponent(url)}`;
+}
+
+function blockedTarget(url: string | undefined): string | undefined {
+	return url?.startsWith(BLOCKED_PREFIX) ? decodeURIComponent(url.slice(BLOCKED_PREFIX.length)) : undefined;
 }
 
 const LINK_CLASS = 'text-primary underline hover:no-underline';
@@ -44,7 +57,9 @@ const TH_CLASS = 'border border-border bg-muted-bg px-2 py-1 text-left font-medi
 const TOGGLE_CLASS =
 	'mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-solid)]';
 
-function buildComponents(allowImages: boolean): Components {
+function buildComponents(allowImages: boolean, breaks: boolean): Components {
+	// With `breaks`, the text blocks keep their newlines (pre-line collapses spaces but not line feeds).
+	const KEEP = breaks ? ' whitespace-pre-line' : '';
 	return {
 		h1: ({ node: _node, ...props }) => <h1 className="mb-2 mt-3 text-lg font-semibold text-content" {...props} />,
 		h2: ({ node: _node, ...props }) => <h2 className="mb-2 mt-3 text-base font-semibold text-content" {...props} />,
@@ -52,22 +67,26 @@ function buildComponents(allowImages: boolean): Components {
 		h4: ({ node: _node, ...props }) => <h4 className="mb-1 mt-2 text-sm font-medium text-content" {...props} />,
 		h5: ({ node: _node, ...props }) => <h5 className="mb-1 mt-2 text-xs font-medium text-content" {...props} />,
 		h6: ({ node: _node, ...props }) => <h6 className="mb-1 mt-2 text-xs font-medium text-muted" {...props} />,
-		p: ({ node: _node, ...props }) => <p className="my-2 text-sm text-content" {...props} />,
+		p: ({ node: _node, ...props }) => <p className={`my-2 text-sm text-content${KEEP}`} {...props} />,
 		ul: ({ node: _node, ...props }) => <ul className="my-2 list-disc pl-5 text-sm text-content" {...props} />,
 		ol: ({ node: _node, ...props }) => <ol className="my-2 list-decimal pl-5 text-sm text-content" {...props} />,
 		blockquote: ({ node: _node, ...props }) => <blockquote className="my-2 border-l-2 border-border pl-3 text-sm text-muted" {...props} />,
 		hr: ({ node: _node, ...props }) => <hr className="my-3 border-border" {...props} />,
+		li: ({ node: _node, ...props }) => <li className={KEEP.trim() || undefined} {...props} />,
 		a: ({ node: _node, href, children }) =>
-			href ? (
+			href && blockedTarget(href) === undefined ? (
 				<a href={href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
 					{children}
 				</a>
 			) : (
-				// A blocked URL (javascript:, data:, a relative path) leaves the text, not a dead or dangerous anchor.
-				<span>{children}</span>
+				// A blocked URL (javascript:, data:, a relative path) leaves the text, not a dead or dangerous anchor; the refused address stays visible.
+				<span>
+					{children}
+					{blockedTarget(href) !== undefined && <span className="text-muted"> ({blockedTarget(href)})</span>}
+				</span>
 			),
 		img: ({ node: _node, src, alt }) =>
-			allowImages && src ? (
+			allowImages && src && blockedTarget(src) === undefined ? (
 				<img src={src} alt={alt ?? ''} loading="lazy" referrerPolicy="no-referrer" className="max-w-full" />
 			) : (
 				<span className="text-muted">[image{alt ? `: ${alt}` : ''}]</span>
@@ -109,14 +128,14 @@ function sourceOf(text: unknown): string {
  * @registryTags markdown text
  * @registryLazy
  */
-export function Markdown({ text, maxHeight, collapsed = false, allowImages = false, maxChars }: MarkdownProps) {
+export function Markdown({ text, maxHeight, collapsed = false, allowImages = false, maxChars, breaks = false }: MarkdownProps) {
 	const [folded, setFolded] = useState(collapsed);
 	const [expanded, setExpanded] = useState(false);
 	const contentId = useId();
 	const full = sourceOf(text);
 	const limit = maxCharsOf(maxChars, 'Markdown');
 	const { shown: source, hidden, overflows } = truncateText(full, limit, expanded);
-	const components = useMemo(() => buildComponents(allowImages), [allowImages]);
+	const components = useMemo(() => buildComponents(allowImages, breaks === true), [allowImages, breaks]);
 	const scrolls = !folded && Boolean(maxHeight);
 
 	const body = (

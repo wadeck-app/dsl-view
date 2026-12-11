@@ -1,4 +1,6 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+
+import { useTagSuggestions } from './tagSuggestions/useTagSuggestions.js';
 
 const PILL_CLASS =
 	'inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium flex-shrink-0';
@@ -24,6 +26,42 @@ export interface FieldTagsProps {
 	maxTags?: number;
 	/** @default false */
 	allowDuplicates?: boolean;
+	/**
+	 * The tags already used elsewhere, one entry per use (a tag used three times appears three times: the repeats order equal matches and feed
+	 * `countLabel`). With it the field is a combobox: a fuzzy list (exact, prefix, word prefix, letters in order, one or two typos) with the matched
+	 * letters in bold, and a last row that creates the typed text (or adds the known tag). Nothing is chosen until an arrow key is pressed, so Enter
+	 * still keeps exactly what was typed. Leaving the field keeps the typed text as a tag.
+	 */
+	suggestions?: string[];
+	/** At most this many suggestion rows (the last row comes on top of them). @default 8 */
+	maxSuggestions?: number;
+	/** The usage count of a suggestion as text, such as `n => \`${n} uses\``. Without it no count is shown. Code only. */
+	countLabel?: (count: number) => string;
+	/** The name of the suggestion list. @default 'Tag suggestions' */
+	listLabel?: string;
+	/** Text of the last row when the typed text is a new tag. Code only. @default text => `Create “${text}”` */
+	createLabel?: (text: string) => string;
+	/** Text of the last row when the typed text is a known tag. Code only. @default text => `Add “${text}”` */
+	addLabel?: (text: string) => string;
+	/** What a screen reader hears when the list changes: the number of suggestions. Code only. @default n => `${n} suggestions` */
+	matchCountLabel?: (count: number) => string;
+}
+
+const LIST_CLASS = 'absolute left-0 right-0 z-20 mt-1 max-h-60 overflow-auto rounded border border-border bg-surface py-1 shadow-lg';
+const ROW_CLASS = 'flex cursor-pointer items-center justify-between gap-2 px-3 py-1.5 text-sm text-content';
+
+const defaultCreateLabel = (text: string): string => `Create “${text}”`;
+const defaultAddLabel = (text: string): string => `Add “${text}”`;
+const defaultMatchCount = (count: number): string => (count === 1 ? '1 suggestion' : `${count} suggestions`);
+
+/** `text` with the matched characters in bold. */
+function highlighted(text: string, matched: readonly number[]): React.ReactElement {
+	const hit = new Set(matched);
+	return (
+		<span>
+			{Array.from(text).map((ch, i) => (hit.has(i) ? <strong key={i} className="font-semibold text-primary">{ch}</strong> : <React.Fragment key={i}>{ch}</React.Fragment>))}
+		</span>
+	);
 }
 
 /**
@@ -44,6 +82,13 @@ export function FieldTags({
 	placeholder = 'Add tag...',
 	maxTags,
 	allowDuplicates = false,
+	suggestions,
+	maxSuggestions = 8,
+	countLabel,
+	listLabel = 'Tag suggestions',
+	createLabel = defaultCreateLabel,
+	addLabel = defaultAddLabel,
+	matchCountLabel = defaultMatchCount,
 }: FieldTagsProps) {
 	const [inputValue, setInputValue] = useState('');
 	/** Why the last attempt added nothing or less than asked; announced politely, cleared by the next success. */
@@ -54,6 +99,32 @@ export function FieldTags({
 	const feedbackId = `${id}-feedback`;
 
 	const canAdd = maxTags === undefined || value.length < maxTags;
+
+	// Suggestions: a combobox only when a list is given (a value that is not a list is reported by the hook and the field stays plain).
+	const withSuggestions = Array.isArray(suggestions);
+	const listboxId = `${id}-listbox`;
+	const optionId = (index: number): string => `${id}-opt-${index}`;
+	const [open, setOpen] = useState(false);
+	// -1: no row chosen, so Enter keeps the typed text.
+	const [active, setActive] = useState(-1);
+	const rows = useTagSuggestions(suggestions, inputValue, value, maxSuggestions, label);
+	const rowCount = rows.ranked.length + (rows.hasLastRow ? 1 : 0);
+	const isOpen = withSuggestions && open && !disabled && canAdd && rowCount > 0;
+	// The arrowed row stays inside the scrolled list. `scrollIntoView` is missing in some test environments.
+	useEffect(() => {
+		if (isOpen && active >= 0) {
+			document.getElementById(optionId(active))?.scrollIntoView?.({ block: 'nearest' });
+		}
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [isOpen, active]);
+
+	function pickRow(index: number) {
+		const text = index < rows.ranked.length ? (rows.ranked[index] as { tag: string }).tag : (rows.known ?? rows.typed);
+		if (addTags([text])) {
+			setInputValue('');
+		}
+		setActive(-1);
+	}
 
 	/**
 	 * Adds the non-empty, trimmed tags in one onChange call. Tags that cannot be added (duplicates,
@@ -100,7 +171,23 @@ export function FieldTags({
 	}
 
 	function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-		if (e.key === 'Enter') {
+		if (withSuggestions && e.key === 'ArrowDown') {
+			e.preventDefault();
+			setOpen(true);
+			setActive(a => Math.min(a + 1, rowCount - 1));
+		} else if (withSuggestions && e.key === 'ArrowUp') {
+			e.preventDefault();
+			setActive(a => Math.max(a - 1, -1));
+		} else if (isOpen && e.key === 'Escape') {
+			// Only while the list is open: a closed field lets Escape reach its dialog.
+			e.preventDefault();
+			e.stopPropagation();
+			setOpen(false);
+			setActive(-1);
+		} else if (isOpen && active >= 0 && (e.key === 'Enter' || e.key === 'Tab')) {
+			e.preventDefault();
+			pickRow(active);
+		} else if (e.key === 'Enter') {
 			e.preventDefault();
 			if (addTags([inputValue])) {
 				setInputValue('');
@@ -113,6 +200,8 @@ export function FieldTags({
 	// A comma commits what precedes it; the text after the last comma stays in the input.
 	function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
 		const raw = e.target.value;
+		setOpen(true);
+		setActive(-1);
 		if (!raw.includes(',')) {
 			setInputValue(raw);
 			// The message was about the previous attempt; the user is typing something else now.
@@ -152,6 +241,19 @@ export function FieldTags({
 			{description && <p className="mb-1 text-xs text-muted">{description}</p>}
 
 			<div
+				className="relative"
+				onBlur={e => {
+					if (withSuggestions && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+						// A form saves from the tags: a draft left in the box would be lost silently.
+						if (inputValue.trim() !== '' && addTags([inputValue])) {
+							setInputValue('');
+						}
+						setOpen(false);
+						setActive(-1);
+					}
+				}}
+			>
+			<div
 				className={`${CONTAINER_CLASS} ${borderClass}${disabled ? ' opacity-50' : ''}`}
 				onClick={() => !disabled && inputRef.current?.focus()}
 			>
@@ -183,6 +285,12 @@ export function FieldTags({
 					onChange={handleChange}
 					onKeyDown={handleKeyDown}
 					onPaste={handlePaste}
+					onFocus={withSuggestions ? () => setOpen(true) : undefined}
+					role={withSuggestions ? 'combobox' : undefined}
+					aria-autocomplete={withSuggestions ? 'list' : undefined}
+					aria-expanded={withSuggestions ? isOpen : undefined}
+					aria-controls={isOpen ? listboxId : undefined}
+					aria-activedescendant={isOpen && active >= 0 ? optionId(active) : undefined}
 					disabled={disabled || !canAdd}
 					placeholder={canAdd && !disabled ? placeholder : ''}
 					className={INPUT_CLASS}
@@ -192,6 +300,41 @@ export function FieldTags({
 					aria-describedby={describedBy}
 				/>
 			</div>
+			{isOpen && (
+				<ul id={listboxId} role="listbox" aria-label={listLabel} className={LIST_CLASS}>
+					{rows.ranked.map((row, i) => (
+						<li
+							key={row.tag}
+							id={optionId(i)}
+							role="option"
+							aria-selected={active === i}
+							className={`${ROW_CLASS} ${active === i ? 'bg-primary/10' : 'hover:bg-muted-bg'}`}
+							onMouseDown={e => e.preventDefault()}
+							onMouseMove={() => setActive(i)}
+							onClick={() => pickRow(i)}
+						>
+							{highlighted(row.tag, row.matched)}
+							{countLabel !== undefined && <span className="text-xs text-muted">{countLabel(rows.counts[row.tag] ?? 0)}</span>}
+						</li>
+					))}
+					{rows.hasLastRow && (
+						<li
+							id={optionId(rows.ranked.length)}
+							role="option"
+							aria-selected={active === rows.ranked.length}
+							className={`${ROW_CLASS} border-t border-border ${active === rows.ranked.length ? 'bg-primary/10' : 'hover:bg-muted-bg'}`}
+							onMouseDown={e => e.preventDefault()}
+							onMouseMove={() => setActive(rows.ranked.length)}
+							onClick={() => pickRow(rows.ranked.length)}
+						>
+							<span>{rows.known !== undefined ? addLabel(rows.known) : createLabel(rows.typed)}</span>
+						</li>
+					)}
+				</ul>
+			)}
+			</div>
+			{/* The number of suggestions, said when the list changes. */}
+			{withSuggestions && <p aria-live="polite" className="sr-only">{isOpen ? matchCountLabel(rows.ranked.length) : ''}</p>}
 
 			{/* Always rendered: a live region must exist before its text changes to be announced. */}
 			<p id={feedbackId} role="status" className={feedback ? 'mt-1 text-xs text-muted' : 'sr-only'}>{feedback}</p>

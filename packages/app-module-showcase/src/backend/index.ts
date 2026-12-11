@@ -63,6 +63,11 @@ export default function setup(ctx: ModuleContext): void {
     const failure = FAILURES[req.params.kind];
     return reply.code(failure?.status ?? 404).send({ error: failure?.error ?? 'Unknown failure.' });
   });
+  // The wait of the "Button waits" page: long enough to watch every wait effect.
+  ctx.registerRoute('POST', '/wait', async (_req, reply) => {
+    await new Promise(resolve => setTimeout(resolve, 4000));
+    return reply.send({ done: true });
+  });
   ctx.registerRoute('GET', '/slow', async (_req, reply) => {
     await new Promise(resolve => setTimeout(resolve, 3000));
     return reply.send({ done: true });
