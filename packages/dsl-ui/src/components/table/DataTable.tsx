@@ -33,6 +33,7 @@ import { getDefaultDateFormatter, useDateFormat } from '@dsl-ui/dates/DateFormat
 import type { DateFormatter, DateInput, DatePart, DateStyle } from '@dsl-ui/dates/dateFormatter.js';
 import { formatBytes } from '@dsl-ui/utils/formatBytes.js';
 import { buildLinkPath } from '@dsl-ui/utils/linkTarget.js';
+import { isNestedInteractive } from '@dsl-ui/utils/nestedInteractive.js';
 import { RouterContext } from '@dsl-ui/RouterContext.js';
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { fillTemplate, fillTextTemplate } from '@dsl-ui/utils/templatedPath.js';
@@ -1273,7 +1274,8 @@ export function DataTable<T extends Record<string, unknown>>({
 											]
 												.filter(Boolean)
 												.join(' ')}
-											onClick={handleRowClick ? () => handleRowClick(row) : undefined}
+											// A link, button or field inside a cell owns its click (same rule as a clickable Card): it does not also open the row.
+											onClick={handleRowClick ? e => { if (!isNestedInteractive(e.target, e.currentTarget)) { handleRowClick(row); } } : undefined}
 										>
 											{selectable && (
 												<td className="w-8 px-3 py-1.5">

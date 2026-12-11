@@ -497,7 +497,7 @@ export const TagNodeSchema = baseNode.extend({
 
 export const TextNodeSchema = baseNode.extend({
 	text: z.string(),
-	tone: dsl(z.enum(['default', 'muted', 'danger', 'success'])).optional(),
+	tone: dsl(z.enum(['default', 'muted', 'danger', 'success', 'warning'])).optional(),
 	size: dsl(z.enum(['inherit', 'xs', 'sm', 'base', 'lg'])).optional(),
 	weight: dsl(z.enum(['medium', 'semibold', 'bold'])).optional(),
 	wrap: dsl(z.enum(['words', 'anywhere', 'never'])).optional(),

@@ -13,7 +13,7 @@ export interface TextProps {
 	 */
 	text: string;
 	/** Colour of the text. `muted` is the secondary text of a row (a timestamp, a hint). */
-	tone?: 'default' | 'muted' | 'danger' | 'success';
+	tone?: 'default' | 'muted' | 'danger' | 'success' | 'warning';
 	/** `inherit` keeps the size of the surrounding text; `base` is 16px and `lg` 18px, for a run that is the main text of its block. */
 	size?: 'inherit' | 'xs' | 'sm' | 'base' | 'lg';
 	/** Weight of the letters: `medium`, `semibold` or `bold`. Without it the weight is inherited from the surrounding text. */
@@ -62,6 +62,8 @@ const TONE_CLASSES: Record<NonNullable<TextProps['tone']>, string> = {
 	muted: 'text-muted',
 	danger: 'text-danger',
 	success: 'text-success',
+	// The text token of the warning accent (amber on the surface fails AA in light): 4.5:1 on the surface in both themes, pinned in theme.test.ts.
+	warning: 'text-warning-text',
 };
 
 const SIZE_CLASSES: Record<NonNullable<TextProps['size']>, string> = {

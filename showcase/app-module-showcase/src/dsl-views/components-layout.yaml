@@ -67,7 +67,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Bordered surface with optional header, footer, a ribbon (`ribbonLabel` + optional icon, variant (the Badge names), title: a small label hanging from its top edge, drawn in the card's own 16px row; the other ribbon props need the label) and padding, clickable when onClick is set; pick it over Section for a visually boxed group. A padded body puts a space between its children (`padding: none` stays edge to edge). `ariaLabel` names a clickable Card (`onClick`) so two cards with the same content are not two buttons with the same name; ignored and reported on a Card without `onClick`."
+        text: "Bordered surface with optional header, footer, a ribbon (`ribbonLabel` + optional icon, variant (the Badge names), title: a small label hanging from its top edge, drawn in the card's own 16px row, which takes the place of the top padding of the first block, so the card is not taller with a ribbon; the other ribbon props need the label) and padding, clickable when onClick is set; pick it over Section for a visually boxed group. A padded body puts a space between its children (`padding: none` stays edge to edge). `ariaLabel` names a clickable Card (`onClick`) so two cards with the same content are not two buttons with the same name; ignored and reported on a Card without `onClick`."
       - $type: "HorizontalStack"
         wrap: true
         items:

@@ -150,8 +150,13 @@ describe('theme.css solid-fill ink', () => {
 	});
 
 	// Text-coloured uses of the same accents sit on the page surface.
-	it.each(['--color-primary', '--color-success-text', '--color-danger-text'])('keeps light %s readable (4.5:1) as text on the surface', token => {
+	it.each(['--color-primary', '--color-success-text', '--color-danger-text', '--color-warning-text'])('keeps light %s readable (4.5:1) as text on the surface', token => {
 		expect(contrast(tokenValue(lightBody, token), tokenValue(lightBody, '--color-surface'))).toBeGreaterThanOrEqual(4.5);
+	});
+
+	// Text tone `warning` draws --color-warning-text on the page surface: dark theme too.
+	it('keeps dark --color-warning-text readable (4.5:1) as text on the surface', () => {
+		expect(contrast(tokenValue(darkBody, '--color-warning-text'), tokenValue(darkBody, '--color-surface'))).toBeGreaterThanOrEqual(4.5);
 	});
 });
 

@@ -2,6 +2,7 @@ import React from 'react';
 
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { isNestedInteractive } from '@dsl-ui/utils/nestedInteractive.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 import type { IconComponent, IconName } from '../display/iconByName.js';
@@ -50,17 +51,15 @@ const PADDING_CLASSES: Record<NonNullable<CardProps['padding']>, string> = {
     lg: 'p-6',
 };
 
-// Elements that own their click: a click on one of them inside a clickable card must not also activate the card.
-const NESTED_INTERACTIVE =
-    'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="tab"], [contenteditable=""], [contenteditable="true"]';
+// The first block of a card with a ribbon: the 16px ribbon row takes the place of its top padding, so the card is not taller than without a ribbon.
+// Other classes, not `pt-0` beside `p-4`: a module stylesheet loaded later that repeats `.p-4` would beat an earlier `.pt-0`.
+const PADDING_UNDER_RIBBON: Record<NonNullable<CardProps['padding']>, string> = {
+    none: '',
+    sm: 'px-3 pb-3',
+    md: 'px-4 pb-4',
+    lg: 'px-6 pb-6',
+};
 
-function isNestedInteractive(target: EventTarget | null, card: HTMLElement): boolean {
-    if (!(target instanceof Element)) {
-        return false;
-    }
-    const interactive = target.closest(NESTED_INTERACTIVE);
-    return interactive !== null && interactive !== card && card.contains(interactive);
-}
 
 /**
  * @registryCategory disposition
@@ -86,6 +85,8 @@ export function Card({
     // Only the boolean true switches it on: a YAML string like "yes" must not half-apply the layout.
     const fill = fillProp === true;
     const isClickable = onClick !== undefined;
+    // The ribbon row is drawn only for a non-empty text (see CardRibbonRow); only then does it stand in for the top padding.
+    const hasRibbon = typeof ribbonLabel === 'string' && ribbonLabel !== '';
     // aria-label on a div with no role is not announced (the generic role cannot be named): say so rather than silently dropping it.
     if (!isClickable && ariaLabel !== undefined && ariaLabel !== '') {
         reportAuthoringMistake(`[Card] ariaLabel "${ariaLabel}" is ignored: only a clickable Card has a role to name. Add onClick, or remove ariaLabel.`);
@@ -115,12 +116,12 @@ export function Card({
         >
             <CardRibbonRow label={ribbonLabel} icon={ribbonIcon} variant={ribbonVariant} className={ribbonClassName} title={ribbonTitle} />
             {header && (
-                <div className={joinClasses('border-b border-border', classFor('Card', 'padding', padding, PADDING_CLASSES, 'md'), fill && 'shrink-0')}>
+                <div className={joinClasses('border-b border-border', classFor('Card', 'padding', padding, hasRibbon ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), fill && 'shrink-0')}>
                     {header}
                 </div>
             )}
             {/* A padded body puts a space between its children: fields or paragraphs listed straight in a Card used to touch each other. `padding: none` stays edge to edge. */}
-            <div className={joinClasses(classFor('Card', 'padding', padding, PADDING_CLASSES, 'md'), padding !== 'none' && 'space-y-4', fill && 'flex min-h-0 flex-1 flex-col')}>{children}</div>
+            <div className={joinClasses(classFor('Card', 'padding', padding, hasRibbon && !header ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), padding !== 'none' && 'space-y-4', fill && 'flex min-h-0 flex-1 flex-col')}>{children}</div>
             {footer && (
                 <div className={joinClasses('border-t border-border', classFor('Card', 'padding', padding, PADDING_CLASSES, 'md'), fill && 'shrink-0')}>
                     {footer}
