@@ -91,9 +91,10 @@ export function ConfirmDialog({
 				</>
 			}
 		>
-			<p id={messageId} className="text-sm text-muted">
+			{/* A div, not a p: the message is a ReactNode and may hold a list or paragraphs, which a p cannot contain. */}
+			<div id={messageId} className="text-sm text-muted">
 				{message}
-			</p>
+			</div>
 			{error ? (
 				<div className="mt-3">
 					<Banner variant="danger">{error}</Banner>

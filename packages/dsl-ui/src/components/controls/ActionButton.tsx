@@ -27,7 +27,7 @@ export interface ActionButtonProps {
 	 * @resolveDeep
 	 */
 	body?: Record<string, unknown>;
-	/** An icon name from the YAML icon vocabulary (e.g. `rocket`); an unknown name is reported once. */
+	/** An icon name from the YAML icon vocabulary (e.g. `rocket`); an unknown name is reported once. @iconProp */
 	icon?: string;
 	/** Show only the icon (needs `icon`); `label` remains the accessible name and the tooltip. */
 	iconOnly?: boolean;

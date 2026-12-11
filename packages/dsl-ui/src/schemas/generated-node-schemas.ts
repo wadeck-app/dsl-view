@@ -361,6 +361,7 @@ export const IconNodeSchema = baseNode.extend({
 	name: z.string(),
 	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	label: z.string().optional(),
+	invisible: dsl(z.boolean()).optional(),
 });
 
 export const JsonViewerNodeSchema = baseNode.extend({
@@ -1009,6 +1010,7 @@ export const SectionNodeSchema = baseNode.extend({
 	count: dsl(z.union([z.number(), z.string()])).optional(),
 	actions: dsl(z.array(z.unknown())).optional(),
 	fill: dsl(z.boolean()).default(false),
+	boxed: dsl(z.boolean()).default(false),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 
@@ -1076,6 +1078,7 @@ export const ThemeScopeNodeSchema = baseNode.extend({
 
 export const VerticalStackNodeSchema = baseNode.extend({
 	gap: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
+	align: z.unknown().optional(),
 	fill: dsl(z.boolean()).default(false),
 	as: z.unknown().optional(),
 	role: z.unknown().optional(),
@@ -1269,6 +1272,8 @@ export const TooltipNodeSchema = baseNode.extend({
 	align: dsl(z.enum(['start', 'center', 'end'])).optional(),
 	delay: dsl(z.number()).optional(),
 	describe: dsl(z.boolean()).optional(),
+	shrinkable: dsl(z.boolean()).optional(),
+	capped: dsl(z.boolean()).optional(),
 	className: z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });

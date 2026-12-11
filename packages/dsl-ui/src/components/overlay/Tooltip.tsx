@@ -1,6 +1,8 @@
 import * as RadixPopover from '@radix-ui/react-popover';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+
 // @formatter:off
 // Intentionally theme-invariant (always dark bg + white text, unlike other
 // surfaces which flip with the .dark class) - matches the pre-migration raw
@@ -37,6 +39,10 @@ export interface TooltipProps {
 	 * tooltip repeats the trigger's own accessible name (an icon button labelled by the same text).
 	 */
 	describe?: boolean;
+	/** The anchor can shrink under its content (min-w-0), so a text cut with an ellipsis inside it gets its ellipsis instead of pushing its row wider. */
+	shrinkable?: boolean;
+	/** With `shrinkable`: the anchor takes at most 22rem (a heading that also holds other words around it). */
+	capped?: boolean;
 	/** Extra classes for the wrapper span (a module sizes it). */
 	className?: string;
 	/** Data attributes are passed to the wrapper span too (a module targets it). */
@@ -87,7 +93,11 @@ function Details({ rows, content }: Pick<TooltipProps, 'rows' | 'content'>) {
  * @registryTags tooltip hover card rows details
  * @uiexception hover-only - Tooltips are intentionally hover-triggered; they cannot be permanently visible without defeating their purpose (screen real estate and visual noise). This is the sole accepted exception to UX §6.
  */
-export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 'center', delay = 300, describe = true, className, children, ...dataAttributes }: TooltipProps) {
+export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 'center', delay = 300, describe = true, shrinkable = false, capped = false, className, children, ...dataAttributes }: TooltipProps) {
+	if (capped && !shrinkable) {
+		reportAuthoringMistake('[Tooltip] capped needs shrinkable: it is ignored. Add shrinkable, or remove capped.');
+	}
+	const anchorClass = ['inline-flex', shrinkable ? 'min-w-0' : '', shrinkable && capped ? 'max-w-[22rem]' : '', className ?? ''].filter(Boolean).join(' ');
 	const anchorRef = useRef<HTMLSpanElement>(null);
 	const id = React.useId();
 	const [open, setOpen] = useState(false);
@@ -163,7 +173,7 @@ export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 
 			<RadixPopover.Anchor asChild>
 				<span
 					{...dataAttributes}
-					className={className ? `inline-flex ${className}` : 'inline-flex'}
+					className={anchorClass}
 					onPointerEnter={event => {
 						// A touch has no hover: the card would open on every tap and stay.
 						if (event.pointerType === 'touch') {

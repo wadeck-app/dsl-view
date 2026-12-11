@@ -25,6 +25,10 @@
 			"import": "./dist/build/unknownKeys.js",
 			"types": "./dist/build/unknownKeys.d.ts"
 		},
+		"./build/unknownIcons": {
+			"import": "./dist/build/unknownIcons.js",
+			"types": "./dist/build/unknownIcons.d.ts"
+		},
 		"./build/routesGenerator": {
 			"import": "./dist/build/routesGenerator.js",
 			"types": "./dist/build/routesGenerator.d.ts"

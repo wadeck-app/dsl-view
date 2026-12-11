@@ -472,7 +472,7 @@ Rules of the `violations` runner, shipped by `@wadeck-app/dsl-renderer`, active 
 
 An older renderer does not export these keys: the runner then stops with the command to update it.
 
-`app-core-cli check` (so `package`, 2026.12.9-306 and later) runs the three rules itself on every module that has components, with no `.violations/config.ts` needed, using the dsl-renderer installed in the module (the `dslLibRules` export; `no-duplicate-of-dsl-ui` also reads its dsl-ui). A finding fails the check (decision of the user: blocking is what makes agents write clean code). The module config can only soften a rule, per rule: `{ $severity: 'warning' | 'info' }` or `false` (only `$severity` is honoured, not `$exclude` or `$scopeAdd`); softened, the check prints one warning line per rule with files and counts and does not stop. A module with styled business components fails until it is fixed (a business component without markup, or a fork in `forks/` with a `@fork` block) or softened. Source: app-core-cli `module-authoring.md`, "Rules about the components" (reported by app-core-owner, not re-run here).
+`app-core-cli check` (so `package`, 2026.12.9-306 and later) runs the three rules itself on every module that has components, with no `.violations/config.ts` needed, using the dsl-renderer installed in the module (the `dslLibRules` export; `no-duplicate-of-dsl-ui` also reads its dsl-ui). A finding fails the check (decision of the user: blocking is what makes agents write clean code). The module config is `.violations/config.ts` in the MODULE folder (not the repo root), keys `'@wadeck-app/dsl-renderer/violations/<rule>'` (measured by agent-manager-owner on CLI 306-309). It can only soften a rule, per rule: `{ $severity: 'warning' | 'info' }` or `false` (only `$severity` is honoured, not `$exclude` or `$scopeAdd`); softened, the check prints one warning line per rule with files and counts and does not stop. A module with styled business components fails until it is fixed (a business component without markup, or a fork in `forks/` with a `@fork` block) or softened. Source: app-core-cli `module-authoring.md`, "Rules about the components" (reported by app-core-owner, not re-run here).
 
 ### Manifest and dependency tree of a dsl-lib
 
@@ -683,6 +683,8 @@ findUnknownKeys(parsedYamlDoc, withSchemas, { skipType: (t) => t.includes(':') }
 Checked against the real manifest: 89 of 91 components have a schema; the rest are checked for keys only.
 
 `findUnknownKeys` is the same walk `compileDslDocument` uses (a registry is also a valid manifest). It throws when given a generated registry loaded under `NODE_ENV=production` (production entries carry empty `knownKeys` lists): run the check with `NODE_ENV=development`, or pass the manifest. `known-keys.json` is regenerated with `npm run generate-known-keys` in `packages/dsl-ui`; a test fails when it is stale.
+
+Unknown icon names (`unknown-icon`, error) are checked statically: a prop that takes an icon name from YAML carries `@iconProp` in its JSDoc, the manifest lists it under `iconProps`, and `findUnknownIcons(doc, manifest, { iconNames, closest })` from `@wadeck-app/dsl-renderer/build/unknownIcons` reports each name outside `iconNames` with the closest names. Pass `ICON_NAMES` and `closestIconNames` of the installed `@wadeck-app/dsl-ui`. Expressions (`$sources...`) and types absent from the manifest are skipped; an empty `iconNames` throws. Tag your own component's icon prop the same way.
 
 ### Example: a page with an error
 

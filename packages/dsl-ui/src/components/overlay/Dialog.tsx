@@ -1,10 +1,12 @@
+import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import React, { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
-import ReactDOM from 'react-dom';
+import React, { createContext, useContext, useRef, useState } from 'react';
 
-import { focusInitialIn, trapTab } from '@dsl-ui/utils/focusTrap.js';
+import { focusInitialIn } from '@dsl-ui/utils/focusTrap.js';
 
 import { Button } from '../controls/_Button.js';
+import { handleModalEscape } from './modalEscape.js';
+import { useOpenerFocus } from './useOpenerFocus.js';
 
 export const DialogCloseContext = createContext<(() => void) | null>(null);
 
@@ -70,181 +72,82 @@ export function Dialog({
 	const isControlled = controlledOpen !== undefined;
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 	const isOpen = isControlled ? controlledOpen : uncontrolledOpen;
-	const titleId = useId();
-	const dialogRef = useRef<HTMLDivElement>(null);
+	const contentRef = useRef<HTMLDivElement>(null);
 	const bodyRef = useRef<HTMLDivElement>(null);
-	const previousFocusRef = useRef<Element | null>(null);
-	// Starts false even when the dialog mounts already open (a caller that renders it conditionally): that first render counts as "just opened".
-	const isOpenRef = useRef(false);
-	// Read while rendering, before the commit: a field with React's `autoFocus` takes the focus during the commit, so by the time
-	// an effect runs `activeElement` is already inside the dialog and focus would never go back to the trigger.
-	if (isOpen && !isOpenRef.current) {
-		previousFocusRef.current = document.activeElement;
-	}
-	useEffect(() => {
-		isOpenRef.current = isOpen;
-	}, [isOpen]);
-
-	// Unmounted while still open (the caller stopped rendering it): the open-to-closed effect below never runs, so give the focus back here.
-	useEffect(() => {
-		return () => {
-			if (isOpenRef.current && previousFocusRef.current instanceof HTMLElement && previousFocusRef.current.isConnected) {
-				previousFocusRef.current.focus();
-			}
-		};
-	}, []);
+	const restoreOpenerFocus = useOpenerFocus(isOpen);
 
 	function setOpen(next: boolean) {
 		if (!isControlled) setUncontrolledOpen(next);
 		onOpenChange?.(next);
 	}
 
-	// The key handler is registered once: it must call the latest setOpen (latest onOpenChange and
-	// controlled flag), not the one of the first render.
-	const setOpenRef = useRef(setOpen);
-	useEffect(() => {
-		setOpenRef.current = setOpen;
-	});
-
-	function handleTriggerClick() {
-		setOpen(true);
-	}
-
 	function handleClose() {
 		setOpen(false);
 	}
 
-	// The key handler is registered once, like setOpen: it reads the latest value from a ref.
-	const dismissibleRef = useRef(dismissible);
-	dismissibleRef.current = dismissible;
-
-	// Where the last press started: a press that began inside the dialog (selecting text) and ends on the backdrop must not close it. Null: no press seen (a keyboard-synthesised click), the click alone decides.
-	const pressStartedOnBackdropRef = useRef<boolean | null>(null);
-
-	function handleBackdropPointerDown(e: React.PointerEvent<HTMLDivElement>) {
-		pressStartedOnBackdropRef.current = e.target === e.currentTarget;
-	}
-
-	function handleBackdropClick(e: React.MouseEvent<HTMLDivElement>) {
-		const startedOnBackdrop = pressStartedOnBackdropRef.current !== false;
-		pressStartedOnBackdropRef.current = null;
-		if (e.target === e.currentTarget && startedOnBackdrop && dismissible) handleClose();
-	}
-
-	// ESC key handler - uses refs so the stable callback never re-registers the DOM listener
-	const handleKeyDown = useCallback((e: KeyboardEvent) => {
-		if (!isOpenRef.current) return;
-		if (e.key === 'Escape') {
-			// A target outside the dialog (a popover portaled elsewhere) has its own Escape: leave it alone. No target element (the document, the body) is the dialog's.
-			const target = e.target;
-			const dialog = dialogRef.current;
-			if (target instanceof Node && dialog && target !== document && target !== document.body && target !== document.documentElement && !dialog.contains(target)) {
-				return;
-			}
-			// Capture phase: the dialog is modal, so a page shortcut on Escape (close the selected item) must not also fire.
-			e.stopPropagation();
-			e.preventDefault();
-			if (dismissibleRef.current) {
-				setOpenRef.current(false);
-			}
-			return;
-		}
-		if (e.key === 'Tab') {
-			const dialog = dialogRef.current;
-			if (!dialog) return;
-			trapTab(dialog, e);
-		}
-	}, []);
-
-	useEffect(() => {
-		document.addEventListener('keydown', handleKeyDown, true);
-		return () => document.removeEventListener('keydown', handleKeyDown, true);
-	}, [handleKeyDown]);
-
-	// Focus management: trap focus when open, restore when closed
-	useEffect(() => {
-		if (isOpen) {
-			// Focus what asks for it (data-autofocus, a field that took it itself), else the first focusable element inside the dialog
-			requestAnimationFrame(() => {
-				const dialog = dialogRef.current;
-				if (!dialog) return;
-				focusInitialIn(dialog, bodyRef.current);
-			});
-		} else {
-			// Restore focus to the element that was focused before opening
-			if (previousFocusRef.current instanceof HTMLElement) {
-				previousFocusRef.current.focus();
-			}
-		}
-	}, [isOpen]);
-
 	const sizeClass = SIZE_CLASSES[size] ?? SIZE_CLASSES['md'];
 
-	const modal = isOpen
-		? ReactDOM.createPortal(
-				<div
-					className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-					onPointerDown={handleBackdropPointerDown}
-					onClick={handleBackdropClick}
-					data-testid="dialog-backdrop"
-				>
-					<div
-						ref={dialogRef}
-						role="dialog"
-						aria-modal="true"
-						// Programmatic focus target when the dialog has nothing focusable: Tab then stays on it.
-						tabIndex={-1}
-						aria-labelledby={titleId}
-						aria-describedby={descriptionId}
-						className={['relative flex max-h-full w-full flex-col rounded-lg bg-surface shadow-xl focus:outline-none', sizeClass].join(
-							' '
-						)}
-						onClick={e => e.stopPropagation()}
-					>
-						{/* Header */}
-						<div className={headerBarClass}>
-							<h2 id={titleId} className="text-base font-semibold text-content">
-								{titleContent ?? title}
-							</h2>
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								onClick={handleClose}
-								aria-label="Close dialog"
-								disabled={!dismissible}
-								disabledReason={dismissible ? undefined : 'Not available while the operation runs'}
-							>
-								<X className="h-3.5 w-3.5" aria-hidden="true" />
-							</Button>
-						</div>
-
-						{/* Body and footer share the close context so action buttons can call handleClose */}
-						<DialogCloseContext.Provider value={handleClose}>
-							{/* Body */}
-							<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-6 py-4 text-sm text-content">{children}</div>
-
-							{/* Footer */}
-							{actions && (
-								<div className={footerBarClass}>
-									{actions}
-								</div>
-							)}
-						</DialogCloseContext.Provider>
-					</div>
-				</div>,
-				document.body
-			)
-		: null;
-
+	// Radix owns the focus trap, the aria-hidden of the rest of the page, the scroll lock, the Escape layer stack and the outside press
+	// (a press that starts inside never dismisses; one that starts on the backdrop does).
 	return (
 		<>
 			{trigger && (
-				<span onClick={handleTriggerClick} style={{ display: 'contents' }}>
+				<span onClick={() => setOpen(true)} style={{ display: 'contents' }}>
 					{trigger}
 				</span>
 			)}
-			{modal}
+			<RadixDialog.Root open={isOpen} onOpenChange={setOpen}>
+				<RadixDialog.Portal>
+					<RadixDialog.Overlay className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="dialog-backdrop">
+						<RadixDialog.Content
+							ref={contentRef}
+							aria-modal="true"
+							aria-describedby={descriptionId}
+							className={['relative flex max-h-full w-full flex-col rounded-lg bg-surface shadow-xl focus:outline-none', sizeClass].join(' ')}
+							// Initial focus: what asks for it (data-autofocus, a field that took it itself), else the first control of the body, else the close button.
+							onOpenAutoFocus={event => {
+								event.preventDefault();
+								if (contentRef.current) focusInitialIn(contentRef.current, bodyRef.current);
+							}}
+							onCloseAutoFocus={event => {
+								event.preventDefault();
+								restoreOpenerFocus();
+							}}
+							onEscapeKeyDown={event => handleModalEscape(event, contentRef.current, dismissible)}
+							onPointerDownOutside={event => {
+								if (!dismissible) event.preventDefault();
+							}}
+							// The dialog can sit inside a clickable ancestor in the React tree (the portal keeps React events bubbling).
+							onClick={e => e.stopPropagation()}
+						>
+							{/* Header */}
+							<div className={headerBarClass}>
+								<RadixDialog.Title className="text-base font-semibold text-content">{titleContent ?? title}</RadixDialog.Title>
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									onClick={handleClose}
+									aria-label="Close dialog"
+									disabled={!dismissible}
+									disabledReason={dismissible ? undefined : 'Not available while the operation runs'}
+								>
+									<X className="h-3.5 w-3.5" aria-hidden="true" />
+								</Button>
+							</div>
+
+							{/* Body and footer share the close context so action buttons can call handleClose */}
+							<DialogCloseContext.Provider value={handleClose}>
+								{/* Body */}
+								<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-6 py-4 text-sm text-content">{children}</div>
+
+								{/* Footer */}
+								{actions && <div className={footerBarClass}>{actions}</div>}
+							</DialogCloseContext.Provider>
+						</RadixDialog.Content>
+					</RadixDialog.Overlay>
+				</RadixDialog.Portal>
+			</RadixDialog.Root>
 		</>
 	);
 }

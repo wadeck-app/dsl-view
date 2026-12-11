@@ -17,6 +17,8 @@ export interface ButtonActionProps {
 	 * which is how a row of actions ended up with buttons of three different heights.
 	 *
 	 * A DSL page writes an icon name (the list of `Badge` and `Section`); a React caller may pass an element.
+	 *
+	 * @iconProp
 	 */
 	icon?: React.ReactNode;
 	/**

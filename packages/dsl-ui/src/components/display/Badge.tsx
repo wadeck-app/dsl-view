@@ -26,7 +26,7 @@ export interface BadgeProps {
      * colours. Use `variant` for good/bad/warn, `hue` for "which kind". Both on one badge: the hue wins.
      */
     hue?: ChipColor;
-    /** An icon name drawn before the label (see the icon list of `Button`); an unknown name is reported. */
+    /** An icon name drawn before the label (see the icon list of `Button`); an unknown name is reported. @iconProp */
     icon?: string;
     /** The accessible name when it must say more than the visible text (a bare count: "3 unread notices"). Named `ariaLabel` because the entries generator skips `aria-*` props. */
     ariaLabel?: string;

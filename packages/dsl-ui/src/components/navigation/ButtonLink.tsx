@@ -10,7 +10,7 @@ export interface ButtonLinkProps {
 	/** Route to navigate to. */
 	to: string;
 	label: string;
-	/** Leading icon: a name (the list of `Badge` and `Section`) from a DSL page, or an element from React. */
+	/** Leading icon: a name (the list of `Badge` and `Section`) from a DSL page, or an element from React. @iconProp */
 	icon?: React.ReactNode;
 	/**
 	 * `link` is a text link for running text ("<job-1>: problem text", a "Details" at the end of a status box): the look of a `ButtonAction` `link`

@@ -21,6 +21,7 @@ export * from './linkifyLine.js';
 export * from './inlineCode.js';
 export * from './Banner.js';
 export * from './Icon.js';
+export { ICON_NAMES, closestIconNames, type IconName } from './iconByName.js';
 export * from './InfoTip.js';
 export * from './VerticalTimeline.js';
 export * from './ThresholdValue.js';

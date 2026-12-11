@@ -47,6 +47,13 @@ function say(input: Parameters<UseConfirmNotifyDialog['notify']>[0]): Promise<vo
 	return call(() => { track(api.notify(input)); });
 }
 
+// A press that starts and ends on the backdrop (Radix settles it on the click, in a microtask).
+function pressBackdrop(): void {
+	const backdrop = screen.getByTestId('dialog-backdrop');
+	fireEvent.pointerDown(backdrop);
+	fireEvent.click(backdrop);
+}
+
 async function flush(): Promise<void> {
 	await act(async () => {
 		await vi.advanceTimersByTimeAsync(50);
@@ -134,7 +141,7 @@ describe('useConfirmNotifyDialog: confirm', () => {
 		expect(outcomes).toStrictEqual([]);
 		expect(screen.getByRole('dialog')).toBeInTheDocument();
 
-		await call(() => { fireEvent.click(screen.getByTestId('dialog-backdrop')); });
+		await call(() => { pressBackdrop(); });
 		expect(outcomes).toStrictEqual([false]);
 	});
 
@@ -222,7 +229,7 @@ describe('useConfirmNotifyDialog: notify', () => {
 		expect(outcomes).toStrictEqual(['resolved']);
 
 		await say({ title: 'T', message: 'M' });
-		await call(() => { fireEvent.click(screen.getByTestId('dialog-backdrop')); });
+		await call(() => { pressBackdrop(); });
 		expect(outcomes).toStrictEqual(['resolved', 'resolved']);
 	});
 });
@@ -311,7 +318,8 @@ describe('useConfirmNotifyDialog: focus', () => {
 		const confirmButton = within(dialog).getByRole('button', { name: 'Confirm' });
 
 		act(() => { confirmButton.focus(); });
-		await call(() => { fireEvent.keyDown(document, { key: 'Tab' }); });
+		// Radix wraps the focus on the Tab keydown that reaches the dialog from its last control.
+		await call(() => { fireEvent.keyDown(confirmButton, { key: 'Tab' }); });
 
 		expect(dialog).toContainElement(document.activeElement as HTMLElement);
 		expect(document.activeElement).not.toBe(confirmButton);

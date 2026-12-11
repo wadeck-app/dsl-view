@@ -428,6 +428,24 @@ export function extractItemKeys(sourceFile: TsSourceFile, componentName: string)
 	return result;
 }
 
+/**
+ * The props of `<Component>Props` tagged `@iconProp`: they take an icon NAME. A tagged prop must be one a YAML page can write (not a callback).
+ */
+export function extractIconProps(sourceFile: TsSourceFile, componentName: string, file: string): string[] {
+	const propsInterface = findPropsInterface(sourceFile, componentName);
+	if (!propsInterface) return [];
+	const names: string[] = [];
+	for (const prop of propsInterface.getProperties()) {
+		if (!prop.getJsDocs().some((doc) => doc.getTags().some((tag) => tag.getTagName() === 'iconProp'))) continue;
+		const name = unquotePropName(prop.getName());
+		if ((prop.getTypeNode()?.getText() ?? '').includes('=>') || !isAuthorablePropName(name)) {
+			throw new Error(`[registry] ${componentName} (${file}): @iconProp is on "${name}", which a YAML page cannot write as an icon name (a callback or a skipped prop). Put it on the prop that takes the name.`);
+		}
+		names.push(name);
+	}
+	return names.sort();
+}
+
 // Non-directive DSL keys the generated render reads for this component. MUST mirror the prop
 // filtering in generateSimpleEntry (a consistency test compares both against the generated render).
 export function extractKnownKeys(
@@ -572,6 +590,8 @@ interface DiscoveredComponent {
 	providesContext: string[];
 	requiresContext: string[];
 	requiresOneOf: string[][];
+	/** Props tagged `@iconProp`: they take an icon name (see extractIconProps). */
+	iconProps?: string[];
 	requiresContextWhen?: Array<{ context: string; prop: string; value: string }>;
 	/** The components the render calls; see extractUses. Optional so hand-built test fixtures can omit it. */
 	uses?: string[];
@@ -642,7 +662,7 @@ function discoverComponents(srcDir: string, hookWrappers: Map<string, string[]>)
 						throw new Error(`[registry] ${name} (${absPath}): @requiresContextWhen names "${condition.prop}", which is not a prop of ${name}. Props: ${knownKeys.join(', ')}.`);
 					}
 				}
-				discovered.push({ name, category, tags, bindPattern, lazy, allowedChildren, knownKeys, mapSlots, itemKeys, providesContext, requiresContext, requiresOneOf, requiresContextWhen, uses, sourcePath: absPath });
+				discovered.push({ name, category, tags, bindPattern, lazy, allowedChildren, knownKeys, iconProps: extractIconProps(sourceFile, name, absPath), mapSlots, itemKeys, providesContext, requiresContext, requiresOneOf, requiresContextWhen, uses, sourcePath: absPath });
 			}
 		}
 	}

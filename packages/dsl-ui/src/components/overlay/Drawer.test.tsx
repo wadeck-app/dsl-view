@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Drawer, useDrawerClose } from './Drawer.js';
+import { Popover } from './Popover.js';
 
 function renderDrawer(props: Partial<React.ComponentProps<typeof Drawer>> = {}) {
 	const defaultProps = {
@@ -13,23 +15,82 @@ function renderDrawer(props: Partial<React.ComponentProps<typeof Drawer>> = {}) 
 	return render(<Drawer {...defaultProps} {...props} />);
 }
 
+// Open, then closed: the drawer is mounted for the slide-out, so its closed look can be asserted before it goes.
+function renderSlidingOut(props: Partial<React.ComponentProps<typeof Drawer>> = {}) {
+	const onClose = vi.fn();
+	const make = (open: boolean) => (
+		<Drawer open={open} onClose={onClose} title="Test Drawer" {...props}>
+			<p>Drawer content</p>
+		</Drawer>
+	);
+	const view = render(make(true));
+	view.rerender(make(false));
+	return { ...view, onClose };
+}
+
+// Radix attaches its outside-press listener one macrotask after the drawer mounts, and settles a press on the click that follows it.
+async function settle() {
+	await act(async () => {
+		await new Promise(resolve => setTimeout(resolve, 0));
+	});
+}
+
+// A press that starts and ends on the backdrop.
+async function pressBackdrop() {
+	const backdrop = screen.getByTestId('drawer-backdrop');
+	fireEvent.pointerDown(backdrop);
+	fireEvent.click(backdrop);
+	await settle();
+}
+
 describe('Drawer', () => {
-	it('panel is always in DOM (animation-based visibility)', () => {
+	it('renders neither the panel nor the backdrop while closed (nothing hides the page)', () => {
 		renderDrawer({ open: false });
-		expect(screen.getByTestId('drawer-panel')).toBeInTheDocument();
+		expect(screen.queryByTestId('drawer-panel')).toBeNull();
+		expect(screen.queryByTestId('drawer-backdrop')).toBeNull();
 	});
 
-	it('backdrop is always in DOM when closed (opacity-0)', () => {
-		renderDrawer({ open: false });
+	it('stays in the DOM, off-screen and inert, while it slides out, then goes', async () => {
+		renderSlidingOut({ side: 'right' });
+		expect(screen.getByTestId('drawer-panel')).toHaveClass('translate-x-full');
+		expect(screen.getByTestId('drawer-panel')).toHaveAttribute('inert');
+		await waitFor(() => expect(screen.queryByTestId('drawer-panel')).toBeNull());
+		expect(screen.queryByTestId('drawer-backdrop')).toBeNull();
+	});
+
+	it('the backdrop fades out and cannot be pressed while it slides out', () => {
+		renderSlidingOut();
 		const backdrop = screen.getByTestId('drawer-backdrop');
-		expect(backdrop).toBeInTheDocument();
 		expect(backdrop.classList.contains('opacity-0')).toBe(true);
+		expect(backdrop).toHaveAttribute('inert');
 	});
 
 	it('backdrop is visible when open (opacity-100)', () => {
 		renderDrawer({ open: true });
 		const backdrop = screen.getByTestId('drawer-backdrop');
 		expect(backdrop.classList.contains('opacity-100')).toBe(true);
+	});
+
+	it('a drawer opened after being closed slides in: the panel first sits off-screen, then moves', () => {
+		const onClose = vi.fn();
+		const make = (open: boolean) => (
+			<Drawer open={open} onClose={onClose} title="T" side="right">
+				<p>x</p>
+			</Drawer>
+		);
+		// The test setup runs animation frames at once; hold them to see the frame the panel waits.
+		const frames: FrameRequestCallback[] = [];
+		vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(callback => {
+			frames.push(callback);
+			return frames.length;
+		});
+		const { rerender } = render(make(false));
+		rerender(make(true));
+		expect(screen.getByTestId('drawer-panel')).toHaveClass('translate-x-full');
+		expect(screen.getByTestId('drawer-backdrop')).toHaveClass('opacity-0');
+		act(() => frames.forEach(frame => frame(0)));
+		expect(screen.getByTestId('drawer-panel')).toHaveClass('translate-x-0');
+		expect(screen.getByTestId('drawer-backdrop')).toHaveClass('opacity-100');
 	});
 
 	it('shows dialog role when open', () => {
@@ -59,17 +120,31 @@ describe('Drawer', () => {
 		expect(onClose).toHaveBeenCalledTimes(1);
 	});
 
-	it('onClose is called when backdrop is clicked', () => {
+	it('onClose is called when backdrop is pressed', async () => {
 		const onClose = vi.fn();
 		renderDrawer({ open: true, onClose });
-		fireEvent.click(screen.getByTestId('drawer-backdrop'));
+		await settle();
+		await pressBackdrop();
 		expect(onClose).toHaveBeenCalledTimes(1);
 	});
 
-	it('does NOT call onClose when clicking inside the panel', () => {
+	it('does NOT call onClose when clicking inside the panel', async () => {
 		const onClose = vi.fn();
 		renderDrawer({ open: true, onClose, children: <button>Inside</button> });
+		await settle();
+		fireEvent.pointerDown(screen.getByRole('button', { name: 'Inside' }));
 		fireEvent.click(screen.getByRole('button', { name: 'Inside' }));
+		await settle();
+		expect(onClose).not.toHaveBeenCalled();
+	});
+
+	it('does NOT call onClose when the press started inside the panel and was released on the backdrop', async () => {
+		const onClose = vi.fn();
+		renderDrawer({ open: true, onClose, children: <button>Inside</button> });
+		await settle();
+		fireEvent.pointerDown(screen.getByRole('button', { name: 'Inside' }));
+		fireEvent.click(screen.getByTestId('drawer-backdrop'));
+		await settle();
 		expect(onClose).not.toHaveBeenCalled();
 	});
 
@@ -81,9 +156,8 @@ describe('Drawer', () => {
 	});
 
 	it('side="right" applies translate-x-full class when closed', () => {
-		renderDrawer({ open: false, side: 'right' });
-		const panel = screen.getByTestId('drawer-panel');
-		expect(panel.classList.contains('translate-x-full')).toBe(true);
+		renderSlidingOut({ side: 'right' });
+		expect(screen.getByTestId('drawer-panel').classList.contains('translate-x-full')).toBe(true);
 	});
 
 	it('side="right" applies translate-x-0 when open', () => {
@@ -93,15 +167,13 @@ describe('Drawer', () => {
 	});
 
 	it('side="left" applies -translate-x-full class when closed', () => {
-		renderDrawer({ open: false, side: 'left' });
-		const panel = screen.getByTestId('drawer-panel');
-		expect(panel.classList.contains('-translate-x-full')).toBe(true);
+		renderSlidingOut({ side: 'left' });
+		expect(screen.getByTestId('drawer-panel').classList.contains('-translate-x-full')).toBe(true);
 	});
 
 	it('side="bottom" applies translate-y-full class when closed', () => {
-		renderDrawer({ open: false, side: 'bottom' });
-		const panel = screen.getByTestId('drawer-panel');
-		expect(panel.classList.contains('translate-y-full')).toBe(true);
+		renderSlidingOut({ side: 'bottom' });
+		expect(screen.getByTestId('drawer-panel').classList.contains('translate-y-full')).toBe(true);
 	});
 
 	it('size="sm" on right side applies w-64', () => {
@@ -167,7 +239,8 @@ describe('Drawer', () => {
 		expect(screen.getByText('My drawer body text')).toBeInTheDocument();
 	});
 
-	it('focus is trapped: Tab key cycles through focusable elements', () => {
+	it('focus is trapped: Tab on the last focusable element wraps to the first', async () => {
+		const user = userEvent.setup();
 		render(
 			<Drawer open={true} onClose={vi.fn()} title="Focus Trap Test">
 				<button>First</button>
@@ -186,21 +259,21 @@ describe('Drawer', () => {
 		});
 		expect(document.activeElement).toBe(focusable[focusable.length - 1]);
 
-		fireEvent.keyDown(document, { key: 'Tab', shiftKey: false });
+		await user.tab();
 		// After Tab on last element, focus wraps to first
 		expect(document.activeElement).toBe(focusable[0]);
 	});
 
 	describe('closed state', () => {
-		it('is inert while closed (out of the tab order and the accessibility tree) and not inert when open', () => {
-			const { rerender } = renderDrawer({ open: false });
-			expect(screen.getByTestId('drawer-panel')).toHaveAttribute('inert');
+		it('is inert while it slides out (out of the tab order and the accessibility tree) and not inert when open', () => {
+			const { rerender } = renderDrawer({ open: true });
+			expect(screen.getByTestId('drawer-panel')).not.toHaveAttribute('inert');
 			rerender(
-				<Drawer open={true} onClose={vi.fn()} title="Test Drawer">
+				<Drawer open={false} onClose={vi.fn()} title="Test Drawer">
 					<p>Drawer content</p>
 				</Drawer>
 			);
-			expect(screen.getByTestId('drawer-panel')).not.toHaveAttribute('inert');
+			expect(screen.getByTestId('drawer-panel')).toHaveAttribute('inert');
 		});
 
 		it('Escape does nothing and is not swallowed while closed', () => {
@@ -211,22 +284,40 @@ describe('Drawer', () => {
 			expect(notCancelled).toBe(true);
 		});
 
-		it('a click on the invisible backdrop does nothing while closed', () => {
-			const onClose = vi.fn();
-			renderDrawer({ open: false, onClose });
-			fireEvent.click(screen.getByTestId('drawer-backdrop'));
+		it('a press on the backdrop while it slides out does nothing', async () => {
+			const { onClose } = renderSlidingOut();
+			await pressBackdrop();
 			expect(onClose).not.toHaveBeenCalled();
 		});
 
-		it('Tab is not trapped while closed', () => {
+		it('the page is neither hidden from assistive technology nor trapped while closed', () => {
 			render(
-				<Drawer open={false} onClose={vi.fn()} title="Closed">
-					<button>Only</button>
-				</Drawer>
+				<>
+					<button>Outside</button>
+					<Drawer open={false} onClose={vi.fn()} title="Closed">
+						<button>Only</button>
+					</Drawer>
+				</>
 			);
-			// The only focusable element is also the last one: while open, Tab on it would wrap and be cancelled.
-			screen.getByText('Only').focus();
-			expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(true);
+			act(() => screen.getByRole('button', { name: 'Outside' }).focus());
+			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Outside' }));
+			expect(screen.queryByRole('button', { name: 'Only' })).toBeNull();
+		});
+
+		it('the page is hidden from assistive technology while open and visible again after it closes', async () => {
+			const onClose = vi.fn();
+			const make = (open: boolean) => (
+				<>
+					<button>Outside</button>
+					<Drawer open={open} onClose={onClose} title="T">
+						<p>x</p>
+					</Drawer>
+				</>
+			);
+			const { rerender } = render(make(true));
+			expect(screen.queryByRole('button', { name: 'Outside' })).toBeNull();
+			rerender(make(false));
+			await waitFor(() => expect(screen.getByRole('button', { name: 'Outside' })).toBeInTheDocument());
 		});
 	});
 
@@ -234,6 +325,29 @@ describe('Drawer', () => {
 		it('Escape prevents the default action when open', () => {
 			renderDrawer({ open: true });
 			expect(fireEvent.keyDown(document, { key: 'Escape' })).toBe(false);
+		});
+
+		it('Escape is handled before the page: a document bubble listener does not see it', () => {
+			const pageShortcut = vi.fn();
+			document.addEventListener('keydown', pageShortcut);
+			renderDrawer({ open: true, children: <button>Inside</button> });
+			fireEvent.keyDown(screen.getByRole('button', { name: 'Inside' }), { key: 'Escape' });
+			document.removeEventListener('keydown', pageShortcut);
+			expect(pageShortcut).not.toHaveBeenCalled();
+		});
+
+		it('ignores an Escape whose target is outside the drawer (an overlay portaled elsewhere)', () => {
+			const onClose = vi.fn();
+			render(
+				<div>
+					<button>Outside</button>
+					<Drawer open onClose={onClose} title="T">
+						<p>x</p>
+					</Drawer>
+				</div>
+			);
+			fireEvent.keyDown(screen.getByText('Outside'), { key: 'Escape' });
+			expect(onClose).not.toHaveBeenCalled();
 		});
 
 		it('Escape calls the LATEST onClose, not the one from the first render', () => {
@@ -254,7 +368,8 @@ describe('Drawer', () => {
 			expect(first).not.toHaveBeenCalled();
 		});
 
-		it('Shift+Tab on the first focusable wraps to the last one', () => {
+		it('Shift+Tab on the first focusable wraps to the last one', async () => {
+			const user = userEvent.setup();
 			render(
 				<Drawer open={true} onClose={vi.fn()} title="Trap" hideCloseButton>
 					<button>First</button>
@@ -264,12 +379,12 @@ describe('Drawer', () => {
 			const first = screen.getByText('First');
 			const second = screen.getByText('Second');
 			act(() => first.focus());
-			const notCancelled = fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
-			expect(notCancelled).toBe(false);
+			await user.tab({ shift: true });
 			expect(document.activeElement).toBe(second);
 		});
 
-		it('Tab from a middle element is left to the browser (no wrap, default not prevented)', () => {
+		it('Tab from a middle element moves on to the next one (no wrap)', async () => {
+			const user = userEvent.setup();
 			render(
 				<Drawer open={true} onClose={vi.fn()} title="Trap" hideCloseButton>
 					<button>First</button>
@@ -277,16 +392,15 @@ describe('Drawer', () => {
 					<button>Last</button>
 				</Drawer>
 			);
-			const middle = screen.getByText('Middle');
-			act(() => middle.focus());
-			const notCancelled = fireEvent.keyDown(document, { key: 'Tab' });
-			expect(notCancelled).toBe(true);
-			expect(document.activeElement).toBe(middle);
+			act(() => screen.getByText('Middle').focus());
+			await user.tab();
+			expect(document.activeElement).toBe(screen.getByText('Last'));
 		});
 	});
 
 	describe('disabled controls are not focus stops', () => {
-		it('Tab on the last ENABLED control wraps to the first even when a disabled button follows it', () => {
+		it('Tab on the last ENABLED control wraps to the first even when a disabled button follows it', async () => {
+			const user = userEvent.setup();
 			render(
 				<Drawer open={true} onClose={vi.fn()} title="Trap" hideCloseButton>
 					<button>First</button>
@@ -294,14 +408,13 @@ describe('Drawer', () => {
 					<button disabled>Disabled last</button>
 				</Drawer>
 			);
-			const second = screen.getByText('Second');
-			act(() => second.focus());
-			const notCancelled = fireEvent.keyDown(document, { key: 'Tab' });
-			expect(notCancelled).toBe(false);
+			act(() => screen.getByText('Second').focus());
+			await user.tab();
 			expect(document.activeElement).toBe(screen.getByText('First'));
 		});
 
-		it('Shift+Tab on the first ENABLED control wraps to the last enabled one even when a disabled button leads', () => {
+		it('Shift+Tab on the first ENABLED control wraps to the last enabled one even when a disabled button leads', async () => {
+			const user = userEvent.setup();
 			render(
 				<Drawer open={true} onClose={vi.fn()} title="Trap" hideCloseButton>
 					<button disabled>Disabled first</button>
@@ -310,25 +423,27 @@ describe('Drawer', () => {
 				</Drawer>
 			);
 			act(() => screen.getByText('First').focus());
-			const notCancelled = fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
-			expect(notCancelled).toBe(false);
+			await user.tab({ shift: true });
 			expect(document.activeElement).toBe(screen.getByText('Last'));
 		});
 
-		it('with nothing focusable inside, Tab cannot leave the modal: it is cancelled and focus rests on the panel', () => {
+		it('with nothing focusable inside, Tab cannot leave the modal: focus rests on the panel', async () => {
+			const user = userEvent.setup();
 			render(
 				<Drawer open={true} onClose={vi.fn()} title="Trap" hideCloseButton>
 					<p>Read only</p>
 				</Drawer>
 			);
 			const panel = screen.getByTestId('drawer-panel');
-			expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+			await waitFor(() => expect(document.activeElement).toBe(panel));
+			await user.tab();
 			expect(document.activeElement).toBe(panel);
-			expect(fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })).toBe(false);
+			await user.tab({ shift: true });
 			expect(document.activeElement).toBe(panel);
 		});
 
-		it('Shift+Tab from a middle control is left to the browser (no wrap, default not prevented)', () => {
+		it('Shift+Tab from a middle control moves on to the previous one (no wrap)', async () => {
+			const user = userEvent.setup();
 			render(
 				<Drawer open={true} onClose={vi.fn()} title="Trap" hideCloseButton>
 					<button>First</button>
@@ -336,13 +451,13 @@ describe('Drawer', () => {
 					<button>Last</button>
 				</Drawer>
 			);
-			const middle = screen.getByText('Middle');
-			act(() => middle.focus());
-			expect(fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })).toBe(true);
-			expect(document.activeElement).toBe(middle);
+			act(() => screen.getByText('Middle').focus());
+			await user.tab({ shift: true });
+			expect(document.activeElement).toBe(screen.getByText('First'));
 		});
 
-		it('a hidden input is not a focus stop either', () => {
+		it('a hidden input is not a focus stop either', async () => {
+			const user = userEvent.setup();
 			render(
 				<Drawer open={true} onClose={vi.fn()} title="Trap" hideCloseButton>
 					<button>Only</button>
@@ -350,7 +465,7 @@ describe('Drawer', () => {
 				</Drawer>
 			);
 			act(() => screen.getByText('Only').focus());
-			expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+			await user.tab();
 			expect(document.activeElement).toBe(screen.getByText('Only'));
 		});
 
@@ -381,57 +496,43 @@ describe('Drawer', () => {
 			);
 		}
 
-		it('Tab from a control outside the drawer pulls focus onto the first control inside', () => {
+		it('focus moved to a control outside the drawer (before or after it) is sent back inside', () => {
 			renderWithOutsideControl();
+			const panel = screen.getByTestId('drawer-panel');
 			act(() => screen.getByText('Outside after').focus());
-			expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
-			expect(document.activeElement).toBe(screen.getByText('First'));
-		});
-
-		it('Shift+Tab from a control outside the drawer pulls focus onto the LAST control inside', () => {
-			renderWithOutsideControl();
+			expect(panel).toContainElement(document.activeElement as HTMLElement);
 			act(() => screen.getByText('Outside before').focus());
-			expect(fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })).toBe(false);
-			expect(document.activeElement).toBe(screen.getByText('Last'));
+			expect(panel).toContainElement(document.activeElement as HTMLElement);
 		});
 
-		it('Tab with focus lost on <body> (nothing focused) enters the drawer', () => {
+		it('Tab with focus lost on <body> (nothing focused) ends up inside the drawer', async () => {
+			const user = userEvent.setup();
 			renderWithOutsideControl();
 			act(() => (document.activeElement as HTMLElement | null)?.blur());
 			expect(document.activeElement).toBe(document.body);
-			expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
-			expect(document.activeElement).toBe(screen.getByText('First'));
+			await user.tab();
+			expect(screen.getByTestId('drawer-panel')).toContainElement(document.activeElement as HTMLElement);
 		});
 
-		it('Shift+Tab on the panel itself (it can hold focus programmatically) goes to the last control', () => {
-			renderWithOutsideControl();
-			const panel = screen.getByTestId('drawer-panel');
-			act(() => panel.focus());
-			// Precondition: the panel really holds focus (it has tabindex="-1"), otherwise the case is not exercised.
-			expect(document.activeElement).toBe(panel);
-			expect(fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })).toBe(false);
-			expect(document.activeElement).toBe(screen.getByText('Last'));
-		});
-
-		it('leaves Tab alone while focus sits in another overlay layer (a portaled listbox of a field inside the drawer)', () => {
+		it('a popover opened from the drawer (portaled outside it) keeps the focus and does not close the drawer', async () => {
+			const user = userEvent.setup();
+			const onClose = vi.fn();
 			render(
-				<Drawer open={true} onClose={vi.fn()} title="Trap" hideCloseButton>
-					<button>First</button>
+				<Drawer open={true} onClose={onClose} title="Trap">
+					<Popover ariaLabel="Pick" trigger={<button>Pick</button>}>
+						<button>Portaled option</button>
+					</Popover>
 				</Drawer>
 			);
-			const layer = document.createElement('div');
-			layer.setAttribute('role', 'listbox');
-			const option = document.createElement('button');
-			option.textContent = 'Portaled option';
-			layer.appendChild(option);
-			document.body.appendChild(layer);
-			try {
-				act(() => option.focus());
-				expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(true);
-				expect(document.activeElement).toBe(option);
-			} finally {
-				layer.remove();
-			}
+			await user.click(screen.getByRole('button', { name: 'Pick' }));
+			const option = await screen.findByRole('button', { name: 'Portaled option' });
+			expect(screen.getByTestId('drawer-panel')).not.toContainElement(option);
+			act(() => option.focus());
+			expect(document.activeElement).toBe(option);
+			expect(onClose).not.toHaveBeenCalled();
+			await user.keyboard('{Escape}');
+			await waitFor(() => expect(screen.queryByRole('button', { name: 'Portaled option' })).toBeNull());
+			expect(onClose).not.toHaveBeenCalled();
 		});
 	});
 
@@ -482,6 +583,20 @@ describe('Drawer', () => {
 			expect(fireEvent.keyDown(document, { key: 'Escape' })).toBe(true);
 			expect(onClose).not.toHaveBeenCalled();
 		});
+
+		it('leaves the page usable again (not hidden, not scroll-locked) when unmounted while open', () => {
+			const { unmount } = render(
+				<>
+					<button>Outside</button>
+					<Drawer open onClose={vi.fn()} title="T">
+						<p>x</p>
+					</Drawer>
+				</>
+			);
+			unmount();
+			expect(document.body).not.toHaveAttribute('data-scroll-locked');
+			expect(document.body.style.pointerEvents).not.toBe('none');
+		});
 	});
 
 	describe('focus management', () => {
@@ -511,6 +626,49 @@ describe('Drawer', () => {
 			await waitFor(() => {
 				expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close drawer' }));
 			});
+			rerender(<Host open={false} />);
+			expect(document.activeElement).toBe(outer);
+		});
+
+		it('gives focus back to the opener when it unmounts while open', async () => {
+			function Host({ show }: { show: boolean }) {
+				return (
+					<>
+						<button>Outer</button>
+						{show ? (
+							<Drawer open onClose={vi.fn()} title="T">
+								<p>x</p>
+							</Drawer>
+						) : null}
+					</>
+				);
+			}
+			const { rerender } = render(<Host show={false} />);
+			const outer = screen.getByText('Outer');
+			outer.focus();
+			rerender(<Host show />);
+			await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
+			rerender(<Host show={false} />);
+			// Radix gives the focus back one task after the drawer is gone.
+			await waitFor(() => expect(outer).toHaveFocus());
+		});
+
+		it('a field that took the focus itself (React autoFocus) does not make the drawer forget the opener', async () => {
+			function Host({ open }: { open: boolean }) {
+				return (
+					<>
+						<button>Outer</button>
+						<Drawer open={open} onClose={vi.fn()} title="T">
+							<input aria-label="PIN" autoFocus />
+						</Drawer>
+					</>
+				);
+			}
+			const { rerender } = render(<Host open={false} />);
+			const outer = screen.getByText('Outer');
+			outer.focus();
+			rerender(<Host open />);
+			await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('PIN')));
 			rerender(<Host open={false} />);
 			expect(document.activeElement).toBe(outer);
 		});

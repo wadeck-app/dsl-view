@@ -24,7 +24,7 @@ export interface CopyButtonProps {
 	resetAfterMs?: number;
 	/** Start of the message shown next to the button when the copy fails ("Copy failed: <reason>"). @default 'Copy failed' */
 	failureLabel?: string;
-	/** Draw only an icon (a copy icon, then a check once copied), for a tight row such as a code block header or a table cell. `label` and `copiedLabel` stay the accessible name and the tooltip. */
+	/** Draw only an icon (a copy icon, then a check once copied), for a tight row such as a code block header or a table cell. `label` and `copiedLabel` stay the accessible name and the tooltip. A failure turns the icon to a danger warning with the reason in the tooltip, and the alert stays for screen readers only (no visible width). */
 	iconOnly?: boolean;
 	/** Scale of the button, to match the controls around it. @default 'sm' */
 	size?: 'xs' | 'sm' | 'md';
@@ -105,13 +105,17 @@ export function CopyButton({
 		}
 	};
 	const copied = state.kind === 'copied';
+	const failed = state.kind === 'failed';
+	const failureText = state.kind === 'failed' ? `${failureLabel}: ${state.reason}` : undefined;
 	return (
 		<span className="inline-flex items-center gap-2">
 			{iconOnly ? (
 				<IconButton
-					icon={iconByName(copied ? 'check' : 'copy', 'CopyButton')}
+					icon={iconByName(failed ? 'triangle-alert' : copied ? 'check' : 'copy', 'CopyButton')}
 					aria-label={copied ? copiedLabel : label}
-					variant="secondary"
+					// A tight row has no room for the failure text: the icon turns to the danger look and the reason is the tooltip (and the hidden alert below).
+					tooltip={failureText}
+					variant={failed ? 'danger-outline' : 'secondary'}
 					size={ICON_SIZE[size]}
 					disabled={empty}
 					disabledReason={empty ? 'Nothing to copy' : undefined}
@@ -127,9 +131,9 @@ export function CopyButton({
 					onClick={() => void copy()}
 				/>
 			)}
-			{state.kind === 'failed' && (
-				<span role="alert" className="text-xs text-danger-text">
-					{failureLabel}: {state.reason}
+			{failed && (
+				<span role="alert" className={iconOnly ? 'sr-only' : 'text-xs text-danger-text'}>
+					{failureText}
 				</span>
 			)}
 		</span>

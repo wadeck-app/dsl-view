@@ -13,6 +13,7 @@
 - A fix lands at the lowest layer that owns the behaviour (Button, Tooltip, Text), not in each caller.
 
 ## Component registry
+- A prop taking an icon NAME from YAML carries `@iconProp` in its JSDoc (feeds the static `unknown-icon` check); `src/iconProps.manifest.test.ts` pins the list, so a new icon prop is added there on purpose.
 - `@registryCategory` JSDoc annotation is required for a component to appear in the registry — missing it causes silent exclusion with no warning (known pitfall).
 - Its value must be `atomic`, `composite` or `disposition`. Anything else compiles here and fails as a type error in a *consuming* app's generated registry; layout components use `disposition`, not `layout`. Enforced by `dsl-ui/valid-registry-category`.
 - `entriesGenerator` Vite plugin auto-discovers components by scanning for `@registryCategory`; do not manually maintain `src/generated/entries.tsx`.

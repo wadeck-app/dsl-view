@@ -7,7 +7,7 @@ import { renderIconProp } from '../display/renderIconProp.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 
 export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'size'> {
-	/** The icon: a name (the list of `Badge` and `Section`) from a DSL page, or an element from React. */
+	/** The icon: a name (the list of `Badge` and `Section`) from a DSL page, or an element from React. @iconProp */
 	icon: React.ReactNode;
 	'aria-label': string;
 	size?: 'icon' | 'icon-field' | 'icon-sm' | 'icon-xs';

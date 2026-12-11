@@ -27,6 +27,8 @@ export interface ChipButtonProps {
 	/**
 	 * Icon drawn before the label: a name (the list of `Badge` and `Section`) from a DSL page, or an element from React.
 	 * It is 14px inside the chip's 16px line, so the chip keeps its height.
+	 *
+	 * @iconProp
 	 */
 	icon?: React.ReactNode;
 	'aria-pressed'?: boolean;

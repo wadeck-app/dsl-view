@@ -19,6 +19,7 @@ $vars:
   ScrollArea__axis: "vertical"
   ScrollArea__fill: false
   Section__fill: false
+  Section__boxed: false
   SplitLayout__sidePosition: "right"
   SplitLayout__sideWidth: "narrow"
   SplitLayout__sticky: false
@@ -411,17 +412,21 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Plain vertical group with an optional h2 title that becomes a named region, an anchor `id`, an `icon` before the title, a quiet `count` (read as \"Rules, 3\") and an `actions` slot (button/action controls, small size) at the end of the title row (icon, count and actions need a title); pick it over Card when no box is wanted. `level: 3` makes the title an h3 (a section inside another one); `hint` is one muted line under the title, tied to the heading."
+        text: "Plain vertical group with an optional h2 title that becomes a named region, an anchor `id`, an `icon` before the title, a quiet `count` (read as \"Rules, 3\") and an `actions` slot (button/action controls, small size) at the end of the title row (icon, count and actions need a title); pick it over Card when no box is wanted. `level: 3` makes the title an h3 (a section inside another one); `hint` is one muted line under the title, tied to the heading. `boxed` draws it as a bordered rounded surface with the title row inside; use Card instead for a header, a footer or a click."
       - $type: "HorizontalStack"
         wrap: true
         items:
           - $type: "Switch"
             label: "fill"
             bind: "Section__fill"
+          - $type: "Switch"
+            label: "boxed"
+            bind: "Section__boxed"
       - $type: "Section"
         fill: "$vars.Section__fill"
+        boxed: "$vars.Section__boxed"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `id` | string | no |\n| `title` | string | no |\n| `level` | literal | no |\n| `hint` | string | no |\n| `icon` | unknown | no |\n| `count` | number | no |\n| `actions` | array | no |\n| `fill` | boolean | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `id` | string | no |\n| `title` | string | no |\n| `level` | literal | no |\n| `hint` | string | no |\n| `icon` | unknown | no |\n| `count` | number | no |\n| `actions` | array | no |\n| `fill` | boolean | no |\n| `boxed` | boolean | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -647,7 +652,7 @@ items:
         gap: "$vars.VerticalStack__gap"
         fill: "$vars.VerticalStack__fill"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `fill` | boolean | no |\n| `as` | unknown | no |\n| `role` | unknown | no |\n| `ariaLabel` | string | no |\n| `id` | string | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `align` | unknown | no |\n| `fill` | boolean | no |\n| `as` | unknown | no |\n| `role` | unknown | no |\n| `ariaLabel` | string | no |\n| `id` | string | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

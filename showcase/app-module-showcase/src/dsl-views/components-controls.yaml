@@ -36,6 +36,7 @@ $vars:
   CompactSelect__size: "md"
   Icon__name: "Icon"
   Icon__size: "xs"
+  Icon__invisible: false
   IconButton__aria-label: "sample"
   IconButton__size: "icon"
   LiveToggle__live: false
@@ -335,7 +336,7 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Button that copies `text` to the clipboard (`iconOnly`: a copy icon then a check, the label is its name and tooltip; for a tight row), says Copied then goes back by itself, and shows the reason next to it (alert) when the clipboard refuses; off with a reason when `text` is empty. Pick it over a hand-made copy button."
+        text: "Button that copies `text` to the clipboard (`iconOnly`: a copy icon then a check, the label is its name and tooltip; for a tight row), says Copied then goes back by itself, and shows the reason next to it (alert) when the clipboard refuses; off with a reason when `text` is empty. With `iconOnly` a failure turns the icon to a danger warning with the reason in the tooltip (the alert is then for screen readers only, no width). Pick it over a hand-made copy button."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -429,7 +430,7 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "One icon by name from the shared icon list (the one of `Badge`, `Section` and the buttons), in the text colour; `size` xs, sm (default), md. Decorative (aria-hidden) unless `label` is set, which makes it an image with that name. An unknown name is reported and nothing is drawn. Use it when an icon stands alone; use `icon` on a button, `Badge` or `Section` when it belongs to them."
+        text: "One icon by name from the shared icon list (the one of `Badge`, `Section` and the buttons), in the text colour; `size` xs, sm (default), md. Decorative (aria-hidden) unless `label` is set, which makes it an image with that name. An unknown name is reported and nothing is drawn. Use it when an icon stands alone; use `icon` on a button, `Badge` or `Section` when it belongs to them. `invisible` keeps its room and hides it (the check column of a menu where only the chosen item shows its mark)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -446,11 +447,15 @@ items:
                 label: "sm"
               - value: "md"
                 label: "md"
+          - $type: "Switch"
+            label: "invisible"
+            bind: "Icon__invisible"
       - $type: "Icon"
         name: "$vars.Icon__name"
         size: "$vars.Icon__size"
+        invisible: "$vars.Icon__invisible"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `name` | string | yes |\n| `size` | xs / sm / md | no |\n| `label` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `name` | string | yes |\n| `size` | xs / sm / md | no |\n| `label` | string | no |\n| `invisible` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

@@ -24,7 +24,7 @@ export interface SectionProps {
 	 * One quiet muted line under the title (what the section is for). Read as the description of the heading. Needs `title`.
 	 */
 	hint?: string;
-	/** Drawn before the title, decorative: a Lucide component, or an icon name when written in YAML. Needs `title`. */
+	/** Drawn before the title, decorative: a Lucide component, or an icon name when written in YAML. Needs `title`. @iconProp */
 	icon?: IconComponent | IconName;
 	/** A quiet count next to the title (`3`, `12+`); read by a screen reader as "Rules, 3". `0` is shown. Needs `title`. */
 	count?: number | string;
@@ -40,6 +40,12 @@ export interface SectionProps {
 	 * @default false
 	 */
 	fill?: boolean;
+	/**
+	 * Draws the section as a surface: a border, rounded corners, the surface background and padding, with the title row inside. For a page that
+	 * lists a few sections as blocks; use a Card instead when the block has its own header, footer or is clickable.
+	 * @default false
+	 */
+	boxed?: boolean;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
 	children: React.ReactNode;
 }
@@ -48,7 +54,9 @@ export interface SectionProps {
  * @registryCategory disposition
  * @registryTags content
  */
-export function Section({ id, title, level = 2, hint, icon, count, actions, fill: fillProp = false, children }: SectionProps) {
+export function Section({ id, title, level = 2, hint, icon, count, actions, fill: fillProp = false, boxed: boxedProp = false, children }: SectionProps) {
+	// Only the boolean true switches it on: a YAML string like "yes" must not half-apply the look.
+	const boxed = boxedProp === true;
 	const titleId = useId();
 	// Only the boolean true switches it on: a YAML string like "yes" must not half-apply the layout.
 	const fill = fillProp === true;
@@ -88,7 +96,7 @@ export function Section({ id, title, level = 2, hint, icon, count, actions, fill
 	) : heading;
 	return (
 		// A titled section is a named region for assistive technology; an untitled one stays a plain group.
-		<section id={id} className={joinClasses('space-y-6', fill && 'flex flex-col', fillClasses(fill))} aria-labelledby={title ? titleId : undefined}>
+		<section id={id} className={joinClasses('space-y-6', boxed && 'rounded-lg border border-border bg-surface p-4', fill && 'flex flex-col', fillClasses(fill))} aria-labelledby={title ? titleId : undefined}>
 			{titleBlock && (Icon || actions ? (
 				<div className={hasHint ? 'flex items-start gap-2' : 'flex items-center gap-2'}>
 					{Icon && <Icon className={hasHint ? 'mt-1 h-4 w-4 shrink-0 text-muted' : 'h-4 w-4 shrink-0 text-muted'} aria-hidden="true" />}

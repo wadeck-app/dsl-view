@@ -29,6 +29,8 @@ $vars:
   Tooltip__side: "top"
   Tooltip__align: "start"
   Tooltip__describe: false
+  Tooltip__shrinkable: false
+  Tooltip__capped: false
 
 $type: "VerticalStack"
 items:
@@ -45,7 +47,7 @@ items:
         label: "overlay"
     items:
       - $type: "Markdown"
-        text: "Small Dialog with a message, a Cancel button and a confirm button (danger by default); pick it over Dialog for a yes/no confirmation. For a request that can fail, keep it open with `busy` (wait feedback, cannot be dismissed) and `error` (alert, retry); a danger confirmation opens on Cancel (`initialFocus`). An action's `confirm` question uses it when the host mounts `useConfirmDialog` (React API, with `ConfirmProvider` of dsl-renderer); otherwise the browser's native confirm."
+        text: "Small Dialog with a message, a Cancel button and a confirm button (danger by default); pick it over Dialog for a yes/no confirmation. For a request that can fail, keep it open with `busy` (wait feedback, cannot be dismissed) and `error` (alert, retry); a danger confirmation opens on Cancel (`initialFocus`). An action's `confirm` question uses it when the host mounts `useConfirmDialog` (React API, with `ConfirmProvider` of dsl-renderer); otherwise the browser's native confirm. `message` may be rich content (a list, paragraphs): it sits in a block, not a paragraph."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -320,7 +322,7 @@ items:
         label: "overlay"
     items:
       - $type: "Markdown"
-        text: "Hint card for a single wrapped element: portaled and kept in the viewport (never clipped), opens after a hover delay or on keyboard focus, closes on leave, click, Escape and scroll, one at a time; `content` is text or any node, `rows` gives labelled details (a long unbreakable value wraps inside the card; a row can `clamp` to 1-4 lines; `maxWidth` xs to lg widens the card); linked via aria-describedby. Pick it for a hint or structured details, Popover for interactive content."
+        text: "Hint card for a single wrapped element: portaled and kept in the viewport (never clipped), opens after a hover delay or on keyboard focus, closes on leave, click, Escape and scroll, one at a time; `content` is text or any node, `rows` gives labelled details (a long unbreakable value wraps inside the card; a row can `clamp` to 1-4 lines; `maxWidth` xs to lg widens the card); linked via aria-describedby. Pick it for a hint or structured details, Popover for interactive content. `shrinkable` lets the anchor shrink under its content so a text cut with an ellipsis inside it gets the ellipsis (`capped` limits it to 22rem)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -349,9 +351,17 @@ items:
           - $type: "Switch"
             label: "describe"
             bind: "Tooltip__describe"
+          - $type: "Switch"
+            label: "shrinkable"
+            bind: "Tooltip__shrinkable"
+          - $type: "Switch"
+            label: "capped"
+            bind: "Tooltip__capped"
       - $type: "Tooltip"
         side: "$vars.Tooltip__side"
         align: "$vars.Tooltip__align"
         describe: "$vars.Tooltip__describe"
+        shrinkable: "$vars.Tooltip__shrinkable"
+        capped: "$vars.Tooltip__capped"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `content` | array | no |\n| `rows` | array | no |\n| `maxWidth` | unknown | no |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `delay` | number | no |\n| `describe` | boolean | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `content` | array | no |\n| `rows` | array | no |\n| `maxWidth` | unknown | no |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `delay` | number | no |\n| `describe` | boolean | no |\n| `shrinkable` | boolean | no |\n| `capped` | boolean | no |\n| `items` | array | no |"

@@ -1,11 +1,13 @@
+import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import React, { createContext, useCallback, useContext, useEffect, useId, useRef } from 'react';
-import ReactDOM from 'react-dom';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
-import { focusInitialIn, trapTab } from '@dsl-ui/utils/focusTrap.js';
+import { focusInitialIn } from '@dsl-ui/utils/focusTrap.js';
 
 import { Button } from '../controls/_Button.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { handleModalEscape } from './modalEscape.js';
+import { useOpenerFocus } from './useOpenerFocus.js';
 
 export const DrawerCloseContext = createContext<(() => void) | null>(null);
 
@@ -49,8 +51,11 @@ function getPanelPositionClasses(side: 'left' | 'right' | 'bottom', size: 'sm' |
 	return `bottom-0 left-0 right-0 ${classFor('Drawer', 'size', size, SIDE_HEIGHT_CLASSES, 'md')}`;
 }
 
-function getTranslateClass(side: 'left' | 'right' | 'bottom', open: boolean): string {
-	if (open) return 'translate-x-0 translate-y-0';
+// Matches the `duration-300` of the panel and the backdrop: the Radix tree stays mounted that long after `open` turns false, so the panel slides out.
+const EXIT_MS = 300;
+
+function getTranslateClass(side: 'left' | 'right' | 'bottom', slidIn: boolean): string {
+	if (slidIn) return 'translate-x-0 translate-y-0';
 	if (side === 'right') return 'translate-x-full';
 	if (side === 'left') return '-translate-x-full';
 	// bottom
@@ -71,126 +76,114 @@ export function Drawer({
 	size = 'md',
 	hideCloseButton = false,
 }: DrawerProps) {
-	const titleId = useId();
-	const drawerRef = useRef<HTMLDivElement>(null);
-	const previousFocusRef = useRef<Element | null>(null);
-	const isOpenRef = useRef(open);
-	// The key handler is registered once, so it must read the latest onClose through a ref,
-	// otherwise Escape keeps calling the callback of the first render.
-	const onCloseRef = useRef(onClose);
+	const contentRef = useRef<HTMLDivElement>(null);
+	const restoreOpenerFocus = useOpenerFocus(open);
 
-	useEffect(() => {
-		isOpenRef.current = open;
-		onCloseRef.current = onClose;
-	}, [open, onClose]);
-
-	// ESC + focus trap via stable callback
-	const handleKeyDown = useCallback((e: KeyboardEvent) => {
-		if (!isOpenRef.current) return;
-		if (e.key === 'Escape') {
-			e.preventDefault();
-			onCloseRef.current();
-			return;
-		}
-		if (e.key === 'Tab') {
-			const drawer = drawerRef.current;
-			if (!drawer) return;
-			trapTab(drawer, e);
-		}
-	}, []);
-
-	useEffect(() => {
-		document.addEventListener('keydown', handleKeyDown);
-		return () => document.removeEventListener('keydown', handleKeyDown);
-	}, [handleKeyDown]);
-
-	// Focus management: save previous focus, restore on close
+	// A CSS transition needs the element to exist before the class that moves it changes, and Radix removes a closed dialog at once: the tree
+	// stays mounted for the slide-out (`mounted`), and a freshly opened panel waits one frame at its off-screen position before sliding in (`slidIn`).
+	const [mounted, setMounted] = useState(open);
+	const [slidIn, setSlidIn] = useState(open);
+	if (open && !mounted) {
+		setMounted(true);
+	}
 	useEffect(() => {
 		if (open) {
-			previousFocusRef.current = document.activeElement;
-			requestAnimationFrame(() => {
-				const drawer = drawerRef.current;
-				if (!drawer) return;
-				focusInitialIn(drawer);
-			});
-		} else {
-			if (previousFocusRef.current instanceof HTMLElement) {
-				previousFocusRef.current.focus();
-			}
+			const frame = requestAnimationFrame(() => setSlidIn(true));
+			return () => cancelAnimationFrame(frame);
 		}
-	}, [open]);
+		setSlidIn(false);
+		// Focus goes back as soon as the panel starts leaving, not when it is gone.
+		restoreOpenerFocus();
+		const timer = setTimeout(() => setMounted(false), EXIT_MS);
+		return () => clearTimeout(timer);
+	}, [open, restoreOpenerFocus]);
 
-	const translateClass = getTranslateClass(side, open);
+	const isVisible = open && slidIn;
+	const translateClass = getTranslateClass(side, isVisible);
 	const positionClasses = getPanelPositionClasses(side, size);
 
-	const portal = ReactDOM.createPortal(
-		<>
-			{/* Backdrop */}
-			<div
-				className={[
-					'fixed inset-0 z-40 bg-black/50 transition-opacity duration-300',
-					open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
-				].join(' ')}
-				onClick={open ? onClose : undefined}
-				data-testid="drawer-backdrop"
-			/>
+	if (!mounted) {
+		return null;
+	}
 
-			{/* Panel — always in DOM for animation */}
-			<div
-				ref={drawerRef}
-				role="dialog"
-				aria-modal="true"
-				// Programmatic focus target when the drawer has nothing focusable: Tab then stays on the panel.
-				tabIndex={-1}
-				// Closed, the panel stays mounted for the slide animation: inert keeps it out of the tab order
-				// and the accessibility tree instead of leaving an invisible modal dialog on the page.
-				inert={!open}
-				aria-labelledby={title ? titleId : undefined}
-				aria-label={!title ? 'Drawer' : undefined}
-				className={[
-					'fixed z-50 flex flex-col bg-surface shadow-2xl focus:outline-none',
-					'transition-transform duration-300 ease-in-out',
-					positionClasses,
-					translateClass,
-				].join(' ')}
-				data-testid="drawer-panel"
-				onClick={e => e.stopPropagation()}
-			>
-				{/* Header */}
-				<div className="flex items-center justify-between border-b border-border px-6 py-4 flex-shrink-0">
-					{title && (
-						<h2 id={titleId} className="text-base font-semibold text-content">
-							{title}
-						</h2>
-					)}
-					{!hideCloseButton && (
-						<Button
-							type="button"
-							variant="ghost"
-							size="sm"
-							onClick={onClose}
-							aria-label="Close drawer"
-						>
-							<X className="h-4 w-4" aria-hidden="true" />
-						</Button>
-					)}
-				</div>
+	return (
+		<RadixDialog.Root
+			open={open}
+			onOpenChange={next => {
+				if (!next && open) onClose();
+			}}
+		>
+			{/* Mounted while it slides out, although Radix considers it closed */}
+			<RadixDialog.Portal forceMount>
+				{/* Backdrop. Closed (sliding out), it must not catch presses: `inert` */}
+				<RadixDialog.Overlay
+					inert={!open}
+					className={[
+						'fixed inset-0 z-40 bg-black/50 transition-opacity duration-300',
+						isVisible ? 'opacity-100' : 'opacity-0',
+					].join(' ')}
+					data-testid="drawer-backdrop"
+				/>
 
-				{/* Body */}
-				<DrawerCloseContext.Provider value={onClose}>
-					<div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
+				<RadixDialog.Content
+					ref={contentRef}
+					aria-modal="true"
+					aria-describedby={undefined}
+					aria-label={!title ? 'Drawer' : undefined}
+					// Sliding out, the panel stays mounted: inert keeps it out of the tab order and the accessibility tree.
+					inert={!open}
+					className={[
+						'fixed z-50 flex flex-col bg-surface shadow-2xl focus:outline-none',
+						'transition-transform duration-300 ease-in-out',
+						positionClasses,
+						translateClass,
+					].join(' ')}
+					data-testid="drawer-panel"
+					onOpenAutoFocus={event => {
+						event.preventDefault();
+						if (contentRef.current) focusInitialIn(contentRef.current);
+					}}
+					onCloseAutoFocus={event => {
+						event.preventDefault();
+						// Closed normally, the focus already went back when the panel started leaving; this is the unmount while still open.
+						if (open) restoreOpenerFocus();
+					}}
+					onEscapeKeyDown={event => {
+						if (open) handleModalEscape(event, contentRef.current, true);
+					}}
+					onClick={e => e.stopPropagation()}
+				>
+					{/* Header */}
+					<div className="flex items-center justify-between border-b border-border px-6 py-4 flex-shrink-0">
+						{title && (
+							<RadixDialog.Title className="text-base font-semibold text-content">{title}</RadixDialog.Title>
+						)}
+						{!hideCloseButton && (
+							<Button
+								type="button"
+								variant="ghost"
+								size="sm"
+								onClick={onClose}
+								aria-label="Close drawer"
+							>
+								<X className="h-4 w-4" aria-hidden="true" />
+							</Button>
+						)}
+					</div>
 
-					{/* Footer */}
-					{footer && (
-						<div className="flex items-center justify-end gap-3 border-t border-border px-6 py-4 flex-shrink-0">
-							{footer}
-						</div>
-					)}
-				</DrawerCloseContext.Provider>
-			</div>
-		</>,
-		document.body
+					{/* Body */}
+					<DrawerCloseContext.Provider value={onClose}>
+						<div className="flex-1 overflow-y-auto px-6 py-4">{children}</div>
+
+						{/* Footer */}
+						{footer && (
+							<div className="flex items-center justify-end gap-3 border-t border-border px-6 py-4 flex-shrink-0">
+								{footer}
+							</div>
+						)}
+					</DrawerCloseContext.Provider>
+				</RadixDialog.Content>
+			</RadixDialog.Portal>
+		</RadixDialog.Root>
 	);
-
-	return portal;
 }

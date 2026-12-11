@@ -12,10 +12,14 @@ const GAP_CHOICES: Record<TailwindGap, true> = {
 	'gap-0': true, 'gap-0.5': true, 'gap-1': true, 'gap-1.5': true, 'gap-2': true, 'gap-2.5': true, 'gap-3': true, 'gap-4': true,
 	'gap-5': true, 'gap-6': true, 'gap-7': true, 'gap-8': true, 'gap-9': true, 'gap-10': true, 'gap-12': true, 'gap-16': true,
 };
+// Across the stack (the horizontal axis of a column), with the names of HorizontalStack.align. Unset keeps the children stretched.
+const ALIGN_CLASSES = { 'items-start': 'items-start', 'items-center': 'items-center', 'items-end': 'items-end', 'items-stretch': 'items-stretch' } as const;
 // @formatter:on
 
 export interface VerticalStackProps {
 	gap?: TailwindGap;
+	/** Where the children sit across the stack: `items-start`, `items-center`, `items-end` (each as wide as its content) or `items-stretch`. Unset: they stretch to the stack's width. */
+	align?: keyof typeof ALIGN_CLASSES;
 	/**
 	 * Takes the height its parent gives it (a dashboard tile) instead of the height of its content, so children that
 	 * also `fill` (a Chart, a nested stack, a Card) share the room left. The parent needs a definite height.
@@ -50,9 +54,10 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', fill = false, as, role, ariaLabel, id, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', align, fill = false, as, role, ariaLabel, id, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
+	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
 	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	return <Tag className={joinClasses('flex flex-col', gap, fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
+	return <Tag className={joinClasses('flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }

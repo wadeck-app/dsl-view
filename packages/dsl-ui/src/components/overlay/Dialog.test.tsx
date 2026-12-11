@@ -4,6 +4,22 @@ import type React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Dialog } from './Dialog.js';
+import { Popover } from './Popover.js';
+
+// Radix attaches its outside-press listener one macrotask after the dialog mounts, and settles a press on the click that follows it.
+async function settle() {
+	await act(async () => {
+		await new Promise(resolve => setTimeout(resolve, 0));
+	});
+}
+
+// A press that starts and ends on the backdrop.
+async function pressBackdrop() {
+	const backdrop = screen.getByTestId('dialog-backdrop');
+	fireEvent.pointerDown(backdrop);
+	fireEvent.click(backdrop);
+	await settle();
+}
 
 describe('Dialog', () => {
 	it('renders the trigger element', () => {
@@ -72,9 +88,9 @@ describe('Dialog', () => {
 		);
 		await user.click(screen.getByRole('button', { name: 'Open' }));
 		expect(screen.getByRole('dialog')).toBeInTheDocument();
-		const backdrop = screen.getByTestId('dialog-backdrop');
-		// Click on the backdrop element itself (not the dialog panel)
-		fireEvent.click(backdrop);
+		await settle();
+		// A press on the backdrop element itself (not the dialog panel)
+		await pressBackdrop();
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 	});
 
@@ -270,6 +286,7 @@ describe('Dialog', () => {
 		expect(document.activeElement).toBe(close);
 	});
 
+	// Radix traps the focus (focusin outside the dialog sends it back, Tab at the edges wraps) and hides the rest of the page from assistive technology.
 	describe('focus trap edge cases', () => {
 		function renderOpen(actions?: React.ReactNode, children: React.ReactNode = <button>Inside</button>) {
 			return render(
@@ -283,21 +300,38 @@ describe('Dialog', () => {
 			);
 		}
 
-		it('Tab from a control outside the dialog pulls focus onto the first control inside', () => {
+		it('focus moved to a control outside the dialog (before or after it) is sent back inside', () => {
 			renderOpen();
+			const dialog = screen.getByRole('dialog');
 			act(() => screen.getByText('Outside after').focus());
-			expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
-			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close dialog' }));
-		});
-
-		it('Shift+Tab from a control outside the dialog pulls focus onto the LAST control inside', () => {
-			renderOpen(<button>Confirm</button>);
+			expect(dialog).toContainElement(document.activeElement as HTMLElement);
 			act(() => screen.getByText('Outside before').focus());
-			expect(fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })).toBe(false);
-			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Confirm' }));
+			expect(dialog).toContainElement(document.activeElement as HTMLElement);
 		});
 
-		it('a disabled last button is not a focus stop: Tab on the last enabled one wraps to the first', () => {
+		it('the rest of the page is hidden from assistive technology while it is open, and visible again after', () => {
+			const { rerender } = render(
+				<>
+					<button>Outside</button>
+					<Dialog title="T" open onOpenChange={vi.fn()}>
+						<p>body</p>
+					</Dialog>
+				</>
+			);
+			expect(screen.queryByRole('button', { name: 'Outside' })).toBeNull();
+			rerender(
+				<>
+					<button>Outside</button>
+					<Dialog title="T" open={false} onOpenChange={vi.fn()}>
+						<p>body</p>
+					</Dialog>
+				</>
+			);
+			expect(screen.getByRole('button', { name: 'Outside' })).toBeInTheDocument();
+		});
+
+		it('a disabled last button is not a focus stop: Tab on the last enabled one wraps to the first', async () => {
+			const user = userEvent.setup();
 			renderOpen(
 				<>
 					<button>Confirm</button>
@@ -305,47 +339,49 @@ describe('Dialog', () => {
 				</>
 			);
 			act(() => screen.getByRole('button', { name: 'Confirm' }).focus());
-			expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+			await user.tab();
 			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close dialog' }));
 		});
 
-		it('a hidden input is not a focus stop either', () => {
+		it('a hidden input is not a focus stop either', async () => {
+			const user = userEvent.setup();
 			renderOpen(undefined, (
 				<>
 					<button>Only</button>
 					<input type="hidden" name="token" defaultValue="x" />
 				</>
 			));
-			act(() => screen.getByRole('button', { name: 'Close dialog' }).focus());
-			act(() => screen.getByText('Only').focus());
 			// Close dialog, Only: Only is the last real stop.
-			expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
+			act(() => screen.getByText('Only').focus());
+			await user.tab();
 			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close dialog' }));
 		});
 
-		it('Tab with focus lost on <body> enters the dialog', () => {
+		it('Tab with focus lost on <body> ends up inside the dialog', async () => {
+			const user = userEvent.setup();
 			renderOpen();
 			act(() => (document.activeElement as HTMLElement | null)?.blur());
 			expect(document.activeElement).toBe(document.body);
-			expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(false);
-			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close dialog' }));
+			await user.tab();
+			expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
 		});
 
-		it('leaves Tab alone while focus sits in another overlay layer (a portaled listbox of a field inside the dialog)', () => {
-			renderOpen();
-			const layer = document.createElement('div');
-			layer.setAttribute('role', 'listbox');
-			const option = document.createElement('button');
-			option.textContent = 'Portaled option';
-			layer.appendChild(option);
-			document.body.appendChild(layer);
-			try {
-				act(() => option.focus());
-				expect(fireEvent.keyDown(document, { key: 'Tab' })).toBe(true);
-				expect(document.activeElement).toBe(option);
-			} finally {
-				layer.remove();
-			}
+		it('a popover opened from the dialog (portaled outside it) keeps the focus and does not close the dialog', async () => {
+			const user = userEvent.setup();
+			const onOpenChange = vi.fn();
+			render(
+				<Dialog title="T" open onOpenChange={onOpenChange}>
+					<Popover ariaLabel="Pick" trigger={<button>Pick</button>}>
+						<button>Portaled option</button>
+					</Popover>
+				</Dialog>
+			);
+			await user.click(screen.getByRole('button', { name: 'Pick' }));
+			const option = await screen.findByRole('button', { name: 'Portaled option' });
+			expect(screen.getByRole('dialog', { name: 'T' })).not.toContainElement(option);
+			act(() => option.focus());
+			expect(document.activeElement).toBe(option);
+			expect(onOpenChange).not.toHaveBeenCalled();
 		});
 	});
 
@@ -447,8 +483,9 @@ describe('Dialog dismissible', () => {
 		const user = userEvent.setup();
 		const onOpenChange = vi.fn();
 		render(<Locked onOpenChange={onOpenChange} />);
+		await settle();
 		await user.keyboard('{Escape}');
-		fireEvent.click(screen.getByTestId('dialog-backdrop'));
+		await pressBackdrop();
 		fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
 		expect(onOpenChange).not.toHaveBeenCalled();
 		expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -495,7 +532,8 @@ describe('Dialog mounted already open', () => {
 		rerender(<Host show />);
 		await waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
 		rerender(<Host show={false} />);
-		expect(opener).toHaveFocus();
+		// Radix gives the focus back one task after the dialog is gone.
+		await waitFor(() => expect(opener).toHaveFocus());
 	});
 });
 
@@ -524,33 +562,57 @@ describe('Dialog Escape', () => {
 				</Dialog>
 			</div>
 		);
-		fireEvent.keyDown(screen.getByRole('button', { name: 'Outside' }), { key: 'Escape' });
+		// The page behind a modal is aria-hidden, so it is found by text.
+		fireEvent.keyDown(screen.getByText('Outside'), { key: 'Escape' });
 		expect(onOpenChange).not.toHaveBeenCalled();
+		expect(screen.getByRole('dialog')).toBeInTheDocument();
+	});
+
+	it('an Escape inside a popover opened from the dialog closes the popover only, the next one closes the dialog', async () => {
+		const user = userEvent.setup();
+		const onOpenChange = vi.fn();
+		render(
+			<Dialog title="Confirm" open onOpenChange={onOpenChange}>
+				<Popover ariaLabel="Pick" trigger={<button>Pick</button>}>
+					<button>Portaled option</button>
+				</Popover>
+			</Dialog>
+		);
+		await user.click(screen.getByRole('button', { name: 'Pick' }));
+		await screen.findByRole('button', { name: 'Portaled option' });
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(screen.queryByRole('button', { name: 'Portaled option' })).toBeNull());
+		expect(onOpenChange).not.toHaveBeenCalled();
+		await user.keyboard('{Escape}');
+		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 	});
 });
 
 describe('Dialog backdrop press', () => {
-	it('does not close when the press started inside the dialog and was released on the backdrop', () => {
+	it('does not close when the press started inside the dialog and was released on the backdrop', async () => {
 		const onOpenChange = vi.fn();
 		render(
 			<Dialog title="Confirm" open onOpenChange={onOpenChange}>
 				<p>body</p>
 			</Dialog>
 		);
+		// The listener must be attached, otherwise this proves nothing (the next test sends the same events from the backdrop and it closes).
+		await settle();
 		fireEvent.pointerDown(screen.getByText('body'));
 		fireEvent.click(screen.getByTestId('dialog-backdrop'));
+		await settle();
 		expect(onOpenChange).not.toHaveBeenCalled();
 	});
 
-	it('closes when the press started and ended on the backdrop', () => {
+	it('closes when the press started and ended on the backdrop', async () => {
 		const onOpenChange = vi.fn();
 		render(
 			<Dialog title="Confirm" open onOpenChange={onOpenChange}>
 				<p>body</p>
 			</Dialog>
 		);
-		fireEvent.pointerDown(screen.getByTestId('dialog-backdrop'));
-		fireEvent.click(screen.getByTestId('dialog-backdrop'));
-		expect(onOpenChange).toHaveBeenCalledWith(false);
+		await settle();
+		await pressBackdrop();
+		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 	});
 });

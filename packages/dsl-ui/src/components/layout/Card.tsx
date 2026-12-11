@@ -18,7 +18,7 @@ export interface CardProps {
     header?: React.ReactNode;
     /** A small label hanging, centred, from the top edge of the card (the kind of the item: "Cron"). The card draws it in its own 16px row above the content, so it covers nothing. */
     ribbonLabel?: string;
-    /** Drawn before the ribbon label; decorative: a Lucide component, or an icon name when written in YAML. Needs `ribbonLabel`. */
+    /** Drawn before the ribbon label; decorative: a Lucide component, or an icon name when written in YAML. Needs `ribbonLabel`. @iconProp */
     ribbonIcon?: IconComponent | IconName;
     /** Colour of the ribbon, same names as `Badge.variant` (subtle look). Default `default`. Needs `ribbonLabel`. */
     // A literal union on purpose: the schema generator reads each file alone and turns an imported type into `unknown`. CardRibbon.test checks it equals BadgeVariant.

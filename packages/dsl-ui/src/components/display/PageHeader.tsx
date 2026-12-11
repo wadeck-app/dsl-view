@@ -8,7 +8,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 export interface PageHeaderProps {
 	title: string;
 	subtitle?: string;
-	/** Icon to render left of the title (compact mode, text-lg): a Lucide component, or an icon name when written in YAML (see iconByName). */
+	/** Icon to render left of the title (compact mode, text-lg): a Lucide component, or an icon name when written in YAML (see iconByName). @iconProp */
 	icon?: IconComponent | IconName;
 	// Actions rendered to the right of the title (e.g. a button). ButtonAction carries
 	// tag:action in addition to tag:button - both must be allowed here.

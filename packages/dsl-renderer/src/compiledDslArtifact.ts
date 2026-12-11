@@ -37,7 +37,8 @@ export interface CompiledDslDiagnostic {
 		| 'missing-prop-group'
 		| 'missing-host-context'
 		// A node needs a host context and the compiler was given no `providedContexts`: it could not judge it (a warning, so a pass is never silent).
-		| 'host-contexts-unchecked';
+		| 'host-contexts-unchecked'
+		| 'unknown-icon';
 	message: string;
 }
 
