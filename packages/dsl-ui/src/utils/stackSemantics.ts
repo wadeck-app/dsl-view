@@ -1,3 +1,5 @@
+import type React from 'react';
+
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 
@@ -6,7 +8,7 @@ import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 // @formatter:off
 // Values equal keys: `classFor` looks the element up in the map, so a made-up tag can never reach the DOM.
-const ELEMENTS = { div: 'div', ul: 'ul', li: 'li', section: 'section', nav: 'nav', ol: 'ol' } as const;
+const ELEMENTS = { div: 'div', ul: 'ul', li: 'li', section: 'section', nav: 'nav', ol: 'ol', span: 'span' } as const;
 // Keyed by the role union, so adding a role to the union without listing it here fails to compile.
 const ROLES: Record<StackRole, true> = { group: true, list: true, listitem: true, region: true, navigation: true, toolbar: true, status: true };
 // @formatter:on
@@ -34,6 +36,14 @@ function textOf(component: string, prop: string, value: unknown): string | undef
 	return undefined;
 }
 
+/** A ref a stack can hand to its element: a callback or a ref object. Anything else (a page cannot make one) is reported and left out, so React never warns. */
+export function usableRef(component: string, value: unknown): React.Ref<HTMLElement> | undefined {
+	if (value === undefined || value === null) return undefined;
+	if (typeof value === 'function' || (typeof value === 'object' && !Array.isArray(value) && 'current' in value && !Object.isFrozen(value) && Object.getOwnPropertyDescriptor(value, 'current')?.writable === true)) return value as React.Ref<HTMLElement>;
+	reportAuthoringMistake(`[${component}] elementRef expects a callback or a ref object (code only), got ${Array.isArray(value) ? 'a list' : typeof value}: ignored.`);
+	return undefined;
+}
+
 /** The element and the attributes (role, aria-label, id) of a stack, with the authoring mistakes reported under `component`. */
 export function stackSemantics(component: string, { as, role, ariaLabel, id }: StackSemanticsProps): { Tag: StackElement; attributes: Record<string, string | undefined> } {
 	// classFor answers with a value of ELEMENTS (or its fallback), whose values are the element names.
@@ -56,6 +66,6 @@ export function stackSemantics(component: string, { as, role, ariaLabel, id }: S
 		}
 	}
 	// aria-label is not allowed on a generic div: the name only counts once the div is a group.
-	const finalRole = usableRole ?? (label !== undefined && Tag === 'div' ? 'group' : undefined);
+	const finalRole = usableRole ?? (label !== undefined && (Tag === 'div' || Tag === 'span') ? 'group' : undefined);
 	return { Tag, attributes: { role: finalRole, 'aria-label': label, id: textOf(component, 'id', id) } };
 }

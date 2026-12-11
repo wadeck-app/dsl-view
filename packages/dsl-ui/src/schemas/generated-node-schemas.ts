@@ -389,7 +389,8 @@ export const JsonViewerNodeSchema = baseNode.extend({
 
 const KeyValueItemSchema = z.object({
 	label: z.string(),
-	value: z.union([z.string(), z.number()]),
+	value: z.union([z.string(), z.number()]).optional(),
+	node: z.array(z.unknown()).optional(),
 	mono: z.boolean().optional(),
 	breakAll: z.boolean().optional(),
 });
@@ -1002,6 +1003,7 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	role: z.unknown().optional(),
 	ariaLabel: z.string().optional(),
 	id: z.string().optional(),
+	elementRef: z.unknown().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	itemSizes: dsl(z.array(z.enum(['fixed', 'flex', 'auto', 'shrink', 'end']).optional())).optional(),
 });
@@ -1119,6 +1121,7 @@ export const VerticalStackNodeSchema = baseNode.extend({
 	role: z.unknown().optional(),
 	ariaLabel: z.string().optional(),
 	id: z.string().optional(),
+	elementRef: z.unknown().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 

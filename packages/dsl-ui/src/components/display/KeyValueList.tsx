@@ -6,7 +6,9 @@ import { show } from './sparkline.js';
 export interface KeyValueItem {
 	label: string;
 	/** Shown as it is: a number is not formatted. */
-	value: string | number;
+	value?: string | number;
+	/** Code only: a component shown as the value (a date with its tooltip, a badge). It replaces `value`; give one of the two. */
+	node?: React.ReactNode;
 	/** Monospace value, for ids and hashes. */
 	mono?: boolean;
 	/** The value wraps anywhere instead of overflowing, for a long hash or path. Without it the value wraps on words only. */
@@ -14,7 +16,7 @@ export interface KeyValueItem {
 }
 
 export interface KeyValueListProps {
-	/** The pairs, in order. An item without a label or without a string or finite number value is dropped, with one development error. */
+	/** The pairs, in order. An item without a label or without a string or finite number value (or a `node`) is dropped, with one development error. */
 	items: KeyValueItem[];
 	/**
 	 * The list's accessible name. Named `ariaLabel` because the entries generator skips `aria-*` props.
@@ -28,7 +30,7 @@ function isUsable(raw: unknown): raw is KeyValueItem {
 	if (!isRecord(raw)) {
 		return false;
 	}
-	const valueOk = typeof raw['value'] === 'string' || (typeof raw['value'] === 'number' && Number.isFinite(raw['value']));
+	const valueOk = React.isValidElement(raw['node']) || typeof raw['value'] === 'string' || (typeof raw['value'] === 'number' && Number.isFinite(raw['value']));
 	return typeof raw['label'] === 'string' && raw['label'] !== '' && valueOk;
 }
 
@@ -48,7 +50,7 @@ export function KeyValueList({ items, ariaLabel }: KeyValueListProps) {
 	const kept = items.filter(isUsable);
 	if (kept.length < items.length) {
 		const dropped = items.flatMap((raw, i) => (isUsable(raw) ? [] : [`items[${i}] = ${show(raw)}`]));
-		reportAuthoringError(`[KeyValueList] ${dropped.join(', ')} dropped: each item needs a non-empty string label and a string or finite number value.`);
+		reportAuthoringError(`[KeyValueList] ${dropped.join(', ')} dropped: each item needs a non-empty string label and a string or finite number value (or a node).`);
 	}
 	if (kept.length === 0) {
 		if (items.length === 0) {
@@ -63,7 +65,7 @@ export function KeyValueList({ items, ariaLabel }: KeyValueListProps) {
 			{kept.map((item, index) => (
 				<React.Fragment key={index}>
 					<dt className="text-muted">{item.label}</dt>
-					<dd className={`m-0 min-w-0 text-content ${item.breakAll === true ? 'break-all' : 'break-words'}${item.mono === true ? ' font-mono' : ''}`}>{item.value}</dd>
+					<dd className={`m-0 min-w-0 text-content ${item.breakAll === true ? 'break-all' : 'break-words'}${item.mono === true ? ' font-mono' : ''}`}>{item.node !== undefined && item.node !== null ? item.node : item.value}</dd>
 				</React.Fragment>
 			))}
 		</dl>

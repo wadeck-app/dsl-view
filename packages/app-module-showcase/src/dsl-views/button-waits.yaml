@@ -639,7 +639,7 @@ items:
             effect: orbit-2j
             variant: secondary
   - $type: Collapsible
-    title: Earlier variants (hidden for now: spinner, bar, pulse, fill, shimmer, glow, stripes, dots, ring, sweep, orbit-1/3, orbit-2-1 to 2-5, sparkle)
+    title: "Earlier variants (hidden for now - spinner, bar, pulse, fill, shimmer, glow, stripes, dots, ring, sweep, orbit-1/3, orbit-2-1 to 2-5, sparkle)"
     items:
       - $type: Card
         header:

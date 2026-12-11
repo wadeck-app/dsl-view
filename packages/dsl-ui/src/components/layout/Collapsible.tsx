@@ -42,7 +42,7 @@ const CHEVRON_CLASS =
  * @registryTags collapsible accordion expandable
  */
 export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, children }: CollapsibleProps) {
-    if (title === undefined && header === undefined) {
+    if (title === undefined && (header === undefined || header === null)) {
         reportAuthoringMistake('[Collapsible] needs a `title` or a `header`: the toggle row would be empty.');
     }
     if (expandable === false) {
@@ -50,7 +50,7 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
             <div className="group w-full">
                 <div className={STATIC_ROW_CLASS}>
                     <span data-collapsible-spacer="" aria-hidden="true" className="h-4 w-4 shrink-0" />
-                    {header !== undefined ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
+                    {header !== undefined && header !== null ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
                 </div>
             </div>
         );
@@ -59,7 +59,7 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
         <RadixCollapsible.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} className="group w-full">
             <RadixCollapsible.Trigger className={TRIGGER_CLASS}>
                 <ChevronDown className={CHEVRON_CLASS} aria-hidden="true" />
-                {header !== undefined ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
+                {header !== undefined && header !== null ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
             </RadixCollapsible.Trigger>
             <RadixCollapsible.Content className="overflow-hidden data-[state=open]:animate-none">
                 <div className="px-3 py-2">

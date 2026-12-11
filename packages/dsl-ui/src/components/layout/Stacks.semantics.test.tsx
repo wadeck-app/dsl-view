@@ -53,7 +53,7 @@ describe.each(STACKS)('%s semantics', (name, Stack) => {
 			expect(warn).toHaveBeenCalledTimes(1);
 			const message = String(warn.mock.calls[0]![0]);
 			expect(message).toContain(`[${name}] unknown as "script"`);
-			expect(message).toContain('Allowed values: div, ul, li, section, nav, ol.');
+			expect(message).toContain('Allowed values: div, ul, li, section, nav, ol, span.');
 		});
 
 		it('keeps the layout classes whatever the element', () => {

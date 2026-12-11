@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
-import { dataAttributesOf, stackSemantics, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
+import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 type TailwindGap = 'gap-0' | 'gap-0.5' | 'gap-1' | 'gap-1.5' | 'gap-2' | 'gap-2.5' | 'gap-3' | 'gap-4' | 'gap-5' | 'gap-6' | 'gap-7' | 'gap-8' | 'gap-9' | 'gap-10' | 'gap-12' | 'gap-16';
@@ -34,7 +34,7 @@ export interface VerticalStackProps {
 	fill?: boolean;
 	/**
 	 * The HTML element of the stack: `div` (default), `ul` or `ol` (a list: its children are expected to be `li`, not enforced), `li`
-	 * (an item of such a list), `section` or `nav`. A `section` or a `nav` is a landmark and needs `ariaLabel`: without it the
+	 * (an item of such a list), `section`, `nav` or `span` (an inline column, for a stack inside a button or a sentence where a `div` is not valid). A `section` or a `nav` is a landmark and needs `ariaLabel`: without it the
 	 * mistake is reported.
 	 */
 	as?: StackElement;
@@ -50,6 +50,8 @@ export interface VerticalStackProps {
 	ariaLabel?: string;
 	/** The `id` of the element, so a page can link to it or a label can point at it. */
 	id?: string;
+	/** Code only: receives the root element of the stack (to measure its width, to find it when scrolling). A ref object or a callback. */
+	elementRef?: React.Ref<HTMLElement>;
 	/** Data attributes (`data-testid`...) are passed to the root element. */
 	[dataAttribute: `data-${string}`]: string | undefined;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
@@ -60,11 +62,11 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', align, divided = false, indent, fill = false, as, role, ariaLabel, id, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', align, divided = false, indent, fill = false, as, role, ariaLabel, id, elementRef, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
 	warnUnknownChoice('VerticalStack', 'indent', indent, INDENT_CLASSES);
 	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	return <Tag className={joinClasses('flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
+	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }
