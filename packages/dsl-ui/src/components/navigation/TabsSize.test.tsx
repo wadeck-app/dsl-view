@@ -27,3 +27,24 @@ describe('Tabs size', () => {
 		expect(warn.mock.calls.flat().join(' ')).toContain('size');
 	});
 });
+
+// A fixed-height panel (fill) whose content must not touch the edges: the padding sits on the panel, so the strip stays pinned and only the panel scrolls.
+describe('Tabs padding', () => {
+	it.each([['sm', 'p-2'], ['md', 'p-3'], ['lg', 'p-4']] as const)('padding %s pads the panel itself', (padding, cls) => {
+		render(<Tabs tabs={tabs} fill padding={padding} />);
+		expect(screen.getByRole('tabpanel')).toHaveClass(cls, 'overflow-auto');
+		expect(screen.getByRole('tablist').className).not.toMatch(/\bp-\d/);
+	});
+
+	it('has no padding by default', () => {
+		render(<Tabs tabs={tabs} fill />);
+		expect(screen.getByRole('tabpanel').className).not.toMatch(/\bp-\d/);
+	});
+
+	it('an unknown padding is reported and ignored', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		render(<Tabs tabs={tabs} padding={'huge' as never} />);
+		expect(screen.getByRole('tabpanel').className).not.toMatch(/\bp-\d/);
+		expect(warn.mock.calls.flat().join(' ')).toContain('padding');
+	});
+});

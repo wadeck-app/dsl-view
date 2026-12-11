@@ -1038,13 +1038,15 @@ export function DataTable<T extends Record<string, unknown>>({
 			seen.set(rowId, (seen.get(rowId) ?? 0) + 1);
 			ids.set(row, rowId);
 		});
-		if (selectable) {
+		if (selectable || expansion !== undefined) {
 			if (missing > 0) {
 				warnOnce(
-					`[DataTable] ${missing} row(s) have no "${rowKey}" value: their selection falls back to their position in the rows, ` +
+					`[DataTable] ${missing} row(s) have no "${rowKey}" value: their ${selectable ? 'selection' : 'expansion'} falls back to their position in the rows, ` +
 						`which changes when the rows are reloaded in another order. Give the rows a "${rowKey}" or set rowKey to a unique column.`
 				);
 			}
+		}
+		if (selectable) {
 			const duplicated = [...seen.entries()].filter(([, count]) => count > 1).map(([value]) => value);
 			if (duplicated.length > 0) {
 				warnOnce(
@@ -1054,7 +1056,7 @@ export function DataTable<T extends Record<string, unknown>>({
 			}
 		}
 		return ids;
-	}, [rows, rowKey, selectable]);
+	}, [rows, rowKey, selectable, expansion]);
 	const idOf = (row: T): string => rowIds.get(row) ?? String(row[rowKey] ?? '');
 
 	const toggleRow = useCallback((id: string) => {
@@ -1430,7 +1432,7 @@ export function DataTable<T extends Record<string, unknown>>({
 												);
 											})}
 										</tr>
-										{expansion && expandedRow === stableKey && renderNode && (
+										{expansion && expandedRow === stableKey && renderNode && (!expansionCondition || Boolean(row[expansionCondition])) && (
 											<tr className="bg-bg-secondary">
 												{/* Spans the expansion toggle column (always present here) and the selection column when shown. */}
 												<td id={`${expansionIdBase}-${ri}`} colSpan={normalizedColumns.length + 1 + (selectable ? 1 : 0)} className="px-3 py-2">

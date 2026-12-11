@@ -72,6 +72,7 @@ $vars:
   Text__truncate: false
   Text__maxWidth: "4xs"
   Text__live: false
+  Text__visuallyHidden: false
   Text__tabular: false
   Text__reserve: "8ch"
   Text__focusable: false
@@ -760,7 +761,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Inline run of text: muted/danger/success/warning tone, xs/sm size, monospace for ids, hashes and paths; `inlineCode` shows the `backtick` pieces of the text in monospace (code-only helper: `renderInlineCode`). `truncate` keeps it on one line cut with an ellipsis, the full text in a tooltip only when it is actually cut; `maxWidth` (`4xs` 96px, `3xs` 128px, `2xs` 160px for table cells, `xs` to `xl` 320 to 576px) caps how far a truncated run grows (reported and ignored without `truncate`; in a container narrower than the cap it overflows, so omit it to fill and shrink). Child `Text`s (`items`, only `Text` fits: tag `inline-text`) follow `text` in the same run, for a sentence mixing plain words and monospace names (`text` stays required, an empty string starts the sentence with a child); with `truncate` the whole run is cut and the tooltip is its plain text. `live` makes the run a polite status region (`role=\"status\"`, a sentence announced when it changes; put it on a Text already on the page). Adds no block or padding when not truncated; use it inside a sentence, a table cell or a key list instead of a hand-rolled span. `size` goes up to `base` and `lg`, `weight` (`medium`, `semibold`, `bold`) and `wrap` (`words`, `anywhere`, `never`; contradicts `truncate`, which wins): a command or path as the main text of a block is `mono size=lg weight=bold wrap=anywhere`, not a fork. `aria-describedby` reaches the run when a Tooltip wraps it. `data` (`{ kind: \"job\" }` gives `data-kind=\"job\"`) writes data attributes on the run, as `Badge` does. `tabular` gives digits of one width (a count or duration that changes does not move its neighbours); `reserve` (`8ch`, `10ch`, `12ch`, `16ch`) keeps a minimum room so a word that changes (a delivery state) does not either; `focusable` puts the run in the tab order with a focus ring, for a run that carries a `Tooltip` the keyboard must open. `block` draws the run as its own line; `wrap: fit` breaks a long word (a command, a path) only where it does not fit, `anywhere` breaks at every character."
+        text: "Inline run of text: muted/danger/success/warning tone, xs/sm size, monospace for ids, hashes and paths; `inlineCode` shows the `backtick` pieces of the text in monospace (code-only helper: `renderInlineCode`). `truncate` keeps it on one line cut with an ellipsis, the full text in a tooltip only when it is actually cut; `maxWidth` (`4xs` 96px, `3xs` 128px, `2xs` 160px for table cells, `xs` to `xl` 320 to 576px) caps how far a truncated run grows (reported and ignored without `truncate`; in a container narrower than the cap it overflows, so omit it to fill and shrink). Child `Text`s (`items`, only `Text` fits: tag `inline-text`) follow `text` in the same run, for a sentence mixing plain words and monospace names (`text` stays required, an empty string starts the sentence with a child); with `truncate` the whole run is cut and the tooltip is its plain text. `live` makes the run a polite status region (`role=\"status\"`, a sentence announced when it changes; put it on a Text already on the page). Adds no block or padding when not truncated; use it inside a sentence, a table cell or a key list instead of a hand-rolled span. `size` goes up to `base` and `lg`, `weight` (`medium`, `semibold`, `bold`) and `wrap` (`words`, `anywhere`, `never`; contradicts `truncate`, which wins): a command or path as the main text of a block is `mono size=lg weight=bold wrap=anywhere`, not a fork. `aria-describedby` reaches the run when a Tooltip wraps it. `data` (`{ kind: \"job\" }` gives `data-kind=\"job\"`) writes data attributes on the run, as `Badge` does. `tabular` gives digits of one width (a count or duration that changes does not move its neighbours); `reserve` (`8ch`, `10ch`, `12ch`, `16ch`) keeps a minimum room so a word that changes (a delivery state) does not either; `focusable` puts the run in the tab order with a focus ring, for a run that carries a `Tooltip` the keyboard must open. `block` draws the run as its own line; `wrap: fit` breaks a long word (a command, a path) only where it does not fit, `anywhere` breaks at every character. `visuallyHidden` keeps the text for assistive technology only (`sr-only`); `live: assertive` makes it an alert."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -857,6 +858,9 @@ items:
             label: "live"
             bind: "Text__live"
           - $type: "Switch"
+            label: "visuallyHidden"
+            bind: "Text__visuallyHidden"
+          - $type: "Switch"
             label: "tabular"
             bind: "Text__tabular"
           - $type: "FieldSelect"
@@ -889,12 +893,13 @@ items:
         truncate: "$vars.Text__truncate"
         maxWidth: "$vars.Text__maxWidth"
         live: "$vars.Text__live"
+        visuallyHidden: "$vars.Text__visuallyHidden"
         tabular: "$vars.Text__tabular"
         reserve: "$vars.Text__reserve"
         focusable: "$vars.Text__focusable"
         block: "$vars.Text__block"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success / warning / info / inherit | no |\n| `size` | inherit / xs / sm / base / lg | no |\n| `weight` | medium / semibold / bold | no |\n| `wrap` | words / anywhere / fit / never | no |\n| `aria-describedby` | string | no |\n| `mono` | boolean | no |\n| `italic` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |\n| `live` | boolean | no |\n| `tabular` | boolean | no |\n| `reserve` | 8ch / 10ch / 12ch / 16ch | no |\n| `focusable` | boolean | no |\n| `block` | boolean | no |\n| `data` | record | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `tone` | default / muted / danger / success / warning / info / inherit | no |\n| `size` | inherit / xs / sm / base / lg | no |\n| `weight` | medium / semibold / bold | no |\n| `wrap` | words / anywhere / fit / never | no |\n| `aria-describedby` | string | no |\n| `mono` | boolean | no |\n| `italic` | boolean | no |\n| `inlineCode` | boolean | no |\n| `truncate` | boolean | no |\n| `maxWidth` | 4xs / 3xs / 2xs / xs / sm / md / lg / xl | no |\n| `items` | array | no |\n| `live` | boolean | no |\n| `visuallyHidden` | boolean | no |\n| `tabular` | boolean | no |\n| `reserve` | 8ch / 10ch / 12ch / 16ch | no |\n| `focusable` | boolean | no |\n| `block` | boolean | no |\n| `data` | record | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

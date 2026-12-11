@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 
 import { Button } from '../controls/_Button.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { nextTabIndex } from './tabKeyboard.js';
 
 export interface TabDef {
@@ -24,23 +24,27 @@ export interface TabsProps {
 	fill?: boolean;
 	/** `sm` is compact, for a dense panel (a step detail): smaller tabs, a tighter strip and less space between the blocks of the panel. @default 'md' */
 	size?: 'md' | 'sm';
+	/** Inner space of the panel: `sm` 8px, `md` 12px, `lg` 16px (the scale of `ScrollArea`). With `fill` the strip stays pinned and only the padded panel scrolls. Unset: no padding. */
+	padding?: 'sm' | 'md' | 'lg';
 }
 
 // Full class names: Tailwind reads the source text.
 const TAB_SIZES = { md: 'px-4 py-1.5 text-sm', sm: 'px-2.5 py-1 text-xs' } as const;
 const STRIP_SIZES = { md: 'mb-5', sm: 'mb-3' } as const;
+const PANEL_PADDING = { sm: 'p-2', md: 'p-3', lg: 'p-4' } as const;
 const PANEL_SIZES = { md: 'space-y-4', sm: 'space-y-2' } as const;
 
 /**
  * @registryCategory disposition
  * @registryTags tabs layout
  */
-export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false, size = 'md' }: TabsProps) {
+export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false, size = 'md', padding }: TabsProps) {
+	warnUnknownChoice('Tabs', 'padding', padding, PANEL_PADDING);
 	const look = {
 		tab: classFor('Tabs', 'size', size, TAB_SIZES, 'md'),
 		// The size is reported once, by the first lookup.
 		strip: STRIP_SIZES[size === 'sm' ? 'sm' : 'md'],
-		panel: PANEL_SIZES[size === 'sm' ? 'sm' : 'md'],
+		panel: `${PANEL_SIZES[size === 'sm' ? 'sm' : 'md']}${padding !== undefined && Object.prototype.hasOwnProperty.call(PANEL_PADDING, padding) ? ` ${PANEL_PADDING[padding]}` : ''}`,
 	};
 	const [internalActive, setInternalActive] = useState(defaultTab ?? tabs[0]?.key ?? '');
 	const active = controlledValue ?? internalActive;

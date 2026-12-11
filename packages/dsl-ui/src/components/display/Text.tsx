@@ -53,9 +53,11 @@ export interface TextProps {
 	/**
 	 * Makes the run a polite status region (`role="status"`, `aria-live="polite"`): a change of the text is announced without taking
 	 * the focus (a sentence that appears after a failed refresh, a result line). Put it on a Text that is on the page before its text
-	 * changes: a region added together with its text is often not announced. Same meaning as `live` on `VerticalTimeline`. Default false.
+	 * changes: a region added together with its text is often not announced. Same meaning as `live` on `VerticalTimeline`. `live: assertive` makes it an alert (`role="alert"`, interrupts): for a failure the person must hear now. Default false.
 	 */
-	live?: boolean;
+	live?: boolean | 'assertive';
+	/** Only assistive technology gets the text: it is in the page but takes no room on screen (`sr-only`), for a status or an error announced without a visible line. Combine it with `live`. Default false. */
+	visuallyHidden?: boolean;
 	/** Digits of one width (`tabular-nums`), so a number that changes (a count, a duration) does not move what sits next to it. Default false. */
 	tabular?: boolean;
 	/**
@@ -140,7 +142,7 @@ const FOCUSABLE_CLASSES = 'rounded-sm focus-visible:outline focus-visible:outlin
  * @registryCategory atomic
  * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, italic = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, block = false, data, 'aria-describedby': describedBy }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, italic = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, block = false, visuallyHidden = false, data, 'aria-describedby': describedBy }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
@@ -195,13 +197,14 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 		tabular ? 'tabular-nums' : '',
 		optionalClassFor('reserve', reserve, RESERVE_CLASSES),
 		focusable ? FOCUSABLE_CLASSES : '',
+		visuallyHidden ? 'sr-only' : '',
 		block && !truncate && (reserve === undefined || reserve === null) ? 'block' : '',
 		truncateClasses,
 	]
 		.filter(Boolean)
 		.join(' ');
 	const run = (
-		<span ref={truncate ? setElement : undefined} className={classes} tabIndex={focusable ? 0 : undefined} aria-describedby={describedBy} role={live ? 'status' : undefined} aria-live={live ? 'polite' : undefined} {...dataAttributes(data)}>
+		<span ref={truncate ? setElement : undefined} className={classes} tabIndex={focusable ? 0 : undefined} aria-describedby={describedBy} role={live === 'assertive' ? 'alert' : live ? 'status' : undefined} aria-live={live === 'assertive' ? 'assertive' : live ? 'polite' : undefined} {...dataAttributes(data)}>
 			{inlineCode ? renderInlineCode(words) : words}
 			{children}
 		</span>

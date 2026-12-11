@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { dataAttributesOf, textOf } from '@dsl-ui/utils/stackSemantics.js';
 import * as RadixCollapsible from '@radix-ui/react-collapsible';
 import { ChevronDown } from 'lucide-react';
@@ -25,6 +26,8 @@ export interface CollapsibleProps {
     expandable?: boolean;
     /** The id of the row, so a link (`#step-3`) can jump to it; it then keeps clear of the sticky bar of the shell when scrolled to. */
     id?: string;
+    /** Space inside the body: `md` (default, 12px / 8px), `sm` (8px / 4px) or `none` (the rows of the body bring their own padding and dividers and touch the border). The header is not changed. */
+    padding?: 'none' | 'sm' | 'md';
     /** Data attributes (`data-step`...) are passed to the root element. */
     [dataAttribute: `data-${string}`]: string | undefined;
     /**
@@ -39,6 +42,9 @@ const TRIGGER_CLASS =
 // The toggle row without the hover and the pointer: nothing to press.
 const STATIC_ROW_CLASS = 'flex items-center gap-2 w-full py-2 px-3 text-sm font-medium text-content';
 
+// Full class names: Tailwind reads the source text.
+const BODY_PADDING = { none: '', sm: 'px-2 py-1', md: 'px-3 py-2' } as const;
+
 const CHEVRON_CLASS =
     'h-4 w-4 shrink-0 text-content transition-transform duration-200 -rotate-90 group-data-[state=open]:rotate-0';
 
@@ -46,10 +52,11 @@ const CHEVRON_CLASS =
  * @registryCategory disposition
  * @registryTags collapsible accordion expandable
  */
-export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, id, children, ...rest }: CollapsibleProps) {
+export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, id, padding = 'md', children, ...rest }: CollapsibleProps) {
     if (title === undefined && (header === undefined || header === null)) {
         reportAuthoringMistake('[Collapsible] needs a `title` or a `header`: the toggle row would be empty.');
     }
+    const bodyPadding = classFor('Collapsible', 'padding', padding, BODY_PADDING, 'md');
     const rowId = textOf('Collapsible', 'id', id);
     const anchor = rowId === undefined ? '' : ' scroll-mt-shell-bar';
     const dataAttributes = dataAttributesOf(rest);
@@ -70,7 +77,7 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
                 {header !== undefined && header !== null ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
             </RadixCollapsible.Trigger>
             <RadixCollapsible.Content className="overflow-hidden data-[state=open]:animate-none">
-                <div className="px-3 py-2">
+                <div className={bodyPadding}>
                     {children}
                 </div>
             </RadixCollapsible.Content>

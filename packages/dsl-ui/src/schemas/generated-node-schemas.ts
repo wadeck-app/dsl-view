@@ -533,7 +533,8 @@ export const TextNodeSchema = baseNode.extend({
 	truncate: dsl(z.boolean()).optional(),
 	maxWidth: dsl(z.enum(['4xs', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl'])).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
-	live: dsl(z.boolean()).optional(),
+	live: dsl(z.union([z.boolean(), z.literal('assertive')])).optional(),
+	visuallyHidden: dsl(z.boolean()).optional(),
 	tabular: dsl(z.boolean()).optional(),
 	reserve: dsl(z.enum(['8ch', '10ch', '12ch', '16ch'])).optional(),
 	focusable: dsl(z.boolean()).optional(),
@@ -975,6 +976,7 @@ export const CollapsibleNodeSchema = baseNode.extend({
 	open: dsl(z.boolean()).optional(),
 	expandable: dsl(z.boolean()).optional(),
 	id: z.string().optional(),
+	padding: dsl(z.enum(['none', 'sm', 'md'])).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 
@@ -1204,6 +1206,7 @@ export const TabsNodeSchema = baseNode.extend({
 	ariaLabel: z.string().optional(),
 	fill: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['md', 'sm'])).default('md'),
+	padding: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
 });
 
 const TreeNodeSchema = z.object({

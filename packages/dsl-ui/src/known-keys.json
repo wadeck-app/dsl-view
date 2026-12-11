@@ -519,6 +519,7 @@
 			"items",
 			"onOpenChange",
 			"open",
+			"padding",
 			"title"
 		],
 		"allowedChildren": {
@@ -2492,6 +2493,7 @@
 			"defaultTab",
 			"fill",
 			"onChange",
+			"padding",
 			"size",
 			"tabs",
 			"value"
@@ -2539,6 +2541,7 @@
 			"text",
 			"tone",
 			"truncate",
+			"visuallyHidden",
 			"weight",
 			"wrap"
 		],

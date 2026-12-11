@@ -35,3 +35,31 @@ describe('Collapsible id', () => {
 		expect([...error.mock.calls, ...warn.mock.calls].flat().join(' ')).toContain('id');
 	});
 });
+
+// The body of a section whose rows bring their own padding and dividers: they must touch the border and the dividers span the full width.
+describe('Collapsible padding', () => {
+	const body = (container: HTMLElement) => container.querySelector('.overflow-hidden > div') as HTMLElement;
+
+	it('md (default) keeps the body padding', () => {
+		const { container } = render(<Collapsible title="S" defaultOpen><p>x</p></Collapsible>);
+		expect(body(container)).toHaveClass('px-3', 'py-2');
+	});
+
+	it('none removes the body padding and leaves the header as it is', () => {
+		const { container } = render(<Collapsible title="S" defaultOpen padding="none"><p>x</p></Collapsible>);
+		expect(body(container).className).not.toMatch(/\bp[xy]?-\d/);
+		expect(container.querySelector('button')).toHaveClass('px-3', 'py-2');
+	});
+
+	it('sm tightens the body padding', () => {
+		const { container } = render(<Collapsible title="S" defaultOpen padding="sm"><p>x</p></Collapsible>);
+		expect(body(container)).toHaveClass('px-2', 'py-1');
+	});
+
+	it('an unknown padding is reported and the default is kept', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { container } = render(<Collapsible title="S" defaultOpen padding={'huge' as never}><p>x</p></Collapsible>);
+		expect(body(container)).toHaveClass('px-3');
+		expect(warn.mock.calls.flat().join(' ')).toContain('padding');
+	});
+});
