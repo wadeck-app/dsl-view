@@ -53,13 +53,15 @@ export interface ButtonActionProps {
 	underline?: 'hover' | 'always';
 	/** In a Dialog or Drawer: this button takes the focus when it opens (the safe choice of a confirmation), instead of the first control. */
 	autoFocus?: boolean;
+	/** Id of the element that describes the button. A `Tooltip` around the button sets it itself; set it only to point at your own description. */
+	'aria-describedby'?: string;
 }
 
 /**
  * @registryCategory atomic
  * @registryTags button action
  */
-export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, ariaExpanded, ariaControls, underline, autoFocus, sizeOverrideReason }: ButtonActionProps) {
+export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, ariaExpanded, ariaControls, underline, autoFocus, sizeOverrideReason, 'aria-describedby': describedBy }: ButtonActionProps) {
 	if (form !== undefined && type !== 'submit') {
 		reportAuthoringMistake(`[ButtonAction] "${label}" has form="${form}" but type="${type}": only a submit button submits a form. Set type="submit".`);
 	}
@@ -86,6 +88,7 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 			title={showOnlyIcon ? label : undefined}
 			aria-expanded={ariaExpanded}
 			aria-controls={ariaControls}
+			aria-describedby={describedBy}
 			underline={underline}
 			// Read by the focus handling of Dialog and Drawer (focusInitialIn), not React autoFocus: the dialog mounts before it can move focus.
 			data-autofocus={autoFocus ? '' : undefined}

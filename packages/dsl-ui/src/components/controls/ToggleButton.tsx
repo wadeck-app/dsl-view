@@ -13,6 +13,8 @@ export interface ToggleButtonProps {
 	disabled?: boolean;
 	/** Why the button is off; shown in its tooltip while it is. */
 	disabledReason?: string;
+	/** Id of the element that describes the button. A `Tooltip` around the button sets it itself. */
+	'aria-describedby'?: string;
 }
 
 /**
@@ -23,12 +25,13 @@ export interface ToggleButtonProps {
  * @registryTags toggle boolean
  * @registryBind formData onChange
  */
-export function ToggleButton({ label, checked, onChange, size, disabled, disabledReason }: ToggleButtonProps) {
+export function ToggleButton({ label, checked, onChange, size, disabled, disabledReason, 'aria-describedby': describedBy }: ToggleButtonProps) {
 	return (
 		<Button
 			variant={checked ? 'primary' : 'secondary'}
 			size={size}
 			aria-pressed={checked}
+			aria-describedby={describedBy}
 			disabled={disabled}
 			disabledReason={disabledReason}
 			onClick={() => onChange(!checked)}

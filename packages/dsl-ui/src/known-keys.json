@@ -223,6 +223,7 @@
 	},
 	"ButtonAction": {
 		"knownKeys": [
+			"aria-describedby",
 			"ariaControls",
 			"ariaExpanded",
 			"ariaLabel",
@@ -2476,6 +2477,7 @@
 	},
 	"Switch": {
 		"knownKeys": [
+			"aria-describedby",
 			"bind",
 			"disabled",
 			"label",
@@ -2798,6 +2800,7 @@
 	},
 	"ToggleButton": {
 		"knownKeys": [
+			"aria-describedby",
 			"bind",
 			"disabled",
 			"disabledReason",

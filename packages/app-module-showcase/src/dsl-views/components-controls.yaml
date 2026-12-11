@@ -229,7 +229,7 @@ items:
         underline: "$vars.ButtonAction__underline"
         autoFocus: "$vars.ButtonAction__autoFocus"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | primary / secondary / neutral / danger / danger-outline / success / ghost / link | no |\n| `icon` | array | no |\n| `iconOnly` | boolean | no |\n| `size` | xs / sm / md | no |\n| `sizeOverrideReason` | string | no |\n| `ariaLabel` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `loading` | boolean | no |\n| `type` | button / submit | no |\n| `form` | string | no |\n| `ariaExpanded` | boolean | no |\n| `ariaControls` | string | no |\n| `underline` | hover / always | no |\n| `autoFocus` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | primary / secondary / neutral / danger / danger-outline / success / ghost / link | no |\n| `icon` | array | no |\n| `iconOnly` | boolean | no |\n| `size` | xs / sm / md | no |\n| `sizeOverrideReason` | string | no |\n| `ariaLabel` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `loading` | boolean | no |\n| `type` | button / submit | no |\n| `form` | string | no |\n| `ariaExpanded` | boolean | no |\n| `ariaControls` | string | no |\n| `underline` | hover / always | no |\n| `autoFocus` | boolean | no |\n| `aria-describedby` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -638,7 +638,7 @@ items:
         disabled: "$vars.Switch__disabled"
         size: "$vars.Switch__size"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | no |\n| `disabled` | boolean | no |\n| `size` | sm / md | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | no |\n| `disabled` | boolean | no |\n| `size` | sm / md | no |\n| `aria-describedby` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -674,7 +674,7 @@ items:
         size: "$vars.ToggleButton__size"
         disabled: "$vars.ToggleButton__disabled"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `size` | xs / sm / md | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `size` | xs / sm / md | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `aria-describedby` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

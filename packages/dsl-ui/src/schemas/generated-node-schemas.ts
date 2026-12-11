@@ -53,6 +53,7 @@ export const ButtonActionNodeSchema = baseNode.extend({
 	ariaControls: z.string().optional(),
 	underline: dsl(z.enum(['hover', 'always'])).optional(),
 	autoFocus: dsl(z.boolean()).optional(),
+	'aria-describedby': z.string().optional(),
 });
 
 export const CheckboxNodeSchema = baseNode.extend({
@@ -239,6 +240,7 @@ export const SwitchNodeSchema = baseNode.extend({
 	label: z.string().optional(),
 	disabled: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['sm', 'md'])).optional(),
+	'aria-describedby': z.string().optional(),
 });
 
 const ThemeOptionSchema = z.object({
@@ -259,6 +261,7 @@ export const ToggleButtonNodeSchema = baseNode.extend({
 	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
+	'aria-describedby': z.string().optional(),
 });
 
 const AbVariantSpecSchema = z.object({
