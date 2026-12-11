@@ -466,9 +466,10 @@ Rules of the `violations` runner, shipped by `@wadeck-app/dsl-renderer`, active 
 
 | Config key | Checks |
 |---|---|
-| `'@wadeck-app/dsl-renderer/violations/no-styling-in-business': true` | the Never column above, outside `forks/` |
+| `'@wadeck-app/dsl-renderer/violations/no-styling-in-business': true` | the Never column above, outside `forks/`; also in the `.ts` files (a table of utility classes or a styling import in a helper is a look too; tests and the `build/` scripts are skipped) |
 | `'@wadeck-app/dsl-renderer/violations/fork-contract': true` | the `@fork` block, and that nothing marked `@fork` lives outside `forks/` |
 | `'@wadeck-app/dsl-renderer/violations/no-duplicate-of-dsl-ui': true` | an exported component named like one of dsl-ui |
+| `'@wadeck-app/dsl-renderer/violations/fork-budget': true` | per package: forks are at most 25% of its components (judged from 4 forks on), and at most 40% of them say `@upstream none`. A package that forks most of its components re-implements dsl-ui behind a justification: compose dsl-ui, or ask the dsl-view owner for the missing prop and delete the fork |
 
 An older renderer does not export these keys: the runner then stops with the command to update it.
 

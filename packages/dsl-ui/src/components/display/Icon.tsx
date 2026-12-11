@@ -2,6 +2,7 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { TEXT_TONE_CLASSES, type TextTone } from '@dsl-ui/utils/toneClasses.js';
 import { iconComponentByName } from './iconByName.js';
 
 export interface IconProps {
@@ -19,14 +20,24 @@ export interface IconProps {
 	 * chosen item shows its mark, so the labels stay aligned. A `label` is not exposed then, and is reported.
 	 */
 	invisible?: boolean;
+	/**
+	 * Colour of the icon, the same names as the `tone` of `Text` (`muted`, `success`, `warning`, `danger`, `default`): a status shown by shape
+	 * and colour (done, failed, waiting). Without it the icon takes the text colour around it. Colour never carries the meaning alone: give the
+	 * icon a `label` or put the status in words next to it.
+	 */
+	tone?: TextTone;
+	/** Turns the icon (a running state, with the `rotate-cw` or `loader` name); it stays still when the user asked for reduced motion. Default false. */
+	spin?: boolean;
 }
 
-// Full class names: Tailwind reads the source text. The icon sets no colour: it takes the text colour around it (currentColor).
+// Full class names: Tailwind reads the source text. Without a tone the icon sets no colour: it takes the text colour around it (currentColor).
 const SIZE_CLASSES: Record<NonNullable<IconProps['size']>, string> = {
 	xs: 'h-3 w-3 shrink-0',
 	sm: 'h-3.5 w-3.5 shrink-0',
 	md: 'h-4 w-4 shrink-0',
 };
+
+const ICON_TONE_CLASSES: Record<TextTone | 'inherit', string> = { inherit: '', ...TEXT_TONE_CLASSES };
 
 /**
  * A single icon by name, in the colour of the text around it. Decorative unless it has a `label`. The icon vocabulary is the shared
@@ -35,7 +46,7 @@ const SIZE_CLASSES: Record<NonNullable<IconProps['size']>, string> = {
  * @registryCategory atomic
  * @registryTags icon
  */
-export function Icon({ name, size = 'sm', label, invisible = false }: IconProps) {
+export function Icon({ name, size = 'sm', label, invisible = false, tone, spin = false }: IconProps) {
 	if (typeof name !== 'string' || name === '') {
 		reportAuthoringMistake(`[Icon] name is required: an icon name (see the icon list of Button) is expected but received ${name === '' ? 'an empty text' : name === undefined || name === null ? String(name) : Array.isArray(name) ? 'a list' : typeof name}. Nothing is drawn.`, console.error);
 		return null;
@@ -44,7 +55,14 @@ export function Icon({ name, size = 'sm', label, invisible = false }: IconProps)
 	if (!Glyph) {
 		return null;
 	}
-	const picture = <Glyph className={classFor('Icon', 'size', size, SIZE_CLASSES, 'sm')} aria-hidden="true" />;
+	const className = [
+		classFor('Icon', 'size', size, SIZE_CLASSES, 'sm'),
+		classFor('Icon', 'tone', tone, ICON_TONE_CLASSES, 'inherit'),
+		spin === true && 'animate-spin motion-reduce:animate-none',
+	]
+		.filter(Boolean)
+		.join(' ');
+	const picture = <Glyph className={className} aria-hidden="true" />;
 	if (invisible === true) {
 		if (label !== undefined && label !== null && label !== '') {
 			reportAuthoringMistake('[Icon] label is not exposed while invisible: the icon is hidden from assistive technology. Remove one of them.');

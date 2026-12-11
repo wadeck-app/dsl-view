@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { TEXT_TONE_CLASSES } from '@dsl-ui/utils/toneClasses.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { renderInlineCode } from './inlineCode.js';
 
@@ -53,18 +54,21 @@ export interface TextProps {
 	 * changes: a region added together with its text is often not announced. Same meaning as `live` on `VerticalTimeline`. Default false.
 	 */
 	live?: boolean;
+	/** Digits of one width (`tabular-nums`), so a number that changes (a count, a duration) does not move what sits next to it. Default false. */
+	tabular?: boolean;
+	/**
+	 * Keeps at least this room, in characters of the font (`8ch`, `10ch`, `12ch`, `16ch`), so a word that changes (a state: `sent`, `delivered`)
+	 * does not move its neighbours. The run becomes an inline box. Without it the run is as wide as its text.
+	 */
+	reserve?: '8ch' | '10ch' | '12ch' | '16ch';
+	/**
+	 * Puts the run in the tab order with a visible focus ring, for a run that carries a `Tooltip` the keyboard must be able to open (a state
+	 * word, an abbreviation). Leave it off for plain text: a tab stop that does nothing is noise. Default false.
+	 */
+	focusable?: boolean;
 	/** Data attributes written on the run (`{ kind: 'job' }` gives `data-kind="job"`), for a host that finds it again. Same as `data` on `Badge`. */
 	data?: Record<string, string | number | boolean>;
 }
-
-const TONE_CLASSES: Record<NonNullable<TextProps['tone']>, string> = {
-	default: 'text-content',
-	muted: 'text-muted',
-	danger: 'text-danger',
-	success: 'text-success',
-	// The text token of the warning accent (amber on the surface fails AA in light): 4.5:1 on the surface in both themes, pinned in theme.test.ts.
-	warning: 'text-warning-text',
-};
 
 const SIZE_CLASSES: Record<NonNullable<TextProps['size']>, string> = {
 	inherit: '',
@@ -109,6 +113,16 @@ const MAX_WIDTH_CLASSES: Record<NonNullable<TextProps['maxWidth']>, string> = {
 	xl: 'max-w-xl',
 };
 
+// Full class names: Tailwind reads the source text.
+const RESERVE_CLASSES: Record<NonNullable<TextProps['reserve']>, string> = {
+	'8ch': 'inline-block min-w-[8ch]',
+	'10ch': 'inline-block min-w-[10ch]',
+	'12ch': 'inline-block min-w-[12ch]',
+	'16ch': 'inline-block min-w-[16ch]',
+};
+
+const FOCUSABLE_CLASSES = 'rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+
 /**
  * Inline run of text with a tone, a size and optionally monospace. It sits inside a sentence or next to other
  * atoms; it adds no block, no padding. With `truncate` it stays on one line, cut with an ellipsis, and the full text shows
@@ -117,7 +131,7 @@ const MAX_WIDTH_CLASSES: Record<NonNullable<TextProps['maxWidth']>, string> = {
  * @registryCategory atomic
  * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, inlineCode = false, truncate = false, maxWidth, live = false, data, 'aria-describedby': describedBy }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, data, 'aria-describedby': describedBy }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
@@ -159,18 +173,21 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 			? `inline-block min-w-0 align-bottom truncate ${classFor('Text', 'maxWidth', maxWidth, MAX_WIDTH_CLASSES, 'xl')}`
 			: 'block min-w-0 truncate';
 	const classes = [
-		classFor('Text', 'tone', tone, TONE_CLASSES, 'default'),
+		classFor('Text', 'tone', tone, TEXT_TONE_CLASSES, 'default'),
 		classFor('Text', 'size', size, SIZE_CLASSES, 'inherit'),
 		optionalClassFor('weight', weight, WEIGHT_CLASSES),
 		// truncate wins over wrap (reported above).
 		truncate ? '' : optionalClassFor('wrap', wrap, WRAP_CLASSES),
 		mono ? 'font-mono' : '',
+		tabular ? 'tabular-nums' : '',
+		optionalClassFor('reserve', reserve, RESERVE_CLASSES),
+		focusable ? FOCUSABLE_CLASSES : '',
 		truncateClasses,
 	]
 		.filter(Boolean)
 		.join(' ');
 	const run = (
-		<span ref={truncate ? setElement : undefined} className={classes} aria-describedby={describedBy} role={live ? 'status' : undefined} aria-live={live ? 'polite' : undefined} {...dataAttributes(data)}>
+		<span ref={truncate ? setElement : undefined} className={classes} tabIndex={focusable ? 0 : undefined} aria-describedby={describedBy} role={live ? 'status' : undefined} aria-live={live ? 'polite' : undefined} {...dataAttributes(data)}>
 			{inlineCode ? renderInlineCode(words) : words}
 			{children}
 		</span>

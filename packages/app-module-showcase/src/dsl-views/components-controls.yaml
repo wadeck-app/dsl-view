@@ -37,8 +37,10 @@ $vars:
   Icon__name: "Icon"
   Icon__size: "xs"
   Icon__invisible: false
+  Icon__spin: false
   IconButton__aria-label: "sample"
   IconButton__size: "icon"
+  IconButton__pressed: false
   LiveToggle__live: false
   RadioGroup__orientation: "vertical"
   RefreshButton__loading: false
@@ -432,7 +434,7 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "One icon by name from the shared icon list (the one of `Badge`, `Section` and the buttons), in the text colour; `size` xs, sm (default), md. Decorative (aria-hidden) unless `label` is set, which makes it an image with that name. An unknown name is reported and nothing is drawn. Use it when an icon stands alone; use `icon` on a button, `Badge` or `Section` when it belongs to them. `invisible` keeps its room and hides it (the check column of a menu where only the chosen item shows its mark)."
+        text: "One icon by name from the shared icon list (the one of `Badge`, `Section` and the buttons), in the text colour; `size` xs, sm (default), md. Decorative (aria-hidden) unless `label` is set, which makes it an image with that name. An unknown name is reported and nothing is drawn. Use it when an icon stands alone; use `icon` on a button, `Badge` or `Section` when it belongs to them. `invisible` keeps its room and hides it (the check column of a menu where only the chosen item shows its mark). `tone` (`default`, `muted`, `success`, `warning`, `danger`: the names and colours of `Text`) draws a status by shape and colour, and `spin` turns it (a running state; still under reduced motion): never write a status icon with a class, give it a `label` or put the status in words next to it."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -452,12 +454,16 @@ items:
           - $type: "Switch"
             label: "invisible"
             bind: "Icon__invisible"
+          - $type: "Switch"
+            label: "spin"
+            bind: "Icon__spin"
       - $type: "Icon"
         name: "$vars.Icon__name"
         size: "$vars.Icon__size"
         invisible: "$vars.Icon__invisible"
+        spin: "$vars.Icon__spin"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `name` | string | yes |\n| `size` | xs / sm / md | no |\n| `label` | string | no |\n| `invisible` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `name` | string | yes |\n| `size` | xs / sm / md | no |\n| `label` | string | no |\n| `invisible` | boolean | no |\n| `tone` | unknown | no |\n| `spin` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -487,11 +493,15 @@ items:
                 label: "icon-sm"
               - value: "icon-xs"
                 label: "icon-xs"
+          - $type: "Switch"
+            label: "pressed"
+            bind: "IconButton__pressed"
       - $type: "IconButton"
         aria-label: "$vars.IconButton__aria-label"
         size: "$vars.IconButton__size"
+        pressed: "$vars.IconButton__pressed"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `icon` | array | no |\n| `aria-label` | string | yes |\n| `size` | icon / icon-field / icon-sm / icon-xs | no |\n| `tooltip` | string | no |\n| `badge` | number | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `icon` | array | no |\n| `aria-label` | string | yes |\n| `size` | icon / icon-field / icon-sm / icon-xs | no |\n| `tooltip` | string | no |\n| `badge` | number | no |\n| `pressed` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

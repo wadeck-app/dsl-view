@@ -57,6 +57,10 @@
 			"types": "./dist/violations/entries/noDuplicateOfDslUi.d.ts",
 			"default": "./dist/violations/entries/noDuplicateOfDslUi.js"
 		},
+		"./violations/fork-budget": {
+			"types": "./dist/violations/entries/forkBudget.d.ts",
+			"default": "./dist/violations/entries/forkBudget.js"
+		},
 		"./build/adapters/ZodContractAdapter": {
 			"import": "./dist/build/adapters/ZodContractAdapter.js",
 			"types": "./dist/build/adapters/ZodContractAdapter.d.ts"

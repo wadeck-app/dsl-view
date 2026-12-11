@@ -45,7 +45,7 @@ function isStylingImport(specifier: string): boolean {
 const isLowercase = (name: string) => name.charAt(0) !== name.charAt(0).toUpperCase();
 
 export function findStylingInComponent(fileName: string, source: string): StylingFinding[] {
-	const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+	const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, fileName.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
 	const findings: StylingFinding[] = [];
 	const lineOf = (node: ts.Node) => file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
 	const add = (node: ts.Node, kind: StylingKind, message: string) => findings.push({ kind, line: lineOf(node), message });

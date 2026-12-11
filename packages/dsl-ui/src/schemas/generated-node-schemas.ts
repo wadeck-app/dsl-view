@@ -141,6 +141,7 @@ export const IconButtonNodeSchema = baseNode.extend({
 	size: dsl(z.enum(['icon', 'icon-field', 'icon-sm', 'icon-xs'])).optional(),
 	tooltip: dsl(z.union([z.string(), z.literal(false)])).optional(),
 	badge: dsl(z.union([z.number(), z.string()])).optional(),
+	pressed: dsl(z.boolean()).optional(),
 });
 
 export const ListRowNodeSchema = baseNode.extend({
@@ -362,6 +363,8 @@ export const IconNodeSchema = baseNode.extend({
 	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	label: z.string().optional(),
 	invisible: dsl(z.boolean()).optional(),
+	tone: z.unknown().optional(),
+	spin: dsl(z.boolean()).optional(),
 });
 
 export const JsonViewerNodeSchema = baseNode.extend({
@@ -511,6 +514,9 @@ export const TextNodeSchema = baseNode.extend({
 	maxWidth: dsl(z.enum(['4xs', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl'])).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	live: dsl(z.boolean()).optional(),
+	tabular: dsl(z.boolean()).optional(),
+	reserve: dsl(z.enum(['8ch', '10ch', '12ch', '16ch'])).optional(),
+	focusable: dsl(z.boolean()).optional(),
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 

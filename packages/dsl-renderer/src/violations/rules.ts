@@ -40,7 +40,11 @@ interface DslLibRule {
 
 // Shared by the three rules: where the hand-written components of an app live. Tests, stories and generated files are not components of the app.
 const DEFAULT_SCOPE = ['**/dsl-lib-*/src/**/*.tsx', '**/app-module-*/src/dsl-components/**/*.tsx'];
-const NOT_A_COMPONENT = /(?:\.test\.tsx|\.stories\.tsx|\.d\.ts)$|[\\/]generated[\\/]|[\\/]__tests__[\\/]/;
+// no-styling-in-business also reads the .ts files: a table of classes or a style constant in a .ts is a look as much as markup is.
+const STYLING_SCOPE = [...DEFAULT_SCOPE, '**/dsl-lib-*/src/**/*.ts', '**/app-module-*/src/dsl-components/**/*.ts'];
+// Tests, stories, declarations, generated files and the build scripts of a module (build/) are not components of the app.
+const NOT_A_COMPONENT = /(?:\.test\.tsx?|\.stories\.tsx?|\.d\.ts)$|[\\/]generated[\\/]|[\\/]__tests__[\\/]|[\\/]build[\\/]/;
+const isTsx = (file: string) => file.endsWith('.tsx');
 const MIN_LACKS_CHARS = 20;
 
 // Rolled out as information first: the findings of every project are fixed, then each rule moves to error.
@@ -83,7 +87,7 @@ function exportedComponents(source: string): Array<{ name: string; line: number 
 export const noStylingInBusiness: DslLibRule = {
 	id: 'dsl-renderer/no-styling-in-business',
 	tags: 'react',
-	defaultScope: DEFAULT_SCOPE,
+	defaultScope: STYLING_SCOPE,
 	defaultSeverity: SEVERITY,
 	alwaysActive: true,
 	async check(files) {
@@ -109,7 +113,8 @@ export const forkContract: DslLibRule = {
 	async check(files, config) {
 		const violations: Violation[] = [];
 		for (const file of files) {
-			if (!isComponentFile(file)) {
+			// A .ts file under forks/ is a helper of a fork (a table of classes, a hook): only the .tsx files are forks.
+			if (!isComponentFile(file) || !isTsx(file)) {
 				continue;
 			}
 			const source = fs.readFileSync(file, 'utf8');
@@ -158,7 +163,7 @@ export const noDuplicateOfDslUi: DslLibRule = {
 	async check(files, config) {
 		const violations: Violation[] = [];
 		for (const file of files) {
-			if (!isComponentFile(file)) {
+			if (!isComponentFile(file) || !isTsx(file)) {
 				continue;
 			}
 			const names = dslUiNames(file, config);
@@ -172,4 +177,63 @@ export const noDuplicateOfDslUi: DslLibRule = {
 	},
 };
 
-export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi];
+// Where a package of components starts: `.../dsl-lib-x/src` or `.../src/dsl-components`. The forks of one package are counted against its components.
+const PACKAGE_ROOT = /^(.*?[\\/](?:dsl-lib-[^\\/]+[\\/]src|src[\\/]dsl-components))[\\/]/;
+// A package that forks a quarter of its components, or whose forks are mostly "nothing like it upstream", is re-implementing dsl-ui behind a justification.
+export const MAX_FORK_SHARE = 0.25;
+export const MAX_UPSTREAM_NONE_SHARE = 0.4;
+// Below this many forks a share says nothing: one fork of three components is not a drift.
+export const MIN_FORKS_TO_JUDGE = 4;
+
+export const forkBudget: DslLibRule = {
+	id: 'dsl-renderer/fork-budget',
+	tags: 'react',
+	defaultScope: DEFAULT_SCOPE,
+	defaultSeverity: SEVERITY,
+	alwaysActive: true,
+	async check(files) {
+		const packages = new Map<string, { components: number; forks: Array<{ file: string; none: boolean }> }>();
+		for (const file of files) {
+			const root = PACKAGE_ROOT.exec(file)?.[1];
+			if (root === undefined || !isComponentFile(file) || !isTsx(file)) {
+				continue;
+			}
+			const source = fs.readFileSync(file, 'utf8');
+			if (exportedComponents(source).length === 0) {
+				continue;
+			}
+			const entry = packages.get(root) ?? { components: 0, forks: [] };
+			entry.components += 1;
+			if (isForkFile(file)) {
+				entry.forks.push({ file, none: parseForkBlock(source)?.upstream === 'none' });
+			}
+			packages.set(root, entry);
+		}
+		const violations: Violation[] = [];
+		for (const [root, { components, forks }] of packages) {
+			if (forks.length < MIN_FORKS_TO_JUDGE) {
+				continue;
+			}
+			const first = forks[0]!.file;
+			const share = forks.length / components;
+			if (share > MAX_FORK_SHARE) {
+				violations.push({
+					file: first,
+					line: 1,
+					message: `${root}: ${forks.length} of ${components} components are forks (${Math.round(share * 100)}%, the limit is ${MAX_FORK_SHARE * 100}%). A fork is the exception: compose dsl-ui, or ask the dsl-view owner for the missing prop, then delete the fork.`,
+				});
+			}
+			const none = forks.filter((fork) => fork.none).length;
+			if (none / forks.length > MAX_UPSTREAM_NONE_SHARE) {
+				violations.push({
+					file: first,
+					line: 1,
+					message: `${root}: ${none} of ${forks.length} forks say \`@upstream none\` (more than ${MAX_UPSTREAM_NONE_SHARE * 100}%). \`none\` is for a visual that is only about your domain; a generic need (a list, a picker, a panel) gets the generic name it would have in dsl-ui.`,
+				});
+			}
+		}
+		return violations;
+	},
+};
+
+export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget];

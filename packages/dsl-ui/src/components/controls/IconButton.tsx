@@ -15,7 +15,12 @@ export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'size'> 
 	tooltip?: string | false;
 	/** A count on the top-right corner (notices, active filters); the name of the button then reads "<label>, <count>". Nothing is drawn for 0 or an empty text. A short text such as "9+" is allowed. */
 	badge?: number | string;
+	/** Makes the button a toggle: `aria-pressed` says whether its panel or mode is on, and the button is tinted while it is. A rail of buttons where one shows its panel. Leave it out for a plain action. */
+	pressed?: boolean;
 }
+
+// Full class name: Tailwind reads the source text.
+const PRESSED_CLASS = 'bg-primary-light text-primary';
 
 /**
  * Icon-only button wrapper. Requires aria-label for accessibility.
@@ -30,6 +35,8 @@ export function IconButton({
 	variant = 'ghost',
 	tooltip,
 	badge,
+	pressed,
+	className,
 	...rest
 }: IconButtonProps) {
 	// Inside a container that owns the size (ActionBar...) an icon button takes that scale, so a row never mixes a big icon with small buttons.
@@ -37,7 +44,7 @@ export function IconButton({
 	const counted = badge !== undefined && badge !== 0 && badge !== '';
 	const name = counted ? `${ariaLabel}, ${badge}` : ariaLabel;
 	const plain = (
-		<Button size={resolvedSize} variant={variant} aria-label={name} {...rest}>
+		<Button size={resolvedSize} variant={variant} aria-label={name} aria-pressed={pressed} className={pressed === true ? [className, PRESSED_CLASS].filter(Boolean).join(' ') : className} {...rest}>
 			{renderIconProp(icon, `IconButton "${ariaLabel}"`)}
 		</Button>
 	);

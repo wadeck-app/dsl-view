@@ -1585,7 +1585,9 @@
 			"invisible",
 			"label",
 			"name",
-			"size"
+			"size",
+			"spin",
+			"tone"
 		],
 		"category": "atomic",
 		"tags": [
@@ -1603,6 +1605,7 @@
 			"aria-label",
 			"badge",
 			"icon",
+			"pressed",
 			"size",
 			"tooltip"
 		],
@@ -2493,12 +2496,15 @@
 		"knownKeys": [
 			"aria-describedby",
 			"data",
+			"focusable",
 			"inlineCode",
 			"items",
 			"live",
 			"maxWidth",
 			"mono",
+			"reserve",
 			"size",
+			"tabular",
 			"text",
 			"tone",
 			"truncate",
