@@ -16,8 +16,8 @@ test('committed generated views are up to date', async () => {
 	assert.ok(files.size > 0, 'the generator produced no view');
 	for (const [name, content] of files) {
 		const file = path.join(VIEWS, name);
-		assert.ok(fs.existsSync(file), `${name} is missing: run node scripts/generate-views.mjs`);
-		assert.equal(fs.readFileSync(file, 'utf8'), content, `${name} is stale: run node scripts/generate-views.mjs`);
+		assert.ok(fs.existsSync(file), `${name} is missing: run node .scripts/generate-views.mjs`);
+		assert.equal(fs.readFileSync(file, 'utf8'), content, `${name} is stale: run node .scripts/generate-views.mjs`);
 	}
 });
 

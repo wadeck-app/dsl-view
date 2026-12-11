@@ -130,7 +130,7 @@ import { FilterChips } from '@wadeck-app/dsl-ui/dist/components/table/FilterChip
 import { Pagination } from '@wadeck-app/dsl-ui/dist/components/table/Pagination.js'
 import { SearchBar } from '@wadeck-app/dsl-ui/dist/components/table/SearchBar.js'
 import { SortableColumn } from '@wadeck-app/dsl-ui/dist/components/table/SortableColumn.js'
-import { ProgressActionButton } from '../components/ProgressActionButton.js'
+import { ProgressActionButton } from '../components/forks/ProgressActionButton.js'
 import * as nodeSchemas0 from '@wadeck-app/dsl-ui/dist/schemas/generated-node-schemas.js'
 declare const process: { env: { NODE_ENV?: string } }
 
@@ -2445,19 +2445,19 @@ export const ProgressActionButtonEntry: ComponentRegistryEntry = {
 	name: 'ProgressActionButton', category: 'atomic', tags: ["button","action","progress"],
 	nodeSchema: null as never,
 	render: ({ node, ctx }: RegistryRenderProps) => {
-		const action = coerceProp(resolveExpressionValue(node['action'], ctx), 'ProgressActionButton.action', 'string', true) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['action']
-		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ProgressActionButton.label', 'string', true) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['label']
-		const params = coerceProp(resolveExpressionsDeep(node['params'], ctx), 'ProgressActionButton.params', 'object', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['params']
-		const body = coerceProp(resolveExpressionsDeep(node['body'], ctx), 'ProgressActionButton.body', 'object', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['body']
-		const icon = coerceProp(resolveExpressionValue(node['icon'], ctx), 'ProgressActionButton.icon', 'string', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['icon']
-		const iconOnly = coerceProp(resolveExpressionValue(node['iconOnly'], ctx), 'ProgressActionButton.iconOnly', 'primitive', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['iconOnly']
-		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'ProgressActionButton.variant', 'primitive', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['variant']
-		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'ProgressActionButton.size', 'primitive', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['size']
-		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'ProgressActionButton.disabled', 'primitive', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['disabled']
-		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'ProgressActionButton.disabledReason', 'string', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['disabledReason']
-		const effect = coerceProp(resolveExpressionValue(node['effect'], ctx), 'ProgressActionButton.effect', 'primitive', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['effect']
-		const onAction = coerceProp(resolveExpressionValue(node['onAction'], ctx) ?? ctx['onAction'], 'ProgressActionButton.onAction', 'function', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['onAction']
-		const actionPending = coerceProp(resolveExpressionValue(node['actionPending'], ctx) ?? ctx['$actionPending'], 'ProgressActionButton.actionPending', 'object', false) as import('../components/ProgressActionButton.js').ProgressActionButtonProps['actionPending']
+		const action = coerceProp(resolveExpressionValue(node['action'], ctx), 'ProgressActionButton.action', 'string', true) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['action']
+		const label = coerceProp(resolveExpressionValue(node['label'], ctx), 'ProgressActionButton.label', 'string', true) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['label']
+		const params = coerceProp(resolveExpressionsDeep(node['params'], ctx), 'ProgressActionButton.params', 'object', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['params']
+		const body = coerceProp(resolveExpressionsDeep(node['body'], ctx), 'ProgressActionButton.body', 'object', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['body']
+		const icon = coerceProp(resolveExpressionValue(node['icon'], ctx), 'ProgressActionButton.icon', 'string', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['icon']
+		const iconOnly = coerceProp(resolveExpressionValue(node['iconOnly'], ctx), 'ProgressActionButton.iconOnly', 'primitive', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['iconOnly']
+		const variant = coerceProp(resolveExpressionValue(node['variant'], ctx), 'ProgressActionButton.variant', 'primitive', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['variant']
+		const size = coerceProp(resolveExpressionValue(node['size'], ctx), 'ProgressActionButton.size', 'primitive', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['size']
+		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'ProgressActionButton.disabled', 'primitive', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['disabled']
+		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'ProgressActionButton.disabledReason', 'string', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['disabledReason']
+		const effect = coerceProp(resolveExpressionValue(node['effect'], ctx), 'ProgressActionButton.effect', 'primitive', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['effect']
+		const onAction = coerceProp(resolveExpressionValue(node['onAction'], ctx) ?? ctx['onAction'], 'ProgressActionButton.onAction', 'function', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['onAction']
+		const actionPending = coerceProp(resolveExpressionValue(node['actionPending'], ctx) ?? ctx['$actionPending'], 'ProgressActionButton.actionPending', 'object', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['actionPending']
 		return <ProgressActionButton action={action} label={label} params={params} body={body} icon={icon} iconOnly={iconOnly} variant={variant} size={size} disabled={disabled} disabledReason={disabledReason} effect={effect} onAction={onAction} actionPending={actionPending} />
 	},
 }

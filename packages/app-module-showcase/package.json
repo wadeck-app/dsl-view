@@ -5,8 +5,8 @@
   "files": ["dist-module"],
   "scripts": {
     "bundle": "npm run css --workspace=@wadeck-app/dsl-lib-showcase && app-core-cli package .",
-    "generate-views": "node scripts/generate-views.mjs",
-    "test": "node --test --test-concurrency=4 scripts/generate-views.test.mjs"
+    "generate-views": "node .scripts/generate-views.mjs",
+    "test": "node --test --test-concurrency=4 .scripts/generate-views.test.mjs"
   },
   "dependencies": {
     "@wadeck-app/dsl-lib-showcase": "*"

@@ -5,7 +5,7 @@ An app-module (`app-module-showcase`, id `showcase`) that shows every dsl-ui reg
 | Path | Content |
 |---|---|
 | (this package) | The module: `manifest.json` and `src/`. `src/dsl-views/components-*.yaml` are generated; `home.yaml` is hand-written. |
-| `scripts/generate-views.mjs` | Writes the generated views from `.claude/docs/inventory.md` and dsl-ui's shipped node schemas. |
+| `.scripts/generate-views.mjs` | Writes the generated views from `.claude/docs/inventory.md` and dsl-ui's shipped node schemas. |
 | `scripts/samples.json` | Per-component overrides: `defaults`, `controls` (optional free props to expose), `props` (literal props for required non-scalar props), `skip`. |
 
 Outside the module folder on purpose: `app-core-cli check` rejects any extra folder at the module root.
@@ -14,8 +14,8 @@ Outside the module folder on purpose: `app-core-cli check` rejects any extra fol
 
 ```sh
 # dsl-ui must be built first (the generator reads packages/dsl-ui/dist)
-node packages/app-module-showcase/scripts/generate-views.mjs
-node --test packages/app-module-showcase/scripts/generate-views.test.mjs   # fails when a generated view is stale
+node packages/app-module-showcase/.scripts/generate-views.mjs
+node --test packages/app-module-showcase/.scripts/generate-views.test.mjs   # fails when a generated view is stale
 app-core-cli check packages/app-module-showcase
 app-core-cli dev packages/app-module-showcase --watch --port 4871   # 4850 is the real app-core
 ```

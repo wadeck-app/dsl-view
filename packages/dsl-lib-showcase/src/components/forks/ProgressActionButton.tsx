@@ -97,6 +97,11 @@ function BorderLight({ effect, gradient, turn, extra }: { effect: ProgressEffect
 const BASE = 'pointer-events-none absolute inset-0 rounded-md';
 const DIM = `${BASE} flex items-center justify-center bg-black/30 text-white`;
 
+/** The dots and ring families are drawn where the label is: the label gives way to them (it stays the accessible name). An unknown effect shows dots. */
+function givesWay(effect: string, known: boolean): boolean {
+  return !known || effect.startsWith('dots') || effect.startsWith('ring');
+}
+
 /** The effect layer, absolutely placed over the button: it never takes room in the layout nor catches a click. Negative delays make every loop start already in motion. */
 function EffectLayer({ effect }: { effect: ProgressEffect }) {
   switch (effect) {
@@ -296,9 +301,9 @@ function EffectLayer({ effect }: { effect: ProgressEffect }) {
  * An ActionButton whose wait effect is drawn by a wrapper over the button, not inside it.
  *
  * @fork
- * @upstream ActionButton
+ * @upstream ProgressActionButton
  * @lacks an effect drawn by a wrapper; dsl-ui draws its effects inside the button
- * @considered ActionButton loadingStyle
+ * @considered ActionButton, ButtonAction
  * @dsl-view-candidate status: incubating (new, four effect families, not proposed)
  * @registryCategory atomic
  * @registryTags button action progress
@@ -327,7 +332,7 @@ export function ProgressActionButton({ action, label, effect = 'dots', onAction,
   const busy = pending || actionPending?.[action] === true;
 
   return (
-    <span className="relative inline-flex">
+    <span className={busy && givesWay(effect, known) ? 'relative inline-flex [&>button]:text-transparent' : 'relative inline-flex'}>
       <ActionButton {...rest} action={action} label={label} onAction={run} actionPending={actionPending} loadingStyle="none" />
       {busy ? <EffectLayer effect={known ? effect : 'dots'} /> : null}
     </span>

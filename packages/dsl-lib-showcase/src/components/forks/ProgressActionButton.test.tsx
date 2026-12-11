@@ -91,6 +91,20 @@ describe('ProgressActionButton', () => {
     });
   });
 
+  // A dots or ring layer sits where the label is: the label gives way to it (still the accessible name), as the dsl-ui dots and ring do.
+  it.each(EXPECTED.filter((effect) => effect.startsWith('dots') || effect.startsWith('ring')))('%s: the label is transparent while busy, and not at rest', (effect) => {
+    const busy = render(<ProgressActionButton action="go" label="Go" effect={effect} onAction={idle} actionPending={{ go: true }} />);
+    expect(busy.container.firstElementChild?.className).toContain('[&>button]:text-transparent');
+    busy.unmount();
+    const rest = render(<ProgressActionButton action="go" label="Go" effect={effect} onAction={idle} actionPending={{}} />);
+    expect(rest.container.firstElementChild?.className ?? '').not.toContain('text-transparent');
+  });
+
+  it.each(EXPECTED.filter((effect) => !effect.startsWith('dots') && !effect.startsWith('ring')))('%s: the label stays visible while busy', (effect) => {
+    const { container } = render(<ProgressActionButton action="go" label="Go" effect={effect} onAction={idle} actionPending={{ go: true }} />);
+    expect(container.firstElementChild?.className ?? '').not.toContain('text-transparent');
+  });
+
   it('draws a different layer for each effect', () => {
     const markup = new Set(
       EXPECTED.map((effect) => {

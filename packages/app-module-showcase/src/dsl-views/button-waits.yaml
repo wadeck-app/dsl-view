@@ -166,7 +166,7 @@ $type: VerticalStack
 items:
   - $type: PageHeader
     title: Button waits
-    subtitle: Click any button; the wait lasts 4 seconds. The effect starts on the click and the cursor shows progress, never a forbidden sign.
+    subtitle: Click any button; the wait lasts 4 seconds. The effect starts on the click render and the cursor does not change.
   - $type: Card
     header:
       - $type: Tag

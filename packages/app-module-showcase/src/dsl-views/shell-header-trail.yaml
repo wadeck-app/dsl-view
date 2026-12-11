@@ -5,7 +5,7 @@ items:
   - $type: PageHeader
     placement: trail
     title: Header in the trail row
-    icon: PanelTop
+    icon: layout-grid
     headerActions:
       - $type: ButtonAction
         label: Primary action
@@ -36,7 +36,7 @@ items:
           - $type: PageHeader
             placement: trail
             title: Header in the trail row
-            icon: PanelTop
+            icon: layout-grid
             headerActions:
               - $type: ButtonAction
                 label: Primary action
