@@ -117,6 +117,7 @@
 			"ariaLabel",
 			"data",
 			"external",
+			"focusable",
 			"href",
 			"hue",
 			"icon",
@@ -488,6 +489,7 @@
 			"copyable",
 			"maxChars",
 			"maxHeight",
+			"maxLines",
 			"text",
 			"wrap"
 		],
@@ -506,6 +508,7 @@
 	"Collapsible": {
 		"knownKeys": [
 			"defaultOpen",
+			"expandable",
 			"header",
 			"items",
 			"onOpenChange",
@@ -2026,6 +2029,7 @@
 			"label",
 			"layout",
 			"max",
+			"segments",
 			"showValue",
 			"size",
 			"value",

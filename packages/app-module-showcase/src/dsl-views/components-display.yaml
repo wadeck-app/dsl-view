@@ -13,6 +13,7 @@ $vars:
   Badge__size: "xs"
   Badge__href: "/"
   Badge__external: false
+  Badge__focusable: false
   ThresholdValue__exceeded: false
   Chart__xAxisKey: "sample"
   Chart__xAxisType: "time"
@@ -43,7 +44,6 @@ $vars:
   PageHeader__title: "PageHeader"
   PageHeader__size: "default"
   PageHeader__placement: "page"
-  Progress__value: 40
   Progress__variant: "default"
   Progress__showValue: false
   Progress__size: "sm"
@@ -128,7 +128,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Short message that wraps (status role, alert for danger), same `label`/`variant` as Badge; a message longer than `maxLines` lines (default 3, up to 6; measured, not by length) is clamped behind Show more, so raise `maxLines` for a sentence that lists several names; pick it for the feedback of an action in a narrow column where Badge would overflow."
+        text: "Short message that wraps (status role, alert for danger), same `label`/`variant` as Badge; a message longer than `maxLines` lines (default 3, up to 6; measured, not by length) is clamped behind Show more, so raise `maxLines` for a sentence that lists several names; pick it for the feedback of an action in a narrow column where Badge would overflow. The root carries `data-variant` (the variant it is drawn with), for a test that asserts the meaning without a class."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -149,7 +149,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Message with icon, rich content (emphasis, links) and an optional action button at the end (\"Retry\"); danger is announced at once (alert), the others politely (status); wraps so the action drops under the message on a narrow container. Pick it over Notice when the message has an action or rich content; Notice for one plain sentence."
+        text: "Message with icon, rich content (emphasis, links) and an optional action button at the end (\"Retry\"); danger is announced at once (alert), the others politely (status); wraps so the action drops under the message on a narrow container. Pick it over Notice when the message has an action or rich content; Notice for one plain sentence. The root carries `data-variant`."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -190,7 +190,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "One notice: severity icon plus a left edge in the tone colour, a bold `summary`, the full `details` (selectable, wraps, never cut), an optional `command` in a monospace box with a \"Copy fix\" button (click = copy, never runs it), one extra `action` and a dismiss X; not announced as an alert (a list of many must not storm), so use `Banner` for one message that must interrupt. A refused clipboard reads \"<failureLabel>: <reason>\" (\"Copy failed\" by default)."
+        text: "One notice: severity icon plus a left edge in the tone colour, a bold `summary`, the full `details` (selectable, wraps, never cut), an optional `command` in a monospace box with a \"Copy fix\" button (click = copy, never runs it), one extra `action` and a dismiss X; not announced as an alert (a list of many must not storm), so use `Banner` for one message that must interrupt. A refused clipboard reads \"<failureLabel>: <reason>\" (\"Copy failed\" by default). The row carries `data-variant`."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -248,7 +248,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Rounded status pill with variant colours (`hue` instead names a kind that is not a status, e.g. the host of a session: blue, green, yellow, orange, red, purple, cyan; `icon` draws an icon name before the label; `size` xs, sm or md; a number label is a count; `ariaLabel` names a bare count; `data` writes data attributes), solid or subtle tone, optionally a link or removable (`onRemove: $action`: inset ring in its variant colour so the height stays that of other badges, a cross that becomes a solid disc on hover); `title` is the tooltip of the whole badge; use for a status value, Tag for free-form labels. `title` is the tooltip, drawn by the dsl-ui Tooltip (never a native title)."
+        text: "Rounded status pill with variant colours (`hue` instead names a kind that is not a status, e.g. the host of a session: blue, green, yellow, orange, red, purple, cyan; `icon` draws an icon name before the label; `size` xs, sm or md; a number label is a count; `ariaLabel` names a bare count; `data` writes data attributes), solid or subtle tone, optionally a link or removable (`onRemove: $action`: inset ring in its variant colour so the height stays that of other badges, a cross that becomes a solid disc on hover); `title` is the tooltip of the whole badge; use for a status value, Tag for free-form labels. `title` is the tooltip, drawn by the dsl-ui Tooltip (never a native title); `focusable` puts the badge in the tab order with a focus ring so the keyboard opens that tooltip (needs `title`; leave it off when the tooltip adds nothing). Carries `data-variant` and `data-tone` (an own `data` key of the same name wins)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -295,6 +295,9 @@ items:
           - $type: "Switch"
             label: "external"
             bind: "Badge__external"
+          - $type: "Switch"
+            label: "focusable"
+            bind: "Badge__focusable"
       - $type: "Badge"
         label: "$vars.Badge__label"
         variant: "$vars.Badge__variant"
@@ -302,8 +305,9 @@ items:
         size: "$vars.Badge__size"
         href: "$vars.Badge__href"
         external: "$vars.Badge__external"
+        focusable: "$vars.Badge__focusable"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | default / primary / success / warning / danger / info | no |\n| `hue` | unknown | no |\n| `icon` | string | no |\n| `ariaLabel` | string | no |\n| `data` | record | no |\n| `tone` | solid / subtle | no |\n| `size` | xs / sm / md | no |\n| `href` | string | no |\n| `external` | boolean | no |\n| `removeLabel` | string | no |\n| `title` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | default / primary / success / warning / danger / info | no |\n| `hue` | unknown | no |\n| `icon` | string | no |\n| `ariaLabel` | string | no |\n| `data` | record | no |\n| `tone` | solid / subtle | no |\n| `size` | xs / sm / md | no |\n| `href` | string | no |\n| `external` | boolean | no |\n| `removeLabel` | string | no |\n| `title` | string | no |\n| `focusable` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -426,7 +430,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Monospace preformatted text for logs, commands and payloads: kept verbatim (line breaks and indentation), horizontal scroll or `wrap`, a Copy button (copies the full text), `maxHeight` scroll, `maxChars` (\"Show more (N more characters)\"). Pick it over `JsonViewer` when the text is not a row field to pretty-print as JSON, over `Markdown` when nothing should be interpreted as markdown, and over `FieldReadOnly` when the value is multi-line or long rather than a single labelled value."
+        text: "Monospace preformatted text for logs, commands and payloads: kept verbatim (line breaks and indentation), horizontal scroll or `wrap`, a Copy button (copies the full text), `maxHeight` scroll, `maxChars` (\"Show more (N more characters)\"), `maxLines` (\"Show more (N more lines)\", for an output long in lines; with `maxChars` the shorter cut wins). Pick it over `JsonViewer` when the text is not a row field to pretty-print as JSON, over `Markdown` when nothing should be interpreted as markdown, and over `FieldReadOnly` when the value is multi-line or long rather than a single labelled value."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -444,7 +448,7 @@ items:
         wrap: "$vars.CodeBlock__wrap"
         copyable: "$vars.CodeBlock__copyable"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `wrap` | boolean | no |\n| `copyable` | boolean | no |\n| `maxHeight` | string | no |\n| `maxChars` | number | no |\n| `ariaLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `wrap` | boolean | no |\n| `copyable` | boolean | no |\n| `maxHeight` | string | no |\n| `maxChars` | number | no |\n| `maxLines` | number | no |\n| `ariaLabel` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -591,13 +595,10 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Radix progress bar (`valueLabel` is also the aria-valuetext) with variant colours, optional label and value text, stacked or inline layout; use for a known fraction, Spinner when unknown. The unfilled track is outlined with the theme token `--color-progress-track` (3:1 against every surface level in both themes, WCAG 1.4.11)."
+        text: "Radix progress bar (`valueLabel` is also the aria-valuetext) with variant colours, optional label and value text, stacked or inline layout; use for a known fraction, Spinner when unknown. The unfilled track is outlined with the theme token `--color-progress-track` (3:1 against every surface level in both themes, WCAG 1.4.11). `variant` also takes `warning` and `muted`. `segments` (`[{ value, variant, label }]`) splits one bar into side-by-side parts (running, failed, waiting, done), capped at `max`, with the labels read together as the value of the bar; use it instead of stacking bars or drawing the parts with styled elements."
       - $type: "HorizontalStack"
         wrap: true
         items:
-          - $type: "FieldNumber"
-            label: "value"
-            bind: "Progress__value"
           - $type: "FieldSelect"
             label: "variant"
             bind: "Progress__variant"
@@ -608,6 +609,10 @@ items:
                 label: "success"
               - value: "danger"
                 label: "danger"
+              - value: "warning"
+                label: "warning"
+              - value: "muted"
+                label: "muted"
           - $type: "Switch"
             label: "showValue"
             bind: "Progress__showValue"
@@ -631,14 +636,13 @@ items:
             label: "valueLabel"
             bind: "Progress__valueLabel"
       - $type: "Progress"
-        value: "$vars.Progress__value"
         variant: "$vars.Progress__variant"
         showValue: "$vars.Progress__showValue"
         size: "$vars.Progress__size"
         layout: "$vars.Progress__layout"
         valueLabel: "$vars.Progress__valueLabel"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `value` | number | yes |\n| `max` | number | no |\n| `variant` | default / success / danger | no |\n| `label` | string | no |\n| `showValue` | boolean | no |\n| `size` | sm / md | no |\n| `layout` | stacked / inline | no |\n| `valueLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `value` | number | no |\n| `max` | number | no |\n| `variant` | default / success / danger / warning / muted | no |\n| `segments` | array | no |\n| `label` | string | no |\n| `showValue` | boolean | no |\n| `size` | sm / md | no |\n| `layout` | stacked / inline | no |\n| `valueLabel` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

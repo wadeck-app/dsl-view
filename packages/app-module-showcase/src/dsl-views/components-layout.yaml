@@ -7,6 +7,7 @@ $vars:
   Card__fill: false
   Collapsible__defaultOpen: false
   Collapsible__open: false
+  Collapsible__expandable: false
   Divider__orientation: "horizontal"
   HorizontalStack__gap: "gap-0"
   HorizontalStack__align: "items-start"
@@ -141,7 +142,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Titled toggle row with a chevron before the label (right when closed, down when open) that shows or hides its children; pick it for optional content inside a page or form. `header` (instead of `title`) puts icon, name and chips in the toggle row; `open` + `onOpenChange` control it from the page."
+        text: "Titled toggle row with a chevron before the label (right when closed, down when open) that shows or hides its children; pick it for optional content inside a page or form. `header` (instead of `title`) puts icon, name and chips in the toggle row; `open` + `onOpenChange` control it from the page. `expandable: false` is a row with nothing to open: the header shows as plain content (no button, no content), the chevron's room is kept so titles line up with the rows that expand."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -151,11 +152,15 @@ items:
           - $type: "Switch"
             label: "open"
             bind: "Collapsible__open"
+          - $type: "Switch"
+            label: "expandable"
+            bind: "Collapsible__expandable"
       - $type: "Collapsible"
         defaultOpen: "$vars.Collapsible__defaultOpen"
         open: "$vars.Collapsible__open"
+        expandable: "$vars.Collapsible__expandable"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `title` | string | no |\n| `header` | array | no |\n| `defaultOpen` | boolean | no |\n| `open` | boolean | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `title` | string | no |\n| `header` | array | no |\n| `defaultOpen` | boolean | no |\n| `open` | boolean | no |\n| `expandable` | boolean | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

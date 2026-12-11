@@ -61,7 +61,16 @@ export interface BadgeProps {
     removeLabel?: string;
     /** Tooltip of the whole badge, the dsl-ui one (the cross has none). */
     title?: string;
+    /**
+     * Puts the badge in the tab order, with a focus ring, so a keyboard user can open its `title` tooltip. Use it when the tooltip says something the
+     * label does not (the host's full name, why a state is shown); leave it off otherwise, a tab stop that shows nothing is noise. Needs `title`
+     * (reported without it). Not for a link or removable badge: they are focusable already. Default false.
+     */
+    focusable?: boolean;
 }
+
+// Keyboard focus of a badge that is not a link: the same ring as a link badge, drawn on the pill.
+const FOCUSABLE_CLASSES = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[var(--color-primary-solid)]';
 
 // @formatter:off
 const SOLID_CLASSES: Record<BadgeVariant, string> = {
@@ -128,7 +137,7 @@ const LINK_CLASSES =
  * @registryCategory atomic
  * @registryTags badge status
  */
-export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLabel, data, tone = 'solid', size = 'sm', href, external = false, onRemove, removeLabel, title }: BadgeProps) {
+export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLabel, data, tone = 'solid', size = 'sm', href, external = false, onRemove, removeLabel, title, focusable = false }: BadgeProps) {
     const label = String(rawLabel);
     // Only the solid fills of these variants paint text-on-solid.
     useWarnMissingOnSolidToken(tone !== 'subtle' && (variant === 'primary' || variant === 'success' || variant === 'danger'));
@@ -144,7 +153,12 @@ export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLab
         ? `${baseClasses.replace(/(^|\s)border(-\S+)?(?=\s|$)/g, ' ').trim()} ${classFor('Badge', 'variant', variant, REMOVABLE_RING_CLASSES, 'default')}`
         : baseClasses;
     const removeToneClasses = tone === 'subtle' ? classFor('Badge', 'variant', variant, REMOVE_SUBTLE_CLASSES, 'default') : REMOVE_SOLID_CLASSES;
-    const dataAttrs = dataAttributes(data);
+    // What the badge says, readable without a class (an app test asserts on it): the variant it is drawn with (an unknown one is drawn as default) and its tone. A key of `data` wins.
+    const dataAttrs = { 'data-variant': BADGE_VARIANTS.includes(variant) ? variant : 'default', 'data-tone': tone, ...dataAttributes(data) };
+    if (focusable === true && !title) {
+        reportAuthoringError(`[Badge] "${label}" is focusable but has no title: there is no tooltip for the keyboard to open. Add a title, or drop focusable.`);
+    }
+    const keyboardStop = focusable === true && !!title && !target && !removable;
     const content = (
         <>
             {icon !== undefined && iconByName(icon, `Badge "${label}"`, 'h-3 w-3 shrink-0')}
@@ -172,7 +186,7 @@ export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLab
         );
     }
     return withTooltip(
-        <span className={classes} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttrs}>
+        <span className={keyboardStop ? `${classes} ${FOCUSABLE_CLASSES}` : classes} tabIndex={keyboardStop ? 0 : undefined} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttrs}>
             {content}
         </span>,
     );

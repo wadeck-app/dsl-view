@@ -104,7 +104,7 @@ export function NoticeRow({ variant = 'info', summary, details, command, copyLab
 	}
 	const hasCommand = typeof command === 'string' && command !== '';
 	return (
-		<div role="listitem" className={`${ROW_CLASS} ${edge}`}>
+		<div role="listitem" data-variant={tone} className={`${ROW_CLASS} ${edge}`}>
 			<Icon aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${ICON_CLASS[tone]}`} />
 			<div role="group" aria-labelledby={headId} className="flex min-w-0 flex-1 flex-col gap-1">
 				<p id={headId} className="m-0 break-words">

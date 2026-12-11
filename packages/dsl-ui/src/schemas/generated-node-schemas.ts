@@ -280,6 +280,7 @@ export const BadgeNodeSchema = baseNode.extend({
 	external: dsl(z.boolean()).optional(),
 	removeLabel: z.string().optional(),
 	title: z.string().optional(),
+	focusable: dsl(z.boolean()).optional(),
 });
 
 export const BannerNodeSchema = baseNode.extend({
@@ -316,6 +317,7 @@ export const CodeBlockNodeSchema = baseNode.extend({
 	copyable: dsl(z.boolean()).default(true),
 	maxHeight: z.string().optional(),
 	maxChars: dsl(z.number()).optional(),
+	maxLines: dsl(z.number()).optional(),
 	ariaLabel: z.string().default('Code block'),
 });
 
@@ -458,10 +460,17 @@ export const PageHeaderNodeSchema = baseNode.extend({
 	placement: dsl(z.enum(['page', 'trail'])).optional(),
 });
 
+const ProgressSegmentSchema = z.object({
+	value: z.number(),
+	variant: z.enum(['default', 'success', 'danger', 'warning', 'muted']).optional(),
+	label: z.string().optional(),
+});
+
 export const ProgressNodeSchema = baseNode.extend({
-	value: dsl(z.number()),
+	value: dsl(z.number()).optional(),
 	max: dsl(z.number()).optional(),
-	variant: dsl(z.enum(['default', 'success', 'danger'])).optional(),
+	variant: dsl(z.enum(['default', 'success', 'danger', 'warning', 'muted'])).optional(),
+	segments: dsl(z.array(ProgressSegmentSchema)).optional(),
 	label: z.string().optional(),
 	showValue: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['sm', 'md'])).optional(),
@@ -952,6 +961,7 @@ export const CollapsibleNodeSchema = baseNode.extend({
 	header: dsl(z.array(z.unknown())).optional(),
 	defaultOpen: dsl(z.boolean()).optional(),
 	open: dsl(z.boolean()).optional(),
+	expandable: dsl(z.boolean()).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 

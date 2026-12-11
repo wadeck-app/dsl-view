@@ -20,6 +20,11 @@ export interface CodeBlockProps {
 	 * and the whole text is shown.
 	 */
 	maxChars?: number;
+	/**
+	 * Shows only the first N lines of a longer text, with a "Show more (N more lines)" control, for an output that is long in lines more than in
+	 * characters. With `maxChars` the shorter cut applies. A value that is not a positive whole number is reported and the whole text is shown.
+	 */
+	maxLines?: number;
 	/** Accessible name of the text region, read when it scrolls and takes focus. @default 'Code block' */
 	ariaLabel?: string;
 }
@@ -66,6 +71,30 @@ function heightOf(maxHeight: unknown): string | undefined {
 	return undefined;
 }
 
+// A line cap that is a positive whole number; anything else is reported and means no cap.
+function maxLinesOf(maxLines: unknown): number | undefined {
+	if (maxLines === undefined) {
+		return undefined;
+	}
+	if (typeof maxLines === 'number' && Number.isInteger(maxLines) && maxLines > 0) {
+		return maxLines;
+	}
+	reportOnce(`[CodeBlock] \`maxLines\` must be a positive whole number, got ${JSON.stringify(maxLines)}: the whole text is shown.`, console.error);
+	return undefined;
+}
+
+// The index where the line after the first `lines` begins (the line break that ends them is not part of what is shown); undefined when the text has no more.
+function offsetAfterLines(full: string, lines: number): number | undefined {
+	let index = -1;
+	for (let seen = 0; seen < lines; seen += 1) {
+		index = full.indexOf('\n', index + 1);
+		if (index === -1) {
+			return undefined;
+		}
+	}
+	return index;
+}
+
 /**
  * Monospace preformatted text for logs, commands and payloads: verbatim, optional wrapping, a Copy button, a height cap
  * with scroll and a "Show more" cut for very long text. The scrolling region is focusable so the keyboard can scroll it.
@@ -73,12 +102,19 @@ function heightOf(maxHeight: unknown): string | undefined {
  * @registryCategory atomic
  * @registryTags code block text
  */
-export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxChars, ariaLabel }: CodeBlockProps) {
+export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxChars, maxLines, ariaLabel }: CodeBlockProps) {
 	const [expanded, setExpanded] = useState(false);
 	const preId = useId();
 	const full = textOf(text);
 	const height = heightOf(maxHeight);
-	const { shown, hidden, overflows } = truncateText(full, maxCharsOf(maxChars, 'CodeBlock'), expanded);
+	const lineLimit = maxLinesOf(maxLines);
+	const lineOffset = lineLimit === undefined ? undefined : offsetAfterLines(full, lineLimit);
+	const charLimit = maxCharsOf(maxChars, 'CodeBlock');
+	const limit = lineOffset === undefined ? charLimit : charLimit === undefined ? lineOffset : Math.min(charLimit, lineOffset);
+	const { shown, hidden, overflows } = truncateText(full, limit, expanded);
+	// The words of the control: lines when the line cap is what cut the text, characters otherwise.
+	const cutByLines = lineOffset !== undefined && (charLimit === undefined || lineOffset <= charLimit);
+	const hiddenText = cutByLines ? `${full.slice(shown.length).split('\n').length - (full[shown.length] === '\n' ? 1 : 0)} more lines` : `${hidden} more characters`;
 	// Only a block that can scroll is a tab stop and a named region.
 	const scrolls = !wrap || height !== undefined;
 	const label = typeof ariaLabel === 'string' && ariaLabel !== '' ? ariaLabel : 'Code block';
@@ -104,7 +140,7 @@ export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxC
 			{overflows && (
 				<button type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-controls={preId} className={TOGGLE_CLASS}>
 					{expanded ? <ChevronDown className="h-3 w-3" aria-hidden /> : <ChevronRight className="h-3 w-3" aria-hidden />}
-					{expanded ? 'Show less' : `Show more (${hidden} more characters)`}
+					{expanded ? 'Show less' : `Show more (${hiddenText})`}
 				</button>
 			)}
 		</div>

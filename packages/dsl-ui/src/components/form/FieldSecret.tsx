@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 import { IconButton } from '../controls/IconButton.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 const inputClass =
@@ -36,6 +37,11 @@ export interface FieldSecretProps {
 	 * and fill the value (give it a `name`, and a hidden username field next to it for the browser to pair them).
 	 */
 	autoComplete?: 'off' | 'current-password' | 'new-password';
+	/**
+	 * The account the secret belongs to. The field draws a hidden read-only username input before the secret, so a password manager pairs
+	 * them (no markup needed in the app). Only with `autoComplete` `current-password` or `new-password`: with `off` it is reported and not drawn.
+	 */
+	username?: string;
 	/** Label of the button that shows the text. Default "Show". */
 	showLabel?: string;
 	/** Label of the button that hides the text again. Default "Hide". */
@@ -48,7 +54,7 @@ export interface FieldSecretProps {
  * The field wipes itself when it unmounts. It is for React code: a DSL page cannot hold a ref.
  */
 export const FieldSecret = React.forwardRef<FieldSecretHandle, FieldSecretProps>(function FieldSecret(
-	{ label, description, helpText, required, error, disabled, placeholder, onEnter, name, id, autoComplete = 'off', showLabel = 'Show', hideLabel = 'Hide' },
+	{ label, description, helpText, required, error, disabled, placeholder, onEnter, name, id, autoComplete = 'off', username, showLabel = 'Show', hideLabel = 'Hide' },
 	ref
 ) {
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -79,10 +85,18 @@ export const FieldSecret = React.forwardRef<FieldSecretHandle, FieldSecretProps>
 		};
 	}, []);
 
+	const twin = username !== undefined && username !== '' && autoComplete !== 'off';
+	if (username !== undefined && username !== '' && autoComplete === 'off') {
+		reportAuthoringMistake('[FieldSecret] username is ignored while autoComplete is off: no password manager reads it. Use autoComplete current-password or new-password.');
+	}
 	return (
 		<FieldWrapper id={id} label={label} description={description} helpText={helpText} required={required} error={error}>
 			{control => (
 				<div className="relative mt-1">
+					{twin && (
+						// violations-suppress: react/no-raw-input the username twin of a secret field, read only and hidden, only for the password manager
+						<input type="text" name="username" autoComplete="username" value={username} readOnly tabIndex={-1} aria-hidden="true" className="sr-only" />
+					)}
 					{/* violations-suppress: react/no-raw-input FieldSecret IS the atomic wrapper for an uncontrolled secret input */}
 					<input
 						{...control}

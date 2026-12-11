@@ -20,10 +20,12 @@ export function accentVariables(solid: string): AccentVariables {
 	// 1 (white) below the luminance where black and white ink read equally well, 0 (black) above it.
 	const ink = 'clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000), 1)';
 	const inkOf = (fill: string): string => `color(from ${fill} srgb-linear ${ink} ${ink} ${ink})`;
+	// The accent as text or fill on the light surface: its OKLCH lightness is capped at 0.5 so a bright host accent (orange, lime, cyan) still reads at 4.5:1 on the page and muted backgrounds; darker accents are unchanged.
+	const lightText = `oklch(from ${solid} min(l, 0.5) c h)`;
 	const lightDark = (light: string, dark: string): string => `light-dark(${light}, ${dark})`;
 	return {
-		// Text and icons in the accent: the color itself on light, a lighter tint on dark for contrast.
-		'--color-primary': lightDark(solid, mix(60, 'white')),
+		// Text and icons in the accent: the color with its lightness capped on light, a lighter tint on dark for contrast.
+		'--color-primary': lightDark(lightText, mix(60, 'white')),
 		'--color-primary-solid': solid,
 		'--color-primary-solid-hover': mix(85, 'black'),
 		// Tinted background: almost white on light, a deep tint on dark.
@@ -31,7 +33,7 @@ export function accentVariables(solid: string): AccentVariables {
 		// Ink on the solid fill: white on a dark fill, black on a light one (relative colour syntax; it switches at the relative luminance 0.179 where black and white ink read equally well: an amber fill takes black, a blue one white).
 		'--color-primary-ink': `color(from ${solid} srgb-linear ${ink} ${ink} ${ink})`,
 		// Ink on a --color-primary fill (Badge, Avatar, selected options): that fill is the solid on light and the lighter tint on dark, so the ink is derived from each.
-		'--color-on-primary': lightDark(inkOf(solid), inkOf(mix(60, 'white'))),
+		'--color-on-primary': lightDark(inkOf(lightText), inkOf(mix(60, 'white'))),
 	};
 }
 

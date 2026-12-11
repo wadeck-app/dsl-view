@@ -18,6 +18,11 @@ export interface CollapsibleProps {
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     /**
+     * `false` for a row that has nothing to open (a list where only some rows have details): the header is shown as plain content, not a
+     * button, the content is not rendered, and the room of the chevron is kept so the titles line up with the rows that expand. Default true.
+     */
+    expandable?: boolean;
+    /**
      * @slot tag:atomic, tag:composite, tag:disposition
      */
     children: React.ReactNode;
@@ -26,6 +31,9 @@ export interface CollapsibleProps {
 const TRIGGER_CLASS =
     'flex items-center gap-2 w-full py-2 px-3 text-sm font-medium text-content hover:bg-muted-bg rounded cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-solid)] focus:ring-inset';
 
+// The toggle row without the hover and the pointer: nothing to press.
+const STATIC_ROW_CLASS = 'flex items-center gap-2 w-full py-2 px-3 text-sm font-medium text-content';
+
 const CHEVRON_CLASS =
     'h-4 w-4 shrink-0 text-content transition-transform duration-200 -rotate-90 group-data-[state=open]:rotate-0';
 
@@ -33,9 +41,19 @@ const CHEVRON_CLASS =
  * @registryCategory disposition
  * @registryTags collapsible accordion expandable
  */
-export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, children }: CollapsibleProps) {
+export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, children }: CollapsibleProps) {
     if (title === undefined && header === undefined) {
         reportAuthoringMistake('[Collapsible] needs a `title` or a `header`: the toggle row would be empty.');
+    }
+    if (expandable === false) {
+        return (
+            <div className="group w-full">
+                <div className={STATIC_ROW_CLASS}>
+                    <span data-collapsible-spacer="" aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    {header !== undefined ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
+                </div>
+            </div>
+        );
     }
     return (
         <RadixCollapsible.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} className="group w-full">

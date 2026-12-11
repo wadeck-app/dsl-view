@@ -48,7 +48,7 @@ export interface BannerProps {
 export function Banner({ variant = 'info', children, action }: BannerProps) {
 	const Icon = bannerIconOf(variant);
 	return (
-		<div role={variant === 'danger' ? 'alert' : 'status'} className={`${BANNER_CLASS} ${classFor('Banner', 'variant', variant, VARIANT_CLASS, 'info')}`}>
+		<div role={variant === 'danger' ? 'alert' : 'status'} data-variant={Object.prototype.hasOwnProperty.call(VARIANT_CLASS, variant) ? variant : 'info'} className={`${BANNER_CLASS} ${classFor('Banner', 'variant', variant, VARIANT_CLASS, 'info')}`}>
 			<Icon aria-hidden="true" className={ICON_CLASS} />
 			<div className={BODY_CLASS}>{children}</div>
 			{action}

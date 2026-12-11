@@ -65,6 +65,7 @@ export function Notice({ label, variant = 'info', showMoreLabel = 'Show more', s
 	return (
 		<div
 			role={variant === 'danger' ? 'alert' : 'status'}
+			data-variant={Object.prototype.hasOwnProperty.call(VARIANT_CLASSES, variant) ? variant : 'info'}
 			className={`min-w-0 break-words rounded px-3 py-2 text-sm leading-snug ${classFor('Notice', 'variant', variant, VARIANT_CLASSES, 'info')}`}
 		>
 			<p ref={ref} className={`m-0 ${expanded ? '' : clampClass}`}>{label}</p>

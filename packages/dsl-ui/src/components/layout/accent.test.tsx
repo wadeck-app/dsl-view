@@ -20,8 +20,10 @@ describe('accentVariables', () => {
 		for (const name of ['--color-primary', '--color-primary-light'] as const) {
 			expect(vars[name], name).toMatch(/^light-dark\(.+, .+\)$/);
 		}
-		// Text accent: the color itself on light, a lighter tint on dark.
-		expect(vars['--color-primary']).toBe('light-dark(#7c3aed, color-mix(in srgb, #7c3aed 60%, white))');
+		// Text accent: the color with its OKLCH lightness capped at 0.5 on light (a bright host accent stays readable as text), a lighter tint on dark.
+		expect(vars['--color-primary']).toBe('light-dark(oklch(from #7c3aed min(l, 0.5) c h), color-mix(in srgb, #7c3aed 60%, white))');
+		// The ink on that fill is derived from the capped color, not from the raw one.
+		expect(vars['--color-on-primary']).toContain('light-dark(color(from oklch(from #7c3aed min(l, 0.5) c h) srgb-linear');
 		// Tinted background: almost white on light, a deep tint on dark.
 		expect(vars['--color-primary-light']).toBe('light-dark(color-mix(in srgb, #7c3aed 10%, white), color-mix(in srgb, #7c3aed 28%, #0b1120))');
 	});
@@ -193,8 +195,8 @@ describe('accentVariables ink', () => {
 });
 
 describe('accentVariables ink on the text accent fill', () => {
-	it('derives --color-on-primary per theme: from the solid on light, from the lighter tint on dark', () => {
+	it('derives --color-on-primary per theme: from the capped color on light, from the lighter tint on dark', () => {
 		const ink = accentVariables('#d97706')['--color-on-primary'];
-		expect(ink).toMatch(/^light-dark\(color\(from #d97706 srgb-linear .+\), color\(from color-mix\(in srgb, #d97706 60%, white\) srgb-linear .+\)\)$/);
+		expect(ink).toMatch(/^light-dark\(color\(from oklch\(from #d97706 min\(l, 0.5\) c h\) srgb-linear .+\), color\(from color-mix\(in srgb, #d97706 60%, white\) srgb-linear .+\)\)$/);
 	});
 });
