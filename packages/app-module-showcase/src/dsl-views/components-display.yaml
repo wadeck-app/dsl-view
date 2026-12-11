@@ -9,6 +9,7 @@ $vars:
   VerticalTimeline__live: false
   Badge__label: "Badge"
   Badge__variant: "default"
+  Badge__dashed: false
   Badge__tone: "solid"
   Badge__size: "xs"
   Badge__href: "/"
@@ -254,7 +255,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Rounded status pill with variant colours (`hue` instead names a kind that is not a status, e.g. the host of a session: blue, green, yellow, orange, red, purple, cyan; `icon` draws an icon name before the label; `size` xs, sm or md; a number label is a count; `ariaLabel` names a bare count; `data` writes data attributes), solid or subtle tone, optionally a link or removable (`onRemove: $action`: inset ring in its variant colour so the height stays that of other badges, a cross that becomes a solid disc on hover); `title` is the tooltip of the whole badge; use for a status value, Tag for free-form labels. `title` is the tooltip, drawn by the dsl-ui Tooltip (never a native title); `focusable` puts the badge in the tab order with a focus ring so the keyboard opens that tooltip (needs `title`; leave it off when the tooltip adds nothing). Carries `data-variant` and `data-tone` (an own `data` key of the same name wins)."
+        text: "Rounded status pill with variant colours (`hue` instead names a kind that is not a status, e.g. the host of a session: blue, green, yellow, orange, red, purple, cyan; `icon` draws an icon name before the label; `size` xs, sm or md; a number label is a count; `ariaLabel` names a bare count; `data` writes data attributes), solid or subtle tone, optionally a link or removable (`onRemove: $action`: inset ring in its variant colour so the height stays that of other badges, a cross that becomes a solid disc on hover); `title` is the tooltip of the whole badge; use for a status value, Tag for free-form labels. `title` is the tooltip, drawn by the dsl-ui Tooltip (never a native title); `focusable` puts the badge in the tab order with a focus ring so the keyboard opens that tooltip (needs `title`; leave it off when the tooltip adds nothing). Carries `data-variant` and `data-tone` (an own `data` key of the same name wins). `hue` as a number 0 to 360 colours the badge from data (tint, 1px border, ink; 4.5:1 ink, 3:1 border in both themes), wins over `variant` and `tone` (reported); `dashed` makes that border dashed (needs a numeric `hue`)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -277,6 +278,9 @@ items:
                 label: "danger"
               - value: "info"
                 label: "info"
+          - $type: "Switch"
+            label: "dashed"
+            bind: "Badge__dashed"
           - $type: "FieldSelect"
             label: "tone"
             bind: "Badge__tone"
@@ -307,13 +311,14 @@ items:
       - $type: "Badge"
         label: "$vars.Badge__label"
         variant: "$vars.Badge__variant"
+        dashed: "$vars.Badge__dashed"
         tone: "$vars.Badge__tone"
         size: "$vars.Badge__size"
         href: "$vars.Badge__href"
         external: "$vars.Badge__external"
         focusable: "$vars.Badge__focusable"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | default / primary / success / warning / danger / info | no |\n| `hue` | unknown | no |\n| `icon` | string | no |\n| `ariaLabel` | string | no |\n| `data` | record | no |\n| `tone` | solid / subtle | no |\n| `size` | xs / sm / md | no |\n| `href` | string | no |\n| `external` | boolean | no |\n| `removeLabel` | string | no |\n| `title` | string | no |\n| `focusable` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | default / primary / success / warning / danger / info | no |\n| `hue` | unknown | no |\n| `dashed` | boolean | no |\n| `icon` | string | no |\n| `ariaLabel` | string | no |\n| `data` | record | no |\n| `tone` | solid / subtle | no |\n| `size` | xs / sm / md | no |\n| `href` | string | no |\n| `external` | boolean | no |\n| `removeLabel` | string | no |\n| `title` | string | no |\n| `focusable` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -601,7 +606,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Radix progress bar (`valueLabel` is also the aria-valuetext) with variant colours, optional label and value text, stacked or inline layout; use for a known fraction, Spinner when unknown. The unfilled track is outlined with the theme token `--color-progress-track` (3:1 against every surface level in both themes, WCAG 1.4.11). `variant` also takes `warning` and `muted`. `segments` (`[{ value, variant, label }]`) splits one bar into side-by-side parts (running, failed, waiting, done), capped at `max`, with the labels read together as the value of the bar; use it instead of stacking bars or drawing the parts with styled elements. `from` starts the filled part later (a span of the total: from 20 to value 60 of 100, spoken as \"from 20 to 60 of 100\"), for a step bar or a Gantt-like row."
+        text: "Radix progress bar (`valueLabel` is also the aria-valuetext) with variant colours, optional label and value text, stacked or inline layout; use for a known fraction, Spinner when unknown. The unfilled track is outlined with the theme token `--color-progress-track` (3:1 against every surface level in both themes, WCAG 1.4.11). `variant` also takes `warning` and `muted`. `segments` (`[{ value, variant, label }]`) splits one bar into side-by-side parts (running, failed, waiting, done), capped at `max`, with the labels read together as the value of the bar; use it instead of stacking bars or drawing the parts with styled elements. `from` starts the filled part later (a span of the total: from 20 to value 60 of 100, spoken as \"from 20 to 60 of 100\"), for a step bar or a Gantt-like row. `hue` (0 to 360, on the bar or on each segment) draws the fill in a colour computed from data, 3:1 on the page in both themes; with `variant` the hue wins (reported)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -648,7 +653,7 @@ items:
         layout: "$vars.Progress__layout"
         valueLabel: "$vars.Progress__valueLabel"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `value` | number | no |\n| `max` | number | no |\n| `from` | number | no |\n| `variant` | default / success / danger / warning / muted | no |\n| `segments` | array | no |\n| `label` | string | no |\n| `showValue` | boolean | no |\n| `size` | sm / md | no |\n| `layout` | stacked / inline | no |\n| `valueLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `value` | number | no |\n| `max` | number | no |\n| `from` | number | no |\n| `variant` | default / success / danger / warning / muted | no |\n| `hue` | number | no |\n| `segments` | array | no |\n| `label` | string | no |\n| `showValue` | boolean | no |\n| `size` | sm / md | no |\n| `layout` | stacked / inline | no |\n| `valueLabel` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

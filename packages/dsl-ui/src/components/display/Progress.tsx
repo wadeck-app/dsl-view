@@ -2,6 +2,7 @@ import * as RadixProgress from '@radix-ui/react-progress';
 import React from 'react';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
 
 export type ProgressVariant = 'default' | 'success' | 'danger' | 'warning' | 'muted';
 
@@ -10,6 +11,8 @@ export interface ProgressSegment {
     /** How much of `max` this part takes. A negative or non numeric value is ignored and reported. */
     value: number;
     variant?: ProgressVariant;
+    /** A colour from data, 0 to 360 (a hue angle): the part is drawn in it instead of the variant. With `variant` too the hue wins (reported). Out of range wraps modulo 360 (reported), not a number is ignored (reported). */
+    hue?: number;
     /** What the part says in words (`2 running`): the labels of all parts are read together as the value of the bar. */
     label?: string;
 }
@@ -25,6 +28,13 @@ export interface ProgressProps {
      */
     from?: number;
     variant?: ProgressVariant;
+    /**
+     * A colour computed from data (a step's colour from its order), 0 to 360 (a hue angle, the OKLCH hue): the filled part is drawn in it instead of the
+     * variant, readable on the page in both themes (3:1 or more). With `variant` too the hue wins (reported). 360 is the same hue as 0; any other number
+     * outside 0..360 wraps modulo 360 (reported); a value that is not a number is ignored (reported). With `segments` put the hue on each segment
+     * (a top-level one is reported and not used).
+     */
+    hue?: number;
     /**
      * Splits the bar into parts side by side, each in its own variant (running, failed, waiting, done), instead of one filled part. The total is
      * capped at `max`; `value` is not used with it (reported). Put the words of each part in its `label`: colour is never the only signal, and a screen
@@ -64,6 +74,9 @@ const TRACK_HEIGHT: Record<NonNullable<ProgressProps['size']>, string> = {
     md: 'h-2.5',
 };
 
+// Written out in full: Tailwind reads source text. The colour itself comes from the inline --hue-fill (hueColors.ts).
+const HUE_FILL_CLASS = 'bg-[var(--hue-fill)]';
+
 // Bounded rather than w-full: an inline bar shares its row, so it cannot claim all of it.
 const TRACK_WIDTH: Record<NonNullable<ProgressProps['layout']>, string> = {
     stacked: 'w-full',
@@ -82,7 +95,11 @@ function cappedSegments(segments: ProgressSegment[], max: number): ProgressSegme
         const taken = Math.min(segment.value, Math.max(left, 0));
         left -= taken;
         if (taken > 0) {
-            kept.push({ ...segment, value: taken });
+            const hue = usableHue('Progress', segment.hue);
+            if (hue !== undefined && segment.variant !== undefined) {
+                reportAuthoringError('[Progress] a segment has both hue and variant: the hue is drawn, variant is ignored. Drop one of them.');
+            }
+            kept.push({ ...segment, value: taken, hue });
         }
     }
     return kept;
@@ -116,7 +133,8 @@ export function Progress({
     value,
     max = 100,
     from,
-    variant = 'default',
+    variant: variantProp,
+    hue,
     segments,
     label,
     showValue = false,
@@ -124,6 +142,14 @@ export function Progress({
     layout = 'stacked',
     valueLabel,
 }: ProgressProps) {
+    const variant = variantProp ?? 'default';
+    const usableBarHue = segments === undefined ? usableHue('Progress', hue) : undefined;
+    if (segments !== undefined && hue !== undefined && hue !== null) {
+        reportAuthoringError('[Progress] hue is not used with segments: put a hue on each segment, this one is ignored.');
+    }
+    if (usableBarHue !== undefined && variantProp !== undefined) {
+        reportAuthoringError('[Progress] has both hue and variant: the hue is drawn, variant is ignored. Drop one of them.');
+    }
     if (segments !== undefined && value !== undefined) {
         reportAuthoringError('[Progress] has both value and segments: the segments are drawn, value is ignored. Drop one of them.');
     }
@@ -155,8 +181,8 @@ export function Progress({
         >
             {segments === undefined ? (
                 <RadixProgress.Indicator
-                    className={`h-full transition-all duration-300 ${classFor('Progress', 'variant', variant, INDICATOR_CLASSES, 'default')}`}
-                    style={usableFrom === undefined ? { width: `${pct}%` } : { marginLeft: `${fromPct}%`, width: `${spanEmpty ? 0 : Math.max(0, pct - fromPct)}%` }}
+                    className={`h-full transition-all duration-300 ${usableBarHue === undefined ? classFor('Progress', 'variant', variant, INDICATOR_CLASSES, 'default') : HUE_FILL_CLASS}`}
+                    style={{ ...(usableBarHue === undefined ? undefined : hueVariables(usableBarHue)), ...(usableFrom === undefined ? { width: `${pct}%` } : { marginLeft: `${fromPct}%`, width: `${spanEmpty ? 0 : Math.max(0, pct - fromPct)}%` }) }}
                 />
             ) : (
                 <div className="flex h-full w-full">
@@ -164,8 +190,8 @@ export function Progress({
                         <div
                             key={index}
                             data-progress-segment=""
-                            className={`h-full shrink-0 transition-all duration-300 ${classFor('Progress', 'variant', part.variant, INDICATOR_CLASSES, 'default')}`}
-                            style={{ width: `${(part.value / max) * 100}%` }}
+                            className={`h-full shrink-0 transition-all duration-300 ${part.hue === undefined ? classFor('Progress', 'variant', part.variant, INDICATOR_CLASSES, 'default') : HUE_FILL_CLASS}`}
+                            style={{ ...(part.hue === undefined ? undefined : hueVariables(part.hue)), width: `${(part.value / max) * 100}%` }}
                         />
                     ))}
                 </div>

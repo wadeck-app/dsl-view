@@ -115,6 +115,7 @@
 	"Badge": {
 		"knownKeys": [
 			"ariaLabel",
+			"dashed",
 			"data",
 			"external",
 			"focusable",
@@ -1146,8 +1147,11 @@
 			"disabled",
 			"helpText",
 			"label",
+			"onInputChange",
 			"options",
-			"placeholder"
+			"placeholder",
+			"showAllOnFocus",
+			"strict"
 		],
 		"category": "atomic",
 		"tags": [
@@ -2063,6 +2067,7 @@
 	"Progress": {
 		"knownKeys": [
 			"from",
+			"hue",
 			"label",
 			"layout",
 			"max",
@@ -2895,7 +2900,8 @@
 			"padding",
 			"paddingX",
 			"paddingY",
-			"role"
+			"role",
+			"ruleHue"
 		],
 		"allowedChildren": {
 			"items": [

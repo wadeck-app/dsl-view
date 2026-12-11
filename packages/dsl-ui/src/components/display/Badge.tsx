@@ -10,6 +10,7 @@ import { Tooltip } from '../overlay/Tooltip.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
 import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
 
 /**
  * The one list of variant names, as a literal union (the schema generator reads this form, a derived type becomes `unknown` and loses the check).
@@ -24,8 +25,18 @@ export interface BadgeProps {
     /**
      * An identity colour, for a kind that is not a status (the host of a session, a category): the tint and ink of that hue, over the variant
      * colours. Use `variant` for good/bad/warn, `hue` for "which kind". Both on one badge: the hue wins.
+     *
+     * A NUMBER from 0 to 360 (a hue angle, for a colour computed from data such as a step's order) gives the tint, a 1px border and the ink of that hue,
+     * readable in both themes (ink 4.5:1 on the tint, border 3:1 on the page); it ignores `tone`. With `variant` too the hue wins and it is reported.
+     * 360 is the same hue as 0; any other number outside 0..360 wraps modulo 360 (reported); a value that is not a number is ignored (reported).
+     * Keep the colour from being the only signal: the label says it too.
      */
-    hue?: ChipColor;
+    hue?: ChipColor | number;
+    /**
+     * With a hue given as a NUMBER (0 to 360, a hue angle) the border is dashed: a step that is planned, optional or not run yet. Needs a numeric
+     * `hue`: without one it is reported and ignored. Default false.
+     */
+    dashed?: boolean;
     /** An icon name drawn before the label (see the icon list of `Button`); an unknown name is reported. @iconProp */
     icon?: string;
     /** The accessible name when it must say more than the visible text (a bare count: "3 unread notices"). Named `ariaLabel` because the entries generator skips `aria-*` props. */
@@ -129,6 +140,10 @@ const REMOVE_BUTTON_CLASSES = 'ml-1 -mr-1 inline-flex h-4 w-4 shrink-0 cursor-po
 // A solid badge is already filled with the accent: a disc of the same colour would not show, so the cross gets a tint of its own ink.
 const REMOVE_SOLID_CLASSES = 'hover:bg-[color-mix(in_srgb,currentColor_25%,transparent)] focus-visible:ring-current';
 
+// A hue given as a number: the colours come from the inline --hue-* variables (hueColors.ts), the class names stay written out in full.
+const NUMERIC_HUE_CLASSES = 'border border-[var(--hue-fill)] bg-[var(--hue-tint)] text-[var(--hue-ink)]';
+const REMOVE_NUMERIC_HUE_CLASSES = 'hover:bg-[var(--hue-fill)] hover:text-[var(--hue-tint)] focus-visible:ring-[var(--hue-fill)]';
+
 // A link badge keeps the badge's look; hover and keyboard focus are the only additions.
 const LINK_CLASSES =
     'no-underline transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[var(--color-primary-solid)]';
@@ -137,22 +152,34 @@ const LINK_CLASSES =
  * @registryCategory atomic
  * @registryTags badge status
  */
-export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLabel, data, tone = 'solid', size = 'sm', href, external = false, onRemove, removeLabel, title, focusable = false }: BadgeProps) {
+export function Badge({ label: rawLabel, variant: variantProp, hue: hueProp, dashed = false, icon, ariaLabel, data, tone = 'solid', size = 'sm', href, external = false, onRemove, removeLabel, title, focusable = false }: BadgeProps) {
     const label = String(rawLabel);
+    const variant = variantProp ?? 'default';
+    // A number is a computed hue angle (inline colours); a string is one of the named hues.
+    const numericHue = typeof hueProp === 'string' ? undefined : usableHue('Badge', hueProp);
+    const hue = typeof hueProp === 'string' ? hueProp : undefined;
+    if (numericHue !== undefined && variantProp !== undefined) {
+        reportAuthoringError(`[Badge] "${label}" has both hue and variant: the hue is drawn, variant is ignored. Drop one of them.`);
+    }
+    if (dashed === true && numericHue === undefined) {
+        reportAuthoringError(`[Badge] "${label}" has dashed without a numeric hue: the dashed border belongs to a hue given as a number (0 to 360), it is ignored.`);
+    }
     // Only the solid fills of these variants paint text-on-solid.
     useWarnMissingOnSolidToken(tone !== 'subtle' && (variant === 'primary' || variant === 'success' || variant === 'danger'));
     const variantBase = classFor('Badge', 'variant', variant, tone === 'subtle' ? BADGE_SUBTLE_CLASSES : SOLID_CLASSES, 'default');
-    const baseClasses = hue === undefined ? variantBase : HUE_TINT_CLASSES[hue];
+    const baseClasses = hue === undefined ? variantBase : (HUE_TINT_CLASSES[hue as ChipColor] ?? variantBase);
     const target = usableLinkTarget(href, external, 'Badge');
     const removable = onRemove !== undefined && !target;
     if (onRemove && target) {
         reportAuthoringError(`[Badge] "${label}" has both href and onRemove: a link badge is not removable, the cross is not shown. Drop one of them.`);
     }
     // Outline: the variant's own border (default solid has one) gives way to an inset ring, so the height stays that of the other badges.
-    const variantClasses = removable
+    const variantClasses = numericHue !== undefined
+        ? `${NUMERIC_HUE_CLASSES}${dashed === true ? ' border-dashed' : ''}`
+        : removable
         ? `${baseClasses.replace(/(^|\s)border(-\S+)?(?=\s|$)/g, ' ').trim()} ${classFor('Badge', 'variant', variant, REMOVABLE_RING_CLASSES, 'default')}`
         : baseClasses;
-    const removeToneClasses = tone === 'subtle' ? classFor('Badge', 'variant', variant, REMOVE_SUBTLE_CLASSES, 'default') : REMOVE_SOLID_CLASSES;
+    const removeToneClasses = numericHue !== undefined ? REMOVE_NUMERIC_HUE_CLASSES : tone === 'subtle' ? classFor('Badge', 'variant', variant, REMOVE_SUBTLE_CLASSES, 'default') : REMOVE_SOLID_CLASSES;
     // What the badge says, readable without a class (an app test asserts on it): the variant it is drawn with (an unknown one is drawn as default) and its tone. A key of `data` wins.
     const dataAttrs = { 'data-variant': BADGE_VARIANTS.includes(variant) ? variant : 'default', 'data-tone': tone, ...dataAttributes(data) };
     if (focusable === true && !title) {
@@ -165,19 +192,20 @@ export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLab
             {label}
         </>
     );
+    const hueStyle = numericHue === undefined ? undefined : hueVariables(numericHue);
     const classes = `inline-flex items-center ${icon === undefined ? '' : 'gap-1'} rounded-full font-medium ${variantClasses} ${classFor('Badge', 'size', size, SIZE_CLASSES, 'sm')}`;
     // The tooltip is the dsl-ui one, never the native title attribute.
     const withTooltip = (badge: React.ReactElement) => (title ? <Tooltip content={title}>{badge}</Tooltip> : badge);
     if (target) {
         return withTooltip(
-            <AppLink href={target} external={external} aria-label={ariaLabel ?? label} className={`${classes} ${LINK_CLASSES}`} {...dataAttrs}>
+            <AppLink href={target} external={external} aria-label={ariaLabel ?? label} className={`${classes} ${LINK_CLASSES}`} style={hueStyle} {...dataAttrs}>
                 {content}
             </AppLink>,
         );
     }
     if (removable) {
         return withTooltip(
-            <span className={classes} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttrs}>
+            <span className={classes} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} style={hueStyle} {...dataAttrs}>
                 {content}
                 <button type="button" onClick={onRemove} aria-label={removeLabel ?? `Remove ${label}`} className={`${REMOVE_BUTTON_CLASSES} ${removeToneClasses}`}>
                     <X size={12} aria-hidden="true" />
@@ -186,7 +214,7 @@ export function Badge({ label: rawLabel, variant = 'default', hue, icon, ariaLab
         );
     }
     return withTooltip(
-        <span className={keyboardStop ? `${classes} ${FOCUSABLE_CLASSES}` : classes} tabIndex={keyboardStop ? 0 : undefined} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} {...dataAttrs}>
+        <span className={keyboardStop ? `${classes} ${FOCUSABLE_CLASSES}` : classes} tabIndex={keyboardStop ? 0 : undefined} role={ariaLabel === undefined ? undefined : 'img'} aria-label={ariaLabel} style={hueStyle} {...dataAttrs}>
             {content}
         </span>,
     );

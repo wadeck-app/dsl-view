@@ -8,6 +8,8 @@ export interface AppLinkProps {
 	href: string;
 	external?: boolean;
 	className?: string;
+	/** Inline style of the anchor (the custom properties of a hue colour, for instance). */
+	style?: React.CSSProperties;
 	'aria-label'?: string;
 	title?: string;
 	/** One line cut with an ellipsis when it does not fit (the link then fills its row: it is `block`). */

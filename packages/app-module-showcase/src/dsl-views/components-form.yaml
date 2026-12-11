@@ -17,6 +17,8 @@ $vars:
   FieldAsyncSelect__disabled: false
   FieldAutocomplete__label: "FieldAutocomplete"
   FieldAutocomplete__disabled: false
+  FieldAutocomplete__showAllOnFocus: false
+  FieldAutocomplete__strict: false
   FieldDate__label: "FieldDate"
   FieldDate__disabled: false
   FieldDate__required: false
@@ -305,11 +307,11 @@ items:
         label: "form"
     items:
       - $type: "Markdown"
-        text: "Text input with a filtered suggestion list; the value stays free text, unlike FieldSelect."
+        text: "Text input with a filtered suggestion list; the value stays free text, unlike FieldSelect. `showAllOnFocus` lists every option on focus even when one is chosen; `strict` puts the chosen label (or empty) back on blur or Enter with no highlighted row, and a text equal to a label chooses it; `onInputChange(text)` (code only) receives the typed text."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: options)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `options` | array | yes |\n| `placeholder` | string | no |\n| `disabled` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `options` | array | yes |\n| `placeholder` | string | no |\n| `disabled` | boolean | no |\n| `showAllOnFocus` | boolean | no |\n| `strict` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

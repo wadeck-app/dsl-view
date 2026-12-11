@@ -31,6 +31,18 @@ export interface FieldAutocompleteProps {
 	onChange: (value: string) => void;
 	placeholder?: string;
 	disabled?: boolean;
+	/** On focus the list shows ALL the options, even when one is chosen (the chosen label would otherwise filter the list to that one option); typing filters again. Default false. */
+	showAllOnFocus?: boolean;
+	/**
+	 * Typed text that is not an option is not kept: on blur, and on Enter with no highlighted row, the input goes back to the label of the chosen option (empty
+	 * when none is chosen). A text equal to an option label (any case) is that option and is chosen. Default false: the typed text stays in the input.
+	 */
+	strict?: boolean;
+	/**
+	 * Called with the text each time the user types (not when an option is chosen or the value changes from outside): the host can search with it, mostly with
+	 * `strict` where the typed text never becomes the value. Code-only: a YAML page cannot pass a function, so the generated entry leaves it unset.
+	 */
+	onInputChange?: (text: string) => void;
 }
 
 /**
@@ -50,6 +62,9 @@ export function FieldAutocomplete({
 	onChange,
 	placeholder,
 	disabled,
+	showAllOnFocus = false,
+	strict = false,
+	onInputChange,
 }: FieldAutocompleteProps) {
 	// Memoised on the list itself: the sync effect below depends on `options`, a fresh array each render would loop it.
 	const options = useMemo(() => usableOptions(optionsProp, 'FieldAutocomplete.options'), [optionsProp]);
@@ -59,6 +74,8 @@ export function FieldAutocomplete({
 	});
 	const [open, setOpen] = useState(false);
 	const [activeIndex, setActiveIndex] = useState(NO_ACTIVE_OPTION);
+	// Set on focus with showAllOnFocus, cleared by the first keystroke: the chosen label is then not a filter.
+	const [showAll, setShowAll] = useState(false);
 	const isSelectingRef = useRef(false);
 	const listId = useId();
 
@@ -71,7 +88,7 @@ export function FieldAutocomplete({
 		return options.filter(o => o.label.toLowerCase().includes(text.toLowerCase()));
 	}
 
-	const filteredOptions = matchingOptions(inputValue);
+	const filteredOptions = showAll ? options : matchingOptions(inputValue);
 	const optionId = (index: number) => `${listId}-option-${index}`;
 	// The highlight can outlive the list it pointed into (options replaced while open).
 	const activeOption = open && activeIndex < filteredOptions.length ? activeIndex : NO_ACTIVE_OPTION;
@@ -86,20 +103,54 @@ export function FieldAutocomplete({
 
 	function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
 		const text = e.target.value;
+		setShowAll(false);
 		setInputValue(text);
+		onInputChange?.(text);
 		setActiveIndex(NO_ACTIVE_OPTION);
 		// Decide from the NEW text: filteredOptions still reflects the previous keystroke.
 		setOpen(text.length > 0 && matchingOptions(text).length > 0);
 	}
 
 	function handleFocus() {
-		if (!isSelectingRef.current && filteredOptions.length > 0) {
+		if (isSelectingRef.current) {
+			return;
+		}
+		if (showAllOnFocus) {
+			setShowAll(true);
+			setActiveIndex(NO_ACTIVE_OPTION);
+			setOpen(options.length > 0);
+			return;
+		}
+		if (filteredOptions.length > 0) {
 			setOpen(true);
+		}
+	}
+
+	// `strict`: the typed text is the option whose label it equals (any case), else the chosen label again (empty when nothing is chosen).
+	function settleStrictText() {
+		const typed = options.find(o => o.label.toLowerCase() === inputValue.toLowerCase());
+		if (typed) {
+			setInputValue(typed.label);
+			if (typed.value !== value) {
+				onChange(typed.value);
+			}
+		} else {
+			setInputValue(options.find(o => o.value === value)?.label ?? '');
+		}
+		setShowAll(false);
+		setOpen(false);
+		setActiveIndex(NO_ACTIVE_OPTION);
+	}
+
+	function handleBlur() {
+		if (strict && !isSelectingRef.current) {
+			settleStrictText();
 		}
 	}
 
 	function handleSelect(opt: FieldAutocompleteOption) {
 		isSelectingRef.current = true;
+		setShowAll(false);
 		setInputValue(opt.label);
 		onChange(opt.value);
 		setOpen(false);
@@ -131,6 +182,10 @@ export function FieldAutocomplete({
 			handleSelect(filteredOptions[activeOption]!);
 			return;
 		}
+		if (e.key === 'Enter' && strict) {
+			settleStrictText();
+			return;
+		}
 		if (e.key === 'Escape' && open) {
 			setOpen(false);
 			setActiveIndex(NO_ACTIVE_OPTION);
@@ -153,6 +208,7 @@ export function FieldAutocomplete({
 							value={inputValue}
 							onChange={handleInputChange}
 							onFocus={handleFocus}
+							onBlur={handleBlur}
 							onKeyDown={handleKeyDown}
 							placeholder={placeholder}
 							disabled={disabled}
@@ -168,6 +224,8 @@ export function FieldAutocomplete({
 							align="start"
 							sideOffset={4}
 							onOpenAutoFocus={e => e.preventDefault()}
+							// A press on the list's scrollbar must not blur the input: with `strict` a blur settles the text.
+							onMouseDown={e => e.preventDefault()}
 							// The input is the anchor, not a trigger: Radix would count a click on it as outside and close the list it just opened.
 							onInteractOutside={e => {
 								if (e.target instanceof Element && e.target.id === control.id) e.preventDefault();

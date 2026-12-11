@@ -284,7 +284,8 @@ export const AvatarNodeSchema = baseNode.extend({
 export const BadgeNodeSchema = baseNode.extend({
 	label: dsl(z.union([z.string(), z.number()])),
 	variant: dsl(z.enum(['default', 'primary', 'success', 'warning', 'danger', 'info'])).optional(),
-	hue: z.unknown().optional(),
+	hue: dsl(z.union([z.unknown(), z.number()])).optional(),
+	dashed: dsl(z.boolean()).optional(),
 	icon: z.string().optional(),
 	ariaLabel: z.string().optional(),
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
@@ -485,6 +486,7 @@ export const PageHeaderNodeSchema = baseNode.extend({
 const ProgressSegmentSchema = z.object({
 	value: z.number(),
 	variant: z.enum(['default', 'success', 'danger', 'warning', 'muted']).optional(),
+	hue: z.number().optional(),
 	label: z.string().optional(),
 });
 
@@ -493,6 +495,7 @@ export const ProgressNodeSchema = baseNode.extend({
 	max: dsl(z.number()).optional(),
 	from: dsl(z.number()).optional(),
 	variant: dsl(z.enum(['default', 'success', 'danger', 'warning', 'muted'])).optional(),
+	hue: dsl(z.number()).optional(),
 	segments: dsl(z.array(ProgressSegmentSchema)).optional(),
 	label: z.string().optional(),
 	showValue: dsl(z.boolean()).optional(),
@@ -742,6 +745,8 @@ export const FieldAutocompleteNodeSchema = baseNode.extend({
 	options: dsl(z.array(FieldAutocompleteOptionSchema)),
 	placeholder: z.string().optional(),
 	disabled: dsl(z.boolean()).optional(),
+	showAllOnFocus: dsl(z.boolean()).optional(),
+	strict: dsl(z.boolean()).optional(),
 });
 
 export const FieldDateNodeSchema = baseNode.extend({
@@ -1147,6 +1152,7 @@ export const VerticalStackNodeSchema = baseNode.extend({
 	align: z.unknown().optional(),
 	divided: dsl(z.boolean()).default(false),
 	indent: z.unknown().optional(),
+	ruleHue: dsl(z.number()).optional(),
 	fill: dsl(z.boolean()).default(false),
 	as: z.unknown().optional(),
 	role: z.unknown().optional(),

@@ -4,6 +4,8 @@ import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
 import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
 import { stackPaddingClasses, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
+import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
+import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 type TailwindGap = 'gap-0' | 'gap-0.5' | 'gap-1' | 'gap-1.5' | 'gap-2' | 'gap-2.5' | 'gap-3' | 'gap-4' | 'gap-5' | 'gap-6' | 'gap-7' | 'gap-8' | 'gap-9' | 'gap-10' | 'gap-12' | 'gap-16';
@@ -19,6 +21,8 @@ const ALIGN_CLASSES = { 'items-start': 'items-start', 'items-center': 'items-cen
 // Full class names, Tailwind reads source text. The margin starts the stack from its start edge (a nested group under its title).
 const INDENT_CLASSES = { 1: 'ml-1', 2: 'ml-2', 3: 'ml-3', 4: 'ml-4', 6: 'ml-6', 8: 'ml-8' } as const;
 // @formatter:on
+// Written out in full, Tailwind reads source text; the colour is the inline --hue-fill of hueColors.ts.
+const RULE_CLASSES = 'border-l-2 border-[var(--hue-fill)]';
 
 export interface VerticalStackProps {
 	gap?: TailwindGap;
@@ -34,6 +38,13 @@ export interface VerticalStackProps {
 	divided?: boolean;
 	/** Moves the whole stack from its start edge by this step of the spacing scale (1, 2, 3, 4, 6 or 8): a nested group under its title. Unset: no indent. */
 	indent?: keyof typeof INDENT_CLASSES;
+	/**
+	 * A coloured rule on the start edge, 2px, in the colour of this hue (0 to 360, a hue angle: a step's colour computed from its order), 3:1 or more on the
+	 * page in both themes. Used with `indent`: the rule sits at the edge of the indented group. Without `indent` it is reported and ignored. 360 is the same
+	 * hue as 0; any other number outside 0..360 wraps modulo 360 (reported); a value that is not a number is ignored (reported). The content touches the
+	 * rule: add `paddingX` to space it.
+	 */
+	ruleHue?: number;
 	/**
 	 * Takes the height its parent gives it (a dashboard tile) instead of the height of its content, so children that
 	 * also `fill` (a Chart, a nested stack, a Card) share the room left. The parent needs a definite height.
@@ -76,11 +87,16 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, fill = false, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, fill = false, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
 	warnUnknownChoice('VerticalStack', 'indent', indent, INDENT_CLASSES);
+	const hue = usableHue('VerticalStack', ruleHue);
+	const ruleColour = hue !== undefined && indent === undefined ? undefined : hue;
+	if (hue !== undefined && indent === undefined) {
+		reportAuthoringError('[VerticalStack] ruleHue needs indent: the rule marks the edge of an indented group, it is ignored. Add indent, or drop ruleHue.');
+	}
 	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill))} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
+	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), ruleColour !== undefined && RULE_CLASSES)} style={ruleColour === undefined ? undefined : hueVariables(ruleColour)} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }
