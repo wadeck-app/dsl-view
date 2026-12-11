@@ -868,6 +868,10 @@ export const FieldTagsNodeSchema = baseNode.extend({
 	suggestions: dsl(z.array(z.string())).optional(),
 	maxSuggestions: dsl(z.number()).default(8),
 	listLabel: z.string().default('Tag suggestions'),
+	addAction: z.string().optional(),
+	removeAction: z.string().optional(),
+	actionParams: dsl(z.record(z.string(), z.unknown())).optional(),
+	actionPending: dsl(z.record(z.string(), z.boolean())).optional(),
 });
 
 export const FieldTextNodeSchema = baseNode.extend({

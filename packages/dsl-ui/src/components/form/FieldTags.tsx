@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 
+import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { useTagSuggestions } from './tagSuggestions/useTagSuggestions.js';
 
 const PILL_CLASS =
@@ -45,6 +46,25 @@ export interface FieldTagsProps {
 	addLabel?: (text: string) => string;
 	/** What a screen reader hears when the list changes: the number of suggestions. Code only. @default n => `${n} suggestions` */
 	matchCountLabel?: (count: number) => string;
+	/**
+	 * The page action run when a tag is ADDED, with `actionParams` and `{ tag }`, instead of calling `onChange`: the page owns the list (`value`), the field
+	 * changes only when the page changes it. The field is busy while the action runs; a rejected action is shown on the field. Without it an add goes through `onChange`.
+	 */
+	addAction?: string;
+	/** Same for a tag that is REMOVED (the `×` of a chip and Backspace in an empty field), run with `actionParams` and `{ tag }`. */
+	removeAction?: string;
+	/** Params added to the call of `addAction` and `removeAction` (the `task` the labels belong to). The tag is added by the field under `tag`. */
+	actionParams?: Record<string, unknown>;
+	/**
+	 * Runs an action of the page's `$actions`. Defaults to the page's `ctx.onAction`, so a page needs no wiring.
+	 * @ctxDefault
+	 */
+	onAction?: (action: string, params: Record<string, unknown>) => Promise<void> | void;
+	/**
+	 * Actions currently running, by action name. Defaults to the page's `$ctx.$actionPending`: while one of this field's actions runs the field is busy.
+	 * @ctxDefault $actionPending
+	 */
+	actionPending?: Record<string, boolean>;
 }
 
 const LIST_CLASS = 'absolute left-0 right-0 z-20 mt-1 max-h-60 overflow-auto rounded border border-border bg-surface py-1 shadow-lg';
@@ -89,6 +109,11 @@ export function FieldTags({
 	createLabel = defaultCreateLabel,
 	addLabel = defaultAddLabel,
 	matchCountLabel = defaultMatchCount,
+	addAction,
+	removeAction,
+	actionParams,
+	onAction,
+	actionPending,
 }: FieldTagsProps) {
 	const [inputValue, setInputValue] = useState('');
 	/** Why the last attempt added nothing or less than asked; announced politely, cleared by the next success. */
@@ -97,6 +122,34 @@ export function FieldTags({
 	const id = useId();
 	const errorId = `${id}-error`;
 	const feedbackId = `${id}-feedback`;
+
+	// A page action is a non-empty text; anything else is reported and the change goes through onChange.
+	const usableAction = (prop: string, raw: unknown): string | undefined => {
+		if (raw === undefined || raw === null || raw === '') return undefined;
+		if (typeof raw === 'string') return raw;
+		reportAuthoringMistake(`[FieldTags] "${label}": ${prop} expects the name of a page action but received ${typeof raw}: it is ignored.`);
+		return undefined;
+	};
+	const addName = usableAction('addAction', addAction);
+	const removeName = usableAction('removeAction', removeAction);
+	const unwired = (addName !== undefined || removeName !== undefined) && !onAction;
+	useEffect(() => {
+		if (unwired) {
+			reportAuthoringError(`[FieldTags] "${label}" cannot run its action "${addName ?? removeName}": render it inside a GenericPageRunner (it provides onAction) or pass onAction.`);
+		}
+	}, [unwired, label, addName, removeName]);
+	const [running, setRunning] = useState(0);
+	const [actionError, setActionError] = useState('');
+	const busy = running > 0 || (addName !== undefined && actionPending?.[addName] === true) || (removeName !== undefined && actionPending?.[removeName] === true);
+	// One page action for one tag; a rejection is kept as text on the field (the page runner reports its own failures through the notifier).
+	function runAction(action: string, tag: string) {
+		if (!onAction) return;
+		setRunning(count => count + 1);
+		setActionError('');
+		void Promise.resolve(onAction(action, { ...(actionParams ?? {}), tag }))
+			.catch((failure: unknown) => setActionError(failure instanceof Error ? failure.message : String(failure)))
+			.finally(() => setRunning(count => count - 1));
+	}
 
 	const canAdd = maxTags === undefined || value.length < maxTags;
 
@@ -161,13 +214,22 @@ export function FieldTags({
 		if (next.length === value.length) {
 			return false;
 		}
-		onChange(next);
+		const added = next.slice(value.length);
+		if (addName !== undefined && onAction) {
+			added.forEach(tag => runAction(addName, tag));
+		} else {
+			onChange(next);
+		}
 		return true;
 	}
 
 	function removeTag(index: number) {
 		setFeedback('');
-		onChange(value.filter((_, i) => i !== index));
+		if (removeName !== undefined && onAction) {
+			runAction(removeName, value[index] as string);
+		} else {
+			onChange(value.filter((_, i) => i !== index));
+		}
 	}
 
 	function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -192,7 +254,7 @@ export function FieldTags({
 			if (addTags([inputValue])) {
 				setInputValue('');
 			}
-		} else if (e.key === 'Backspace' && inputValue === '' && value.length > 0) {
+		} else if (e.key === 'Backspace' && inputValue === '' && value.length > 0 && !busy) {
 			removeTag(value.length - 1);
 		}
 	}
@@ -224,9 +286,11 @@ export function FieldTags({
 		addTags(text.split(','));
 	}
 
-	const describedBy = [helpText ? `${id}-help` : null, error ? errorId : null, feedback ? feedbackId : null].filter(Boolean).join(' ') || undefined;
+	// The error of the form wins; a failed page action is shown the same way.
+	const shownError = error ?? (actionError === '' ? undefined : actionError);
+	const describedBy = [helpText ? `${id}-help` : null, shownError ? errorId : null, feedback ? feedbackId : null].filter(Boolean).join(' ') || undefined;
 
-	const borderClass = error ? 'border-danger' : 'border-border focus-within:border-primary';
+	const borderClass = shownError ? 'border-danger' : 'border-border focus-within:border-primary';
 
 	return (
 		<div>
@@ -254,6 +318,7 @@ export function FieldTags({
 				}}
 			>
 			<div
+				aria-busy={busy || undefined}
 				className={`${CONTAINER_CLASS} ${borderClass}${disabled ? ' opacity-50' : ''}`}
 				onClick={() => !disabled && inputRef.current?.focus()}
 			>
@@ -264,6 +329,7 @@ export function FieldTags({
 						{!disabled && (
 							<button
 								type="button"
+								disabled={busy}
 								aria-label={`Remove ${tag}`}
 								onClick={e => {
 									e.stopPropagation();
@@ -296,7 +362,7 @@ export function FieldTags({
 					className={INPUT_CLASS}
 					autoComplete="off"
 					aria-required={required}
-					aria-invalid={error ? true : undefined}
+					aria-invalid={shownError ? true : undefined}
 					aria-describedby={describedBy}
 				/>
 			</div>
@@ -340,9 +406,9 @@ export function FieldTags({
 			<p id={feedbackId} role="status" className={feedback ? 'mt-1 text-xs text-muted' : 'sr-only'}>{feedback}</p>
 
 			{helpText && <p id={`${id}-help`} className="mt-1 text-xs text-muted">{helpText}</p>}
-			{error && (
+			{shownError && (
 				<p id={errorId} className="mt-1 text-xs text-danger" role="alert">
-					{error}
+					{shownError}
 				</p>
 			)}
 

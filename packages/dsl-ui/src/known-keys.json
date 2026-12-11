@@ -1347,6 +1347,9 @@
 	},
 	"FieldTags": {
 		"knownKeys": [
+			"actionParams",
+			"actionPending",
+			"addAction",
 			"addLabel",
 			"allowDuplicates",
 			"bind",
@@ -1362,7 +1365,9 @@
 			"maxSuggestions",
 			"maxTags",
 			"name",
+			"onAction",
 			"placeholder",
+			"removeAction",
 			"required",
 			"suggestions"
 		],
