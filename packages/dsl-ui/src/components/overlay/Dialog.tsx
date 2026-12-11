@@ -43,7 +43,7 @@ export interface DialogProps {
 
 // @formatter:off
 const headerBarClass = 'flex items-center justify-between border-b border-border px-4 py-2.5';
-const footerBarClass = 'flex items-center justify-end gap-3 border-t border-border px-4 py-3';
+const footerBarClass = 'flex flex-wrap items-center justify-end gap-3 border-t border-border px-4 py-3';
 // @formatter:on
 
 const SIZE_CLASSES: Record<NonNullable<DialogProps['size']>, string> = {

@@ -4,6 +4,7 @@
       "action",
       "actionPending",
       "body",
+      "busyIcon",
       "disabled",
       "disabledReason",
       "effect",

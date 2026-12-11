@@ -25,6 +25,15 @@ describe('Dialog chrome', () => {
 	});
 });
 
+// Several long buttons on a narrow dialog wrap whole onto a second line instead of running out of the footer.
+describe('Dialog footer', () => {
+	it('wraps its buttons', () => {
+		render(<Dialog open title="T" onOpenChange={vi.fn()} actions={<button>Close</button>}>body</Dialog>);
+		const footer = screen.getByRole('button', { name: 'Close' }).parentElement as HTMLElement;
+		expect(footer.className).toContain('flex-wrap');
+	});
+});
+
 describe('Drawer chrome', () => {
 	it('uses the same square close button and compact bars', () => {
 		render(<Drawer open onClose={vi.fn()} title="T" footer={<button>Done</button>}>body</Drawer>);

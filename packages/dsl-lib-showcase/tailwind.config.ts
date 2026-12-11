@@ -48,19 +48,39 @@ export default {
           '50%': { strokeDasharray: '65 100', strokeDashoffset: '-20' },
           '100%': { strokeDasharray: '2 100', strokeDashoffset: '-98' },
         },
-        'fx-twinkle': {
-          '0%, 100%': { transform: 'scale(0) rotate(0deg)', opacity: '0' },
-          '35%': { transform: 'scale(1) rotate(45deg)', opacity: '1' },
-          '70%': { transform: 'scale(0.2) rotate(90deg)', opacity: '0' },
+        // Particles of the sparkle family; --fx-d is the distance along the particle's own x axis (its box is rotated to the direction), --fx-s1 the final scale.
+        'fx-shoot': {
+          '0%': { transform: 'translateX(0) scale(0.3)', opacity: '0' },
+          '15%': { transform: 'translateX(calc(var(--fx-d, 0px) * 0.12)) scale(1)', opacity: '1' },
+          '100%': { transform: 'translateX(var(--fx-d, 0px)) scale(var(--fx-s1, 0.3))', opacity: '0' },
         },
-        'fx-glint': {
-          '0%, 40%, 100%': { transform: 'scale(0.2)', opacity: '0' },
-          '12%': { transform: 'scale(1)', opacity: '1' },
+        // Same, stretched along the way (the shape is a line).
+        'fx-streak': {
+          '0%': { transform: 'translateX(0) scaleX(0.2)', opacity: '0' },
+          '25%': { transform: 'translateX(calc(var(--fx-d, 0px) * 0.2)) scaleX(1)', opacity: '1' },
+          '100%': { transform: 'translateX(var(--fx-d, 0px)) scaleX(0.3)', opacity: '0' },
         },
-        'fx-rise': {
-          '0%': { transform: 'translate(0, 3px) scale(0.4)', opacity: '0' },
-          '20%': { transform: 'translate(calc(var(--fx-dx, 0px) * 0.3), -2px) scale(1)', opacity: '1' },
-          '100%': { transform: 'translate(var(--fx-dx, 0px), -20px) scale(0.3)', opacity: '0' },
+        // Gravity: the horizontal drift is steady, the fall accelerates (the middle stop is early on the way down).
+        'fx-fall': {
+          '0%': { transform: 'translate(0, 0) scale(0.4)', opacity: '0' },
+          '12%': { transform: 'translate(calc(var(--fx-x, 0px) * 0.1), calc(var(--fx-y, 0px) * 0.03)) scale(1)', opacity: '1' },
+          '50%': { transform: 'translate(calc(var(--fx-x, 0px) * 0.55), calc(var(--fx-y, 0px) * 0.2))', opacity: '1' },
+          '100%': { transform: 'translate(var(--fx-x, 0px), var(--fx-y, 0px)) scale(0.6)', opacity: '0' },
+        },
+        // Turns a bit under one lap while it leaves its start (--fx-a0 is the starting angle).
+        'fx-spiral': {
+          '0%': { transform: 'rotate(var(--fx-a0, 0deg)) translateX(2px) scale(0.3)', opacity: '0' },
+          '15%': { transform: 'rotate(calc(var(--fx-a0, 0deg) + 50deg)) translateX(calc(var(--fx-d, 0px) * 0.2)) scale(1)', opacity: '1' },
+          '100%': { transform: 'rotate(calc(var(--fx-a0, 0deg) + 330deg)) translateX(var(--fx-d, 0px)) scale(0.3)', opacity: '0' },
+        },
+        // A ball riding the rounded-rectangle path (offset-path) of its track.
+        'fx-ride': { '0%': { offsetDistance: '0%' }, '100%': { offsetDistance: '100%' } },
+        // The track leaves the button and comes back: what rides on it swings out of the border and in again.
+        'fx-swing': { '0%, 100%': { inset: '-2px' }, '50%': { inset: '-11px' } },
+        // A ripple of the ink leaving the border.
+        'fx-halo': {
+          '0%': { boxShadow: '0 0 0 0 color-mix(in srgb, currentColor 50%, transparent)' },
+          '100%': { boxShadow: '0 0 0 9px color-mix(in srgb, currentColor 0%, transparent)' },
         },
         'fx-breathe': { '0%, 100%': { opacity: '0.45' }, '50%': { opacity: '1' } },
       },
@@ -73,9 +93,13 @@ export default {
         'fx-bounce': 'fx-bounce 0.9s ease-in-out infinite',
         'fx-wave': 'fx-wave 1.2s ease-in-out infinite',
         'fx-dash': 'fx-dash 1.6s ease-in-out infinite',
-        'fx-twinkle': 'fx-twinkle 1.6s ease-in-out infinite',
-        'fx-glint': 'fx-glint 1.8s ease-out infinite',
-        'fx-rise': 'fx-rise 1.5s ease-out infinite',
+        'fx-shoot': 'fx-shoot 1.6s ease-out infinite',
+        'fx-streak': 'fx-streak 1.2s ease-in-out infinite',
+        'fx-fall': 'fx-fall 1.4s linear infinite',
+        'fx-spiral': 'fx-spiral 1.8s ease-out infinite',
+        'fx-ride': 'fx-ride 2.4s linear infinite',
+        'fx-swing': 'fx-swing 1.4s ease-in-out infinite',
+        'fx-halo': 'fx-halo 1.4s ease-out infinite',
         'fx-breathe': 'fx-breathe 1.2s ease-in-out infinite',
       },
     },

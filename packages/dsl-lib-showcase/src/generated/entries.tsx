@@ -2456,9 +2456,10 @@ export const ProgressActionButtonEntry: ComponentRegistryEntry = {
 		const disabled = coerceProp(resolveExpressionValue(node['disabled'], ctx), 'ProgressActionButton.disabled', 'primitive', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['disabled']
 		const disabledReason = coerceProp(resolveExpressionValue(node['disabledReason'], ctx), 'ProgressActionButton.disabledReason', 'string', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['disabledReason']
 		const effect = coerceProp(resolveExpressionValue(node['effect'], ctx), 'ProgressActionButton.effect', 'primitive', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['effect']
+		const busyIcon = coerceProp(resolveExpressionValue(node['busyIcon'], ctx), 'ProgressActionButton.busyIcon', 'primitive', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['busyIcon']
 		const onAction = coerceProp(resolveExpressionValue(node['onAction'], ctx) ?? ctx['onAction'], 'ProgressActionButton.onAction', 'function', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['onAction']
 		const actionPending = coerceProp(resolveExpressionValue(node['actionPending'], ctx) ?? ctx['$actionPending'], 'ProgressActionButton.actionPending', 'object', false) as import('../components/forks/ProgressActionButton.js').ProgressActionButtonProps['actionPending']
-		return <ProgressActionButton action={action} label={label} params={params} body={body} icon={icon} iconOnly={iconOnly} variant={variant} size={size} disabled={disabled} disabledReason={disabledReason} effect={effect} onAction={onAction} actionPending={actionPending} />
+		return <ProgressActionButton action={action} label={label} params={params} body={body} icon={icon} iconOnly={iconOnly} variant={variant} size={size} disabled={disabled} disabledReason={disabledReason} effect={effect} busyIcon={busyIcon} onAction={onAction} actionPending={actionPending} />
 	},
 }
 // ─── All entries ──────────────────────────────────────────────────────────────
@@ -2763,4 +2764,4 @@ PaginationEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["onPageChan
 SearchBarEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["ariaControls","ariaDescribedBy","ariaLabel","debounceMs","focusExpand","inputRef","onChange","onKeyDown","placeholder","resetUrlParams","size","urlParam","value","width"] : [];
 SearchBarEntry.requiresOneOf = [["urlParam"],["value"]];
 SortableColumnEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["currentSort","label","onSort","sortKey"] : [];
-ProgressActionButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","actionPending","body","disabled","disabledReason","effect","icon","iconOnly","label","onAction","params","size","variant"] : [];
+ProgressActionButtonEntry.knownKeys = process.env.NODE_ENV !== 'production' ? ["action","actionPending","body","busyIcon","disabled","disabledReason","effect","icon","iconOnly","label","onAction","params","size","variant"] : [];

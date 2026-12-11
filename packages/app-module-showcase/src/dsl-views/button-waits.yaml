@@ -1,6 +1,6 @@
-# Button waits: every wait style of an ActionButton side by side, each on a button that is clickable at once (no field to change first).
+# Button waits: the wait effects side by side, each on a button that is clickable at once (no field to change first).
 # Each button calls a route that answers after 4 seconds, so the effect can be watched. One action per button: the busy state is per action, so the
-# other buttons keep their own look. Components used - ActionButton (loadingStyle), Card, Markdown, HorizontalStack.
+# other buttons keep their own look. Components used - ActionButton (loadingStyle), showcase:ProgressActionButton (effect, busyIcon), Card, Markdown, HorizontalStack.
 $actions:
   wait_primary_spinner:
     url: POST /api/modules/showcase/wait
@@ -152,21 +152,894 @@ $actions:
   wait_fork_orbit_3:
     url: POST /api/modules/showcase/wait
     successMessage: fork orbit-3 done
-  wait_fork_sparkle_1:
+  wait_focus_primary_sparkle_1:
     url: POST /api/modules/showcase/wait
-    successMessage: fork sparkle-1 done
-  wait_fork_sparkle_2:
+    successMessage: sparkle-1 done
+  wait_focus_primary_sparkle_2:
     url: POST /api/modules/showcase/wait
-    successMessage: fork sparkle-2 done
-  wait_fork_sparkle_3:
+    successMessage: sparkle-2 done
+  wait_focus_primary_sparkle_3:
     url: POST /api/modules/showcase/wait
-    successMessage: fork sparkle-3 done
+    successMessage: sparkle-3 done
+  wait_focus_primary_sparkle_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-4 done
+  wait_focus_primary_sparkle_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-5 done
+  wait_focus_primary_sparkle_6:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-6 done
+  wait_focus_primary_sparkle_7:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-7 done
+  wait_focus_primary_sparkle_8:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-8 done
+  wait_focus_primary_sparkle_9:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-9 done
+  wait_focus_primary_sparkle_10:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-10 done
+  wait_focus_primary_orbit_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2 done
+  wait_focus_primary_orbit_2_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-1 done
+  wait_focus_primary_orbit_2_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-2 done
+  wait_focus_primary_orbit_2_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-3 done
+  wait_focus_primary_orbit_2_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-4 done
+  wait_focus_primary_orbit_2_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-5 done
+  wait_focus_secondary_sparkle_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-1 done
+  wait_focus_secondary_sparkle_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-2 done
+  wait_focus_secondary_sparkle_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-3 done
+  wait_focus_secondary_sparkle_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-4 done
+  wait_focus_secondary_sparkle_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-5 done
+  wait_focus_secondary_sparkle_6:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-6 done
+  wait_focus_secondary_sparkle_7:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-7 done
+  wait_focus_secondary_sparkle_8:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-8 done
+  wait_focus_secondary_sparkle_9:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-9 done
+  wait_focus_secondary_sparkle_10:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-10 done
+  wait_focus_secondary_orbit_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2 done
+  wait_focus_secondary_orbit_2_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-1 done
+  wait_focus_secondary_orbit_2_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-2 done
+  wait_focus_secondary_orbit_2_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-3 done
+  wait_focus_secondary_orbit_2_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-4 done
+  wait_focus_secondary_orbit_2_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-5 done
+  wait_focus_danger_outline_sparkle_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-1 done
+  wait_focus_danger_outline_sparkle_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-2 done
+  wait_focus_danger_outline_sparkle_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-3 done
+  wait_focus_danger_outline_sparkle_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-4 done
+  wait_focus_danger_outline_sparkle_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-5 done
+  wait_focus_danger_outline_sparkle_6:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-6 done
+  wait_focus_danger_outline_sparkle_7:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-7 done
+  wait_focus_danger_outline_sparkle_8:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-8 done
+  wait_focus_danger_outline_sparkle_9:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-9 done
+  wait_focus_danger_outline_sparkle_10:
+    url: POST /api/modules/showcase/wait
+    successMessage: sparkle-10 done
+  wait_focus_danger_outline_orbit_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2 done
+  wait_focus_danger_outline_orbit_2_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-1 done
+  wait_focus_danger_outline_orbit_2_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-2 done
+  wait_focus_danger_outline_orbit_2_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-3 done
+  wait_focus_danger_outline_orbit_2_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-4 done
+  wait_focus_danger_outline_orbit_2_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: orbit-2-5 done
+  wait_icon_keep_sparkle_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-1 done
+  wait_icon_keep_sparkle_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-2 done
+  wait_icon_keep_sparkle_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-3 done
+  wait_icon_keep_sparkle_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-4 done
+  wait_icon_keep_sparkle_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-5 done
+  wait_icon_keep_sparkle_6:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-6 done
+  wait_icon_keep_sparkle_7:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-7 done
+  wait_icon_keep_sparkle_8:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-8 done
+  wait_icon_keep_sparkle_9:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-9 done
+  wait_icon_keep_sparkle_10:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep sparkle-10 done
+  wait_icon_keep_orbit_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep orbit-2 done
+  wait_icon_keep_orbit_2_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep orbit-2-1 done
+  wait_icon_keep_orbit_2_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep orbit-2-2 done
+  wait_icon_keep_orbit_2_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep orbit-2-3 done
+  wait_icon_keep_orbit_2_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep orbit-2-4 done
+  wait_icon_keep_orbit_2_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: keep orbit-2-5 done
+  wait_icon_loader_sparkle_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-1 done
+  wait_icon_loader_sparkle_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-2 done
+  wait_icon_loader_sparkle_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-3 done
+  wait_icon_loader_sparkle_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-4 done
+  wait_icon_loader_sparkle_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-5 done
+  wait_icon_loader_sparkle_6:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-6 done
+  wait_icon_loader_sparkle_7:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-7 done
+  wait_icon_loader_sparkle_8:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-8 done
+  wait_icon_loader_sparkle_9:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-9 done
+  wait_icon_loader_sparkle_10:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader sparkle-10 done
+  wait_icon_loader_orbit_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader orbit-2 done
+  wait_icon_loader_orbit_2_1:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader orbit-2-1 done
+  wait_icon_loader_orbit_2_2:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader orbit-2-2 done
+  wait_icon_loader_orbit_2_3:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader orbit-2-3 done
+  wait_icon_loader_orbit_2_4:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader orbit-2-4 done
+  wait_icon_loader_orbit_2_5:
+    url: POST /api/modules/showcase/wait
+    successMessage: loader orbit-2-5 done
+  wait_icon_danger_sparkle_2_keep:
+    url: POST /api/modules/showcase/wait
+    successMessage: delete sparkle-2 keep done
+  wait_icon_danger_orbit_2_1_loader:
+    url: POST /api/modules/showcase/wait
+    successMessage: delete orbit-2-1 loader done
+  wait_icon_danger_sparkle_5_loader:
+    url: POST /api/modules/showcase/wait
+    successMessage: delete sparkle-5 loader done
+  wait_icon_danger_orbit_2_4_keep:
+    url: POST /api/modules/showcase/wait
+    successMessage: delete orbit-2-4 keep done
+  wait_icon_danger_outline_sparkle_5_keep:
+    url: POST /api/modules/showcase/wait
+    successMessage: delete sparkle-5 keep done
+  wait_icon_danger_outline_sparkle_5_loader:
+    url: POST /api/modules/showcase/wait
+    successMessage: delete sparkle-5 loader done
+  wait_icon_danger_outline_orbit_2_1_keep:
+    url: POST /api/modules/showcase/wait
+    successMessage: delete orbit-2-1 keep done
+  wait_icon_danger_outline_orbit_2_3_loader:
+    url: POST /api/modules/showcase/wait
+    successMessage: delete orbit-2-3 loader done
 
 $type: VerticalStack
 items:
   - $type: PageHeader
     title: Button waits
     subtitle: Click any button; the wait lasts 4 seconds. The effect starts on the click render and the cursor does not change.
+  - $type: Card
+    header:
+      - $type: Tag
+        label: "Focus: sparkle (10) and orbit-2 (base + 5)"
+    items:
+      - $type: Markdown
+        text: "**Filled (primary)** - sparkle-1 to sparkle-10"
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: sparkle-1
+            action: wait_focus_primary_sparkle_1
+            effect: sparkle-1
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-2
+            action: wait_focus_primary_sparkle_2
+            effect: sparkle-2
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-3
+            action: wait_focus_primary_sparkle_3
+            effect: sparkle-3
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-4
+            action: wait_focus_primary_sparkle_4
+            effect: sparkle-4
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-5
+            action: wait_focus_primary_sparkle_5
+            effect: sparkle-5
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-6
+            action: wait_focus_primary_sparkle_6
+            effect: sparkle-6
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-7
+            action: wait_focus_primary_sparkle_7
+            effect: sparkle-7
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-8
+            action: wait_focus_primary_sparkle_8
+            effect: sparkle-8
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-9
+            action: wait_focus_primary_sparkle_9
+            effect: sparkle-9
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-10
+            action: wait_focus_primary_sparkle_10
+            effect: sparkle-10
+            variant: primary
+      - $type: Markdown
+        text: "**Filled (primary)** - orbit-2 and its variants"
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: orbit-2
+            action: wait_focus_primary_orbit_2
+            effect: orbit-2
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-1
+            action: wait_focus_primary_orbit_2_1
+            effect: orbit-2-1
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-2
+            action: wait_focus_primary_orbit_2_2
+            effect: orbit-2-2
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-3
+            action: wait_focus_primary_orbit_2_3
+            effect: orbit-2-3
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-4
+            action: wait_focus_primary_orbit_2_4
+            effect: orbit-2-4
+            variant: primary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-5
+            action: wait_focus_primary_orbit_2_5
+            effect: orbit-2-5
+            variant: primary
+      - $type: Markdown
+        text: "**Outline (secondary)** - sparkle-1 to sparkle-10"
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: sparkle-1
+            action: wait_focus_secondary_sparkle_1
+            effect: sparkle-1
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-2
+            action: wait_focus_secondary_sparkle_2
+            effect: sparkle-2
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-3
+            action: wait_focus_secondary_sparkle_3
+            effect: sparkle-3
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-4
+            action: wait_focus_secondary_sparkle_4
+            effect: sparkle-4
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-5
+            action: wait_focus_secondary_sparkle_5
+            effect: sparkle-5
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-6
+            action: wait_focus_secondary_sparkle_6
+            effect: sparkle-6
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-7
+            action: wait_focus_secondary_sparkle_7
+            effect: sparkle-7
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-8
+            action: wait_focus_secondary_sparkle_8
+            effect: sparkle-8
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-9
+            action: wait_focus_secondary_sparkle_9
+            effect: sparkle-9
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: sparkle-10
+            action: wait_focus_secondary_sparkle_10
+            effect: sparkle-10
+            variant: secondary
+      - $type: Markdown
+        text: "**Outline (secondary)** - orbit-2 and its variants"
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: orbit-2
+            action: wait_focus_secondary_orbit_2
+            effect: orbit-2
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-1
+            action: wait_focus_secondary_orbit_2_1
+            effect: orbit-2-1
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-2
+            action: wait_focus_secondary_orbit_2_2
+            effect: orbit-2-2
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-3
+            action: wait_focus_secondary_orbit_2_3
+            effect: orbit-2-3
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-4
+            action: wait_focus_secondary_orbit_2_4
+            effect: orbit-2-4
+            variant: secondary
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-5
+            action: wait_focus_secondary_orbit_2_5
+            effect: orbit-2-5
+            variant: secondary
+      - $type: Markdown
+        text: "**Danger outline** - sparkle-1 to sparkle-10"
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: sparkle-1
+            action: wait_focus_danger_outline_sparkle_1
+            effect: sparkle-1
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: sparkle-2
+            action: wait_focus_danger_outline_sparkle_2
+            effect: sparkle-2
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: sparkle-3
+            action: wait_focus_danger_outline_sparkle_3
+            effect: sparkle-3
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: sparkle-4
+            action: wait_focus_danger_outline_sparkle_4
+            effect: sparkle-4
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: sparkle-5
+            action: wait_focus_danger_outline_sparkle_5
+            effect: sparkle-5
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: sparkle-6
+            action: wait_focus_danger_outline_sparkle_6
+            effect: sparkle-6
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: sparkle-7
+            action: wait_focus_danger_outline_sparkle_7
+            effect: sparkle-7
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: sparkle-8
+            action: wait_focus_danger_outline_sparkle_8
+            effect: sparkle-8
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: sparkle-9
+            action: wait_focus_danger_outline_sparkle_9
+            effect: sparkle-9
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: sparkle-10
+            action: wait_focus_danger_outline_sparkle_10
+            effect: sparkle-10
+            variant: danger-outline
+      - $type: Markdown
+        text: "**Danger outline** - orbit-2 and its variants"
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: orbit-2
+            action: wait_focus_danger_outline_orbit_2
+            effect: orbit-2
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-1
+            action: wait_focus_danger_outline_orbit_2_1
+            effect: orbit-2-1
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-2
+            action: wait_focus_danger_outline_orbit_2_2
+            effect: orbit-2-2
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-3
+            action: wait_focus_danger_outline_orbit_2_3
+            effect: orbit-2-3
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-4
+            action: wait_focus_danger_outline_orbit_2_4
+            effect: orbit-2-4
+            variant: danger-outline
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-5
+            action: wait_focus_danger_outline_orbit_2_5
+            effect: orbit-2-5
+            variant: danger-outline
+  - $type: Card
+    header:
+      - $type: Tag
+        label: "With an icon"
+    items:
+      - $type: Markdown
+        text: "A button with an icon. `busyIcon: keep` leaves the icon and draws the effect around it; `busyIcon: loader` turns the icon into a small spinning loader of the same size (the button does not change size, the label stays)."
+      - $type: Markdown
+        text: "**busyIcon: keep**"
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: sparkle-1
+            action: wait_icon_keep_sparkle_1
+            effect: sparkle-1
+            icon: rocket
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: sparkle-2
+            action: wait_icon_keep_sparkle_2
+            effect: sparkle-2
+            icon: send
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: sparkle-3
+            action: wait_icon_keep_sparkle_3
+            effect: sparkle-3
+            icon: download
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: sparkle-4
+            action: wait_icon_keep_sparkle_4
+            effect: sparkle-4
+            icon: rocket
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: sparkle-5
+            action: wait_icon_keep_sparkle_5
+            effect: sparkle-5
+            icon: send
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: sparkle-6
+            action: wait_icon_keep_sparkle_6
+            effect: sparkle-6
+            icon: download
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: sparkle-7
+            action: wait_icon_keep_sparkle_7
+            effect: sparkle-7
+            icon: rocket
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: sparkle-8
+            action: wait_icon_keep_sparkle_8
+            effect: sparkle-8
+            icon: send
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: sparkle-9
+            action: wait_icon_keep_sparkle_9
+            effect: sparkle-9
+            icon: download
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: sparkle-10
+            action: wait_icon_keep_sparkle_10
+            effect: sparkle-10
+            icon: rocket
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: orbit-2
+            action: wait_icon_keep_orbit_2
+            effect: orbit-2
+            icon: send
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-1
+            action: wait_icon_keep_orbit_2_1
+            effect: orbit-2-1
+            icon: download
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-2
+            action: wait_icon_keep_orbit_2_2
+            effect: orbit-2-2
+            icon: rocket
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-3
+            action: wait_icon_keep_orbit_2_3
+            effect: orbit-2-3
+            icon: send
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-4
+            action: wait_icon_keep_orbit_2_4
+            effect: orbit-2-4
+            icon: download
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-5
+            action: wait_icon_keep_orbit_2_5
+            effect: orbit-2-5
+            icon: rocket
+            busyIcon: keep
+      - $type: Markdown
+        text: "**busyIcon: loader**"
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: sparkle-1
+            action: wait_icon_loader_sparkle_1
+            effect: sparkle-1
+            icon: rocket
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: sparkle-2
+            action: wait_icon_loader_sparkle_2
+            effect: sparkle-2
+            icon: send
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: sparkle-3
+            action: wait_icon_loader_sparkle_3
+            effect: sparkle-3
+            icon: download
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: sparkle-4
+            action: wait_icon_loader_sparkle_4
+            effect: sparkle-4
+            icon: rocket
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: sparkle-5
+            action: wait_icon_loader_sparkle_5
+            effect: sparkle-5
+            icon: send
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: sparkle-6
+            action: wait_icon_loader_sparkle_6
+            effect: sparkle-6
+            icon: download
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: sparkle-7
+            action: wait_icon_loader_sparkle_7
+            effect: sparkle-7
+            icon: rocket
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: sparkle-8
+            action: wait_icon_loader_sparkle_8
+            effect: sparkle-8
+            icon: send
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: sparkle-9
+            action: wait_icon_loader_sparkle_9
+            effect: sparkle-9
+            icon: download
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: sparkle-10
+            action: wait_icon_loader_sparkle_10
+            effect: sparkle-10
+            icon: rocket
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: orbit-2
+            action: wait_icon_loader_orbit_2
+            effect: orbit-2
+            icon: send
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-1
+            action: wait_icon_loader_orbit_2_1
+            effect: orbit-2-1
+            icon: download
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-2
+            action: wait_icon_loader_orbit_2_2
+            effect: orbit-2-2
+            icon: rocket
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-3
+            action: wait_icon_loader_orbit_2_3
+            effect: orbit-2-3
+            icon: send
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-4
+            action: wait_icon_loader_orbit_2_4
+            effect: orbit-2-4
+            icon: download
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: orbit-2-5
+            action: wait_icon_loader_orbit_2_5
+            effect: orbit-2-5
+            icon: rocket
+            busyIcon: loader
+      - $type: Markdown
+        text: "**Destructive actions** (danger and danger-outline): the effects are neutral, no gold, no stars."
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: Delete sparkle-2 keep
+            action: wait_icon_danger_sparkle_2_keep
+            effect: sparkle-2
+            variant: danger
+            icon: trash
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: Delete orbit-2-1 loader
+            action: wait_icon_danger_orbit_2_1_loader
+            effect: orbit-2-1
+            variant: danger
+            icon: trash
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: Delete sparkle-5 loader
+            action: wait_icon_danger_sparkle_5_loader
+            effect: sparkle-5
+            variant: danger
+            icon: trash
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: Delete orbit-2-4 keep
+            action: wait_icon_danger_orbit_2_4_keep
+            effect: orbit-2-4
+            variant: danger
+            icon: trash
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: Delete sparkle-5 keep
+            action: wait_icon_danger_outline_sparkle_5_keep
+            effect: sparkle-5
+            variant: danger-outline
+            icon: trash
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: Delete sparkle-5 loader
+            action: wait_icon_danger_outline_sparkle_5_loader
+            effect: sparkle-5
+            variant: danger-outline
+            icon: trash
+            busyIcon: loader
+          - $type: showcase:ProgressActionButton
+            label: Delete orbit-2-1 keep
+            action: wait_icon_danger_outline_orbit_2_1_keep
+            effect: orbit-2-1
+            variant: danger-outline
+            icon: trash
+            busyIcon: keep
+          - $type: showcase:ProgressActionButton
+            label: Delete orbit-2-3 loader
+            action: wait_icon_danger_outline_orbit_2_3_loader
+            effect: orbit-2-3
+            variant: danger-outline
+            icon: trash
+            busyIcon: loader
+  - $type: Card
+    header:
+      - $type: Tag
+        label: "Earlier variants (not being worked on)"
+    items:
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: dots
+            action: wait_fork_dots
+            effect: dots
+          - $type: showcase:ProgressActionButton
+            label: dots-1
+            action: wait_fork_dots_1
+            effect: dots-1
+          - $type: showcase:ProgressActionButton
+            label: dots-2
+            action: wait_fork_dots_2
+            effect: dots-2
+          - $type: showcase:ProgressActionButton
+            label: dots-3
+            action: wait_fork_dots_3
+            effect: dots-3
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: ring
+            action: wait_fork_ring
+            effect: ring
+          - $type: showcase:ProgressActionButton
+            label: ring-1
+            action: wait_fork_ring_1
+            effect: ring-1
+          - $type: showcase:ProgressActionButton
+            label: ring-2
+            action: wait_fork_ring_2
+            effect: ring-2
+          - $type: showcase:ProgressActionButton
+            label: ring-3
+            action: wait_fork_ring_3
+            effect: ring-3
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: sweep-1
+            action: wait_fork_sweep_1
+            effect: sweep-1
+          - $type: showcase:ProgressActionButton
+            label: sweep-2
+            action: wait_fork_sweep_2
+            effect: sweep-2
+          - $type: showcase:ProgressActionButton
+            label: sweep-3
+            action: wait_fork_sweep_3
+            effect: sweep-3
+      - $type: HorizontalStack
+        wrap: true
+        items:
+          - $type: showcase:ProgressActionButton
+            label: orbit-1
+            action: wait_fork_orbit_1
+            effect: orbit-1
+          - $type: showcase:ProgressActionButton
+            label: orbit-2
+            action: wait_fork_orbit_2
+            effect: orbit-2
+          - $type: showcase:ProgressActionButton
+            label: orbit-3
+            action: wait_fork_orbit_3
+            effect: orbit-3
   - $type: Card
     header:
       - $type: Tag
@@ -371,91 +1244,3 @@ items:
             action: wait_danger_outline_stripes
             variant: danger-outline
             loadingStyle: stripes
-  - $type: Card
-    header:
-      - $type: Tag
-        label: "Fork: wrapper effects (ProgressActionButton)"
-    items:
-      - $type: HorizontalStack
-        wrap: true
-        items:
-          - $type: showcase:ProgressActionButton
-            label: dots
-            action: wait_fork_dots
-            effect: dots
-          - $type: showcase:ProgressActionButton
-            label: dots-1
-            action: wait_fork_dots_1
-            effect: dots-1
-          - $type: showcase:ProgressActionButton
-            label: dots-2
-            action: wait_fork_dots_2
-            effect: dots-2
-          - $type: showcase:ProgressActionButton
-            label: dots-3
-            action: wait_fork_dots_3
-            effect: dots-3
-      - $type: HorizontalStack
-        wrap: true
-        items:
-          - $type: showcase:ProgressActionButton
-            label: ring
-            action: wait_fork_ring
-            effect: ring
-          - $type: showcase:ProgressActionButton
-            label: ring-1
-            action: wait_fork_ring_1
-            effect: ring-1
-          - $type: showcase:ProgressActionButton
-            label: ring-2
-            action: wait_fork_ring_2
-            effect: ring-2
-          - $type: showcase:ProgressActionButton
-            label: ring-3
-            action: wait_fork_ring_3
-            effect: ring-3
-      - $type: HorizontalStack
-        wrap: true
-        items:
-          - $type: showcase:ProgressActionButton
-            label: sweep-1
-            action: wait_fork_sweep_1
-            effect: sweep-1
-          - $type: showcase:ProgressActionButton
-            label: sweep-2
-            action: wait_fork_sweep_2
-            effect: sweep-2
-          - $type: showcase:ProgressActionButton
-            label: sweep-3
-            action: wait_fork_sweep_3
-            effect: sweep-3
-      - $type: HorizontalStack
-        wrap: true
-        items:
-          - $type: showcase:ProgressActionButton
-            label: orbit-1
-            action: wait_fork_orbit_1
-            effect: orbit-1
-          - $type: showcase:ProgressActionButton
-            label: orbit-2
-            action: wait_fork_orbit_2
-            effect: orbit-2
-          - $type: showcase:ProgressActionButton
-            label: orbit-3
-            action: wait_fork_orbit_3
-            effect: orbit-3
-      - $type: HorizontalStack
-        wrap: true
-        items:
-          - $type: showcase:ProgressActionButton
-            label: sparkle-1
-            action: wait_fork_sparkle_1
-            effect: sparkle-1
-          - $type: showcase:ProgressActionButton
-            label: sparkle-2
-            action: wait_fork_sparkle_2
-            effect: sparkle-2
-          - $type: showcase:ProgressActionButton
-            label: sparkle-3
-            action: wait_fork_sparkle_3
-            effect: sparkle-3
