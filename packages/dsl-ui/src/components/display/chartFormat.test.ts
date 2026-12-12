@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDateFormatter } from '@dsl-ui/dates/dateFormatter.js';
 import { DEFAULT_DATE_SETTINGS } from '@dsl-ui/dates/dateSettings.js';
-import { CHART_PALETTE, formatXTick, formatYTick, seriesColor } from './chartFormat.js';
+import { CHART_PALETTE, formatXTick, formatYTick, seriesColor, yAxisWidthFor } from './chartFormat.js';
 
 describe('formatYTick', () => {
 	// Bytes ticks use the same formatter as the DataTable `bytes` column (utils/formatBytes).
@@ -174,5 +174,16 @@ describe('seriesColor', () => {
 		expect(seriesColor(0, undefined)).toBe('var(--color-primary-solid)');
 		expect(seriesColor(1, undefined)).toBe(CHART_PALETTE[1]);
 		expect(seriesColor(CHART_PALETTE.length, undefined)).toBe(CHART_PALETTE[0]);
+	});
+});
+
+describe('yAxisWidthFor', () => {
+	it('is narrow for single digits and grows with the longest label, within bounds', () => {
+		const f = (v: number) => String(v);
+		expect(yAxisWidthFor([0, 1], f)).toBeLessThan(40);
+		expect(yAxisWidthFor([1, 123456], f)).toBeGreaterThan(yAxisWidthFor([1, 12], f));
+		expect(yAxisWidthFor([1], () => 'x'.repeat(40))).toBe(90);
+		expect(yAxisWidthFor([], f)).toBeGreaterThanOrEqual(28);
+		expect(yAxisWidthFor([Number.NaN], f)).toBeGreaterThanOrEqual(28);
 	});
 });

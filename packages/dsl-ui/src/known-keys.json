@@ -424,6 +424,7 @@
 			"CartesianGrid",
 			"ComposedChart",
 			"DefaultTooltipContent",
+			"FloatingTip",
 			"Legend",
 			"Line",
 			"ResponsiveContainer",

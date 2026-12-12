@@ -14,7 +14,8 @@ import {
 	YAxis,
 } from 'recharts';
 import { CHART_CARD, CHART_EMPTY_STATE } from './_chartStates.js';
-import { formatXTick, formatYTick, seriesColor } from './chartFormat.js';
+import { formatXTick, formatYTick, seriesColor, yAxisWidthFor } from './chartFormat.js';
+import { FloatingTip } from './_ChartTip.js';
 import type { ChartXFormat, ChartYFormat } from './chartFormat.js';
 import { AppLink } from '../navigation/AppLink.js';
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
@@ -31,13 +32,6 @@ const compactContainerClass = 'rounded-lg border border-border bg-surface p-2';
 // @formatter:on
 
 const TICK_STYLE = { fontSize: 12, fill: 'var(--color-muted)' };
-const TOOLTIP_STYLE = {
-	background: 'var(--color-surface)',
-	border: '1px solid var(--color-border)',
-	borderRadius: 6,
-	color: 'var(--color-content)',
-	fontSize: 12,
-};
 const LEGEND_STYLE = { fontSize: 12, color: 'var(--color-muted)' };
 
 export interface ChartSeriesConfig {
@@ -233,6 +227,9 @@ export function Chart({
 	const hasRightAxis = series.some(s => s.yAxisId === 'right');
 	const sparkline = variant === 'sparkline';
 	const legend = showLegend ?? !sparkline;
+	// The pointer in the viewport (read by the tooltip, which is drawn outside the chart so no card clips it) and the chart's own box.
+	const pointer = React.useRef<{ x: number; y: number } | null>(null);
+	const hostRef = React.useRef<HTMLDivElement>(null);
 
 	React.useEffect(() => {
 		if (xFormat !== undefined && xAxisType !== 'time') {
@@ -301,14 +298,26 @@ export function Chart({
 		const tick = textOf(row, xLabelKey);
 		return tick !== '' ? tick : tooltipX(value);
 	};
-	const noteContent = tooltipNoteKey === undefined ? undefined : (props: Record<string, any>) => {
-		const note = textOf(props['payload']?.[0]?.payload, tooltipNoteKey);
+	// The tooltip is drawn in a portal at the pointer: an ancestor with overflow hidden (a card) cannot cut it. Without a pointer (keyboard) it hangs
+	// from the top of the chart.
+	const tooltipContent = (props: Record<string, any>) => {
+		if (props['active'] !== true || !Array.isArray(props['payload']) || props['payload'].length === 0) {
+			return null;
+		}
+		const note = textOf(props['payload'][0]?.payload, tooltipNoteKey);
+		const box = hostRef.current?.getBoundingClientRect();
+		const at = pointer.current ?? { x: (box?.left ?? 0) + (box?.width ?? 0) / 2, y: box?.top ?? 0 };
 		return (
-			<div style={TOOLTIP_STYLE}>
-				<DefaultTooltipContent {...props} contentStyle={{ border: 'none', background: 'transparent' }} />
-				{note !== '' && <p style={{ margin: 0, padding: '0 10px 8px', color: 'var(--color-muted)' }}>{note}</p>}
-			</div>
+			<FloatingTip x={at.x} y={at.y} host={hostRef.current}>
+				<DefaultTooltipContent {...props} contentStyle={{ border: 'none', background: 'transparent', padding: 0 }} />
+				{note !== '' && <p style={{ margin: 0, paddingTop: 4, color: 'var(--color-muted)' }}>{note}</p>}
+			</FloatingTip>
 		);
+	};
+	// Each y axis is as wide as its labels need, not a fixed 90px that leaves a third of a small chart empty.
+	const axisWidth = (axis: 'left' | 'right'): number => {
+		const values = series.filter(s => (s.yAxisId ?? 'left') === axis).flatMap(s => rowsData.map(row => Number(row?.[s.key])));
+		return yAxisWidthFor(values, v => tickY(v));
 	};
 
 	const plot = (
@@ -319,7 +328,7 @@ export function Chart({
 						yAxisId="left"
 						allowDecimals={yAllowDecimals}
 						hide={sparkline || !showYAxis}
-						width={sparkline ? 0 : 90}
+						width={sparkline ? 0 : axisWidth('left')}
 						tickFormatter={tickY}
 						tick={TICK_STYLE}
 						tickLine={false}
@@ -331,7 +340,7 @@ export function Chart({
 							orientation="right"
 							allowDecimals={yAllowDecimals}
 							hide={sparkline || !showYAxis}
-							width={sparkline ? 0 : 90}
+							width={sparkline ? 0 : axisWidth('left')}
 							tickFormatter={tickY}
 							tick={TICK_STYLE}
 							tickLine={false}
@@ -341,8 +350,7 @@ export function Chart({
 					<Tooltip
 						formatter={(value: unknown, name: string) => [`${String(value)}${yUnit ?? ''}`, name]}
 						labelFormatter={tooltipHeading}
-						contentStyle={TOOLTIP_STYLE}
-						{...(noteContent === undefined ? {} : { content: noteContent })}
+						content={tooltipContent}
 					/>
 					{legend && <Legend wrapperStyle={LEGEND_STYLE} />}
 					{series.map((s, index) => {
@@ -369,6 +377,10 @@ export function Chart({
 
 	return (
 		<div
+			ref={hostRef}
+			onPointerMoveCapture={e => {
+				pointer.current = { x: e.clientX, y: e.clientY };
+			}}
 			className={joinClasses(sparkline ? compactContainerClass : CHART_CARD, fill && 'flex flex-col', fillClasses(fill))}
 			{...(ariaLabel === undefined ? {} : { role: 'group', 'aria-label': ariaLabel })}
 		>

@@ -54,3 +54,18 @@ export function formatXTick(value: unknown, xAxisType: 'time' | 'category', xFor
 	const options = xFormat === 'time' ? timeFormat : xFormat === 'datetime' ? dateTimeFormat : dateFormat;
 	return formatter.intl(options).format(d);
 }
+
+// A 12px tick label is about 7px per character; the axis keeps 12px for the margin.
+const TICK_CHAR_WIDTH = 7;
+const AXIS_MARGIN = 12;
+const MIN_AXIS_WIDTH = 28;
+const MAX_AXIS_WIDTH = 90;
+
+/**
+ * The width a y axis needs for its labels: the longest of the formatted values (plus one character, since the rounded top tick can be one digit
+ * longer than the data), clamped so a long label never takes the plot and an empty one never collapses the axis.
+ */
+export function yAxisWidthFor(values: readonly number[], format: (value: number) => string): number {
+	const longest = Math.max(0, ...[0, ...values.filter(Number.isFinite)].map(v => format(v).length));
+	return Math.min(MAX_AXIS_WIDTH, Math.max(MIN_AXIS_WIDTH, (longest + 1) * TICK_CHAR_WIDTH + AXIS_MARGIN));
+}

@@ -147,7 +147,7 @@ describe('Chart formatters and wiring', () => {
 		expect(axes).toContainEqual(['left', undefined]);
 		expect(axes).toContainEqual(['right', 'right']);
 		const right = lastProps('YAxis');
-		expect(right).toMatchObject({ yAxisId: 'right', hide: false, width: 90, tickLine: false, axisLine: false });
+		expect(right).toMatchObject({ yAxisId: 'right', hide: false, tickLine: false, axisLine: false });
 		expect(right.tickFormatter(2048)).toBe('2.0 KB');
 		expect(screen.getAllByTestId('Line').map(parseProps).map(p => p['yAxisId'])).toEqual(['left', 'right']);
 	});
@@ -192,7 +192,7 @@ describe('Chart formatters and wiring', () => {
 	it('draws neither tick lines nor the Y axis line, and passes the data and height through', () => {
 		render(<Chart {...base} height={180} />);
 		expect(propsOf('XAxis')).toMatchObject({ tickLine: false, dataKey: 'label' });
-		expect(propsOf('YAxis')).toMatchObject({ tickLine: false, axisLine: false, width: 90 });
+		expect(propsOf('YAxis')).toMatchObject({ tickLine: false, axisLine: false });
 		expect(propsOf('ResponsiveContainer')['height']).toBe(180);
 		expect(propsOf('ComposedChart')['data']).toEqual(base.data);
 	});

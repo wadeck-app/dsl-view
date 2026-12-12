@@ -92,18 +92,39 @@ describe('Chart tooltip heading and note', () => {
 		renderChart({ tooltipNoteKey: 'note' });
 		const content = last('Tooltip')['content'];
 		const withNote = render(content({ active: true, label: 'd1', payload: [{ payload: rows[0] }] }));
-		expect(within(withNote.container).getByText('2 runs retried')).toBeInTheDocument();
-		const without = render(content({ active: true, label: 'd2', payload: [{ payload: rows[1] }] }));
-		expect(within(without.container).queryByText('2 runs retried')).toBeNull();
+		expect(screen.getByText('2 runs retried')).toBeInTheDocument();
+		withNote.unmount();
+		render(content({ active: true, label: 'd2', payload: [{ payload: rows[1] }] }));
+		expect(screen.queryByText('2 runs retried')).toBeNull();
 	});
 
-	it('keeps the default tooltip content without tooltipNoteKey', () => {
+	it('draws the tooltip outside the chart (a portal), so a card with overflow hidden cannot cut it', () => {
+		const { container } = renderChart();
+		const content = last('Tooltip')['content'];
+		const tip = render(content({ active: true, label: 'd1', payload: [{ payload: rows[0] }] }));
+		const card = screen.getByRole('tooltip');
+		expect(container.contains(card)).toBe(false);
+		expect(card).toHaveClass('fixed');
+		tip.unmount();
+	});
+
+	it('draws no tooltip while nothing is hovered', () => {
 		renderChart();
-		expect(last('Tooltip')['content']).toBeUndefined();
+		const content = last('Tooltip')['content'];
+		expect(content({ active: false, payload: [] })).toBeNull();
+		expect(content({ active: true, payload: [] })).toBeNull();
 	});
 });
 
 describe('Chart axes', () => {
+	it('sizes each y axis to its labels instead of a fixed 90px', () => {
+		renderChart();
+		expect(last('YAxis')['width']).toBeLessThan(50);
+		rendered.calls.length = 0;
+		renderChart({ data: [{ day: 'd1', n: 1234567 }], yFormat: 'number' });
+		expect(last('YAxis')['width']).toBeGreaterThan(50);
+	});
+
 	it('xTickInterval all draws every label; the default leaves the automatic skipping', () => {
 		renderChart({ xTickInterval: 'all' });
 		expect(last('XAxis')['interval']).toBe(0);

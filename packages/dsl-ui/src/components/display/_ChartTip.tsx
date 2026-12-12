@@ -16,25 +16,36 @@ export interface ChartTipData {
  * the palette of the chart. Renders nothing for `null` or no line.
  */
 export function ChartTip({ tip, id, host = null }: { tip: ChartTipData | null; id?: string; host?: Element | null }) {
-	if (!tip || tip.lines.length === 0 || typeof document === 'undefined') {
+	if (!tip || tip.lines.length === 0) {
 		return null;
 	}
-	const flip = typeof window !== 'undefined' && tip.x > window.innerWidth / 2;
-	return createPortal(
-		<div
-			id={id}
-			role="tooltip"
-			// Viewport position computed from the pointer: the only inline style.
-			style={{ left: tip.x + (flip ? -14 : 14), top: tip.y + 14, transform: flip ? 'translateX(-100%)' : undefined }}
-			className={`${FLOATING_TOOLTIP} py-1`}
-		>
+	return (
+		<FloatingTip x={tip.x} y={tip.y} id={id} host={host}>
 			{tip.lines.map((line, i) => (
 				<div key={i} className={i === 0 ? 'font-medium' : 'text-muted'}>
 					{line}
 				</div>
 			))}
+		</FloatingTip>
+	);
+}
+
+/** A tooltip card at a viewport position, in a portal so no ancestor clips it; it hangs to the left of the pointer in the right half of the window. */
+export function FloatingTip({ x, y, id, host = null, children }: { x: number; y: number; id?: string; host?: Element | null; children: React.ReactNode }) {
+	if (typeof document === 'undefined') {
+		return null;
+	}
+	const flip = typeof window !== 'undefined' && x > window.innerWidth / 2;
+	return createPortal(
+		<div
+			id={id}
+			role="tooltip"
+			// Viewport position computed from the pointer: the only inline style.
+			style={{ left: x + (flip ? -14 : 14), top: y + 14, transform: flip ? 'translateX(-100%)' : undefined }}
+			className={`${FLOATING_TOOLTIP} py-1`}
+		>
+			{children}
 		</div>,
 		portalHost(host)
 	);
 }
-
