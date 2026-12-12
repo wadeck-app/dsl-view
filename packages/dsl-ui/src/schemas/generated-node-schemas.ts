@@ -466,6 +466,7 @@ export const LogPaneNodeSchema = baseNode.extend({
 	activeMatch: dsl(z.number()).optional(),
 	variant: dsl(z.enum(['bordered', 'bare'])).optional(),
 	textClassName: z.string().optional(),
+	ink: z.unknown().optional(),
 	fillHeight: dsl(z.union([z.boolean(), z.literal('parent')])).optional(),
 	fillOffset: dsl(z.union([z.number(), z.string()])).optional(),
 	height: dsl(z.union([z.number(), z.string()])).optional(),
@@ -1070,6 +1071,7 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	fill: dsl(z.boolean()).default(false),
 	wrap: dsl(z.boolean()).default(false),
 	columns: z.unknown().optional(),
+	minColumn: dsl(z.number()).optional(),
 	as: z.unknown().optional(),
 	role: z.unknown().optional(),
 	ariaLabel: z.string().optional(),
@@ -1082,6 +1084,7 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	elementRef: z.unknown().optional(),
 	group: dsl(z.boolean()).optional(),
 	reveal: dsl(z.boolean()).optional(),
+	dimmed: dsl(z.boolean()).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	itemSizes: dsl(z.array(z.enum(['fixed', 'flex', 'auto', 'shrink', 'end']).optional())).optional(),
 });
@@ -1201,6 +1204,7 @@ export const VerticalStackNodeSchema = baseNode.extend({
 	tint: z.unknown().optional(),
 	anchor: dsl(z.boolean()).default(false),
 	hidden: dsl(z.boolean()).optional(),
+	dimmed: dsl(z.boolean()).optional(),
 	fill: dsl(z.boolean()).default(false),
 	sticky: dsl(z.boolean()).default(false),
 	as: z.unknown().optional(),
@@ -1221,6 +1225,7 @@ export const VerticalStackNodeSchema = baseNode.extend({
 export const BackLinkNodeSchema = baseNode.extend({
 	to: z.string().optional(),
 	label: z.string().optional(),
+	inline: dsl(z.boolean()).default(false),
 });
 
 export const BreadcrumbNodeSchema = baseNode.extend({
@@ -1242,7 +1247,8 @@ export const LinkNodeSchema = baseNode.extend({
 	href: z.string(),
 	label: z.string(),
 	external: dsl(z.boolean()).optional(),
-	variant: dsl(z.enum(['default', 'muted', 'danger'])).optional(),
+	externalIcon: dsl(z.boolean()).default(true),
+	variant: dsl(z.enum(['default', 'muted', 'danger', 'inherit'])).optional(),
 });
 
 const PageTabDefSchema = z.object({

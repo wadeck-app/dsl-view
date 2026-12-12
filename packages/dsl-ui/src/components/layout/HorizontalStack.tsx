@@ -5,6 +5,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
 import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
 import { stackPaddingClasses, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
+import { dimmedAttribute } from '@dsl-ui/utils/stackDimmed.js';
 import { stackRevealClasses } from '@dsl-ui/utils/stackReveal.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
@@ -75,6 +76,14 @@ function columnsTemplate(columns: unknown): { template: string } | { problem: st
 	return { template: tracks.join(' ') };
 }
 
+// Returns the `grid-template-columns` value of a minimum column width in rem, or the reason it is not one.
+function minColumnTemplate(minColumn: unknown): { template: string } | { problem: string } {
+	if (typeof minColumn !== 'number' || !Number.isFinite(minColumn) || minColumn <= 0) {
+		return { problem: `minColumn ${String(minColumn)}: a number of rem above 0 is expected.` };
+	}
+	return { template: `repeat(auto-fill, minmax(${minColumn}rem, 1fr))` };
+}
+
 export interface HorizontalStackProps {
 	gap?: TailwindGap;
 	/** Lets a long word with no space (a command, a path, an id) wrap inside the stack instead of pushing it wider: `overflow-wrap: anywhere`, and the stack may shrink in its parent. @default false */
@@ -107,6 +116,11 @@ export interface HorizontalStackProps {
 	 * do not (the tracks size the children). A malformed list is reported once and the usual flex row is used.
 	 */
 	columns?: ReadonlyArray<HorizontalStackColumn>;
+	/**
+	 * Lays the children out as a grid of equal columns as many as fit the width, none narrower than this many rem (a grid of cards: one column on a
+	 * phone, two, three as the page widens). `gap` applies. Not with `columns` (reported, `columns` wins). A value that is not a number above 0 is reported and the usual flex row is used.
+	 */
+	minColumn?: number;
 	/**
 	 * The HTML element of the stack: `div` (default), `ul` or `ol` (a list: its children are expected to be `li`, not enforced), `li`
 	 * (an item of such a list), `section`, `nav`, `header` (the top band of a page or a section) or `span` (an inline row, for a stack inside a button or a sentence where a `div` is not valid). A `section` or a `nav` is a landmark and needs `ariaLabel`: without it the
@@ -141,6 +155,8 @@ export interface HorizontalStackProps {
 	group?: boolean;
 	/** Hides the stack (transparent, still in the layout, the DOM and the tab order) until the pointer is over the nearest `group` stack above or the focus is inside it or inside the stack itself. Unset: always visible. */
 	reveal?: boolean;
+	/** Fades the whole stack to 60% (a figure the daemon is not sure about) and writes `data-dimmed="true"` on it, for a test or a host. Unset: normal. */
+	dimmed?: boolean;
 	/** Data attributes (`data-testid`...) are passed to the root element. */
 	[dataAttribute: `data-${string}`]: string | undefined;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
@@ -159,7 +175,7 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, as, role, ariaLabel, id, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
+export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, minColumn, dimmed = false, children, itemSizes, as, role, ariaLabel, id, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
 	const dataAttributes = dataAttributesOf(rest);
 	const { Tag, attributes } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id });
@@ -167,27 +183,30 @@ export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false,
 	warnUnknownChoice('HorizontalStack', 'align', align, ALIGN_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'justify', justify, JUSTIFY_CHOICES);
 	itemSizes?.forEach(size => warnUnknownChoice('HorizontalStack', 'itemSizes', size, ITEM_SIZE_CLASSES));
-	const grid = columns === undefined || columns === null ? undefined : columnsTemplate(columns);
+	if (minColumn !== undefined && columns !== undefined && columns !== null) {
+		reportAuthoringMistake('[HorizontalStack] minColumn is ignored when columns is set: the column tracks win. Remove one of the two.');
+	}
+	const grid = columns !== undefined && columns !== null ? columnsTemplate(columns) : minColumn === undefined ? undefined : minColumnTemplate(minColumn);
 	if (grid && 'problem' in grid) {
-		reportAuthoringMistake(`[HorizontalStack] columns: ${grid.problem} The usual flex row is used instead.`);
+		reportAuthoringMistake(`[HorizontalStack] ${columns !== undefined && columns !== null ? 'columns: ' : ''}${grid.problem} The usual flex row is used instead.`);
 	}
 	if (grid && 'template' in grid) {
 		if (itemSizes?.some(size => size)) {
 			reportAuthoringMistake('[HorizontalStack] itemSizes is ignored when columns is set: the column tracks size the children. Remove one of the two.');
 		}
 		return (
-			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }))} style={{ gridTemplateColumns: grid.template }} {...attributes} {...dataAttributes}>
+			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }), dimmed && 'opacity-60')} style={{ gridTemplateColumns: grid.template }} {...dimmedAttribute(dimmed)} {...attributes} {...dataAttributes}>
 				{children}
 			</Tag>
 		);
 	}
-	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', wrap && 'flex-wrap', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }));
+	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', wrap && 'flex-wrap', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }), dimmed && 'opacity-60');
 	if (!itemSizes || itemSizes.every(size => !size)) {
-		return <Tag ref={usableRef('HorizontalStack', elementRef) as never} className={containerClass} {...attributes} {...dataAttributes}>{children}</Tag>;
+		return <Tag ref={usableRef('HorizontalStack', elementRef) as never} className={containerClass} {...dimmedAttribute(dimmed)} {...attributes} {...dataAttributes}>{children}</Tag>;
 	}
 	const items = React.Children.toArray(children);
 	return (
-		<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={containerClass} {...attributes} {...dataAttributes}>
+		<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={containerClass} {...dimmedAttribute(dimmed)} {...attributes} {...dataAttributes}>
 			{items.map((child, i) => {
 				const size = itemSizes[i];
 				return size ? <div key={i} className={joinClasses(ITEM_SIZE_CLASSES[size], fillItemClasses(fill)) || undefined}>{child}</div> : child;

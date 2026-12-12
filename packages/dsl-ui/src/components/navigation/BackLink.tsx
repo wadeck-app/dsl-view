@@ -6,6 +6,8 @@ export interface BackLinkProps {
 	/** Target path. Defaults to one path segment up from the current location. */
 	to?: string;
 	label?: string;
+	/** The link alone, without its sticky row and its bottom margin: for a row of crumbs the page draws itself (the link, then the names of its parents). @default false */
+	inline?: boolean;
 }
 
 // Exported so any page header that needs its own layout still sits at the same offsets. A
@@ -33,10 +35,17 @@ const CLS = `${BACK_LINK_CLS} mb-4`;
  * @registryCategory atomic
  * @registryTags back navigation link
  */
-export function BackLink({ to, label = 'Back' }: BackLinkProps) {
+export function BackLink({ to, label = 'Back', inline = false }: BackLinkProps) {
 	const location = useLocation();
 	// When no explicit `to`, go up one path segment: /jobs/foo/logs -> /jobs/foo
 	const resolvedTo = to ?? (location.pathname.split('/').slice(0, -1).join('/') || '/');
+	if (inline) {
+		return (
+			<Link to={resolvedTo} className={BACK_LINK_CLS}>
+				<ArrowLeft size={14} />{label}
+			</Link>
+		);
+	}
 	return (
 		<div className={BACK_ROW_CLS}>
 			<Link to={resolvedTo} className={CLS}>

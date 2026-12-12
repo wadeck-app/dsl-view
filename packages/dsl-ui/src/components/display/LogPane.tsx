@@ -7,7 +7,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { stripAnsi } from '@dsl-ui/utils/stripAnsi.js';
 import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
-import type { TextTone } from '@dsl-ui/utils/toneClasses.js';
+import { TEXT_TONE_CLASSES, type TextTone } from '@dsl-ui/utils/toneClasses.js';
 import { findMatchRanges, highlightParts } from './HighlightedText.js';
 
 /** A line of the pane. A plain string is the same as `{ text }`. */
@@ -119,6 +119,8 @@ export interface LogPaneProps {
 	 * marks are inside that element: an opacity, a filter or a blend mode on it also acts on them. Use a colour class, not an opacity.
 	 */
 	textClassName?: string;
+	/** The colour of the text of every line, by tone (the same tones and colours as `Text`: default, muted, danger, success, warning, info). The text only, not the prefix. Unset: the colour of the pane. Prefer it to a colour class in `textClassName`. */
+	ink?: TextTone;
 	/**
 	 * true fills the viewport height from the pane down: `calc(100vh - fillOffset)`. 'parent' fills the box of its parent instead
 	 * (`h-full min-h-0`): the parent needs a definite height, or is a flex column and the pane sits in a `min-h-0 flex-1` wrapper.
@@ -440,6 +442,7 @@ export function LogPane({
 	onActiveMatchChange,
 	variant = 'bordered',
 	textClassName,
+	ink,
 	fillHeight = false,
 	fillOffset,
 	height,
@@ -503,6 +506,10 @@ export function LogPane({
 		textClass = textClassName.trim() === '' ? textClass : `${textClass} ${textClassName.trim()}`;
 	} else if (textClassName !== undefined) {
 		reportAuthoringMistake(`LogPane: textClassName must be text (CSS classes), received ${describeType(textClassName)}; it is ignored.`);
+	}
+	warnUnknownChoice('LogPane', 'ink', ink, TEXT_TONE_CLASSES);
+	if (ink !== undefined && Object.prototype.hasOwnProperty.call(TEXT_TONE_CLASSES, ink)) {
+		textClass = `${textClass} ${TEXT_TONE_CLASSES[ink]}`;
 	}
 	let textSlot: LogPaneProps['renderLineText'];
 	if (typeof renderLineText === 'function') {

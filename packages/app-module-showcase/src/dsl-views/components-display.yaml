@@ -546,7 +546,7 @@ items:
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: lines)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `lines` | unknown | yes |\n| `ariaLabel` | string | no |\n| `ariaLive` | off / polite | no |\n| `follow` | boolean | no |\n| `defaultFollow` | boolean | no |\n| `showFollowToggle` | boolean | no |\n| `search` | boolean | no |\n| `searchMode` | highlight / filter | no |\n| `query` | string | no |\n| `activeMatch` | number | no |\n| `variant` | bordered / bare | no |\n| `textClassName` | string | no |\n| `fillHeight` | boolean | no |\n| `fillOffset` | number | no |\n| `height` | number | no |\n| `emptyText` | array | no |\n| `scrollToLine` | number | no |\n| `stripAnsi` | boolean | no |\n| `maxLines` | number | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `lines` | unknown | yes |\n| `ariaLabel` | string | no |\n| `ariaLive` | off / polite | no |\n| `follow` | boolean | no |\n| `defaultFollow` | boolean | no |\n| `showFollowToggle` | boolean | no |\n| `search` | boolean | no |\n| `searchMode` | highlight / filter | no |\n| `query` | string | no |\n| `activeMatch` | number | no |\n| `variant` | bordered / bare | no |\n| `textClassName` | string | no |\n| `ink` | unknown | no |\n| `fillHeight` | boolean | no |\n| `fillOffset` | number | no |\n| `height` | number | no |\n| `emptyText` | array | no |\n| `scrollToLine` | number | no |\n| `stripAnsi` | boolean | no |\n| `maxLines` | number | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
