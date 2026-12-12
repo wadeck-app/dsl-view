@@ -63,6 +63,9 @@ $vars:
   FieldTextarea__readOnly: false
   FieldTextarea__disabled: false
   FieldTextarea__required: false
+  FieldTextarea__hideLabel: false
+  FieldTextarea__bare: false
+  FieldTextarea__autoGrow: false
   FieldTime__label: "FieldTime"
   FieldTime__is12Hour: false
   FieldTime__disabled: false
@@ -648,14 +651,26 @@ items:
           - $type: "Switch"
             label: "required"
             bind: "FieldTextarea__required"
+          - $type: "Switch"
+            label: "hideLabel"
+            bind: "FieldTextarea__hideLabel"
+          - $type: "Switch"
+            label: "bare"
+            bind: "FieldTextarea__bare"
+          - $type: "Switch"
+            label: "autoGrow"
+            bind: "FieldTextarea__autoGrow"
       - $type: "FieldTextarea"
         label: "$vars.FieldTextarea__label"
         mono: "$vars.FieldTextarea__mono"
         readOnly: "$vars.FieldTextarea__readOnly"
         disabled: "$vars.FieldTextarea__disabled"
         required: "$vars.FieldTextarea__required"
+        hideLabel: "$vars.FieldTextarea__hideLabel"
+        bare: "$vars.FieldTextarea__bare"
+        autoGrow: "$vars.FieldTextarea__autoGrow"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `rows` | number | no |\n| `mono` | boolean | no |\n| `placeholder` | string | no |\n| `readOnly` | boolean | no |\n| `disabled` | boolean | no |\n| `required` | boolean | no |\n| `error` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `rows` | number | no |\n| `mono` | boolean | no |\n| `placeholder` | string | no |\n| `readOnly` | boolean | no |\n| `disabled` | boolean | no |\n| `required` | boolean | no |\n| `error` | string | no |\n| `hideLabel` | boolean | no |\n| `bare` | boolean | no |\n| `autoGrow` | boolean | no |\n| `maxRows` | number | no |\n| `onKeyDown` | unknown | no |\n| `onPaste` | unknown | no |\n| `elementRef` | unknown | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

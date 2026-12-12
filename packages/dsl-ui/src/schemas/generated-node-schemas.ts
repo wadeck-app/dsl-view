@@ -947,6 +947,13 @@ export const FieldTextareaNodeSchema = baseNode.extend({
 	disabled: dsl(z.boolean()).optional(),
 	required: dsl(z.boolean()).optional(),
 	error: z.string().optional(),
+	hideLabel: dsl(z.boolean()).default(false),
+	bare: dsl(z.boolean()).default(false),
+	autoGrow: dsl(z.boolean()).default(false),
+	maxRows: dsl(z.number()).default(8),
+	onKeyDown: z.unknown().optional(),
+	onPaste: z.unknown().optional(),
+	elementRef: z.unknown().optional(),
 });
 
 export const FieldTimeNodeSchema = baseNode.extend({
