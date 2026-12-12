@@ -75,7 +75,7 @@ export interface VerticalStackProps {
 	 */
 	as?: StackElement;
 	/**
-	 * The role of the stack for assistive technology: `group`, `list`, `listitem`, `region`, `navigation`, `toolbar`, `status` or `note`. Any
+	 * The role of the stack for assistive technology: `group`, `list`, `listitem`, `region`, `navigation`, `toolbar`, `status`, `note`, `img`, `tree`, `treeitem`, `listbox`, `option` or `tabpanel`. Any
 	 * other value is reported and not written. Needed only when the element alone does not say it (a `div` that is a toolbar).
 	 */
 	role?: StackRole;

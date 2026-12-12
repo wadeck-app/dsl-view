@@ -10,11 +10,11 @@ import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 // Values equal keys: `classFor` looks the element up in the map, so a made-up tag can never reach the DOM.
 const ELEMENTS = { div: 'div', ul: 'ul', li: 'li', section: 'section', nav: 'nav', ol: 'ol', span: 'span', header: 'header' } as const;
 // Keyed by the role union, so adding a role to the union without listing it here fails to compile.
-const ROLES: Record<StackRole, true> = { group: true, list: true, listitem: true, region: true, navigation: true, toolbar: true, status: true, note: true, img: true, tree: true, treeitem: true };
+const ROLES: Record<StackRole, true> = { group: true, list: true, listitem: true, region: true, navigation: true, toolbar: true, status: true, note: true, img: true, tree: true, treeitem: true, listbox: true, option: true, tabpanel: true };
 // @formatter:on
 
 export type StackElement = keyof typeof ELEMENTS;
-export type StackRole = 'group' | 'list' | 'listitem' | 'region' | 'navigation' | 'toolbar' | 'status' | 'note' | 'img' | 'tree' | 'treeitem';
+export type StackRole = 'group' | 'list' | 'listitem' | 'region' | 'navigation' | 'toolbar' | 'status' | 'note' | 'img' | 'tree' | 'treeitem' | 'listbox' | 'option' | 'tabpanel';
 
 // The props are declared, with their documentation, in each stack's own props interface: the entries generator reads only what an interface declares itself.
 export interface StackSemanticsProps {
@@ -62,7 +62,7 @@ export function stackSemantics(component: string, { as, role, ariaLabel, id }: S
 		if (Tag === 'section' || Tag === 'nav') {
 			reportAuthoringMistake(`[${component}] as "${Tag}" needs an ariaLabel: a landmark without a name cannot be told apart by assistive technology. Add ariaLabel.`);
 		}
-		if (usableRole === 'region' || usableRole === 'navigation' || usableRole === 'img' || usableRole === 'tree') {
+		if (usableRole === 'region' || usableRole === 'navigation' || usableRole === 'img' || usableRole === 'tree' || usableRole === 'listbox' || usableRole === 'tabpanel') {
 			reportAuthoringMistake(`[${component}] role "${usableRole}" needs an ariaLabel: a landmark without a name cannot be told apart by assistive technology. Add ariaLabel.`);
 		}
 	}
