@@ -28,6 +28,17 @@ export interface CollapsibleProps {
     id?: string;
     /** Space inside the body: `md` (default, 12px / 8px), `sm` (8px / 4px) or `none` (the rows of the body bring their own padding and dividers and touch the border). The header is not changed. */
     padding?: 'none' | 'sm' | 'md';
+    /**
+     * The toggle row of a dense list (a log line): no padding, no hover fill, no rounding and no bold; the text size and colour are those of the page around it. The body
+     * padding (`padding`) is not changed. @default false
+     */
+    bare?: boolean;
+    /**
+     * What is drawn before the header instead of the chevron (a mark of your own); `false` draws neither the chevron nor the room for it. On a row with nothing to open
+     * (`expandable` false) it takes the place of the empty spacer. Unset: the chevron (the spacer when nothing opens).
+     * @slot tag:atomic
+     */
+    marker?: React.ReactNode;
     /** Data attributes (`data-step`...) are passed to the root element. */
     [dataAttribute: `data-${string}`]: string | undefined;
     /**
@@ -38,6 +49,10 @@ export interface CollapsibleProps {
 
 const TRIGGER_CLASS =
     'flex items-center gap-2 w-full py-2 px-3 text-sm font-medium text-content hover:bg-muted-bg rounded cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-solid)] focus:ring-inset';
+
+// The bare row: the text of the page around it, a ring on keyboard focus only.
+const BARE_TRIGGER_CLASS = 'flex items-center gap-1.5 w-full text-left text-inherit cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-solid)] focus-visible:ring-inset';
+const BARE_STATIC_ROW_CLASS = 'flex items-center gap-1.5 w-full text-inherit';
 
 // The toggle row without the hover and the pointer: nothing to press.
 const STATIC_ROW_CLASS = 'flex items-center gap-2 w-full py-2 px-3 text-sm font-medium text-content';
@@ -52,7 +67,7 @@ const CHEVRON_CLASS =
  * @registryCategory disposition
  * @registryTags collapsible accordion expandable
  */
-export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, id, padding = 'md', children, ...rest }: CollapsibleProps) {
+export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, id, padding = 'md', bare = false, marker, children, ...rest }: CollapsibleProps) {
     if (title === undefined && (header === undefined || header === null)) {
         reportAuthoringMistake('[Collapsible] needs a `title` or a `header`: the toggle row would be empty.');
     }
@@ -60,11 +75,15 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
     const rowId = textOf('Collapsible', 'id', id);
     const anchor = rowId === undefined ? '' : ' scroll-mt-shell-stack';
     const dataAttributes = dataAttributesOf(rest);
+    const rowClass = bare ? BARE_STATIC_ROW_CLASS : STATIC_ROW_CLASS;
+    // `marker` false: nothing before the header; a node: that node; unset: the chevron (an empty spacer when nothing opens).
+    const staticMarker = marker === false ? null : marker !== undefined && marker !== null ? marker : <span data-collapsible-spacer="" aria-hidden="true" className="h-4 w-4 shrink-0" />;
+    const openMarker = marker === false ? null : marker !== undefined && marker !== null ? marker : <ChevronDown className={CHEVRON_CLASS} aria-hidden="true" />;
     if (expandable === false) {
         return (
             <div id={rowId} className={`group w-full${anchor}`} {...dataAttributes}>
-                <div className={STATIC_ROW_CLASS}>
-                    <span data-collapsible-spacer="" aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <div className={rowClass}>
+                    {staticMarker}
                     {header !== undefined && header !== null ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
                 </div>
             </div>
@@ -72,8 +91,8 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
     }
     return (
         <RadixCollapsible.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} id={rowId} className={`group w-full${anchor}`} {...dataAttributes}>
-            <RadixCollapsible.Trigger className={TRIGGER_CLASS}>
-                <ChevronDown className={CHEVRON_CLASS} aria-hidden="true" />
+            <RadixCollapsible.Trigger className={bare ? BARE_TRIGGER_CLASS : TRIGGER_CLASS}>
+                {openMarker}
                 {header !== undefined && header !== null ? <span className="flex min-w-0 flex-1 items-center gap-2 text-left">{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
             </RadixCollapsible.Trigger>
             <RadixCollapsible.Content className="overflow-hidden data-[state=open]:animate-none">

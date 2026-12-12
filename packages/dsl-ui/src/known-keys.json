@@ -532,11 +532,13 @@
 	},
 	"Collapsible": {
 		"knownKeys": [
+			"bare",
 			"defaultOpen",
 			"expandable",
 			"header",
 			"id",
 			"items",
+			"marker",
 			"onOpenChange",
 			"open",
 			"padding",
@@ -546,6 +548,9 @@
 			"header": [
 				"atomic",
 				"composite"
+			],
+			"marker": [
+				"atomic"
 			],
 			"items": [
 				"atomic",

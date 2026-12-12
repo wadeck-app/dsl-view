@@ -11,6 +11,7 @@ $vars:
   Collapsible__open: false
   Collapsible__expandable: false
   Collapsible__padding: "none"
+  Collapsible__bare: false
   Divider__orientation: "horizontal"
   HorizontalStack__gap: "gap-0"
   HorizontalStack__breakWords: false
@@ -178,7 +179,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Titled toggle row with a chevron before the label (right when closed, down when open) that shows or hides its children; pick it for optional content inside a page or form. `header` (instead of `title`) puts icon, name and chips in the toggle row; `open` + `onOpenChange` control it from the page. `expandable: false` is a row with nothing to open: the header shows as plain content (no button, no content), the chevron's room is kept so titles line up with the rows that expand. `id` makes the row a jump target (it keeps clear of the sticky shell bar when scrolled to), `data-*` goes to the root. `padding: none` removes the body padding (rows that bring their own padding and dividers touch the border), `sm` tightens it."
+        text: "Titled toggle row with a chevron before the label (right when closed, down when open) that shows or hides its children; pick it for optional content inside a page or form. `header` (instead of `title`) puts icon, name and chips in the toggle row; `open` + `onOpenChange` control it from the page. `expandable: false` is a row with nothing to open: the header shows as plain content (no button, no content), the chevron's room is kept so titles line up with the rows that expand. `id` makes the row a jump target (it keeps clear of the sticky shell bar when scrolled to), `data-*` goes to the root. `padding: none` removes the body padding (rows that bring their own padding and dividers touch the border), `sm` tightens it. `bare` is the toggle row of a dense list (a log line): no padding, hover fill, rounding or bold, the text of the page around it. `marker` replaces the chevron with your own node (`false`: none, and no room for it; on a row with nothing to open it takes the empty spacer's place)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -201,13 +202,17 @@ items:
                 label: "sm"
               - value: "md"
                 label: "md"
+          - $type: "Switch"
+            label: "bare"
+            bind: "Collapsible__bare"
       - $type: "Collapsible"
         defaultOpen: "$vars.Collapsible__defaultOpen"
         open: "$vars.Collapsible__open"
         expandable: "$vars.Collapsible__expandable"
         padding: "$vars.Collapsible__padding"
+        bare: "$vars.Collapsible__bare"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `title` | string | no |\n| `header` | array | no |\n| `defaultOpen` | boolean | no |\n| `open` | boolean | no |\n| `expandable` | boolean | no |\n| `id` | string | no |\n| `padding` | none / sm / md | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `title` | string | no |\n| `header` | array | no |\n| `defaultOpen` | boolean | no |\n| `open` | boolean | no |\n| `expandable` | boolean | no |\n| `id` | string | no |\n| `padding` | none / sm / md | no |\n| `bare` | boolean | no |\n| `marker` | array | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

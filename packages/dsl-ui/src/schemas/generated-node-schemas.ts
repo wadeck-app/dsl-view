@@ -1048,6 +1048,8 @@ export const CollapsibleNodeSchema = baseNode.extend({
 	expandable: dsl(z.boolean()).optional(),
 	id: z.string().optional(),
 	padding: dsl(z.enum(['none', 'sm', 'md'])).optional(),
+	bare: dsl(z.boolean()).default(false),
+	marker: dsl(z.array(z.unknown())).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 
