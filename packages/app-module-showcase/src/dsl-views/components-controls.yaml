@@ -21,6 +21,7 @@ $vars:
   Checkbox__checked: false
   Checkbox__defaultChecked: false
   Checkbox__indeterminate: false
+  Checkbox__isolate: false
   CheckboxGroup__orientation: "vertical"
   ChipButton__active: false
   ChipButton__tone: "warning"
@@ -33,6 +34,7 @@ $vars:
   CopyButton__size: "xs"
   ColorPicker__label: "ColorPicker"
   ColorPicker__radio: false
+  ColorPicker__labels: false
   CompactMultiSelect__ariaLabel: "sample"
   CompactMultiSelect__disabled: false
   CompactMultiSelect__size: "md"
@@ -262,12 +264,16 @@ items:
           - $type: "Switch"
             label: "indeterminate"
             bind: "Checkbox__indeterminate"
+          - $type: "Switch"
+            label: "isolate"
+            bind: "Checkbox__isolate"
       - $type: "Checkbox"
         checked: "$vars.Checkbox__checked"
         defaultChecked: "$vars.Checkbox__defaultChecked"
         indeterminate: "$vars.Checkbox__indeterminate"
+        isolate: "$vars.Checkbox__isolate"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | no |\n| `checked` | boolean | no |\n| `defaultChecked` | boolean | no |\n| `indeterminate` | boolean | no |\n| `ref` | unknown | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | no |\n| `checked` | boolean | no |\n| `defaultChecked` | boolean | no |\n| `indeterminate` | boolean | no |\n| `isolate` | boolean | no |\n| `ref` | unknown | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -389,7 +395,7 @@ items:
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: options)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `options` | array | yes |\n| `radio` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `options` | array | yes |\n| `radio` | boolean | no |\n| `labels` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

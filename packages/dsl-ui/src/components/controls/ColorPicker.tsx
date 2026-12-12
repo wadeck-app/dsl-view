@@ -24,6 +24,11 @@ export interface ColorPickerProps {
 	 * Without it the options are buttons with `aria-pressed`. @default false
 	 */
 	radio?: boolean;
+	/**
+	 * Only with `radio`: each swatch becomes a bordered full-width row button showing the colour dot, then the option label as text, then a check icon when selected.
+	 * The accessible name stays the label, and the roving tab stop and arrow keys are unchanged. Without `radio` it is reported and ignored. @default false
+	 */
+	labels?: boolean;
 }
 
 // A plain colour only: a value that is not one is reported and not written into the style.
@@ -52,10 +57,13 @@ const swatchInactiveClass = 'hover:scale-105';
  * @registryTags field picker
  * @registryBind formData onChange
  */
-export function ColorPicker({ label, options, value, onChange, radio = false }: ColorPickerProps) {
+export function ColorPicker({ label, options, value, onChange, radio = false, labels = false }: ColorPickerProps) {
 	const labelId = React.useId();
 	if (radio) {
-		return <RadioSwatches label={label} labelId={labelId} options={options} value={value} onChange={onChange} />;
+		return <RadioSwatches label={label} labelId={labelId} options={options} value={value} onChange={onChange} labels={labels === true} />;
+	}
+	if (labels) {
+		reportAuthoringMistake('[ColorPicker] `labels` only applies with `radio`: the swatches stay without text. Add `radio: true` or remove `labels`.');
 	}
 	return (
 		<div>
@@ -87,7 +95,14 @@ export function ColorPicker({ label, options, value, onChange, radio = false }: 
 	);
 }
 
-function RadioSwatches({ label, labelId, options, value, onChange }: { label: string; labelId: string; options: ColorOption[]; value: string; onChange: (v: string) => void }) {
+// A bordered row per option (`labels`): dot, text, check. Full class names: Tailwind reads source text.
+// @formatter:off
+const labelRowBase = 'flex w-full items-center gap-2 rounded border px-2 py-1 text-left text-sm text-content cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+const labelRowChecked = 'border-primary ring-1 ring-primary';
+const labelRowIdle = 'border-border hover:bg-muted-bg';
+// @formatter:on
+
+function RadioSwatches({ label, labelId, options, value, onChange, labels }: { label: string; labelId: string; options: ColorOption[]; value: string; onChange: (v: string) => void; labels: boolean }) {
 	const move = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
 		const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
 		if (step === 0) {
@@ -104,7 +119,7 @@ function RadioSwatches({ label, labelId, options, value, onChange }: { label: st
 	return (
 		<div>
 			<p id={labelId} className="mb-1 text-xs font-semibold text-muted">{label}</p>
-			<div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-1">
+			<div role="radiogroup" aria-labelledby={labelId} className={labels ? 'flex flex-col gap-1' : 'flex flex-wrap gap-1'}>
 				{options.map(({ value: optValue, label: optLabel, color, none }, index) => {
 					const checked = value === optValue;
 					let dotColor: string | undefined;
@@ -129,15 +144,17 @@ function RadioSwatches({ label, labelId, options, value, onChange }: { label: st
 							tabIndex={checked ? 0 : -1}
 							onClick={() => onChange(optValue)}
 							onKeyDown={(event: React.KeyboardEvent<HTMLButtonElement>) => move(event, index)}
-							className={['inline-flex h-6 w-6 items-center justify-center rounded border cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary', checked ? 'border-primary ring-1 ring-primary' : 'border-border hover:bg-muted-bg'].join(' ')}
+							className={labels ? [labelRowBase, checked ? labelRowChecked : labelRowIdle].join(' ') : ['inline-flex h-6 w-6 items-center justify-center rounded border cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary', checked ? 'border-primary ring-1 ring-primary' : 'border-border hover:bg-muted-bg'].join(' ')}
 						>
 							{none ? (
 								<Ban className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
 							) : (
 								<span aria-hidden="true" className={['inline-flex h-3.5 w-3.5 items-center justify-center rounded-full border border-border', dotColor === undefined ? 'bg-gray-500' : ''].join(' ')} {...(dotColor === undefined ? {} : { style: { backgroundColor: dotColor } })}>
-									{checked && <Check className="h-2.5 w-2.5 text-white drop-shadow" />}
+									{checked && !labels && <Check className="h-2.5 w-2.5 text-white drop-shadow" />}
 								</span>
 							)}
+							{labels && <span className="min-w-0 flex-1 truncate">{optLabel}</span>}
+							{labels && checked && <Check data-label-check="" className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
 						</Button>
 					);
 				})}

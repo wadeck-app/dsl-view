@@ -16,6 +16,7 @@ $vars:
   SearchBar__focusExpand: false
   SearchBar__size: "sm"
   SearchBar__width: "sm"
+  SearchBar__invalid: false
   SortableColumn__label: "SortableColumn"
   SortableColumn__sortKey: "sample"
 
@@ -155,13 +156,17 @@ items:
                 label: "lg"
               - value: "full"
                 label: "full"
+          - $type: "Switch"
+            label: "invalid"
+            bind: "SearchBar__invalid"
       - $type: "SearchBar"
         urlParam: "q"
         focusExpand: "$vars.SearchBar__focusExpand"
         size: "$vars.SearchBar__size"
         width: "$vars.SearchBar__width"
+        invalid: "$vars.SearchBar__invalid"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `urlParam` | string | no |\n| `resetUrlParams` | array | no |\n| `value` | string | no |\n| `placeholder` | string | no |\n| `debounceMs` | number | no |\n| `focusExpand` | boolean | no |\n| `size` | sm / md | no |\n| `inputRef` | unknown | no |\n| `onKeyDown` | unknown | no |\n| `ariaControls` | string | no |\n| `width` | sm / md / lg / full | no |\n| `ariaLabel` | string | no |\n| `ariaDescribedBy` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `urlParam` | string | no |\n| `resetUrlParams` | array | no |\n| `value` | string | no |\n| `placeholder` | string | no |\n| `debounceMs` | number | no |\n| `focusExpand` | boolean | no |\n| `size` | sm / md | no |\n| `inputRef` | unknown | no |\n| `onKeyDown` | unknown | no |\n| `ariaControls` | string | no |\n| `width` | sm / md / lg / full | no |\n| `ariaLabel` | string | no |\n| `ariaDescribedBy` | string | no |\n| `invalid` | boolean | no |\n| `onBlur` | unknown | no |\n| `counter` | string | no |\n| `data` | record | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

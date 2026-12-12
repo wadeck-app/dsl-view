@@ -160,6 +160,7 @@
 			"ariaLabel",
 			"data",
 			"items",
+			"overlay",
 			"variant"
 		],
 		"allowedChildren": {
@@ -448,6 +449,7 @@
 			"checked",
 			"defaultChecked",
 			"indeterminate",
+			"isolate",
 			"label",
 			"onChange"
 		],
@@ -594,6 +596,7 @@
 		"knownKeys": [
 			"bind",
 			"label",
+			"labels",
 			"options",
 			"radio"
 		],
@@ -707,6 +710,7 @@
 	"ContextMenu": {
 		"knownKeys": [
 			"align",
+			"anchorPoint",
 			"items",
 			"onOpenChange",
 			"open",
@@ -722,6 +726,7 @@
 			"overlay"
 		],
 		"uses": [
+			"RadixPopover.Anchor",
 			"RadixPopover.Content",
 			"RadixPopover.Portal",
 			"RadixPopover.Root",
@@ -1430,18 +1435,26 @@
 	},
 	"FieldText": {
 		"knownKeys": [
+			"ariaDescribedBy",
+			"autoComplete",
 			"bind",
+			"combobox",
 			"counter",
+			"data",
 			"description",
 			"error",
 			"helpText",
 			"hideLabel",
 			"icon",
+			"invalid",
 			"label",
 			"mono",
+			"onBlur",
+			"onKeyDown",
 			"readOnly",
 			"required",
 			"size",
+			"spellCheck",
 			"title",
 			"width"
 		],
@@ -2277,9 +2290,13 @@
 			"ariaControls",
 			"ariaDescribedBy",
 			"ariaLabel",
+			"counter",
+			"data",
 			"debounceMs",
 			"focusExpand",
 			"inputRef",
+			"invalid",
+			"onBlur",
 			"onChange",
 			"onKeyDown",
 			"placeholder",

@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 
+import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { reportAuthoringMistake, reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
 
 import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
@@ -74,7 +75,6 @@ const ROW_ATTRIBUTE = 'data-dsl-list-row';
 const GROUP_ATTRIBUTE = 'data-dsl-list-row-group';
 const ROW_SELECTOR = `[${ROW_ATTRIBUTE}]`;
 const GROUP_SELECTOR = `[${GROUP_ATTRIBUTE}]`;
-const DATA_KEY = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 // Geometry is the row's own (size none): the variant `chip` is geometry only, so every colour here is a token and none fights a variant.
 // A row is one line, left-aligned (the base centres), at least 32px high; the accent border keeps its width at rest so selecting a row
@@ -91,31 +91,7 @@ const SELECTED_CLASS = 'border-l-primary bg-primary-light hover:bg-primary-light
 const CURRENT_CLASS = 'font-semibold';
 // @formatter:on
 
-function dataAttributes(data: unknown): Record<string, string> {
-	if (data === undefined || data === null) {
-		return {};
-	}
-	if (typeof data !== 'object' || Array.isArray(data)) {
-		reportAuthoringMistake(`[ListRow] data must be a map of key to text, number or boolean; got ${Array.isArray(data) ? 'a list' : typeof data}, ignored.`);
-		return {};
-	}
-	const attributes: Record<string, string> = {};
-	for (const [key, value] of Object.entries(data)) {
-		if (value === undefined || value === null) {
-			continue;
-		}
-		if (!DATA_KEY.test(key)) {
-			reportAuthoringMistake(`[ListRow] data key "${key}" cannot be an attribute name (lowercase words joined by dashes: "session-id"); dropped.`);
-			continue;
-		}
-		if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
-			reportAuthoringMistake(`[ListRow] data "${key}" is ${Array.isArray(value) ? 'a list' : typeof value}: only text, numbers and booleans can be written as an attribute; dropped.`);
-			continue;
-		}
-		attributes[`data-${key}`] = String(value);
-	}
-	return attributes;
-}
+const dataAttributes = (data: unknown) => validatedDataAttributes('ListRow', data);
 
 /**
  * One full-width row of a list (a branch, a session, an entry to pick): a button that holds rich content, left-aligned, with a hover tint,

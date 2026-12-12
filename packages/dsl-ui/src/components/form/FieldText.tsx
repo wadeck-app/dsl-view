@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 import { Tooltip } from '../overlay/Tooltip.js';
@@ -7,6 +9,9 @@ import { FieldWrapper } from './FieldWrapper.js';
 
 const inputBase =
 	'block w-full rounded border border-border bg-surface text-content px-3 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
+// `invalid`: the danger border replaces the normal one, also while the field has the focus. Full class names: Tailwind reads source text.
+const inputInvalidBase =
+	'block w-full rounded border border-danger bg-surface text-content px-3 focus:border-danger focus:outline-none focus:ring-1 focus:ring-danger';
 // sm matches ButtonAction sm (26px): py-1 text-xs.
 const SIZE_CLASS = { md: 'py-2 text-sm', sm: 'py-1 text-xs' } as const;
 // The closed width vocabulary of SearchBar (10rem, 13rem, 18rem), as a maximum: the field still shrinks in a narrow container. Full class names: Tailwind reads source text.
@@ -43,6 +48,50 @@ export interface FieldTextProps
 	title?: string;
 	/** The input element, for a page that focuses it or measures it. React only. */
 	ref?: React.Ref<HTMLInputElement>;
+	/** Called for the keys typed in the input (arrows into a list, Escape). React only. Not set by default. */
+	onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+	/** Called when the input loses the focus (validate on leave). React only. Not set by default. */
+	onBlur?: React.FocusEventHandler<HTMLInputElement>;
+	/**
+	 * Data attributes of the input, one `data-<key>` each (a test hook, a value a script reads). Keys are lowercase words joined by dashes; values are
+	 * text, numbers or booleans (written as text). A key or a value of another kind is reported and dropped. None by default.
+	 */
+	data?: Record<string, string | number | boolean>;
+	/** Id of an element that describes the input (aria-describedby), added to the ids the field already writes (help text, error, counter). Not set by default. */
+	ariaDescribedBy?: string;
+	/** Marks the input invalid (`aria-invalid`) and draws the danger border, without drawing any message: for a state the page explains elsewhere. `error` still draws its message and marks the input invalid as before. @default false */
+	invalid?: boolean;
+	/** Browser spell checking in the input. `false` for identifiers and commands. Unset: the browser decides. */
+	spellCheck?: boolean;
+	/** The `autocomplete` attribute of the input (`off`, `email`, `one-time-code`...). Unset: no attribute is written, the browser decides. */
+	autoComplete?: string;
+	/**
+	 * Makes the input the text box of a combobox (a suggestion list in another element): `role="combobox"`, `aria-expanded`, `aria-controls`
+	 * (the id of the list), `aria-activedescendant` (the id of the highlighted option, when there is one) and `aria-autocomplete` (`list`, `none`,
+	 * `both` or `inline`, unset when not given). The list and the keyboard are the host's. Unset: the input stays a plain text box.
+	 */
+	combobox?: { expanded: boolean; controls: string; activeDescendant?: string; autocomplete?: 'list' | 'none' | 'both' | 'inline' };
+}
+
+const COMBOBOX_AUTOCOMPLETE = { list: true, none: true, both: true, inline: true } as const;
+
+// What `combobox` writes on the input. A malformed value is reported and writes nothing, so the input stays a plain text box.
+function comboboxAttributes(combobox: FieldTextProps['combobox']): Record<string, unknown> {
+	if (combobox === undefined || combobox === null) {
+		return {};
+	}
+	if (typeof combobox !== 'object' || typeof combobox.controls !== 'string' || combobox.controls === '') {
+		reportAuthoringMistake('[FieldText] combobox must be { expanded, controls, activeDescendant?, autocomplete? } with `controls` the id of the list; ignored, the input stays a plain text box.');
+		return {};
+	}
+	warnUnknownChoice('FieldText', 'combobox.autocomplete', combobox.autocomplete, COMBOBOX_AUTOCOMPLETE);
+	return {
+		role: 'combobox',
+		'aria-expanded': combobox.expanded === true,
+		'aria-controls': combobox.controls,
+		'aria-activedescendant': combobox.activeDescendant || undefined,
+		'aria-autocomplete': combobox.autocomplete !== undefined && Object.prototype.hasOwnProperty.call(COMBOBOX_AUTOCOMPLETE, combobox.autocomplete) ? combobox.autocomplete : undefined,
+	};
 }
 
 /**
@@ -50,11 +99,11 @@ export interface FieldTextProps
  * @registryTags field
  * @registryBind formData onChange
  */
-export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size = 'md', width, mono = false, icon, counter, title, ...rest }: FieldTextProps) {
+export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size = 'md', width, mono = false, icon, counter, title, ariaDescribedBy, invalid, data, combobox, ...rest }: FieldTextProps) {
 	const counterId = React.useId();
 	warnUnknownChoice('FieldText', 'width', width, WIDTH_CLASS);
 	const widthClass = typeof width === 'string' && Object.prototype.hasOwnProperty.call(WIDTH_CLASS, width) ? WIDTH_CLASS[width] : undefined;
-	const inputClass = `${hideLabel ? '' : 'mt-1 '}${inputBase} ${SIZE_CLASS[size] ?? SIZE_CLASS.md}${mono ? ' font-mono' : ''}${icon ? ' pl-9' : ''}${counter === undefined ? '' : ' pr-14'}`;
+	const inputClass = `${hideLabel ? '' : 'mt-1 '}${invalid === true ? inputInvalidBase : inputBase} ${SIZE_CLASS[size] ?? SIZE_CLASS.md}${mono ? ' font-mono' : ''}${icon ? ' pl-9' : ''}${counter === undefined ? '' : ' pr-14'}`;
 	// The limit sits on the outermost element of the control: the tooltip wrapper, else the icon/counter box, else the input.
 	const wrapped = icon || counter !== undefined || title !== undefined;
 	const classes = `${inputClass}${className ? ` ${className}` : ''}${widthClass && !wrapped ? ` ${widthClass}` : ''}`;
@@ -63,7 +112,15 @@ export function FieldText({ label, description, helpText, value, onChange, readO
 		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel} id={rest.id}>
 			{control => {
 				const given = Object.fromEntries(Object.entries(control).filter(([, value]) => value !== undefined));
-				const aria = { ...rest, ...given, 'aria-describedby': [rest['aria-describedby'], control['aria-describedby'], counter === undefined ? undefined : counterId].filter(Boolean).join(' ') || undefined };
+				const aria = {
+					...rest,
+					...given,
+					...validatedDataAttributes('FieldText', data),
+					...comboboxAttributes(combobox),
+					// `invalid` only adds: a message-less invalid state, while `error` keeps its own aria-invalid.
+					...(invalid === true ? { 'aria-invalid': true } : {}),
+					'aria-describedby': [rest['aria-describedby'], ariaDescribedBy, control['aria-describedby'], counter === undefined ? undefined : counterId].filter(Boolean).join(' ') || undefined,
+				};
 				const input = readOnly ? (
 					<input readOnly value={value} className={classes} {...aria} />
 				) : (

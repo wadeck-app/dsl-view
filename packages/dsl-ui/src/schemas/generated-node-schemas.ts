@@ -72,6 +72,7 @@ export const CheckboxNodeSchema = baseNode.extend({
 	checked: dsl(z.boolean()).optional(),
 	defaultChecked: dsl(z.boolean()).optional(),
 	indeterminate: dsl(z.boolean()).default(false),
+	isolate: dsl(z.boolean()).default(false),
 	ref: z.unknown().optional(),
 });
 
@@ -116,6 +117,7 @@ export const ColorPickerNodeSchema = baseNode.extend({
 	label: z.string(),
 	options: dsl(z.array(ColorOptionSchema)),
 	radio: dsl(z.boolean()).default(false),
+	labels: dsl(z.boolean()).default(false),
 });
 
 const CompactMultiSelectOptionSchema = z.object({
@@ -330,6 +332,7 @@ export const BannerNodeSchema = baseNode.extend({
 	items: dsl(z.array(z.unknown())).optional(),
 	action: dsl(z.array(z.unknown())).optional(),
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
+	overlay: dsl(z.boolean()).default(false),
 });
 
 const ChartSeriesConfigSchema = z.object({
@@ -938,6 +941,19 @@ export const FieldTextNodeSchema = baseNode.extend({
 	counter: z.string().optional(),
 	title: z.string().optional(),
 	ref: z.unknown().optional(),
+	onKeyDown: z.unknown().optional(),
+	onBlur: z.unknown().optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
+	ariaDescribedBy: z.string().optional(),
+	invalid: dsl(z.boolean()).default(false),
+	spellCheck: dsl(z.boolean()).optional(),
+	autoComplete: z.string().optional(),
+	combobox: dsl(z.object({
+		expanded: z.boolean(),
+		controls: z.string(),
+		activeDescendant: z.string().optional(),
+		autocomplete: z.enum(['list', 'none', 'both', 'inline']).optional(),
+	})).optional(),
 });
 
 export const FieldTextareaNodeSchema = baseNode.extend({
@@ -1359,6 +1375,10 @@ const ContextMenuItemSchema = z.object({
 
 export const ContextMenuNodeSchema = baseNode.extend({
 	trigger: dsl(z.array(z.unknown())).optional(),
+	anchorPoint: dsl(z.object({
+		x: z.number(),
+		y: z.number(),
+	})).optional(),
 	items: dsl(z.array(ContextMenuItemSchema)),
 	side: dsl(z.enum(['top', 'right', 'bottom', 'left'])).optional(),
 	align: dsl(z.enum(['start', 'center', 'end'])).optional(),
@@ -1589,6 +1609,10 @@ export const SearchBarNodeSchema = baseNode.extend({
 	width: dsl(z.enum(['sm', 'md', 'lg', 'full'])).optional(),
 	ariaLabel: z.string().optional(),
 	ariaDescribedBy: z.string().optional(),
+	invalid: dsl(z.boolean()).default(false),
+	onBlur: z.unknown().optional(),
+	counter: z.string().optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
 const SortStateSchema = z.object({

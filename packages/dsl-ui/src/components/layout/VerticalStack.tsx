@@ -3,7 +3,7 @@ import React from 'react';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
 import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
-import { stackPaddingClasses, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
+import { stackPaddingClasses, type StackPaddingBottomStep, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
 import { dimmedAttribute } from '@dsl-ui/utils/stackDimmed.js';
 import { stackRevealClasses } from '@dsl-ui/utils/stackReveal.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
@@ -101,8 +101,8 @@ export interface VerticalStackProps {
 	paddingY?: StackPaddingStep;
 	/** Inner space above only (wins over `paddingY` and `padding` for the top side; the bottom keeps them). */
 	paddingTop?: StackPaddingStep;
-	/** Inner space below only (wins over `paddingY` and `padding` for the bottom side; the top keeps them). */
-	paddingBottom?: StackPaddingStep;
+	/** Inner space below only (wins over `paddingY` and `padding` for the bottom side; the top keeps them). Besides `sm`, `md` and `lg`, `reserve` pads by the CSS variable `--dsl-bottom-reserve` (`var(--dsl-bottom-reserve, 0px)`, 0px when unset): the room a bar floating at the bottom needs, set on an ancestor. `reserve` is for this prop only: on `padding`, `paddingX`, `paddingY` or `paddingTop` it is reported and ignored. */
+	paddingBottom?: StackPaddingBottomStep;
 	/** Code only: receives the root element of the stack (to measure its width, to find it when scrolling). A ref object or a callback. */
 	elementRef?: React.Ref<HTMLElement>;
 	/** Makes the stack the area whose hover, or whose focus inside, shows the `reveal` stacks within it (the buttons of a card). Unset: not an area. */

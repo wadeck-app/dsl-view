@@ -2,6 +2,7 @@ import { Search, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
+import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { Button } from '../controls/_Button.js';
 
@@ -57,6 +58,17 @@ export interface SearchBarProps {
 	ariaLabel?: string;
 	/** Id of the element that describes the input (aria-describedby). */
 	ariaDescribedBy?: string;
+	/** Marks the input as holding a value that does not work (`aria-invalid`) and draws the warning border instead of the normal one. @default false */
+	invalid?: boolean;
+	/** Called when the input loses the focus. React only. Not set by default. */
+	onBlur?: React.FocusEventHandler<HTMLInputElement>;
+	/** Short text drawn inside the field at the right, before the clear button ("3 of 12"), tabular figures, announced politely (`role="status"`). Nothing is drawn when it is empty or unset. */
+	counter?: string;
+	/**
+	 * Data attributes of the input, one `data-<key>` each (a test hook, a value a script reads). Keys are lowercase words joined by dashes; values are
+	 * text, numbers or booleans (written as text). A key or a value of another kind is reported and dropped. None by default.
+	 */
+	data?: Record<string, string | number | boolean>;
 }
 
 const WIDTH_CLASS = { sm: 'w-40', md: 'w-52', lg: 'w-72', full: 'w-full' } as const;
@@ -66,7 +78,7 @@ const WIDTH_CLASS = { sm: 'w-40', md: 'w-52', lg: 'w-72', full: 'w-full' } as co
  * @registryTags filter search
  * @requiresOneOf urlParam | value
  */
-export function SearchBar({ urlParam, resetUrlParams, value: valueProp, onChange: onChangeProp, placeholder, debounceMs = 300, focusExpand = false, size = 'md', inputRef, onKeyDown, ariaControls, width = 'md', ariaLabel, ariaDescribedBy }: SearchBarProps) {
+export function SearchBar({ urlParam, resetUrlParams, value: valueProp, onChange: onChangeProp, placeholder, debounceMs = 300, focusExpand = false, size = 'md', inputRef, onKeyDown, ariaControls, width = 'md', ariaLabel, ariaDescribedBy, invalid, onBlur, counter, data }: SearchBarProps) {
 	const [urlValue, setUrlValue] = useOptionalUrlParam(urlParam, { resetUrlParams });
 	if (urlParam == null && (valueProp === undefined || onChangeProp === undefined)) {
 		throw new Error('[SearchBar] needs either "urlParam" or both "value" and "onChange"');
@@ -79,7 +91,11 @@ export function SearchBar({ urlParam, resetUrlParams, value: valueProp, onChange
 	warnUnknownChoice('SearchBar', 'size', size, SIZE_CLASSES);
 	const sizeClasses = SIZE_CLASSES[size] ?? SIZE_CLASSES.md;
 	const searchIconClass = `pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted ${sizeClasses.icon}`;
-	const searchInputClass = `w-full appearance-none rounded border border-border bg-surface text-content placeholder-muted focus:outline-none focus:ring-1 focus:ring-border ${sizeClasses.input}`;
+	// Only the boolean true switches it on: a YAML string like "false" must not half-apply it.
+	const isInvalid = invalid === true;
+	const borderClass = isInvalid ? 'border border-warning' : 'border border-border';
+	const counterText = typeof counter === 'string' && counter !== '' ? counter : undefined;
+	const searchInputClass = `w-full appearance-none rounded ${borderClass} ${counterText === undefined ? '' : 'pr-24 '}bg-surface text-content placeholder-muted focus:outline-none focus:ring-1 focus:ring-border ${sizeClasses.input}`;
 
 	// Sync external value changes (e.g. clear from parent)
 	useEffect(() => {
@@ -135,12 +151,20 @@ export function SearchBar({ urlParam, resetUrlParams, value: valueProp, onChange
 				aria-label={ariaLabel || placeholder || 'Search'}
 				aria-describedby={ariaDescribedBy}
 				aria-controls={ariaControls}
+				aria-invalid={isInvalid ? true : undefined}
+				{...validatedDataAttributes('SearchBar', data)}
 				onKeyDown={typeof onKeyDown === 'function' ? onKeyDown : undefined}
+				onBlur={typeof onBlur === 'function' ? onBlur : undefined}
 				placeholder={placeholder}
 				value={localValue}
 				onChange={handleChange}
 				className={focusExpand ? `${searchInputClass.replace('w-full', 'w-48')} ${focusExpandClass}` : searchInputClass}
 			/>
+			{counterText !== undefined && (
+				<span role="status" className={`pointer-events-none absolute ${localValue.length > 0 ? 'right-9' : 'right-2'} text-xs tabular-nums text-muted`}>
+					{counterText}
+				</span>
+			)}
 			{localValue.length > 0 && (
 				<Button
 					type="button"

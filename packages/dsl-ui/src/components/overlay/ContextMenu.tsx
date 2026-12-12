@@ -1,6 +1,8 @@
 import * as RadixPopover from '@radix-ui/react-popover';
 import React, { useRef, useState } from 'react';
 
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+
 import { usePopupTrigger } from './usePopupTrigger.js';
 
 export interface ContextMenuItem {
@@ -17,8 +19,14 @@ export interface ContextMenuItem {
 }
 
 export interface ContextMenuProps {
-	/** Element that opens/closes the menu (typically an icon button) */
-	trigger: React.ReactNode;
+	/** Element that opens/closes the menu (typically an icon button). Required unless `anchorPoint` is set. */
+	trigger?: React.ReactNode;
+	/**
+	 * Opens the menu at this viewport point (a right-click position: `clientX`, `clientY`) instead of next to a `trigger`: the menu is anchored on a
+	 * zero-size element with a fixed position. There is no trigger to click, so the host opens it with `open` and `onOpenChange`; without `open` it is reported
+	 * and the menu never shows. Giving a `trigger` too is reported and the point wins (the trigger is not drawn). Unset by default: the menu anchors on the trigger.
+	 */
+	anchorPoint?: { x: number; y: number };
 	items: ContextMenuItem[];
 	side?: 'top' | 'right' | 'bottom' | 'left';
 	align?: 'start' | 'center' | 'end';
@@ -39,8 +47,21 @@ const panelClass = 'z-50 min-w-[10rem] rounded-lg border border-border bg-surfac
  * @registryCategory disposition
  * @registryTags context-menu dropdown menu kebab overlay
  */
-export function ContextMenu({ trigger, items, side = 'bottom', align = 'start', open: controlledOpen, onOpenChange }: ContextMenuProps) {
+export function ContextMenu({ trigger, anchorPoint, items, side = 'bottom', align = 'start', open: controlledOpen, onOpenChange }: ContextMenuProps) {
 	const isControlled = controlledOpen !== undefined;
+	const hasPoint = anchorPoint !== undefined && anchorPoint !== null;
+	if (hasPoint && (typeof anchorPoint.x !== 'number' || typeof anchorPoint.y !== 'number' || !Number.isFinite(anchorPoint.x) || !Number.isFinite(anchorPoint.y))) {
+		reportAuthoringMistake('[ContextMenu] anchorPoint must be { x, y } with two finite numbers (viewport pixels); the menu has no anchor and opens at the page origin.');
+	}
+	if (hasPoint && trigger !== undefined && trigger !== null) {
+		reportAuthoringMistake('[ContextMenu] both `trigger` and `anchorPoint` are set: the point wins, the trigger is not drawn. Remove one of them.');
+	}
+	if (!hasPoint && (trigger === undefined || trigger === null)) {
+		reportAuthoringMistake('[ContextMenu] has neither `trigger` nor `anchorPoint`: nothing opens it and nothing anchors it. Set one of them.');
+	}
+	if (hasPoint && !isControlled) {
+		reportAuthoringMistake('[ContextMenu] `anchorPoint` has no trigger to click: set `open` (and `onOpenChange`) or the menu never shows.');
+	}
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 	const open = isControlled ? controlledOpen : uncontrolledOpen;
 	const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -95,12 +116,19 @@ export function ContextMenu({ trigger, items, side = 'bottom', align = 'start', 
 
 	return (
 		<RadixPopover.Root open={open} onOpenChange={handleOpenChange}>
-			<RadixPopover.Trigger asChild>
-				{/* Radix anchors the menu to this element's rect; `display: contents` has no box and pinned it to the page origin. */}
-				<span ref={popupTrigger.ref} style={{ display: 'inline-flex' }} aria-haspopup="menu">
-					{trigger}
-				</span>
-			</RadixPopover.Trigger>
+			{hasPoint ? (
+				<RadixPopover.Anchor asChild>
+					{/* A zero-size fixed element at the point: the menu opens there, with no trigger. */}
+					<span data-context-menu-anchor="" aria-hidden="true" style={{ position: 'fixed', left: anchorPoint.x, top: anchorPoint.y, width: 0, height: 0 }} />
+				</RadixPopover.Anchor>
+			) : (
+				<RadixPopover.Trigger asChild>
+					{/* Radix anchors the menu to this element's rect; `display: contents` has no box and pinned it to the page origin. */}
+					<span ref={popupTrigger.ref} style={{ display: 'inline-flex' }} aria-haspopup="menu">
+						{trigger}
+					</span>
+				</RadixPopover.Trigger>
+			)}
 			<RadixPopover.Portal>
 				<RadixPopover.Content
 					side={side}

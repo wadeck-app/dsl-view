@@ -100,7 +100,7 @@ items:
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: items)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `trigger` | array | no |\n| `items` | array | yes |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `open` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `trigger` | array | no |\n| `anchorPoint` | object | no |\n| `items` | array | yes |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `open` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

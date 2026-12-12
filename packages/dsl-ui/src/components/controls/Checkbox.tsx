@@ -2,6 +2,8 @@ import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { Square, SquareCheck, SquareMinus } from 'lucide-react';
 import React, { useId, useRef } from 'react';
 
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+
 /** What `onChange` receives: the click that toggled the box, with the new state on `target.checked` (the shape of a native change event, which the previous input-based box gave). */
 export interface CheckboxChangeEvent {
 	target: { checked: boolean; name: string | undefined; value: string | undefined };
@@ -26,6 +28,12 @@ export interface CheckboxProps extends Omit<React.ComponentPropsWithoutRef<typeo
 	 * @default false
 	 */
 	indeterminate?: boolean;
+	/**
+	 * A click or a key press on the checkbox (and its label) does not reach an ancestor handler (a clickable row, a list that listens to keys): the box is wrapped in
+	 * a span of 1.75rem high (`inline-flex`, centred, `shrink-0`) that stops both `click` and `keydown` from bubbling. The box itself still toggles and calls `onChange`.
+	 * Only `true` switches it on; off, nothing is wrapped and nothing changes. @default false
+	 */
+	isolate?: boolean;
 	/** The box element (a `button role="checkbox"`, no longer an input), for a page that focuses it or measures it. React only (a function component takes `ref` as a prop). */
 	ref?: React.Ref<HTMLButtonElement>;
 }
@@ -46,7 +54,7 @@ const FOCUS_CLASS = 'pointer-events-none absolute inset-0 rounded peer-focus-vis
  * @registryCategory atomic
  * @registryTags checkbox field
  */
-export function Checkbox({ className, label, indeterminate, checked, onChange, onClick, id, ref, ...rest }: CheckboxProps) {
+export function Checkbox({ className, label, indeterminate, checked, onChange, onClick, id, ref, isolate, ...rest }: CheckboxProps) {
 	const autoId = useId();
 	const boxId = id ?? autoId;
 	// The click that is being handled: Radix reports a state, `onChange` gets an event.
@@ -87,14 +95,24 @@ export function Checkbox({ className, label, indeterminate, checked, onChange, o
 			<span aria-hidden="true" className={FOCUS_CLASS} />
 		</span>
 	);
-	if (!label) {
-		return box;
-	}
-	return (
+	const control = !label ? (
+		box
+	) : (
 		// The padding gives the row a 24px pointer height and the negative margin takes it back: nothing moves.
 		<label htmlFor={boxId} className="-my-0.5 inline-flex items-center gap-2 py-0.5 cursor-pointer">
 			{box}
 			<span className="text-sm text-content">{label}</span>
 		</label>
+	);
+	if (isolate !== undefined && typeof isolate !== 'boolean') {
+		reportAuthoringMistake(`[Checkbox] isolate must be true or false; got ${JSON.stringify(isolate)}, ignored.`);
+	}
+	if (isolate !== true) {
+		return control;
+	}
+	return (
+		<span data-checkbox-isolate="" className="inline-flex h-7 shrink-0 items-center" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+			{control}
+		</span>
 	);
 }

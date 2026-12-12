@@ -4,6 +4,7 @@ $vars:
   Avatar__size: "sm"
   Notice__label: "Notice"
   Banner__variant: "danger"
+  Banner__overlay: false
   NoticeRow__summary: "sample"
   NoticeRow__details: "sample"
   VerticalTimeline__live: false
@@ -173,10 +174,14 @@ items:
                 label: "warning"
               - value: "info"
                 label: "info"
+          - $type: "Switch"
+            label: "overlay"
+            bind: "Banner__overlay"
       - $type: "Banner"
         variant: "$vars.Banner__variant"
+        overlay: "$vars.Banner__overlay"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | danger / warning / info | no |\n| `ariaLabel` | string | no |\n| `announce` | unknown | no |\n| `items` | array | no |\n| `action` | array | no |\n| `data` | record | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | danger / warning / info | no |\n| `ariaLabel` | string | no |\n| `announce` | unknown | no |\n| `items` | array | no |\n| `action` | array | no |\n| `data` | record | no |\n| `overlay` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

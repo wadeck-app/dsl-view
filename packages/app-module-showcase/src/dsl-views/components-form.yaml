@@ -58,6 +58,8 @@ $vars:
   FieldText__mono: false
   FieldText__readOnly: false
   FieldText__required: false
+  FieldText__invalid: false
+  FieldText__spellCheck: false
   FieldTextarea__label: "FieldTextarea"
   FieldTextarea__mono: false
   FieldTextarea__readOnly: false
@@ -599,6 +601,12 @@ items:
           - $type: "Switch"
             label: "required"
             bind: "FieldText__required"
+          - $type: "Switch"
+            label: "invalid"
+            bind: "FieldText__invalid"
+          - $type: "Switch"
+            label: "spellCheck"
+            bind: "FieldText__spellCheck"
       - $type: "FieldText"
         label: "$vars.FieldText__label"
         hideLabel: "$vars.FieldText__hideLabel"
@@ -607,8 +615,10 @@ items:
         mono: "$vars.FieldText__mono"
         readOnly: "$vars.FieldText__readOnly"
         required: "$vars.FieldText__required"
+        invalid: "$vars.FieldText__invalid"
+        spellCheck: "$vars.FieldText__spellCheck"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `hideLabel` | boolean | no |\n| `size` | md / sm | no |\n| `width` | sm / md / lg / full | no |\n| `mono` | boolean | no |\n| `description` | string | no |\n| `helpText` | string | no |\n| `readOnly` | boolean | no |\n| `required` | boolean | no |\n| `error` | string | no |\n| `icon` | array | no |\n| `counter` | string | no |\n| `title` | string | no |\n| `ref` | unknown | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `hideLabel` | boolean | no |\n| `size` | md / sm | no |\n| `width` | sm / md / lg / full | no |\n| `mono` | boolean | no |\n| `description` | string | no |\n| `helpText` | string | no |\n| `readOnly` | boolean | no |\n| `required` | boolean | no |\n| `error` | string | no |\n| `icon` | array | no |\n| `counter` | string | no |\n| `title` | string | no |\n| `ref` | unknown | no |\n| `onKeyDown` | unknown | no |\n| `onBlur` | unknown | no |\n| `data` | record | no |\n| `ariaDescribedBy` | string | no |\n| `invalid` | boolean | no |\n| `spellCheck` | boolean | no |\n| `autoComplete` | string | no |\n| `combobox` | object | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
