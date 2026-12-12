@@ -23,7 +23,8 @@ const ALIGN_CLASSES = { 'items-start': 'items-start', 'items-center': 'items-cen
 const INDENT_CLASSES = { 1: 'ml-1', 2: 'ml-2', 3: 'ml-3', 4: 'ml-4', 6: 'ml-6', 8: 'ml-8' } as const;
 // @formatter:on
 // Written out in full, Tailwind reads source text; the colour is the inline --hue-fill of hueColors.ts.
-const RULE_CLASSES = 'border-l-2 border-[var(--hue-fill)]';
+// Important and left-only: a parent with `divided` (divide-y divide-border) colours the borders of its children with a more specific selector, which would turn the rule of every row but the first grey.
+const RULE_CLASSES = 'border-l-2 !border-l-[color:var(--hue-fill)]';
 // The background of a row that says something went wrong (a log line by level), full class names for Tailwind.
 const TINT_CLASSES = { danger: 'bg-danger-bg', warning: 'bg-warning-bg' } as const;
 
