@@ -41,6 +41,14 @@ describe('ColorPicker radio', () => {
 		expect(none.querySelector('svg')).not.toBeNull();
 	});
 
+	it('a var() colour with a colour fallback is a plain colour', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(<ColorPicker label="Colour" options={[{ value: 'x', label: 'X', color: 'var(--color-primary, #2563eb)' }]} value="x" onChange={() => undefined} radio />);
+		expect(warn).not.toHaveBeenCalled();
+		expect(screen.getByRole('radio', { name: 'X' }).querySelector('[style]')?.getAttribute('style')).toContain('var(--color-primary, #2563eb)');
+		warn.mockRestore();
+	});
+
 	it('without radio the picker keeps its pressed buttons', () => {
 		render(<ColorPicker label="Colour" options={[{ value: 'blue', label: 'Blue' }]} value="blue" onChange={() => undefined} />);
 		expect(screen.getByRole('button', { name: 'Blue' })).toHaveAttribute('aria-pressed', 'true');

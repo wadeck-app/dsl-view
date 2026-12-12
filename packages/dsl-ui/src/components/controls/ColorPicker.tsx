@@ -8,7 +8,7 @@ import { Button } from '../controls/_Button.js';
 export interface ColorOption {
 	value: string;
 	label: string;
-	/** The colour to draw: `#rgb`, `#rrggbb`, `rgb()`, `rgba()`, `hsl()`, `hsla()` or `var(--token)`. Without it the named palette is used (blue, violet, orange, green, rose, teal), grey for another name. */
+	/** The colour to draw: `#rgb`, `#rrggbb`, `rgb()`, `rgba()`, `hsl()`, `hsla()` or `var(--token)` (with an optional colour fallback: `var(--token, #2563eb)`). Without it the named palette is used (blue, violet, orange, green, rose, teal), grey for another name. */
 	color?: string;
 	/** The option that means "no colour": it draws a mark instead of a dot. */
 	none?: boolean;
@@ -27,7 +27,7 @@ export interface ColorPickerProps {
 }
 
 // A plain colour only: a value that is not one is reported and not written into the style.
-const PLAIN_COLOR = /^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9a-z\s.,%/-]+\)|var\(--[a-z0-9-]+\))$/i;
+const PLAIN_COLOR = /^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9a-z\s.,%/-]+\)|var\(--[a-z0-9-]+(,\s*(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9a-z\s.,%/-]+\)))?\))$/i;
 
 // violations-suppress-start: no-non-atomic-color-map ColorPicker color swatches are the data being displayed, not status->color mappings
 const colorBgMap: Record<string, string> = {
