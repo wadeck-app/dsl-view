@@ -6,6 +6,7 @@ import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
 import { stackPaddingClasses, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
+import { stickyShellBarClasses } from '@dsl-ui/utils/stickyShellBar.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 type TailwindGap = 'gap-0' | 'gap-0.5' | 'gap-1' | 'gap-1.5' | 'gap-2' | 'gap-2.5' | 'gap-3' | 'gap-4' | 'gap-5' | 'gap-6' | 'gap-7' | 'gap-8' | 'gap-9' | 'gap-10' | 'gap-12' | 'gap-16';
@@ -52,6 +53,13 @@ export interface VerticalStackProps {
 	 */
 	fill?: boolean;
 	/**
+	 * Sticks the stack under the app shell bar while the page scrolls (`top: var(--app-shell-bar-height, 0px)`: the top of the page when there is no shell),
+	 * above the page content and below the bar and every overlay. The stack has no background: content scrolls visibly behind it unless it sits in a surface (a Card).
+	 * Sticks within its parent, which must be taller than the stack and must not clip. Only `true` switches it on.
+	 * @default false
+	 */
+	sticky?: boolean;
+	/**
 	 * The HTML element of the stack: `div` (default), `ul` or `ol` (a list: its children are expected to be `li`, not enforced), `li`
 	 * (an item of such a list), `section`, `nav` or `span` (an inline column, for a stack inside a button or a sentence where a `div` is not valid). A `section` or a `nav` is a landmark and needs `ariaLabel`: without it the
 	 * mistake is reported.
@@ -91,7 +99,7 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, fill = false, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, fill = false, sticky, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
 	warnUnknownChoice('VerticalStack', 'indent', indent, INDENT_CLASSES);
@@ -102,5 +110,5 @@ export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, a
 	}
 	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), ruleColour !== undefined && RULE_CLASSES)} style={ruleColour === undefined ? undefined : hueVariables(ruleColour)} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
+	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), stickyShellBarClasses('VerticalStack', sticky), ruleColour !== undefined && RULE_CLASSES)} style={ruleColour === undefined ? undefined : hueVariables(ruleColour)} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }

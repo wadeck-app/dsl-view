@@ -3,6 +3,7 @@ import React from 'react';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { isNestedInteractive } from '@dsl-ui/utils/nestedInteractive.js';
+import { stickyShellBarClasses } from '@dsl-ui/utils/stickyShellBar.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 import type { IconComponent, IconName } from '../display/iconByName.js';
@@ -42,6 +43,13 @@ export interface CardProps {
      * @default false
      */
     fill?: boolean;
+    /**
+     * Sticks the card under the app shell bar while the page scrolls (`top: var(--app-shell-bar-height, 0px)`: the top of the page when there is no shell),
+     * above the page content and below the bar and every overlay. Sticks within its parent, so the parent must be taller than the card and must not clip
+     * (`overflow` other than visible) between them. Only `true` switches it on.
+     * @default false
+     */
+    sticky?: boolean;
 }
 
 const PADDING_CLASSES: Record<NonNullable<CardProps['padding']>, string> = {
@@ -81,6 +89,7 @@ export function Card({
     onClick,
     ariaLabel,
     fill: fillProp = false,
+    sticky,
 }: CardProps) {
     // Only the boolean true switches it on: a YAML string like "yes" must not half-apply the layout.
     const fill = fillProp === true;
@@ -98,6 +107,7 @@ export function Card({
         shadow ? 'shadow-sm' : '',
         isClickable ? 'cursor-pointer hover:shadow-md transition-shadow' : '',
         fill ? `flex flex-col ${fillClasses(fill)}` : '',
+        stickyShellBarClasses('Card', sticky) ?? '',
         className,
     ]
         .filter(Boolean)

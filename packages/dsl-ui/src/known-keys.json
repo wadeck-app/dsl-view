@@ -354,7 +354,8 @@
 			"ribbonLabel",
 			"ribbonTitle",
 			"ribbonVariant",
-			"shadow"
+			"shadow",
+			"sticky"
 		],
 		"allowedChildren": {
 			"items": [
@@ -1730,10 +1731,12 @@
 			"data",
 			"disabled",
 			"disabledReason",
+			"href",
 			"items",
 			"onClick",
 			"onDoubleClick",
-			"selected"
+			"selected",
+			"to"
 		],
 		"allowedChildren": {
 			"items": [
@@ -1749,12 +1752,15 @@
 			"item"
 		],
 		"uses": [
-			"Button"
+			"Button",
+			"ListRowLink"
 		]
 	},
 	"ListRowGroup": {
 		"knownKeys": [
 			"ariaLabel",
+			"bordered",
+			"divided",
 			"items"
 		],
 		"allowedChildren": {
@@ -2911,7 +2917,8 @@
 			"paddingX",
 			"paddingY",
 			"role",
-			"ruleHue"
+			"ruleHue",
+			"sticky"
 		],
 		"allowedChildren": {
 			"items": [

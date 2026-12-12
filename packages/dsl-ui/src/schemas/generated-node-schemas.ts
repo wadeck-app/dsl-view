@@ -165,6 +165,8 @@ export const ListRowNodeSchema = baseNode.extend({
 	current: dsl(z.boolean()).optional(),
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
+	to: z.string().optional(),
+	href: z.string().optional(),
 	autoFocus: dsl(z.boolean()).optional(),
 	ariaLabel: z.string().optional(),
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
@@ -989,6 +991,7 @@ export const CardNodeSchema = baseNode.extend({
 	footer: dsl(z.array(z.unknown())).optional(),
 	ariaLabel: z.string().optional(),
 	fill: dsl(z.boolean()).default(false),
+	sticky: dsl(z.boolean()).default(false),
 });
 
 export const CardActionsNodeSchema = baseNode.extend({
@@ -1095,7 +1098,7 @@ export const SplitLayoutNodeSchema = baseNode.extend({
 	sidePosition: dsl(z.enum(['right', 'left'])).optional(),
 	sideWidth: dsl(z.enum(['narrow', 'normal', 'wide'])).optional(),
 	sticky: dsl(z.boolean()).optional(),
-	stickyTop: dsl(z.enum(['top-0', 'top-4', 'top-16', 'top-32'])).optional(),
+	stickyTop: dsl(z.enum(['top-0', 'top-4', 'top-16', 'top-32', 'shell-bar'])).optional(),
 	gap: z.unknown().optional(),
 	sideFirstWhenStacked: dsl(z.boolean()).optional(),
 });
@@ -1161,6 +1164,7 @@ export const VerticalStackNodeSchema = baseNode.extend({
 	indent: z.unknown().optional(),
 	ruleHue: dsl(z.number()).optional(),
 	fill: dsl(z.boolean()).default(false),
+	sticky: dsl(z.boolean()).default(false),
 	as: z.unknown().optional(),
 	role: z.unknown().optional(),
 	ariaLabel: z.string().optional(),

@@ -3,7 +3,7 @@ import React from 'react';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 type SideWidth = 'narrow' | 'normal' | 'wide';
-type StickyTop = 'top-0' | 'top-4' | 'top-16' | 'top-32';
+type StickyTop = 'top-0' | 'top-4' | 'top-16' | 'top-32' | 'shell-bar';
 
 // @formatter:off
 const SIDE_WIDTH_CLASSES: Record<SideWidth, string> = {
@@ -17,6 +17,8 @@ const STICKY_TOP_CLASSES: Record<StickyTop, string> = {
 	'top-4':  'lg:top-4',
 	'top-16': 'lg:top-16',
 	'top-32': 'lg:top-32',
+	// Under the app shell bar: var(--app-shell-bar-height, 0px), follows the bar when it slides away on scroll.
+	'shell-bar': 'lg:top-shell-bar',
 };
 const GAP_CLASSES = { 'gap-4': 'gap-4', 'gap-6': 'gap-6', 'gap-8': 'gap-8' } as const;
 // @formatter:on
@@ -32,7 +34,7 @@ export interface SplitLayoutProps {
 	sideWidth?: SideWidth;
 	/** Keeps the secondary column in view while the main one scrolls (from the `lg` breakpoint up). Default true. */
 	sticky?: boolean;
-	/** Distance from the top of the viewport where the sticky column stops: set it to the height of the fixed header above the page. Default `top-4`. */
+	/** Distance from the top of the viewport where the sticky column stops: set it to the height of the fixed header above the page, or to `shell-bar` for the AppShell bar (its live height, never a pixel number). Default `top-4`. */
 	stickyTop?: StickyTop;
 	/** Space between the columns (and between them once stacked). */
 	gap?: keyof typeof GAP_CLASSES;

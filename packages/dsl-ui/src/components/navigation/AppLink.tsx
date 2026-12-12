@@ -11,7 +11,10 @@ export interface AppLinkProps {
 	/** Inline style of the anchor (the custom properties of a hue colour, for instance). */
 	style?: React.CSSProperties;
 	'aria-label'?: string;
+	'aria-current'?: 'true';
 	title?: string;
+	/** Data attributes are written on the anchor (a list row marks itself with them). */
+	[dataAttribute: `data-${string}`]: string | undefined;
 	/** One line cut with an ellipsis when it does not fit (the link then fills its row: it is `block`). */
 	truncate?: boolean;
 	onClick?: React.MouseEventHandler<HTMLAnchorElement>;
