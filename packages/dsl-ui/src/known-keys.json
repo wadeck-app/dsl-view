@@ -1725,6 +1725,7 @@
 	},
 	"ListRow": {
 		"knownKeys": [
+			"aria-describedby",
 			"ariaLabel",
 			"autoFocus",
 			"current",

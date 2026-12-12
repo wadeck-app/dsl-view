@@ -66,6 +66,9 @@ const preset = {
 			// a page with no shell, where the variable is not published. Follows the bar while it animates.
 			spacing: {
 				'shell-bar': 'var(--app-shell-bar-height, 0px)',
+				// `top-shell-stack` (also scroll-mt-): under the shell bar AND the sticky sub-bar a page may add under it (the sub-bar publishes its own height in
+				// `--app-shell-subbar-height`; 0px when there is none). The sub-bar itself sticks with `top-shell-bar`: it must not count its own height.
+				'shell-stack': 'calc(var(--app-shell-bar-height, 0px) + var(--app-shell-subbar-height, 0px))',
 			},
 			// Named dsl-ring-turn, not dsl-orbit: a module stylesheet built with an older dsl-ui still defines a `dsl-orbit` without the translate, and the sheet loaded last wins.
 			// The wait animation of a loading Button (`loadingStyle: orbit`): `animate-dsl-ring-turn`, a square centred on its parent turning around the

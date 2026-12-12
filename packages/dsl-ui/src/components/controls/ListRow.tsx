@@ -27,6 +27,8 @@ export interface ListRowProps {
 	disabled?: boolean;
 	/** Why the row is off; shown in its tooltip while it is. */
 	disabledReason?: string;
+	/** Id of the element that describes the row. A `Tooltip` around the row sets it itself; set it only to point at your own description. */
+	'aria-describedby'?: string;
 	/**
 	 * Makes the row an in-app link (a router anchor: middle-click, copy-link and open-in-new-tab work) instead of a button, with the same look.
 	 * Wins over `href`, `onClick` and `onDoubleClick`: giving it together with one of them is reported and the other is ignored. A target that cannot be
@@ -132,7 +134,7 @@ function dataAttributes(data: unknown): Record<string, string> {
  * @registryCategory disposition
  * @registryTags list-row row list item
  */
-export function ListRow({ children, selected, current, disabled, disabledReason, to, href, onClick, onDoubleClick, autoFocus, ariaLabel, data }: ListRowProps) {
+export function ListRow({ children, selected, current, disabled, disabledReason, to, href, onClick, onDoubleClick, autoFocus, ariaLabel, data, 'aria-describedby': describedBy }: ListRowProps) {
 	if (disabled && (disabledReason === undefined || disabledReason.trim() === '')) {
 		reportAuthoringMistake('[ListRow] a row is disabled without a disabledReason: the person who cannot click it is not told why. Set `disabledReason`.');
 	}
@@ -142,7 +144,7 @@ export function ListRow({ children, selected, current, disabled, disabledReason,
 	}
 	if (link !== undefined) {
 		return (
-			<ListRowLink link={link} selected={selected} current={current} disabled={disabled} disabledReason={disabledReason} autoFocus={autoFocus} ariaLabel={ariaLabel} data={data}>
+			<ListRowLink link={link} selected={selected} current={current} disabled={disabled} disabledReason={disabledReason} autoFocus={autoFocus} ariaLabel={ariaLabel} describedBy={describedBy} data={data}>
 				{children}
 			</ListRowLink>
 		);
@@ -161,6 +163,7 @@ export function ListRow({ children, selected, current, disabled, disabledReason,
 			aria-pressed={selected === undefined ? undefined : selected}
 			aria-current={current ? 'true' : undefined}
 			aria-label={ariaLabel}
+			aria-describedby={describedBy}
 			disabled={disabled}
 			disabledReason={disabledReason}
 			onClick={onClick ? () => onClick() : undefined}
@@ -194,11 +197,11 @@ function linkOf(to: string | undefined, href: string | undefined): RowLink | und
 	return undefined;
 }
 
-type ListRowLinkProps = Pick<ListRowProps, 'children' | 'selected' | 'current' | 'disabled' | 'disabledReason' | 'autoFocus' | 'ariaLabel' | 'data'> & { link: RowLink };
+type ListRowLinkProps = Pick<ListRowProps, 'children' | 'selected' | 'current' | 'disabled' | 'disabledReason' | 'autoFocus' | 'ariaLabel' | 'data'> & { link: RowLink; describedBy?: string };
 
 // The row as an anchor, with the look of the button row. An anchor has no `disabled` and no `aria-pressed`: off is a span with aria-disabled
 // (no destination, no focus, the reason in its tooltip), and selected and current both say aria-current.
-function ListRowLink({ link, children, selected, current, disabled, disabledReason, autoFocus, ariaLabel, data }: ListRowLinkProps) {
+function ListRowLink({ link, children, selected, current, disabled, disabledReason, autoFocus, ariaLabel, describedBy, data }: ListRowLinkProps) {
 	const marks = {
 		...dataAttributes(data),
 		// What the row owns comes after the caller's data, so a data key cannot take it over.
@@ -206,6 +209,7 @@ function ListRowLink({ link, children, selected, current, disabled, disabledReas
 		'data-autofocus': autoFocus ? '' : undefined,
 		'aria-current': selected || current ? ('true' as const) : undefined,
 		'aria-label': ariaLabel,
+		'aria-describedby': describedBy,
 	};
 	const look = [selected ? SELECTED_CLASS : '', current ? CURRENT_CLASS : ''];
 	if (disabled) {

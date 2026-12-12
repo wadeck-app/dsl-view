@@ -116,6 +116,7 @@ Cheaper than the context alternative, which re-renders every consumer on a theme
 | Variable | Value | Use |
 |---|---|---|
 | `--app-shell-bar-height` | 2.75rem; 1.5rem / 2rem / 0px per `barOnScroll` state, reached by a 200ms ease-out (intermediate values on the way; at once under `prefers-reduced-motion`) | `top` of anything sticky under the bar: Tailwind `top-shell-bar` (preset), or `top: var(--app-shell-bar-height, 0px)`. Never add a CSS `transition` on a property that reads it: it would lag behind the variable and open a gap |
+| `--app-shell-subbar-height` | Published by a page sub-bar that sticks under the shell bar (breadcrumb + tabs); absent means 0px | Add it to the bar height for what must clear BOTH: Tailwind `top-shell-stack` / `scroll-mt-shell-stack`. The sub-bar itself sticks with `top-shell-bar`. |
 | `--app-shell-menu-width` | 15rem; per `menuVariant`: 12rem, 19rem, `clamp(12rem, 16vw, 22rem)`, the measured width of the longest entry (10rem to 24rem) or the dragged width (`resizable`: 3.5rem to 60% of the window, never leaving 20rem for the content; the limits and the shown value follow the window, the stored preference does not). Follows the live value while dragging and on window resize; no CSS transition on it | left inset of floating tools (the A/B dock). Never add a CSS `transition` on a property that reads it |
 
 The bar's size depends on the scroll state and on keyboard focus (`:focus-visible`) inside it, never on the pointer: hovering or clicking a tab does not zoom a shrunk bar.

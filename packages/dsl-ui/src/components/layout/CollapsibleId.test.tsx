@@ -8,18 +8,18 @@ describe('Collapsible id', () => {
 		const { container } = render(<Collapsible title="Step" id="step-3"><p>x</p></Collapsible>);
 		const root = container.querySelector('#step-3')!;
 		expect(root).not.toBeNull();
-		expect(root).toHaveClass('scroll-mt-shell-bar');
+		expect(root).toHaveClass('scroll-mt-shell-stack');
 	});
 
 	it('works for a row that cannot expand too', () => {
 		const { container } = render(<Collapsible title="Step" id="step-4" expandable={false}><p>x</p></Collapsible>);
-		expect(container.querySelector('#step-4')).toHaveClass('scroll-mt-shell-bar');
+		expect(container.querySelector('#step-4')).toHaveClass('scroll-mt-shell-stack');
 	});
 
 	it('has no id and no scroll margin by default', () => {
 		const { container } = render(<Collapsible title="Step"><p>x</p></Collapsible>);
 		expect(container.querySelector('[id]')?.id ?? '').not.toBe('step-3');
-		expect(container.innerHTML).not.toContain('scroll-mt-shell-bar');
+		expect(container.innerHTML).not.toContain('scroll-mt-shell-stack');
 	});
 
 	it('forwards data attributes to the root', () => {

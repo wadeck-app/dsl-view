@@ -58,7 +58,7 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
     }
     const bodyPadding = classFor('Collapsible', 'padding', padding, BODY_PADDING, 'md');
     const rowId = textOf('Collapsible', 'id', id);
-    const anchor = rowId === undefined ? '' : ' scroll-mt-shell-bar';
+    const anchor = rowId === undefined ? '' : ' scroll-mt-shell-stack';
     const dataAttributes = dataAttributesOf(rest);
     if (expandable === false) {
         return (

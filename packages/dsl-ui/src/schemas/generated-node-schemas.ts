@@ -165,6 +165,7 @@ export const ListRowNodeSchema = baseNode.extend({
 	current: dsl(z.boolean()).optional(),
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
+	'aria-describedby': z.string().optional(),
 	to: z.string().optional(),
 	href: z.string().optional(),
 	autoFocus: dsl(z.boolean()).optional(),

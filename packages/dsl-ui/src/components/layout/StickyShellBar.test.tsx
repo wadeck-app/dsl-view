@@ -19,7 +19,7 @@ describe('Card sticky', () => {
 	it('sticks under the shell bar, below overlays', () => {
 		const { container } = render(<Card sticky>x</Card>);
 		const card = container.firstElementChild!;
-		expect(card).toHaveClass('sticky', 'top-shell-bar', 'z-10');
+		expect(card).toHaveClass('sticky', 'top-shell-stack', 'z-10');
 		expect(card.className).not.toMatch(/z-(20|30|40|50)/);
 	});
 
@@ -40,7 +40,7 @@ describe('VerticalStack sticky', () => {
 	it('sticks under the shell bar, below overlays', () => {
 		render(<VerticalStack sticky data-testid="s"><span>a</span></VerticalStack>);
 		const stack = screen.getByTestId('s');
-		expect(stack).toHaveClass('sticky', 'top-shell-bar', 'z-10');
+		expect(stack).toHaveClass('sticky', 'top-shell-stack', 'z-10');
 		expect(stack.className).not.toMatch(/z-(20|30|40|50)/);
 	});
 
@@ -56,7 +56,7 @@ describe('SplitLayout stickyTop shell-bar', () => {
 	it('keeps the side column under the shell bar from lg up', () => {
 		render(<SplitLayout main="m" side="s" stickyTop="shell-bar" />);
 		const side = screen.getByTestId('split-layout-side');
-		expect(side).toHaveClass('lg:sticky', 'lg:top-shell-bar', 'lg:self-start');
+		expect(side).toHaveClass('lg:sticky', 'lg:top-shell-stack', 'lg:self-start');
 		expect(side.className).not.toContain('lg:top-4');
 	});
 

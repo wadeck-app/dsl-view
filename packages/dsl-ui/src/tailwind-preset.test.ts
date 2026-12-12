@@ -114,7 +114,10 @@ describe('tailwind-preset shell-bar spacing', () => {
 	};
 
 	it('maps `shell-bar` onto the published variable with the 0px fallback', () => {
-		expect(preset.theme.extend.spacing).toStrictEqual({ 'shell-bar': 'var(--app-shell-bar-height, 0px)' });
+		expect(preset.theme.extend.spacing).toStrictEqual({
+			'shell-bar': 'var(--app-shell-bar-height, 0px)',
+			'shell-stack': 'calc(var(--app-shell-bar-height, 0px) + var(--app-shell-subbar-height, 0px))',
+		});
 	});
 
 	it('does not shadow a key Tailwind already defines in its default spacing scale', async () => {
@@ -122,6 +125,13 @@ describe('tailwind-preset shell-bar spacing', () => {
 		const { default: defaultConfig } = await import('tailwindcss/defaultConfig');
 		const defaults = (resolveConfig(defaultConfig as never).theme as unknown as { spacing: Record<string, string> }).spacing;
 		expect(Object.keys(defaults)).not.toContain('shell-bar');
+	});
+
+	// `shell-stack` is what sticks under the shell bar AND a sticky sub-bar of the page (the sub-bar publishes its height); `shell-bar` stays for the sub-bar itself.
+	it('generates `top-shell-stack`: the shell bar plus the sub-bar, each 0px when absent', async () => {
+		const css = await compile('top-shell-stack scroll-mt-shell-stack');
+		expect(css).toMatch(/top:\s*calc\(var\(--app-shell-bar-height, 0px\) \+ var\(--app-shell-subbar-height, 0px\)\)/);
+		expect(css).toMatch(/scroll-margin-top:\s*calc\(var\(--app-shell-bar-height, 0px\) \+ var\(--app-shell-subbar-height, 0px\)\)/);
 	});
 
 	it('generates `top-shell-bar` and the other spacing utilities', async () => {

@@ -175,6 +175,8 @@ export function Progress({
         <RadixProgress.Root
             value={total}
             max={max}
+            // The label shown above the bar is also its accessible name.
+            aria-label={typeof label === 'string' && label !== '' ? label : undefined}
             // Radix gives a percentage; a precise label (99.94% available) is what a screen reader should hear, and the words of the parts for a split bar.
             aria-valuetext={valueLabel ?? (segments === undefined ? (usableFrom === undefined ? undefined : `from ${usableFrom} to ${value ?? 0} of ${max}`) : segmentWords(segments))}
             className={`${classFor('Progress', 'layout', layout, TRACK_WIDTH, 'stacked')} overflow-hidden rounded-full bg-muted-bg ring-1 ring-progress-track ${classFor('Progress', 'size', size, TRACK_HEIGHT, 'md')}`}

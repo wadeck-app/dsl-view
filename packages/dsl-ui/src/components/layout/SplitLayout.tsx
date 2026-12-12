@@ -18,7 +18,7 @@ const STICKY_TOP_CLASSES: Record<StickyTop, string> = {
 	'top-16': 'lg:top-16',
 	'top-32': 'lg:top-32',
 	// Under the app shell bar: var(--app-shell-bar-height, 0px), follows the bar when it slides away on scroll.
-	'shell-bar': 'lg:top-shell-bar',
+	'shell-bar': 'lg:top-shell-stack',
 };
 const GAP_CLASSES = { 'gap-4': 'gap-4', 'gap-6': 'gap-6', 'gap-8': 'gap-8' } as const;
 // @formatter:on

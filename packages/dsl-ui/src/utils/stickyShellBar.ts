@@ -2,7 +2,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 
 // Written out in full, Tailwind reads source text. `top-shell-bar` is `var(--app-shell-bar-height, 0px)` (tailwind-preset.js): under the AppShell bar,
 // at the top of the page without one. z-10 is above the page content and below the bar (z-30) and every overlay (z-50).
-const STICKY_SHELL_BAR = 'sticky top-shell-bar z-10';
+const STICKY_SHELL_BAR = 'sticky top-shell-stack z-10';
 
 /**
  * The classes that stick an element under the app shell bar, or `undefined` when `sticky` is off. Only the boolean `true` switches it on:
