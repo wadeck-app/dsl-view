@@ -1390,6 +1390,7 @@ export const TooltipNodeSchema = baseNode.extend({
 	describe: dsl(z.boolean()).optional(),
 	shrinkable: dsl(z.boolean()).optional(),
 	capped: dsl(z.boolean()).optional(),
+	fill: dsl(z.boolean()).optional(),
 	className: z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });

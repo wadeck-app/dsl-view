@@ -18,6 +18,11 @@ describe('Tooltip shrinkable', () => {
 		expect((container.firstElementChild as HTMLElement).className).toBe('inline-flex min-w-0');
 	});
 
+	it('fills the row of its parent with `fill`, shrinkable so a cut text keeps its ellipsis', () => {
+		const { container } = render(<Tooltip content="x" fill><span className="truncate">text</span></Tooltip>);
+		expect((container.firstElementChild as HTMLElement).className).toBe('inline-flex !flex flex-[1_1_100%] min-w-0 max-w-full');
+	});
+
 	it('caps the shrinking anchor at 22rem with `capped`', () => {
 		const { container } = render(<Tooltip content="x" shrinkable capped><span>text</span></Tooltip>);
 		expect((container.firstElementChild as HTMLElement).className).toBe('inline-flex min-w-0 max-w-[22rem]');

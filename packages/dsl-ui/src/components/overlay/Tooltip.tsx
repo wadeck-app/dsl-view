@@ -43,6 +43,8 @@ export interface TooltipProps {
 	shrinkable?: boolean;
 	/** With `shrinkable`: the anchor takes at most 22rem (a heading that also holds other words around it). */
 	capped?: boolean;
+	/** The anchor takes the whole row of its parent (a tooltip around a full-width row) and shrinks under its content, so a cut text inside keeps its ellipsis. */
+	fill?: boolean;
 	/** Extra classes for the wrapper span (a module sizes it). */
 	className?: string;
 	/** Data attributes are passed to the wrapper span too (a module targets it). */
@@ -93,11 +95,11 @@ function Details({ rows, content }: Pick<TooltipProps, 'rows' | 'content'>) {
  * @registryTags tooltip hover card rows details
  * @uiexception hover-only - Tooltips are intentionally hover-triggered; they cannot be permanently visible without defeating their purpose (screen real estate and visual noise). This is the sole accepted exception to UX §6.
  */
-export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 'center', delay = 300, describe = true, shrinkable = false, capped = false, className, children, ...dataAttributes }: TooltipProps) {
+export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 'center', delay = 300, describe = true, shrinkable = false, capped = false, fill = false, className, children, ...dataAttributes }: TooltipProps) {
 	if (capped && !shrinkable) {
 		reportAuthoringMistake('[Tooltip] capped needs shrinkable: it is ignored. Add shrinkable, or remove capped.');
 	}
-	const anchorClass = ['inline-flex', shrinkable ? 'min-w-0' : '', shrinkable && capped ? 'max-w-[22rem]' : '', className ?? ''].filter(Boolean).join(' ');
+	const anchorClass = ['inline-flex', shrinkable ? 'min-w-0' : '', shrinkable && capped ? 'max-w-[22rem]' : '', fill ? '!flex flex-[1_1_100%] min-w-0 max-w-full' : '', className ?? ''].filter(Boolean).join(' ');
 	const anchorRef = useRef<HTMLSpanElement>(null);
 	const id = React.useId();
 	const [open, setOpen] = useState(false);

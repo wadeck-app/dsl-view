@@ -32,6 +32,7 @@ $vars:
   Tooltip__describe: false
   Tooltip__shrinkable: false
   Tooltip__capped: false
+  Tooltip__fill: false
 
 $type: "VerticalStack"
 items:
@@ -327,7 +328,7 @@ items:
         label: "overlay"
     items:
       - $type: "Markdown"
-        text: "Hint card for a single wrapped element: portaled and kept in the viewport (never clipped), opens after a hover delay or on keyboard focus, closes on leave, click, Escape and scroll, one at a time; `content` is text or any node, `rows` gives labelled details (a long unbreakable value wraps inside the card; a row can `clamp` to 1-4 lines; `maxWidth` xs to lg widens the card); linked via aria-describedby. Pick it for a hint or structured details, Popover for interactive content. `shrinkable` lets the anchor shrink under its content so a text cut with an ellipsis inside it gets the ellipsis (`capped` limits it to 22rem)."
+        text: "Hint card for a single wrapped element: portaled and kept in the viewport (never clipped), opens after a hover delay or on keyboard focus, closes on leave, click, Escape and scroll, one at a time; `content` is text or any node, `rows` gives labelled details (a long unbreakable value wraps inside the card; a row can `clamp` to 1-4 lines; `maxWidth` xs to lg widens the card); linked via aria-describedby. Pick it for a hint or structured details, Popover for interactive content. `fill` makes the anchor take the whole row of its parent (a tooltip around a full-width row) and shrink under its content; `shrinkable` lets the anchor shrink under its content so a text cut with an ellipsis inside it gets the ellipsis (`capped` limits it to 22rem)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -362,11 +363,15 @@ items:
           - $type: "Switch"
             label: "capped"
             bind: "Tooltip__capped"
+          - $type: "Switch"
+            label: "fill"
+            bind: "Tooltip__fill"
       - $type: "Tooltip"
         side: "$vars.Tooltip__side"
         align: "$vars.Tooltip__align"
         describe: "$vars.Tooltip__describe"
         shrinkable: "$vars.Tooltip__shrinkable"
         capped: "$vars.Tooltip__capped"
+        fill: "$vars.Tooltip__fill"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `content` | array | no |\n| `rows` | array | no |\n| `maxWidth` | unknown | no |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `delay` | number | no |\n| `describe` | boolean | no |\n| `shrinkable` | boolean | no |\n| `capped` | boolean | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `content` | array | no |\n| `rows` | array | no |\n| `maxWidth` | unknown | no |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `delay` | number | no |\n| `describe` | boolean | no |\n| `shrinkable` | boolean | no |\n| `capped` | boolean | no |\n| `fill` | boolean | no |\n| `items` | array | no |"
