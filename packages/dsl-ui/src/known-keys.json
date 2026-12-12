@@ -1768,6 +1768,7 @@
 			"href",
 			"items",
 			"label",
+			"sameTab",
 			"size",
 			"variant"
 		],

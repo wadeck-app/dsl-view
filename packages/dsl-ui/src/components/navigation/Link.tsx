@@ -1,5 +1,6 @@
 import React from 'react';
 import { ExternalLink } from 'lucide-react';
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { usableLinkTarget } from './AppLink.js';
 
@@ -12,6 +13,8 @@ export interface LinkProps {
 	external?: boolean;
 	/** With `external`: draws the small arrow icon after the label. `false` opens the new tab without it (a link inside a line of text). @default true */
 	externalIcon?: boolean;
+	/** With `external`: the absolute address opens in the current tab instead of a new one (an address whose response does the work without leaving the page, like an endpoint that opens a file on the machine). Without `external` it is reported and ignored. @default false */
+	sameTab?: boolean;
 	variant?: LinkVariant;
 	/** `sm` (default) is small text; `inherit` takes the text size of the line around it (a link inside a log line or a sentence). */
 	size?: LinkSize;
@@ -40,8 +43,11 @@ const SIZE_CLASSES: Record<LinkSize, string> = { sm: 'text-sm', inherit: 'text-[
  * @registryCategory atomic
  * @registryTags link anchor navigation
  */
-export function Link({ href, label, external = false, externalIcon = true, variant = 'default', size = 'sm', children }: LinkProps) {
+export function Link({ href, label, external = false, externalIcon = true, sameTab = false, variant = 'default', size = 'sm', children }: LinkProps) {
 	const target = usableLinkTarget(href, external, 'Link');
+	if (sameTab && !external) {
+		reportAuthoringMistake('[Link] sameTab needs external: a page address already opens in the current tab. It is ignored.');
+	}
 	if (target === undefined) {
 		return <span className="inline-flex items-center text-sm text-muted">{label}</span>;
 	}
@@ -49,7 +55,7 @@ export function Link({ href, label, external = false, externalIcon = true, varia
 		<a
 			href={target}
 			className={`inline-flex items-center ${classFor('Link', 'size', size, SIZE_CLASSES, 'sm')} transition-colors ${classFor('Link', 'variant', variant, VARIANT_CLASSES, 'default')}`}
-			{...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+			{...(external ? { ...(sameTab ? {} : { target: '_blank' }), rel: 'noopener noreferrer' } : {})}
 		>
 			{children ?? label}
 			{external && externalIcon && <ExternalLink className="ml-0.5 h-3 w-3 inline" aria-hidden="true" />}

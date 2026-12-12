@@ -1268,6 +1268,7 @@ export const LinkNodeSchema = baseNode.extend({
 	label: z.string(),
 	external: dsl(z.boolean()).optional(),
 	externalIcon: dsl(z.boolean()).default(true),
+	sameTab: dsl(z.boolean()).default(false),
 	variant: dsl(z.enum(['default', 'muted', 'danger', 'inherit'])).optional(),
 	size: dsl(z.enum(['sm', 'inherit'])).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
