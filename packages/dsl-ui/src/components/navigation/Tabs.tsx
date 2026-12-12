@@ -2,11 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 
 import { Button } from '../controls/_Button.js';
+import { Badge } from '../display/Badge.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 export interface TabDef {
 	key: string;
 	label: string;
+	/** A number drawn in a small badge after the label and read in the name of the tab ("Needs you 3"). Unset: no badge. 0 is drawn. */
+	count?: number;
+	/** With `count`: the badge is solid red (something needs the reader) instead of subtle. @default false */
+	attention?: boolean;
 	children: React.ReactNode;
 }
 
@@ -101,7 +106,7 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 		<TabsPrimitive.Root value={activeKey} onValueChange={handleChange} className={fill ? 'flex h-full min-h-0 flex-col' : undefined}>
 			{/* Radix gives Arrow/Home/End keys (wrapping, selecting the focused tab), ids and aria-controls/labelledby. Its list would be an extra tab stop that redirects to the active tab, and its tabs start all at -1: both are set explicitly so only the selected tab is a tab stop. */}
 			<TabsPrimitive.List ref={stripRef} aria-label={ariaLabel} tabIndex={-1} className={`${look.strip} ${STRIP_CLASSES}${fill ? ' shrink-0' : ''}`}>
-				{tabs.map(({ key, label }) => (
+				{tabs.map(({ key, label, count, attention }) => (
 					<TabsPrimitive.Trigger key={key} value={key} asChild>
 						<Button
 							variant="chip"
@@ -118,6 +123,11 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 							].join(' ')}
 						>
 							{label}
+							{typeof count === 'number' && (
+								<span data-testid="tab-count" data-attention={attention ? 'true' : undefined} className="ml-1.5 inline-flex">
+									{' '}<Badge label={String(count)} size="xs" variant={attention ? 'danger' : 'default'} tone={attention ? 'solid' : 'subtle'} />
+								</span>
+							)}
 						</Button>
 					</TabsPrimitive.Trigger>
 				))}

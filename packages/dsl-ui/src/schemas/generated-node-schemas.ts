@@ -1278,6 +1278,8 @@ export const StepperNodeSchema = baseNode.extend({
 const TabDefSchema = z.object({
 	key: z.string(),
 	label: z.string(),
+	count: z.number().optional(),
+	attention: z.boolean().default(false),
 	children: z.array(z.unknown()).optional(),
 });
 

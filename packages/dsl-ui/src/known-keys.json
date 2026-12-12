@@ -2565,6 +2565,7 @@
 			"layout"
 		],
 		"uses": [
+			"Badge",
 			"Button",
 			"TabsPrimitive.Content",
 			"TabsPrimitive.List",
