@@ -5,6 +5,9 @@ import { IconButton } from '../controls/IconButton.js';
 import { SearchBar } from '../table/SearchBar.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { stripAnsi } from '@dsl-ui/utils/stripAnsi.js';
+import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import type { TextTone } from '@dsl-ui/utils/toneClasses.js';
 import { findMatchRanges, highlightParts } from './HighlightedText.js';
 
 /** A line of the pane. A plain string is the same as `{ text }`. */
@@ -12,7 +15,26 @@ export interface LogPaneLine {
 	/** Optional stable identity, unique in the list: the key of the line, and what `scrollToLine` can name. Without it the position in `lines` is the key. */
 	id?: string;
 	text: string;
+	/**
+	 * A coloured rule on the start edge of the line, in the colour of that Text tone (an error line, a step marker). Without it the line has no rule.
+	 * An unknown value is reported once and draws no rule.
+	 */
+	tone?: TextTone;
+	/** Data attributes written on the line (`{ step: 'build' }` gives `data-step="build"`), for a host that finds the line again. `log-line` is reserved. */
+	data?: Record<string, string | number | boolean>;
 }
+
+// The rule colour of each tone: full class names, Tailwind reads the source text.
+// @formatter:off
+const LINE_RULE_CLASSES: Record<TextTone, string> = {
+	default: 'border-l-content',
+	muted:   'border-l-muted',
+	success: 'border-l-success',
+	warning: 'border-l-warning',
+	danger:  'border-l-danger',
+	info:    'border-l-info-text',
+};
+// @formatter:on
 
 export interface LogPaneProps {
 	/**
@@ -187,10 +209,13 @@ function prepare(lines: unknown, limit: number, strip: boolean, previous: Readon
 	let badLine = false;
 	let badId = false;
 	let duplicateId = false;
+	let badData = false;
 	for (let i = start; i < lines.length; i++) {
 		const item: unknown = lines[i];
 		let raw: unknown;
 		let id: string | undefined;
+		let tone: TextTone | undefined;
+		let data: Record<string, string | number | boolean> | undefined;
 		if (typeof item === 'string') {
 			raw = item;
 		} else if (item !== null && typeof item === 'object' && !Array.isArray(item)) {
@@ -200,6 +225,22 @@ function prepare(lines: unknown, limit: number, strip: boolean, previous: Readon
 				id = candidate;
 			} else if (candidate !== undefined) {
 				badId = true;
+			}
+			const candidateTone = (item as { tone?: unknown }).tone;
+			if (candidateTone !== undefined && candidateTone !== null) {
+				if (typeof candidateTone === 'string' && Object.prototype.hasOwnProperty.call(LINE_RULE_CLASSES, candidateTone)) {
+					tone = candidateTone as TextTone;
+				} else {
+					warnUnknownChoice('LogPane', 'tone', candidateTone, LINE_RULE_CLASSES);
+				}
+			}
+			const candidateData = (item as { data?: unknown }).data;
+			if (candidateData !== undefined && candidateData !== null) {
+				if (typeof candidateData === 'object' && !Array.isArray(candidateData)) {
+					data = candidateData as Record<string, string | number | boolean>;
+				} else {
+					badData = true;
+				}
 			}
 		}
 		if (typeof raw !== 'string') {
@@ -216,13 +257,16 @@ function prepare(lines: unknown, limit: number, strip: boolean, previous: Readon
 				key = `d${id}`;
 			}
 		}
-		entries.push({ key, index: i, line: id === undefined ? { text } : { id, text }, text: strip ? cleaned(text, previous, stripped) : text });
+		entries.push({ key, index: i, line: { ...(id === undefined ? {} : { id }), text, ...(tone === undefined ? {} : { tone }), ...(data === undefined ? {} : { data }) }, text: strip ? cleaned(text, previous, stripped) : text });
 	}
 	if (badLine) {
 		reportAuthoringMistake('LogPane: each line must be a string or an object with a string text; any other value is shown as an empty line.');
 	}
 	if (badId) {
 		reportAuthoringMistake('LogPane: the id of a line must be a string; any other id is ignored.');
+	}
+	if (badData) {
+		reportAuthoringMistake('LogPane: the data of a line must be an object of text, number or boolean values; any other data is ignored.');
 	}
 	if (duplicateId) {
 		reportAuthoringMistake('LogPane: line ids must be unique; a repeated id is ignored for that line (its position is its key).');
@@ -892,7 +936,13 @@ export function LogPane({
 						const expanded = expandable && open.has(entry.key);
 						const detailId = `${baseId}-detail-${entry.index}`;
 						return (
-							<div key={entry.key} data-log-line={entry.key}>
+							<div
+								key={entry.key}
+								{...dataAttributes(entry.line.data)}
+								data-log-line={entry.key}
+								// A line scrolled to (scrollIntoView, an anchor) stops below the app shell bar, not under it.
+								className={entry.line.tone === undefined ? 'scroll-mt-shell-stack' : `scroll-mt-shell-stack border-l-2 pl-2 ${LINE_RULE_CLASSES[entry.line.tone]}`}
+							>
 								<div className="flex items-start gap-2">
 									{expandable && (
 										<IconButton

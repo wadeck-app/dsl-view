@@ -47,6 +47,8 @@ export interface ButtonActionProps {
 	form?: string;
 	/** For a button that opens or closes something (a disclosure, a menu): whether it is open. Sets aria-expanded. */
 	ariaExpanded?: boolean;
+	/** The button names where the user is now (the last crumb of a path bar, the open page of a nav): `'page'` sets aria-current="page", `true` aria-current="true". Nothing is written when it is left out or false. */
+	current?: boolean | 'page';
 	/** Id of what the button opens or closes (aria-controls). */
 	ariaControls?: string;
 	/** Only with `variant: link`: `always` underlines the text at rest (it underlines on hover only by default). */
@@ -61,7 +63,7 @@ export interface ButtonActionProps {
  * @registryCategory atomic
  * @registryTags button action
  */
-export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, ariaExpanded, ariaControls, underline, autoFocus, sizeOverrideReason, 'aria-describedby': describedBy }: ButtonActionProps) {
+export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, ariaExpanded, ariaControls, current, underline, autoFocus, sizeOverrideReason, 'aria-describedby': describedBy }: ButtonActionProps) {
 	if (form !== undefined && type !== 'submit') {
 		reportAuthoringMistake(`[ButtonAction] "${label}" has form="${form}" but type="${type}": only a submit button submits a form. Set type="submit".`);
 	}
@@ -87,6 +89,7 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 			aria-label={showOnlyIcon ? (ariaLabel ?? label) : ariaLabel}
 			title={showOnlyIcon ? label : undefined}
 			aria-expanded={ariaExpanded}
+			aria-current={current === 'page' ? 'page' : current === true ? 'true' : undefined}
 			aria-controls={ariaControls}
 			aria-describedby={describedBy}
 			underline={underline}

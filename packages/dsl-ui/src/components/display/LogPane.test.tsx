@@ -2086,3 +2086,80 @@ describe('LogPane: onMatchCountChange timing', () => {
 		expect(seen).toEqual([1, 2]);
 	});
 });
+
+describe('LogPane: line tone, data and scroll margin', () => {
+	const rowOf = (text: string): HTMLElement => {
+		const row = Array.from(document.querySelectorAll<HTMLElement>('[data-log-line]')).find(n => n.textContent === text);
+		if (!row) {
+			throw new Error(`no line "${text}"`);
+		}
+		return row;
+	};
+
+	it('draws a coloured left rule per tone, a different token for each, and none without a tone', () => {
+		renderPane({
+			lines: [
+				{ text: 'none' },
+				{ text: 'd', tone: 'default' },
+				{ text: 'm', tone: 'muted' },
+				{ text: 's', tone: 'success' },
+				{ text: 'w', tone: 'warning' },
+				{ text: 'x', tone: 'danger' },
+				{ text: 'i', tone: 'info' },
+			],
+		});
+		expect(rowOf('none').className).not.toMatch(/border-l/);
+		const expected: Record<string, string> = { d: 'border-l-content', m: 'border-l-muted', s: 'border-l-success', w: 'border-l-warning', x: 'border-l-danger', i: 'border-l-info-text' };
+		for (const [text, token] of Object.entries(expected)) {
+			const row = rowOf(text);
+			expect(row).toHaveClass('border-l-2');
+			expect(row).toHaveClass(token);
+			// Exactly one colour token on the row.
+			expect(row.className.split(/\s+/).filter(c => c.startsWith('border-l-') && c !== 'border-l-2')).toEqual([token]);
+		}
+		expect(rowOf('none')).toHaveAttribute('data-log-line');
+	});
+
+	it('reports an unknown tone once and draws no rule; the text still shows', () => {
+		const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const warn = spyWarn();
+		const odd = { text: 'odd', tone: 'purple' } as unknown as LogPaneProps['lines'][number];
+		const { rerender } = renderPane({ lines: [odd, { text: 'odd2', tone: 'purple' } as unknown as LogPaneProps['lines'][number]] });
+		rerender(<LogPane lines={[odd, { text: 'odd2', tone: 'purple' } as unknown as LogPaneProps['lines'][number]]} />);
+		expect(rowOf('odd').className).not.toMatch(/border-l/);
+		expect(rowsText()).toEqual(['odd', 'odd2']);
+		const messages = [...warn.mock.calls, ...err.mock.calls].map(c => String(c[0])).filter(m => m.includes('LogPane') && m.includes('purple'));
+		expect(messages).toHaveLength(1);
+		expect(messages[0]).toContain('tone');
+		expect(messages[0]).toContain('danger');
+	});
+
+	it('keeps clear of the shell bar when scrolled to, on every line', () => {
+		renderPane({ lines: ['a', { text: 'b', tone: 'info' }] });
+		expect(rowOf('a')).toHaveClass('scroll-mt-shell-stack');
+		expect(rowOf('b')).toHaveClass('scroll-mt-shell-stack');
+	});
+
+	it('writes the data record as data-* attributes on the line only', () => {
+		renderPane({ lines: [{ text: 'a', data: { kind: 'step', n: 3, ok: true } }, 'b'] });
+		const row = rowOf('a');
+		expect(row).toHaveAttribute('data-kind', 'step');
+		expect(row).toHaveAttribute('data-n', '3');
+		expect(row).toHaveAttribute('data-ok', 'true');
+		expect(rowOf('b')).not.toHaveAttribute('data-kind');
+	});
+
+	it('does not let data replace data-log-line, and ignores a data that is not a record, with one warning', () => {
+		const warn = spyWarn();
+		const bad = { text: 'a', data: 'x' } as unknown as LogPaneProps['lines'][number];
+		renderPane({ lines: [bad, { id: 'k', text: 'b', data: { 'log-line': 'hijack' } }] });
+		expect(rowOf('a')).toHaveAttribute('data-log-line', 'i0');
+		expect(rowOf('b')).toHaveAttribute('data-log-line', 'dk');
+		expect(paneWarnings(warn).filter(m => m.includes('data'))).toHaveLength(1);
+	});
+
+	it('still scrolls to a toned line by id', () => {
+		renderPane({ lines: [{ id: 'a', text: 'a', tone: 'danger' }, { id: 'b', text: 'b' }], scrollToLine: 'a' });
+		expect(rowOf('a')).toHaveClass('border-l-danger');
+	});
+});

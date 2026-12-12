@@ -50,6 +50,7 @@ export const ButtonActionNodeSchema = baseNode.extend({
 	type: dsl(z.enum(['button', 'submit'])).optional(),
 	form: z.string().optional(),
 	ariaExpanded: dsl(z.boolean()).optional(),
+	current: dsl(z.union([z.boolean(), z.literal('page')])).optional(),
 	ariaControls: z.string().optional(),
 	underline: dsl(z.enum(['hover', 'always'])).optional(),
 	autoFocus: dsl(z.boolean()).optional(),
@@ -423,6 +424,8 @@ export const KeyValueListNodeSchema = baseNode.extend({
 const LogPaneLineSchema = z.object({
 	id: z.string().optional(),
 	text: z.string(),
+	tone: z.unknown().optional(),
+	data: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
 });
 
 export const LogPaneNodeSchema = baseNode.extend({
