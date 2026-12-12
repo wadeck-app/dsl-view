@@ -40,6 +40,7 @@ describe('icon vocabulary', () => {
 			'eye',
 			'file-text',
 			'flag',
+			'flag-off',
 			'flame',
 			'folder',
 			'folder-cog',
@@ -55,6 +56,7 @@ describe('icon vocabulary', () => {
 			'info',
 			'key-round',
 			'keyboard',
+			'layers',
 			'layout-grid',
 			'layout-list',
 			'link',
@@ -85,6 +87,7 @@ describe('icon vocabulary', () => {
 			'send',
 			'send-horizontal',
 			'server-cog',
+			'settings-2',
 			'shield-alert',
 			'shield-check',
 			'shield-minus',
@@ -94,8 +97,10 @@ describe('icon vocabulary', () => {
 			'trash',
 			'triangle-alert',
 			'unlock',
+			'user',
 			'user-cog',
 			'wand',
+			'wrench',
 			'x',
 			'zap',
 		]);
@@ -181,5 +186,12 @@ describe('iconComponentByName', () => {
 		const message = String(error.mock.calls[0]![0]);
 		expect(message).toContain('[where-c] unknown icon "no-such-icon-c": no icon is shown.');
 		expect(message).toContain(`Supported icons: ${ICON_NAMES.join(', ')}.`);
+	});
+
+	it('has settings-2, wrench, layers, user and flag-off (names app modules use)', () => {
+		for (const name of ['settings-2', 'wrench', 'layers', 'user', 'flag-off']) {
+			expect(ICON_NAMES, name).toContain(name);
+			expect(iconComponentByName(name, 'test'), name).toBeDefined();
+		}
 	});
 });

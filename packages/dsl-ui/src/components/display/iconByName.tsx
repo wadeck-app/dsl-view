@@ -86,6 +86,11 @@ import {
 	Wand,
 	X,
 	Zap,
+	FlagOff,
+	Layers,
+	Settings2,
+	User,
+	Wrench,
 } from 'lucide-react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
@@ -182,6 +187,11 @@ const ICONS = {
 	'wand': Wand,
 	'x': X,
 	'zap': Zap,
+	'flag-off': FlagOff,
+	'layers': Layers,
+	'settings-2': Settings2,
+	'user': User,
+	'wrench': Wrench,
 } satisfies Record<string, IconComponent>;
 // @formatter:on
 
