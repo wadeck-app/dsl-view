@@ -119,10 +119,12 @@ describe('Chart tooltip heading and note', () => {
 describe('Chart axes', () => {
 	it('sizes each y axis to its labels instead of a fixed 90px', () => {
 		renderChart();
-		expect(last('YAxis')['width']).toBeLessThan(50);
+		const narrow = last('YAxis')['width'];
+		expect(narrow).toBeLessThan(50);
 		rendered.calls.length = 0;
+		// Compared with the narrow one, not with a number: the compact notation of a large value depends on the ICU data of the machine.
 		renderChart({ data: [{ day: 'd1', n: 1234567 }], yFormat: 'number' });
-		expect(last('YAxis')['width']).toBeGreaterThan(50);
+		expect(last('YAxis')['width']).toBeGreaterThan(narrow);
 	});
 
 	it('xTickInterval all draws every label; the default leaves the automatic skipping', () => {
