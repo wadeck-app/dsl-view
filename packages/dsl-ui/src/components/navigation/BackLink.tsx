@@ -2,12 +2,22 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { MAX_WIDTH_CLASSES, type PageContentMaxWidth } from '../layout/PageContent.js';
+
 export interface BackLinkProps {
 	/** Target path. Defaults to one path segment up from the current location. */
 	to?: string;
 	label?: string;
 	/** The link alone, without its sticky row and its bottom margin: for a row of crumbs the page draws itself (the link, then the names of its parents). @default false */
 	inline?: boolean;
+	/**
+	 * What follows the link in its row (the names of the parents of the page, as text): the row stays sticky, with the page background and its bleed into the page padding.
+	 * Not with `inline`. @slot tag:atomic, tag:composite
+	 */
+	children?: React.ReactNode;
+	/** The content of the row (the link and its children) follows a centred column of this width (the names of `PageContent`) while the row keeps the page background across the whole width. Unset: the full width. */
+	maxWidth?: PageContentMaxWidth;
 }
 
 // Exported so any page header that needs its own layout still sits at the same offsets. A
@@ -35,15 +45,35 @@ const CLS = `${BACK_LINK_CLS} mb-4`;
  * @registryCategory atomic
  * @registryTags back navigation link
  */
-export function BackLink({ to, label = 'Back', inline = false }: BackLinkProps) {
+export function BackLink({ to, label = 'Back', inline = false, children, maxWidth }: BackLinkProps) {
 	const location = useLocation();
 	// When no explicit `to`, go up one path segment: /jobs/foo/logs -> /jobs/foo
 	const resolvedTo = to ?? (location.pathname.split('/').slice(0, -1).join('/') || '/');
 	if (inline) {
+		if (children !== undefined && children !== null) {
+			reportAuthoringMistake('[BackLink] inline is the link alone: children and maxWidth are ignored. Remove inline to draw the crumbs after the link.');
+		}
 		return (
 			<Link to={resolvedTo} className={BACK_LINK_CLS}>
 				<ArrowLeft size={14} />{label}
 			</Link>
+		);
+	}
+	const hasCrumbs = children !== undefined && children !== null;
+	const knownWidth = maxWidth !== undefined && Object.prototype.hasOwnProperty.call(MAX_WIDTH_CLASSES, maxWidth);
+	if (maxWidth !== undefined && !knownWidth) {
+		reportAuthoringMistake(`[BackLink] unknown maxWidth "${String(maxWidth)}". Valid widths: ${Object.keys(MAX_WIDTH_CLASSES).join(', ')}. The row is not narrowed.`, console.error);
+	}
+	if (hasCrumbs || knownWidth) {
+		return (
+			<div className={BACK_ROW_CLS}>
+				<div className={`flex w-full min-w-0 items-center gap-2${knownWidth ? ` mx-auto ${MAX_WIDTH_CLASSES[maxWidth]}` : ''}`}>
+					<Link to={resolvedTo} className={BACK_LINK_CLS}>
+						<ArrowLeft size={14} />{label}
+					</Link>
+					{children}
+				</div>
+			</div>
 		);
 	}
 	return (

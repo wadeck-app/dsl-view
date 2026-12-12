@@ -1237,6 +1237,8 @@ export const BackLinkNodeSchema = baseNode.extend({
 	to: z.string().optional(),
 	label: z.string().optional(),
 	inline: dsl(z.boolean()).default(false),
+	items: dsl(z.array(z.unknown())).optional(),
+	maxWidth: z.unknown().optional(),
 });
 
 export const BreadcrumbNodeSchema = baseNode.extend({

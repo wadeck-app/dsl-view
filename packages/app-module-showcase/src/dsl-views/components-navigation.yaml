@@ -43,7 +43,7 @@ items:
       - $type: "BackLink"
         inline: "$vars.BackLink__inline"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `to` | string | no |\n| `label` | string | no |\n| `inline` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `to` | string | no |\n| `label` | string | no |\n| `inline` | boolean | no |\n| `items` | array | no |\n| `maxWidth` | unknown | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

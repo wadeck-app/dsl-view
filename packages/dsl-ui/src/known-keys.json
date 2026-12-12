@@ -99,9 +99,17 @@
 	"BackLink": {
 		"knownKeys": [
 			"inline",
+			"items",
 			"label",
+			"maxWidth",
 			"to"
 		],
+		"allowedChildren": {
+			"items": [
+				"atomic",
+				"composite"
+			]
+		},
 		"category": "atomic",
 		"tags": [
 			"back",

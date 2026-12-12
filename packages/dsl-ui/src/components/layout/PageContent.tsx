@@ -6,7 +6,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 export type PageContentMaxWidth = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 
 // @formatter:off
-const MAX_WIDTH_CLASSES: Record<PageContentMaxWidth, string> = {
+export const MAX_WIDTH_CLASSES: Record<PageContentMaxWidth, string> = {
 	sm: 'max-w-2xl',
 	md: 'max-w-4xl',
 	lg: 'max-w-5xl',
