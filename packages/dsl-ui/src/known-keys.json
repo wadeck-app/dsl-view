@@ -2212,7 +2212,8 @@
 			"Circle",
 			"CircleDot",
 			"RadixRadioGroup.Item",
-			"RadixRadioGroup.Root"
+			"RadixRadioGroup.Root",
+			"Tooltip"
 		]
 	},
 	"RefreshButton": {

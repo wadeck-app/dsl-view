@@ -3,6 +3,7 @@ import React, { useId } from 'react';
 import * as RadixRadioGroup from '@radix-ui/react-radio-group';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { renderIconProp } from '../display/renderIconProp.js';
+import { Tooltip } from '../overlay/Tooltip.js';
 
 export interface RadioOption {
 	value: string;
@@ -12,6 +13,8 @@ export interface RadioOption {
 	disabled?: boolean;
 	/** An icon name drawn before the label (the list of `Badge` and `Section`), hidden from assistive technology: the label is the name of the choice. */
 	icon?: string;
+	/** A hint shown on hover and on keyboard focus of the option, for a choice that shows its title only (no visible description). */
+	tooltip?: string;
 }
 
 export interface RadioGroupProps {
@@ -58,7 +61,8 @@ export function RadioGroup({
 			{label && <legend id={legendId} className={hideLabel ? 'sr-only' : LEGEND_CLASS}>{label}</legend>}
 			<RadixRadioGroup.Root aria-labelledby={label ? legendId : undefined} value={value} onValueChange={onChange} orientation={orientation}>
 				<div className={classFor('RadioGroup', 'orientation', orientation, ORIENTATION_CLASS, 'vertical')}>
-					{options.map((opt) => (
+					{options.map((opt) => {
+						const row = (
 						<label
 							key={opt.value}
 							className={opt.disabled ? LABEL_DISABLED_CLASS : LABEL_ENABLED_CLASS}
@@ -85,7 +89,9 @@ export function RadioGroup({
 								<span>{opt.label}</span>
 							)}
 						</label>
-					))}
+						);
+						return opt.tooltip ? <Tooltip key={opt.value} content={opt.tooltip}>{row}</Tooltip> : row;
+					})}
 				</div>
 			</RadixRadioGroup.Root>
 		</fieldset>

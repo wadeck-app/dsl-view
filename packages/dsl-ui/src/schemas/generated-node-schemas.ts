@@ -215,6 +215,7 @@ const RadioOptionSchema = z.object({
 	description: z.string().optional(),
 	disabled: z.boolean().optional(),
 	icon: z.string().optional(),
+	tooltip: z.string().optional(),
 });
 
 export const RadioGroupNodeSchema = baseNode.extend({
