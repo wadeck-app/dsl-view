@@ -8,7 +8,7 @@ import { ColumnHelpers, DataTable } from './DataTable.js';
 type Row = Record<string, unknown>;
 const rows: Row[] = [{ id: '1', name: 'a' }, { id: '2', name: 'b' }, { id: '3', name: 'c' }];
 const cols = [ColumnHelpers.text<Row>('name', 'Name')];
-const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement;
+const box = (name: string) => screen.getByRole('checkbox', { name }) ;
 
 describe('DataTable batch action keepSelection', () => {
 	it('keeps the selection after an action marked keepSelection, and still calls the handler', () => {
@@ -18,7 +18,7 @@ describe('DataTable batch action keepSelection', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 		expect(onBatchAction).toHaveBeenCalledExactlyOnceWith('delete', [rows[0]]);
 		expect(screen.getByText('1 selected')).toBeInTheDocument();
-		expect(box('Select row 1').checked).toBe(true);
+		expect(box('Select row 1')).toBeChecked();
 	});
 
 	it('still clears after an action that does not ask to keep it (unchanged default)', () => {
@@ -39,7 +39,7 @@ describe('DataTable selection pruning', () => {
 		expect(screen.getByText('2 selected')).toBeInTheDocument();
 		rerender(<DataTable rows={rows.slice(1)} columns={cols} selectable batchActions={batch} />);
 		expect(screen.getByText('1 selected')).toBeInTheDocument();
-		expect(box('Select row 2').checked).toBe(true);
+		expect(box('Select row 2')).toBeChecked();
 	});
 
 	it('removes the toolbar when every selected row vanished, and a returning row is not selected again', () => {
@@ -48,13 +48,13 @@ describe('DataTable selection pruning', () => {
 		rerender(<DataTable rows={rows.slice(1)} columns={cols} selectable batchActions={batch} />);
 		expect(screen.queryByRole('toolbar')).toBeNull();
 		rerender(<DataTable rows={rows} columns={cols} selectable batchActions={batch} />);
-		expect(box('Select row 1').checked).toBe(false);
+		expect(box('Select row 1')).not.toBeChecked();
 	});
 
 	it('keeps the selection when the rows are reloaded with the same ids (new objects)', () => {
 		const { rerender } = render(<DataTable rows={rows} columns={cols} selectable batchActions={batch} />);
 		fireEvent.click(box('Select row 2'));
 		rerender(<DataTable rows={rows.map(r => ({ ...r }))} columns={cols} selectable batchActions={batch} />);
-		expect(box('Select row 2').checked).toBe(true);
+		expect(box('Select row 2')).toBeChecked();
 	});
 });

@@ -39,6 +39,11 @@ export interface TextProps {
 	 */
 	truncate?: boolean;
 	/**
+	 * What the tooltip of a cut `truncate` run says: a string replaces the full text (a line that says more than the cut part), `false` draws no tooltip (a
+	 * `Tooltip` around the run already owns it). Unset: the full text. Only meaningful with `truncate`; without it the value is ignored and reported.
+	 */
+	tooltip?: string | false;
+	/**
 	 * The widest a truncated run may grow: 4xs 96px, 3xs 128px, 2xs 160px, xs 320px, sm 384px, md 448px, lg 512px, xl 576px. Only meaningful with
 	 * `truncate`; without it the value is ignored and reported.
 	 */
@@ -145,7 +150,7 @@ const FOCUSABLE_CLASSES = 'rounded-sm focus-visible:outline focus-visible:outlin
  * @registryCategory atomic
  * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, italic = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, block = false, visuallyHidden = false, heading, data, 'aria-describedby': describedBy }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, italic = false, inlineCode = false, truncate = false, tooltip, maxWidth, live = false, tabular = false, reserve, focusable = false, block = false, visuallyHidden = false, heading, data, 'aria-describedby': describedBy }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
@@ -191,6 +196,13 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 		reportAuthoringError('[Text] heading is ignored with live: a status region cannot also be a heading. Remove one of them.');
 	}
 	const hasWidth = truncate && maxWidth !== undefined && maxWidth !== null;
+	if (!truncate && tooltip !== undefined) {
+		reportAuthoringError('[Text] tooltip is ignored: it only applies together with truncate. Add truncate: true, or remove tooltip.');
+	}
+	if (truncate && tooltip !== undefined && tooltip !== false && typeof tooltip !== 'string') {
+		reportAuthoringError(`[Text] tooltip must be a string or false; got ${JSON.stringify(tooltip)}, the full text is used.`);
+	}
+	const tooltipText = typeof tooltip === 'string' ? tooltip : hasChildren ? plain : words;
 	const truncateClasses = !truncate
 		? ''
 		: hasWidth
@@ -219,10 +231,10 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 			{children}
 		</span>
 	);
-	if (truncate && cut) {
+	if (truncate && cut && tooltip !== false) {
 		// The tooltip is the dsl-ui one, never the native title attribute.
 		return (
-			<Tooltip content={hasChildren ? plain : words} className={hasWidth ? 'min-w-0' : 'w-full min-w-0'}>
+			<Tooltip content={tooltipText} className={hasWidth ? 'min-w-0' : 'w-full min-w-0'}>
 				{run}
 			</Tooltip>
 		);

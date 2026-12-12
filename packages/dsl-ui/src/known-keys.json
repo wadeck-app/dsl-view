@@ -436,8 +436,11 @@
 	},
 	"Checkbox": {
 		"knownKeys": [
+			"checked",
+			"defaultChecked",
 			"indeterminate",
-			"label"
+			"label",
+			"onChange"
 		],
 		"category": "atomic",
 		"tags": [
@@ -445,6 +448,7 @@
 			"field"
 		],
 		"uses": [
+			"CheckboxPrimitive.Root",
 			"Square",
 			"SquareCheck",
 			"SquareMinus"
@@ -2597,6 +2601,7 @@
 			"tabular",
 			"text",
 			"tone",
+			"tooltip",
 			"truncate",
 			"visuallyHidden",
 			"weight",

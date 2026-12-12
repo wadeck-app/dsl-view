@@ -276,7 +276,7 @@ describe('selectAll', () => {
 		render(<CompactMultiSelect value={['m3', 'gone']} options={OPTIONS} onChange={onChange} ariaLabel="Machine" selectAll />);
 		open();
 		const all = screen.getByRole('checkbox', { name: 'Select all' });
-		expect(all).toHaveProperty('indeterminate', true);
+		expect(all).toBePartiallyChecked();
 		fireEvent.click(all);
 		expect(onChange).toHaveBeenCalledWith(['m1', 'm2', 'm3', 'gone']);
 	});

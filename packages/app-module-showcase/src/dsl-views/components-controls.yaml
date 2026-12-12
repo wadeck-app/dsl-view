@@ -18,6 +18,8 @@ $vars:
   ButtonAction__current: false
   ButtonAction__underline: "hover"
   ButtonAction__autoFocus: false
+  Checkbox__checked: false
+  Checkbox__defaultChecked: false
   Checkbox__indeterminate: false
   CheckboxGroup__orientation: "vertical"
   ChipButton__active: false
@@ -246,17 +248,25 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Single native checkbox input with an optional text label that makes the whole row clickable and a 24px pointer target; `indeterminate` shows the mixed dash of a parent box whose children are partly checked (the host sets `checked` and `indeterminate`); use for one boolean, CheckboxGroup for several."
+        text: "Single checkbox (Radix Checkbox: a `button role=\"checkbox\"`, `aria-checked` true, false or mixed; inside a form it submits with `name`, `value`, `required`) with an optional text label that makes the whole row clickable and a 24px pointer target; `indeterminate` shows the mixed dash of a parent box whose children are partly checked (the host sets `checked` and `indeterminate`); use for one boolean, CheckboxGroup for several."
       - $type: "HorizontalStack"
         wrap: true
         items:
           - $type: "Switch"
+            label: "checked"
+            bind: "Checkbox__checked"
+          - $type: "Switch"
+            label: "defaultChecked"
+            bind: "Checkbox__defaultChecked"
+          - $type: "Switch"
             label: "indeterminate"
             bind: "Checkbox__indeterminate"
       - $type: "Checkbox"
+        checked: "$vars.Checkbox__checked"
+        defaultChecked: "$vars.Checkbox__defaultChecked"
         indeterminate: "$vars.Checkbox__indeterminate"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | no |\n| `indeterminate` | boolean | no |\n| `ref` | unknown | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | no |\n| `checked` | boolean | no |\n| `defaultChecked` | boolean | no |\n| `indeterminate` | boolean | no |\n| `ref` | unknown | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

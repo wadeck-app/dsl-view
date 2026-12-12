@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Checkbox } from './Checkbox.js';
 
 describe('Checkbox', () => {
-	it('renders a bare input when no label is given', () => {
+	it('renders a bare box when no label is given', () => {
 		const { container } = render(<Checkbox />);
 		expect(container.querySelector('label')).toBeNull();
 		expect(screen.getByRole('checkbox')).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe('Checkbox', () => {
 		expect(classes).toContain('relative');
 	});
 
-	// One icon per state, no CSS-drawn box: the input is invisible on top, the icons follow its state by CSS.
+	// One icon per state, no CSS-drawn box: the Radix button is invisible on top, the icons follow its data-state by CSS.
 	it('draws one icon per state: Square, SquareCheck (checked) and SquareMinus (mixed), all hidden from a screen reader', () => {
 		render(<Checkbox />);
 		const icons = Array.from(screen.getByRole('checkbox').parentElement!.querySelectorAll('svg'));
@@ -70,12 +70,12 @@ describe('Checkbox', () => {
 	it('shows the icon of the state by CSS: Square unless checked or mixed, SquareCheck only when checked and not mixed, SquareMinus when mixed', () => {
 		render(<Checkbox />);
 		const [off, on, mixed] = Array.from(screen.getByRole('checkbox').parentElement!.querySelectorAll('svg'));
-		expect(off).toHaveClass('block', 'peer-checked:hidden', 'peer-[:indeterminate]:hidden');
-		expect(on).toHaveClass('hidden', 'peer-[:checked:not(:indeterminate)]:block');
-		expect(mixed).toHaveClass('hidden', 'peer-[:indeterminate]:block');
+		expect(off).toHaveClass('block', 'peer-data-[state=checked]:hidden', 'peer-data-[state=indeterminate]:hidden');
+		expect(on).toHaveClass('hidden', 'peer-data-[state=checked]:block');
+		expect(mixed).toHaveClass('hidden', 'peer-data-[state=indeterminate]:block');
 	});
 
-	it('is a 20px box (the line height of the label text); the input covers it and reaches 2px further on every side (24x24px hit area, layout unchanged)', () => {
+	it('is a 20px box (the line height of the label text); the button covers it and reaches 2px further on every side (24x24px hit area, layout unchanged)', () => {
 		render(<Checkbox />);
 		const box = screen.getByRole('checkbox').parentElement!;
 		expect(box).toHaveClass('h-5', 'w-5');
@@ -95,29 +95,29 @@ describe('Checkbox', () => {
 	});
 
 	describe('indeterminate', () => {
-		it('sets the DOM property, which gives the checkbox the mixed state for assistive technology', () => {
-			render(<Checkbox label="All" indeterminate />);
-			const box = screen.getByRole('checkbox') as HTMLInputElement;
-			expect(box.indeterminate).toBe(true);
+		it('gives the checkbox the mixed state for assistive technology (aria-checked="mixed")', () => {
+			render(<Checkbox label="All" checked={false} indeterminate />);
+			const box = screen.getByRole('checkbox');
+			expect(box).toHaveAttribute('aria-checked', 'mixed');
 			expect(box).toBePartiallyChecked();
 		});
 
 		it('is off by default', () => {
 			render(<Checkbox label="All" />);
-			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(false);
+			expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false');
 		});
 
 		it('follows the prop when it changes, in both directions', () => {
-			const { rerender } = render(<Checkbox label="All" indeterminate />);
-			rerender(<Checkbox label="All" indeterminate={false} />);
-			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(false);
-			rerender(<Checkbox label="All" indeterminate />);
-			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(true);
+			const { rerender } = render(<Checkbox label="All" checked={false} indeterminate />);
+			rerender(<Checkbox label="All" checked={false} indeterminate={false} />);
+			expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false');
+			rerender(<Checkbox label="All" checked={false} indeterminate />);
+			expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'mixed');
 		});
 
 		it('only the boolean true switches it on: a YAML string must not half-apply it', () => {
-			render(<Checkbox label="All" indeterminate={'false' as unknown as boolean} />);
-			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(false);
+			render(<Checkbox label="All" checked={false} indeterminate={'false' as unknown as boolean} />);
+			expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false');
 		});
 
 		it('is not leaked to the DOM as an attribute', () => {
@@ -125,15 +125,17 @@ describe('Checkbox', () => {
 			expect(screen.getByRole('checkbox')).not.toHaveAttribute('indeterminate');
 		});
 
-		it('is put back after a click when the host still says mixed', () => {
-			render(<Checkbox label="All" checked={false} indeterminate onChange={vi.fn()} />);
+		it('stays mixed after a click while the host still says mixed, and reports the click as checked', () => {
+			const seen: boolean[] = [];
+			render(<Checkbox label="All" checked={false} indeterminate onChange={e => seen.push(e.target.checked)} />);
 			fireEvent.click(screen.getByRole('checkbox'));
-			expect((screen.getByRole('checkbox') as HTMLInputElement).indeterminate).toBe(true);
+			expect(seen).toEqual([true]);
+			expect(screen.getByRole('checkbox')).toHaveAttribute('aria-checked', 'mixed');
 		});
 
 		it('still forwards the ref (object and callback)', () => {
-			const objectRef = React.createRef<HTMLInputElement>();
-			const seen: Array<HTMLInputElement | null> = [];
+			const objectRef = React.createRef<HTMLButtonElement>();
+			const seen: Array<HTMLButtonElement | null> = [];
 			render(<><Checkbox label="a" indeterminate ref={objectRef} /><Checkbox label="b" indeterminate ref={el => { seen.push(el); }} /></>);
 			expect(objectRef.current).toBe(screen.getByLabelText('a'));
 			expect(seen[0]).toBe(screen.getByLabelText('b'));
@@ -154,15 +156,71 @@ describe('Checkbox', () => {
 		}
 	});
 
-	it('passes native attributes through to the input (name, value, aria-label)', () => {
-		render(<Checkbox name="terms" value="yes" aria-label="Accept terms" />);
+	it('passes aria and data attributes through to the button', () => {
+		render(<Checkbox aria-label="Accept terms" aria-describedby="hint" data-testid="t" />);
 		const box = screen.getByRole('checkbox', { name: 'Accept terms' });
-		expect(box).toHaveAttribute('name', 'terms');
-		expect(box).toHaveAttribute('value', 'yes');
+		expect(box).toHaveAttribute('aria-describedby', 'hint');
+		expect(box).toHaveAttribute('data-testid', 't');
 	});
 
-	it('forwards the ref to the input', () => {
-		const ref = React.createRef<HTMLInputElement>();
+	// Radix renders a hidden input only inside a form: that input carries name, value, required and the checked state to the submit.
+	describe('in a native form', () => {
+		const submitted = (form: HTMLFormElement): Array<[string, string]> => {
+			const pairs: Array<[string, string]> = [];
+			new FormData(form).forEach((value, key) => pairs.push([key, String(value)]));
+			return pairs;
+		};
+
+		it('submits name=value when checked, nothing when unchecked', () => {
+			const { container, rerender } = render(<form><Checkbox name="terms" value="yes" checked onChange={vi.fn()} aria-label="Accept" /></form>);
+			const form = container.querySelector('form')!;
+			expect(submitted(form)).toEqual([['terms', 'yes']]);
+			rerender(<form><Checkbox name="terms" value="yes" checked={false} onChange={vi.fn()} aria-label="Accept" /></form>);
+			expect(submitted(form)).toEqual([]);
+		});
+
+		it('a click then submits the value (uncontrolled)', () => {
+			const { container } = render(<form><Checkbox name="terms" value="yes" aria-label="Accept" /></form>);
+			fireEvent.click(screen.getByRole('checkbox'));
+			expect(submitted(container.querySelector('form')!)).toEqual([['terms', 'yes']]);
+		});
+
+		it('required reaches the hidden input, so the form is invalid while unchecked', () => {
+			const { container } = render(<form><Checkbox name="terms" required aria-label="Accept" /></form>);
+			expect(container.querySelector('form')!.checkValidity()).toBe(false);
+			fireEvent.click(screen.getByRole('checkbox'));
+			expect(container.querySelector('form')!.checkValidity()).toBe(true);
+		});
+
+		it('the form attribute links a box outside the form', () => {
+			const { container } = render(<><form id="f" /><Checkbox name="terms" form="f" checked onChange={vi.fn()} aria-label="Accept" /></>);
+			expect(submitted(container.querySelector('form')!)).toEqual([['terms', 'on']]);
+		});
+	});
+
+	it('Space toggles the box', async () => {
+		const seen: boolean[] = [];
+		render(<Checkbox label="x" checked={false} onChange={e => seen.push(e.target.checked)} />);
+		await userEvent.setup().tab();
+		await userEvent.keyboard(' ');
+		expect(seen).toEqual([true]);
+	});
+
+	it('an uncontrolled box toggles by itself and starts from defaultChecked', () => {
+		render(<Checkbox label="x" defaultChecked />);
+		expect(screen.getByRole('checkbox')).toBeChecked();
+		fireEvent.click(screen.getByRole('checkbox'));
+		expect(screen.getByRole('checkbox')).not.toBeChecked();
+	});
+
+	it('a controlled box does not change until the host does', () => {
+		render(<Checkbox label="x" checked={false} onChange={vi.fn()} />);
+		fireEvent.click(screen.getByRole('checkbox'));
+		expect(screen.getByRole('checkbox')).not.toBeChecked();
+	});
+
+	it('forwards the ref to the button', () => {
+		const ref = React.createRef<HTMLButtonElement>();
 		render(<Checkbox label="x" ref={ref} />);
 		expect(ref.current).toBe(screen.getByRole('checkbox'));
 	});

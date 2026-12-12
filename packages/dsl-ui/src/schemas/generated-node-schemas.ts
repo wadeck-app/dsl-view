@@ -57,8 +57,20 @@ export const ButtonActionNodeSchema = baseNode.extend({
 	'aria-describedby': z.string().optional(),
 });
 
+const CheckboxChangeEventSchema = z.object({
+	target: z.object({
+		checked: z.boolean(),
+		name: z.string().optional(),
+		value: z.string().optional(),
+	}),
+	currentTarget: z.unknown(),
+	nativeEvent: z.unknown(),
+});
+
 export const CheckboxNodeSchema = baseNode.extend({
 	label: z.string().optional(),
+	checked: dsl(z.boolean()).optional(),
+	defaultChecked: dsl(z.boolean()).optional(),
 	indeterminate: dsl(z.boolean()).default(false),
 	ref: z.unknown().optional(),
 });
@@ -570,6 +582,7 @@ export const TextNodeSchema = baseNode.extend({
 	italic: dsl(z.boolean()).optional(),
 	inlineCode: dsl(z.boolean()).optional(),
 	truncate: dsl(z.boolean()).optional(),
+	tooltip: dsl(z.union([z.string(), z.literal(false)])).optional(),
 	maxWidth: dsl(z.enum(['4xs', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl'])).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	live: dsl(z.union([z.boolean(), z.literal('assertive')])).optional(),

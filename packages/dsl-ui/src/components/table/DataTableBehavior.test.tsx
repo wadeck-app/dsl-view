@@ -234,15 +234,15 @@ describe('DataTable selection and batch actions', () => {
 	const cols = [ColumnHelpers.text<Row>('name', 'Name')];
 	const batch = [{ label: 'Delete', action: 'delete' }];
 
-	function checkbox(name: string): HTMLInputElement {
-		return screen.getByRole('checkbox', { name }) as HTMLInputElement;
+	function checkbox(name: string): HTMLElement {
+		return screen.getByRole('checkbox', { name });
 	}
 
 	it('select-all selects every row, and clears them on a second click', () => {
 		render(<DataTable rows={rows} columns={cols} selectable batchActions={batch} />);
 		fireEvent.click(checkbox('Select all rows on this page'));
 		expect(screen.getByText('3 selected')).toBeInTheDocument();
-		expect(['1', '2', '3'].every(id => checkbox(`Select row ${id}`).checked)).toBe(true);
+		expect(['1', '2', '3'].every(id => checkbox(`Select row ${id}`).getAttribute('aria-checked') === 'true')).toBe(true);
 		fireEvent.click(checkbox('Select all rows on this page'));
 		expect(screen.queryByText(/selected/)).toBeNull();
 	});
@@ -250,13 +250,11 @@ describe('DataTable selection and batch actions', () => {
 	it('marks select-all as indeterminate when only some rows are selected', () => {
 		render(<DataTable rows={rows} columns={cols} selectable batchActions={batch} />);
 		const all = checkbox('Select all rows on this page');
-		expect(all.indeterminate).toBe(false);
+		expect(all).toHaveAttribute('aria-checked', 'false');
 		fireEvent.click(checkbox('Select row 2'));
-		expect(all.indeterminate).toBe(true);
-		expect(all.checked).toBe(false);
+		expect(all).toHaveAttribute('aria-checked', 'mixed');
 		fireEvent.click(checkbox('Select all rows on this page'));
-		expect(all.indeterminate).toBe(false);
-		expect(all.checked).toBe(true);
+		expect(all).toHaveAttribute('aria-checked', 'true');
 	});
 
 	it('toggles one row on and off', () => {
@@ -269,7 +267,7 @@ describe('DataTable selection and batch actions', () => {
 
 	it('has no select-all with nothing to select and no checkboxes when not selectable', () => {
 		const empty = render(<DataTable rows={[]} columns={cols} selectable batchActions={batch} />);
-		expect(checkbox('Select all rows on this page').checked).toBe(false);
+		expect(checkbox('Select all rows on this page')).not.toBeChecked();
 		empty.unmount();
 		render(<DataTable rows={rows} columns={cols} />);
 		expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
@@ -292,7 +290,7 @@ describe('DataTable selection and batch actions', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 		expect(onBatchAction).toHaveBeenCalledExactlyOnceWith('delete', [rows[0], rows[2]]);
 		expect(screen.queryByRole('toolbar')).toBeNull();
-		expect(checkbox('Select row 1').checked).toBe(false);
+		expect(checkbox('Select row 1')).not.toBeChecked();
 	});
 
 	it('a batch action without a handler does not throw and still clears the selection', () => {

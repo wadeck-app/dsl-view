@@ -12,15 +12,15 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-function checkbox(name: string): HTMLInputElement {
-	return screen.getByRole('checkbox', { name }) as HTMLInputElement;
+function checkbox(name: string): HTMLElement {
+	return screen.getByRole('checkbox', { name });
 }
 
 function checkedRowBoxes(): boolean[] {
 	return screen
 		.getAllByRole('checkbox')
 		.slice(1)
-		.map(box => (box as HTMLInputElement).checked);
+		.map(box => box.getAttribute('aria-checked') === 'true');
 }
 
 describe('DataTable row identity for selection', () => {
