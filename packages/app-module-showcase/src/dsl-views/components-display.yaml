@@ -554,7 +554,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Page or section heading (h1, or h2 for size sm) with optional subtitle, icon or right-side header actions; not every layout renders all props. `placement: trail` moves the whole header into the host's `HeaderActionsSlot` as one row (in place when no slot is mounted)."
+        text: "Page or section heading (h1, or h2 for size sm; `level: 1` makes a size sm header the one h1, with its subtitle and actions on the same line) with optional subtitle, icon or right-side header actions; not every layout renders all props. `placement: trail` moves the whole header into the host's `HeaderActionsSlot` as one row (in place when no slot is mounted)."
       - $type: "HorizontalStack"
         wrap: true
         items:
