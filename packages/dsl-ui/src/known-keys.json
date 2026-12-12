@@ -1711,6 +1711,7 @@
 		"knownKeys": [
 			"aria-label",
 			"badge",
+			"count",
 			"icon",
 			"pressed",
 			"size",

@@ -510,7 +510,7 @@ items:
         size: "$vars.IconButton__size"
         pressed: "$vars.IconButton__pressed"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `icon` | array | no |\n| `aria-label` | string | yes |\n| `size` | icon / icon-field / icon-sm / icon-xs | no |\n| `tooltip` | string | no |\n| `badge` | number | no |\n| `pressed` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `icon` | array | no |\n| `aria-label` | string | yes |\n| `size` | icon / icon-field / icon-sm / icon-xs | no |\n| `tooltip` | string | no |\n| `badge` | number | no |\n| `count` | number | no |\n| `pressed` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

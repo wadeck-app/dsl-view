@@ -1,4 +1,5 @@
 import React from 'react';
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { lockedIconSize, useButtonContext } from './buttonContext.js';
 import { Button } from './_Button.js';
 import type { ButtonProps } from './_Button.js';
@@ -15,12 +16,16 @@ export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'size'> 
 	tooltip?: string | false;
 	/** A count on the top-right corner (notices, active filters); the name of the button then reads "<label>, <count>". Nothing is drawn for 0 or an empty text. A short text such as "9+" is allowed. */
 	badge?: number | string;
+	/** A plain number below the icon, inside the button (a rail of icons with their totals). It is not part of the accessible name (the label says what it counts) and nothing is drawn for 0. Wins over `badge` (both together are reported). */
+	count?: number;
 	/** Makes the button a toggle: `aria-pressed` says whether its panel or mode is on, and the button is tinted while it is. A rail of buttons where one shows its panel. Leave it out for a plain action. */
 	pressed?: boolean;
 }
 
 // Full class name: Tailwind reads the source text.
 const PRESSED_CLASS = 'bg-primary-light text-primary';
+// The icon with its number below it: the button grows in height instead of keeping the square.
+const STACKED_CLASS = '!h-auto flex-col gap-1 py-1';
 
 /**
  * Icon-only button wrapper. Requires aria-label for accessibility.
@@ -35,17 +40,27 @@ export function IconButton({
 	variant = 'ghost',
 	tooltip,
 	badge,
+	count,
 	pressed,
 	className,
 	...rest
 }: IconButtonProps) {
 	// Inside a container that owns the size (ActionBar...) an icon button takes that scale, so a row never mixes a big icon with small buttons.
 	const resolvedSize = size ?? lockedIconSize(useButtonContext()) ?? 'icon';
-	const counted = badge !== undefined && badge !== 0 && badge !== '';
+	const stacked = count !== undefined && count > 0;
+	if (stacked && badge !== undefined) {
+		reportAuthoringMistake(`IconButton "${ariaLabel}": count and badge together: the count is drawn, the badge is ignored.`);
+	}
+	const counted = !stacked && badge !== undefined && badge !== 0 && badge !== '';
 	const name = counted ? `${ariaLabel}, ${badge}` : ariaLabel;
 	const plain = (
-		<Button size={resolvedSize} variant={variant} aria-label={name} aria-pressed={pressed} className={pressed === true ? [className, PRESSED_CLASS].filter(Boolean).join(' ') : className} {...rest}>
+		<Button size={resolvedSize} variant={variant} aria-label={name} aria-pressed={pressed} className={[className, pressed === true ? PRESSED_CLASS : '', stacked ? STACKED_CLASS : ''].filter(Boolean).join(' ') || undefined} {...rest}>
 			{renderIconProp(icon, `IconButton "${ariaLabel}"`)}
+			{stacked && (
+				<span data-icon-count="" aria-hidden="true" className="text-xs tabular-nums text-content">
+					{count}
+				</span>
+			)}
 		</Button>
 	);
 	// The count sits beside the button, not inside it: the icon stays centred and the name is read from the label alone.

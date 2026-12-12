@@ -172,6 +172,7 @@ export const IconButtonNodeSchema = baseNode.extend({
 	size: dsl(z.enum(['icon', 'icon-field', 'icon-sm', 'icon-xs'])).optional(),
 	tooltip: dsl(z.union([z.string(), z.literal(false)])).optional(),
 	badge: dsl(z.union([z.number(), z.string()])).optional(),
+	count: dsl(z.number()).optional(),
 	pressed: dsl(z.boolean()).optional(),
 });
 
