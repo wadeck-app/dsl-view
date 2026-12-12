@@ -4,6 +4,7 @@ import {
 	Bar,
 	CartesianGrid,
 	ComposedChart,
+	DefaultTooltipContent,
 	Legend,
 	Line,
 	Rectangle,
@@ -177,6 +178,23 @@ export interface ChartProps {
 	 * @default false
 	 */
 	fill?: boolean;
+	/** Accessible name of the whole chart (a one-sentence summary: "Runs of the week: 4 completed, 1 failed"). The chart becomes a `group` with this name; without it the chart has no role. */
+	ariaLabel?: string;
+	/**
+	 * Name of the row field holding the text of each x tick. `xAxisKey` stays the unique column id, so rows that repeat a label
+	 * (T, T, S, S) never merge into one column. A row without the field shows its formatted `xAxisKey` value.
+	 */
+	xLabelKey?: string;
+	/** Name of the row field holding the heading of the tooltip (a full date under a short tick). Without it, or on a row where it is empty, the heading is the tick text. */
+	tooltipTitleKey?: string;
+	/** Name of the row field holding one note line shown under the values in the tooltip. Nothing is shown on a row where it is empty. */
+	tooltipNoteKey?: string;
+	/** Draws the y axis. `false` keeps the x labels and the grid and drops the y labels (a compact tile). @default true */
+	showYAxis?: boolean;
+	/** `all` draws every x label (no automatic skipping, they may overlap on a narrow chart); `auto` lets the chart skip labels that do not fit. @default 'auto' */
+	xTickInterval?: 'auto' | 'all';
+	/** `false` gives whole-number y ticks only (a count that is at most 1 would otherwise read 0, 0.3, 0.5). @default true */
+	yAllowDecimals?: boolean;
 	series: ChartSeriesConfig[];
 }
 
@@ -196,6 +214,13 @@ export function Chart({
 	showLegend,
 	height,
 	fill: fillProp = false,
+	ariaLabel,
+	xLabelKey,
+	tooltipTitleKey,
+	tooltipNoteKey,
+	showYAxis = true,
+	xTickInterval = 'auto',
+	yAllowDecimals = true,
 	series,
 }: ChartProps) {
 	const dates = useDateFormat();
@@ -252,18 +277,48 @@ export function Chart({
 		);
 	}
 
-	const tickX = (value: unknown): string => formatXTick(value, xAxisType, xFormat, dates);
+	const rowsData = data as Array<Record<string, unknown> | undefined>;
+	const textOf = (row: Record<string, unknown> | undefined, key: string | undefined): string => {
+		const value = key === undefined ? undefined : row?.[key];
+		return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+	};
+	const plainTickX = (value: unknown): string => formatXTick(value, xAxisType, xFormat, dates);
+	// The label field wins for a tick; the row is found by position (the category value is not unique when labels repeat).
+	const tickX = (value: unknown, index?: number): string => {
+		const label = index === undefined ? '' : textOf(rowsData[index], xLabelKey);
+		return label !== '' ? label : plainTickX(value);
+	};
 	const tickY = (value: unknown): string => formatYTick(value, yFormat, yUnit);
 	// The tooltip heading carries the full moment when the axis only shows the time of day.
 	const tooltipX = (value: unknown): string => formatXTick(value, xAxisType, xFormat === 'time' ? 'datetime' : xFormat, dates);
+	// The heading of the tooltip: its own field, else the tick label field, else the full moment.
+	const tooltipHeading = (value: unknown, payload?: ReadonlyArray<{ payload?: Record<string, unknown> }>): string => {
+		const row = payload?.[0]?.payload;
+		const own = textOf(row, tooltipTitleKey);
+		if (own !== '') {
+			return own;
+		}
+		const tick = textOf(row, xLabelKey);
+		return tick !== '' ? tick : tooltipX(value);
+	};
+	const noteContent = tooltipNoteKey === undefined ? undefined : (props: Record<string, any>) => {
+		const note = textOf(props['payload']?.[0]?.payload, tooltipNoteKey);
+		return (
+			<div style={TOOLTIP_STYLE}>
+				<DefaultTooltipContent {...props} contentStyle={{ border: 'none', background: 'transparent' }} />
+				{note !== '' && <p style={{ margin: 0, padding: '0 10px 8px', color: 'var(--color-muted)' }}>{note}</p>}
+			</div>
+		);
+	};
 
 	const plot = (
 		<ComposedChart data={data as Record<string, unknown>[]} margin={sparkline ? { top: 4, right: 4, bottom: 4, left: 4 } : undefined}>
 					{!sparkline && <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />}
-					<XAxis dataKey={xAxisKey} hide={sparkline} tickFormatter={tickX} tick={TICK_STYLE} tickLine={false} />
+					<XAxis dataKey={xAxisKey} hide={sparkline} tickFormatter={tickX} tick={TICK_STYLE} tickLine={false} interval={xTickInterval === 'all' ? 0 : undefined} />
 					<YAxis
 						yAxisId="left"
-						hide={sparkline}
+						allowDecimals={yAllowDecimals}
+						hide={sparkline || !showYAxis}
 						width={sparkline ? 0 : 90}
 						tickFormatter={tickY}
 						tick={TICK_STYLE}
@@ -274,7 +329,8 @@ export function Chart({
 						<YAxis
 							yAxisId="right"
 							orientation="right"
-							hide={sparkline}
+							allowDecimals={yAllowDecimals}
+							hide={sparkline || !showYAxis}
 							width={sparkline ? 0 : 90}
 							tickFormatter={tickY}
 							tick={TICK_STYLE}
@@ -284,8 +340,9 @@ export function Chart({
 					)}
 					<Tooltip
 						formatter={(value: unknown, name: string) => [`${String(value)}${yUnit ?? ''}`, name]}
-						labelFormatter={tooltipX}
+						labelFormatter={tooltipHeading}
 						contentStyle={TOOLTIP_STYLE}
+						{...(noteContent === undefined ? {} : { content: noteContent })}
 					/>
 					{legend && <Legend wrapperStyle={LEGEND_STYLE} />}
 					{series.map((s, index) => {
@@ -311,7 +368,10 @@ export function Chart({
 	);
 
 	return (
-		<div className={joinClasses(sparkline ? compactContainerClass : CHART_CARD, fill && 'flex flex-col', fillClasses(fill))}>
+		<div
+			className={joinClasses(sparkline ? compactContainerClass : CHART_CARD, fill && 'flex flex-col', fillClasses(fill))}
+			{...(ariaLabel === undefined ? {} : { role: 'group', 'aria-label': ariaLabel })}
+		>
 			{fill ? (
 				// The plot's own box: it takes what the card leaves (`flex-1 min-h-0`) but never less than the floor, and gives the
 				// ResponsiveContainer the definite height it needs to measure (a percentage of an auto-height parent is 0).

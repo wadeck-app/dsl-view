@@ -21,6 +21,9 @@ $vars:
   Chart__variant: "default"
   Chart__showLegend: false
   Chart__fill: false
+  Chart__showYAxis: false
+  Chart__xTickInterval: "auto"
+  Chart__yAllowDecimals: false
   DateText__relative: false
   DateText__milliseconds: false
   DateText__tone: "default"
@@ -350,11 +353,11 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Recharts line, bar and area chart from source rows with time or category x axis, dual y axes and sparkline variant; a bar series takes `href` or `hrefKey` (each bar a link, name from `labelKey`) and `baseline` (a zero keeps its column as a thin line); shows skeleton while data is undefined."
+        text: "Recharts line, bar and area chart from source rows with time or category x axis, dual y axes and sparkline variant; a bar series takes `href` or `hrefKey` (each bar a link, name from `labelKey`) and `baseline` (a zero keeps its column as a thin line); `ariaLabel` names the chart as a group; `xLabelKey` (tick text from a row field, `xAxisKey` stays the column id), `xTickInterval: all`, `showYAxis`, `yAllowDecimals` shape the axes; `tooltipTitleKey` and `tooltipNoteKey` give the tooltip a heading and a note line; shows skeleton while data is undefined."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: series)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `data` | array | no |\n| `xAxisKey` | string | yes |\n| `xAxisType` | time / category | yes |\n| `xFormat` | unknown | no |\n| `yFormat` | unknown | no |\n| `yUnit` | string | no |\n| `variant` | default / sparkline | no |\n| `showLegend` | boolean | no |\n| `height` | number | no |\n| `fill` | boolean | no |\n| `series` | array | yes |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `data` | array | no |\n| `xAxisKey` | string | yes |\n| `xAxisType` | time / category | yes |\n| `xFormat` | unknown | no |\n| `yFormat` | unknown | no |\n| `yUnit` | string | no |\n| `variant` | default / sparkline | no |\n| `showLegend` | boolean | no |\n| `height` | number | no |\n| `fill` | boolean | no |\n| `ariaLabel` | string | no |\n| `xLabelKey` | string | no |\n| `tooltipTitleKey` | string | no |\n| `tooltipNoteKey` | string | no |\n| `showYAxis` | boolean | no |\n| `xTickInterval` | auto / all | no |\n| `yAllowDecimals` | boolean | no |\n| `series` | array | yes |"
   - $type: "Card"
     header:
       - $type: "Tag"

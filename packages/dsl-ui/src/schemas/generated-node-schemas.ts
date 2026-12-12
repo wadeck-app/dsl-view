@@ -336,6 +336,13 @@ export const ChartNodeSchema = baseNode.extend({
 	showLegend: dsl(z.boolean()).optional(),
 	height: dsl(z.number()).default(300),
 	fill: dsl(z.boolean()).default(false),
+	ariaLabel: z.string().optional(),
+	xLabelKey: z.string().optional(),
+	tooltipTitleKey: z.string().optional(),
+	tooltipNoteKey: z.string().optional(),
+	showYAxis: dsl(z.boolean()).default(true),
+	xTickInterval: dsl(z.enum(['auto', 'all'])).default('auto'),
+	yAllowDecimals: dsl(z.boolean()).default(true),
 	series: dsl(z.array(ChartSeriesConfigSchema)),
 });
 
