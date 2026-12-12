@@ -303,7 +303,7 @@ items:
         open: "$vars.Popover__open"
         padded: "$vars.Popover__padded"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `trigger` | array | no |\n| `anchorPoint` | object | no |\n| `items` | array | no |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `open` | boolean | no |\n| `focusOnOpen` | string | no |\n| `ariaLabel` | string | no |\n| `padded` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `trigger` | array | no |\n| `anchorPoint` | object | no |\n| `items` | array | no |\n| `side` | top / right / bottom / left | no |\n| `align` | start / center / end | no |\n| `open` | boolean | no |\n| `focusOnOpen` | string | no |\n| `ariaLabel` | string | no |\n| `padded` | boolean | no |\n| `width` | unknown | no |\n| `maxHeight` | literal | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

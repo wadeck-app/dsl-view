@@ -28,9 +28,18 @@ export interface PopoverProps {
 	focusOnOpen?: string;
 	/** Accessible name of the panel (it is a dialog): what it shows, e.g. "Key shortcuts". Missing: reported once, and the dialog is unnamed for a screen reader. */
 	ariaLabel?: string;
-	/** Pads the panel (p-4). `false` for a panel whose content brings its own spacing (a list of rows that touch the edges). Default true. */
-	padded?: boolean;
+	/** Pads the panel (p-4); `'sm'` pads with p-2. `false` for a panel whose content brings its own spacing (a list of rows that touch the edges). Default true. */
+	padded?: boolean | 'sm';
+	/** The width of the panel: `sm` (18rem), `lg` (520px, never wider than the window) or `viewport` (the window less 1rem). Without it the panel takes the width of its content. */
+	width?: PopoverWidth;
+	/** `screen` keeps the panel under the window height (less 12rem for the bar and the trigger) and scrolls its content. Without it the panel grows with its content. */
+	maxHeight?: 'screen';
 }
+
+// @formatter:off
+const WIDTHS = { sm: 'w-72', lg: 'w-[min(520px,calc(100vw-1.5rem))]', viewport: 'w-[calc(100vw-1rem)]' } as const;
+// @formatter:on
+export type PopoverWidth = keyof typeof WIDTHS;
 
 /**
  * @registryCategory disposition
@@ -47,8 +56,18 @@ export function Popover({
 	className,
 	focusOnOpen,
 	padded = true,
+	width,
+	maxHeight,
 	ariaLabel,
 }: PopoverProps) {
+	let widthClass: string | undefined;
+	if (width !== undefined) {
+		if (Object.prototype.hasOwnProperty.call(WIDTHS, width)) {
+			widthClass = WIDTHS[width];
+		} else {
+			reportAuthoringMistake(`[Popover] unknown width "${String(width)}": the panel takes the width of its content. Allowed values: ${Object.keys(WIDTHS).join(', ')}.`);
+		}
+	}
 	if (ariaLabel === undefined || ariaLabel.trim() === '') {
 		reportAuthoringMistakeByKey('Popover.ariaLabel', () => 'Popover needs an `ariaLabel` (the accessible name of its dialog, for example "Key shortcuts"): the panel has no name for a screen reader.');
 	}
@@ -111,7 +130,9 @@ export function Popover({
 					onCloseAutoFocus={popupTrigger.onCloseAutoFocus}
 					className={[
 						'z-50 rounded-lg border border-border bg-surface shadow-lg outline-none',
-						padded ? 'p-4' : undefined,
+						padded === 'sm' ? 'p-2' : padded ? 'p-4' : undefined,
+						widthClass,
+						maxHeight === 'screen' ? 'max-h-[calc(100vh-12rem)] overflow-y-auto' : undefined,
 						className,
 					]
 						.filter(Boolean)

@@ -1367,7 +1367,9 @@ export const PopoverNodeSchema = baseNode.extend({
 	className: z.string().optional(),
 	focusOnOpen: z.string().optional(),
 	ariaLabel: z.string().optional(),
-	padded: dsl(z.boolean()).optional(),
+	padded: dsl(z.union([z.boolean(), z.literal('sm')])).optional(),
+	width: z.unknown().optional(),
+	maxHeight: dsl(z.literal('screen')).optional(),
 });
 
 export const ToastProviderNodeSchema = baseNode.extend({

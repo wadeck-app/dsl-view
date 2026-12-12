@@ -2067,11 +2067,13 @@
 			"ariaLabel",
 			"focusOnOpen",
 			"items",
+			"maxHeight",
 			"onOpenChange",
 			"open",
 			"padded",
 			"side",
-			"trigger"
+			"trigger",
+			"width"
 		],
 		"category": "disposition",
 		"tags": [
