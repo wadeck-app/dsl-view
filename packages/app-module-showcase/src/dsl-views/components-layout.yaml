@@ -6,6 +6,7 @@ $vars:
   Card__ribbonVariant: "default"
   Card__fill: false
   Card__sticky: false
+  Card__maxHeight: "viewport"
   Collapsible__defaultOpen: false
   Collapsible__open: false
   Collapsible__expandable: false
@@ -81,7 +82,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Bordered surface with optional header, footer, a ribbon (`ribbonLabel` + optional icon, variant (the Badge names), title: a small label hanging from its top edge, drawn in the card's own 16px row, which takes the place of the top padding of the first block, so the card is not taller with a ribbon; the other ribbon props need the label) and padding, clickable when onClick is set; pick it over Section for a visually boxed group. A padded body puts a space between its children (`padding: none` stays edge to edge). `ariaLabel` names a clickable Card (`onClick`) so two cards with the same content are not two buttons with the same name; ignored and reported on a Card without `onClick`. `sticky` sticks it under the app shell bar while the page scrolls (within its parent; never a pixel number)."
+        text: "Bordered surface with optional header, footer, a ribbon (`ribbonLabel` + optional icon, variant (the Badge names), title: a small label hanging from its top edge, drawn in the card's own 16px row, which takes the place of the top padding of the first block, so the card is not taller with a ribbon; the other ribbon props need the label) and padding, clickable when onClick is set; pick it over Section for a visually boxed group. A padded body puts a space between its children (`padding: none` stays edge to edge). `ariaLabel` names a clickable Card (`onClick`) so two cards with the same content are not two buttons with the same name; ignored and reported on a Card without `onClick`. `sticky` sticks it under the app shell bar while the page scrolls (within its parent; never a pixel number). `maxHeight` (`viewport`, `viewport-3/4`, `viewport-1/2`) caps the card and scrolls its body (header and footer stay); with `sticky` the cap is the room under the shell bar."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -125,6 +126,16 @@ items:
           - $type: "Switch"
             label: "sticky"
             bind: "Card__sticky"
+          - $type: "FieldSelect"
+            label: "maxHeight"
+            bind: "Card__maxHeight"
+            options:
+              - value: "viewport"
+                label: "viewport"
+              - value: "viewport-3/4"
+                label: "viewport-3/4"
+              - value: "viewport-1/2"
+                label: "viewport-1/2"
       - $type: "Card"
         padding: "$vars.Card__padding"
         shadow: "$vars.Card__shadow"
@@ -132,8 +143,9 @@ items:
         ribbonVariant: "$vars.Card__ribbonVariant"
         fill: "$vars.Card__fill"
         sticky: "$vars.Card__sticky"
+        maxHeight: "$vars.Card__maxHeight"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `padding` | none / sm / md / lg | no |\n| `shadow` | boolean | no |\n| `border` | boolean | no |\n| `header` | array | no |\n| `ribbonLabel` | string | no |\n| `ribbonIcon` | unknown | no |\n| `ribbonVariant` | default / primary / success / warning / danger / info | no |\n| `ribbonTitle` | string | no |\n| `ribbonClassName` | string | no |\n| `footer` | array | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `sticky` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `padding` | none / sm / md / lg | no |\n| `shadow` | boolean | no |\n| `border` | boolean | no |\n| `header` | array | no |\n| `ribbonLabel` | string | no |\n| `ribbonIcon` | unknown | no |\n| `ribbonVariant` | default / primary / success / warning / danger / info | no |\n| `ribbonTitle` | string | no |\n| `ribbonClassName` | string | no |\n| `footer` | array | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `sticky` | boolean | no |\n| `maxHeight` | viewport / viewport-3/4 / viewport-1/2 | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

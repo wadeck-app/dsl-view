@@ -50,7 +50,29 @@ export interface CardProps {
      * @default false
      */
     sticky?: boolean;
+    /**
+     * Caps the height of the card, relative to the viewport, and makes its BODY scroll: the header and the footer stay visible (the card becomes a
+     * flex column). For a long list in a `sticky` card (a step rail) that would otherwise run past the bottom of the screen. With `sticky` the cap
+     * is the room under the shell bar and its sub-bar (`viewport` = all of it, `viewport-3/4` = three quarters of it, `viewport-1/2` = half of
+     * it); without `sticky` it is the plain viewport height (100vh, 75vh, 50vh). A closed list, no free CSS; an unknown value is reported and ignored.
+     * Unset: the card is as tall as its content.
+     */
+    maxHeight?: 'viewport' | 'viewport-3/4' | 'viewport-1/2';
 }
+
+// Written out in full, Tailwind reads source text. Underscores are spaces in a Tailwind arbitrary value (calc needs spaces around - and *).
+const MAX_HEIGHT_CLASSES: Record<NonNullable<CardProps['maxHeight']>, string> = {
+    'viewport': 'max-h-[100vh]',
+    'viewport-3/4': 'max-h-[75vh]',
+    'viewport-1/2': 'max-h-[50vh]',
+};
+
+// Same sizes minus what the shell bar and the sticky sub-bar take (the variables `top-shell-stack` is made of; 0px when absent).
+const MAX_HEIGHT_UNDER_SHELL_CLASSES: Record<NonNullable<CardProps['maxHeight']>, string> = {
+    'viewport': 'max-h-[calc(100vh_-_var(--app-shell-bar-height,0px)_-_var(--app-shell-subbar-height,0px))]',
+    'viewport-3/4': 'max-h-[calc((100vh_-_var(--app-shell-bar-height,0px)_-_var(--app-shell-subbar-height,0px))_*_0.75)]',
+    'viewport-1/2': 'max-h-[calc((100vh_-_var(--app-shell-bar-height,0px)_-_var(--app-shell-subbar-height,0px))_*_0.5)]',
+};
 
 const PADDING_CLASSES: Record<NonNullable<CardProps['padding']>, string> = {
     none: '',
@@ -90,9 +112,22 @@ export function Card({
     ariaLabel,
     fill: fillProp = false,
     sticky,
+    maxHeight,
 }: CardProps) {
     // Only the boolean true switches it on: a YAML string like "yes" must not half-apply the layout.
     const fill = fillProp === true;
+    // A closed list: an unknown value is reported once and ignored, so a typo never half-applies the layout. null means "no value".
+    const stickyOn = sticky === true;
+    let maxHeightClass: string | undefined;
+    if (maxHeight !== undefined && maxHeight !== null) {
+        const table = stickyOn ? MAX_HEIGHT_UNDER_SHELL_CLASSES : MAX_HEIGHT_CLASSES;
+        if (typeof maxHeight === 'string' && Object.prototype.hasOwnProperty.call(table, maxHeight)) {
+            maxHeightClass = table[maxHeight];
+        } else {
+            reportAuthoringMistake(`[Card] unknown maxHeight ${JSON.stringify(maxHeight)}: no height cap is applied. Allowed values: ${Object.keys(MAX_HEIGHT_CLASSES).join(', ')}.`);
+        }
+    }
+    const capped = maxHeightClass !== undefined;
     const isClickable = onClick !== undefined;
     // The ribbon row is drawn only for a non-empty text (see CardRibbonRow); only then does it stand in for the top padding.
     const hasRibbon = typeof ribbonLabel === 'string' && ribbonLabel !== '';
@@ -106,7 +141,8 @@ export function Card({
         border ? 'border border-border' : '',
         shadow ? 'shadow-sm' : '',
         isClickable ? 'cursor-pointer hover:shadow-md transition-shadow' : '',
-        fill ? `flex flex-col ${fillClasses(fill)}` : '',
+        fill ? `flex flex-col ${fillClasses(fill)}` : capped ? 'flex flex-col' : '',
+        maxHeightClass ?? '',
         stickyShellBarClasses('Card', sticky) ?? '',
         className,
     ]
@@ -126,14 +162,14 @@ export function Card({
         >
             <CardRibbonRow label={ribbonLabel} icon={ribbonIcon} variant={ribbonVariant} className={ribbonClassName} title={ribbonTitle} />
             {header && (
-                <div className={joinClasses('border-b border-border', classFor('Card', 'padding', padding, hasRibbon ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), fill && 'shrink-0')}>
+                <div className={joinClasses('border-b border-border', classFor('Card', 'padding', padding, hasRibbon ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), (fill || capped) && 'shrink-0')}>
                     {header}
                 </div>
             )}
             {/* A padded body puts a space between its children: fields or paragraphs listed straight in a Card used to touch each other. `padding: none` stays edge to edge. */}
-            <div className={joinClasses(classFor('Card', 'padding', padding, hasRibbon && !header ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), padding !== 'none' && 'space-y-4', fill && 'flex min-h-0 flex-1 flex-col')}>{children}</div>
+            <div className={joinClasses(classFor('Card', 'padding', padding, hasRibbon && !header ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), padding !== 'none' && 'space-y-4', fill && 'flex min-h-0 flex-1 flex-col', capped && 'min-h-0 flex-1 overflow-y-auto')}>{children}</div>
             {footer && (
-                <div className={joinClasses('border-t border-border', classFor('Card', 'padding', padding, PADDING_CLASSES, 'md'), fill && 'shrink-0')}>
+                <div className={joinClasses('border-t border-border', classFor('Card', 'padding', padding, PADDING_CLASSES, 'md'), (fill || capped) && 'shrink-0')}>
                     {footer}
                 </div>
             )}

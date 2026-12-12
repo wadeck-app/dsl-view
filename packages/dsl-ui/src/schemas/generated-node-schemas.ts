@@ -1002,6 +1002,7 @@ export const CardNodeSchema = baseNode.extend({
 	ariaLabel: z.string().optional(),
 	fill: dsl(z.boolean()).default(false),
 	sticky: dsl(z.boolean()).default(false),
+	maxHeight: dsl(z.enum(['viewport', 'viewport-3/4', 'viewport-1/2'])).optional(),
 });
 
 export const CardActionsNodeSchema = baseNode.extend({

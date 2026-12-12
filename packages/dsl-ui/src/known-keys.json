@@ -348,6 +348,7 @@
 			"footer",
 			"header",
 			"items",
+			"maxHeight",
 			"onClick",
 			"padding",
 			"ribbonClassName",
