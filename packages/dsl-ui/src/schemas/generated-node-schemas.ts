@@ -1050,6 +1050,9 @@ export const CollapsibleNodeSchema = baseNode.extend({
 	padding: dsl(z.enum(['none', 'sm', 'md'])).optional(),
 	bare: dsl(z.boolean()).default(false),
 	marker: dsl(z.array(z.unknown())).optional(),
+	wrap: dsl(z.boolean()).default(false),
+	trailing: dsl(z.array(z.unknown())).optional(),
+	tooltip: dsl(z.array(z.unknown())).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 

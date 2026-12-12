@@ -550,7 +550,10 @@
 			"onOpenChange",
 			"open",
 			"padding",
-			"title"
+			"title",
+			"tooltip",
+			"trailing",
+			"wrap"
 		],
 		"allowedChildren": {
 			"header": [
@@ -559,6 +562,13 @@
 			],
 			"marker": [
 				"atomic"
+			],
+			"wrap": [
+				"atomic"
+			],
+			"trailing": [
+				"atomic",
+				"composite"
 			],
 			"items": [
 				"atomic",
@@ -576,7 +586,8 @@
 			"ChevronDown",
 			"RadixCollapsible.Content",
 			"RadixCollapsible.Root",
-			"RadixCollapsible.Trigger"
+			"RadixCollapsible.Trigger",
+			"Tooltip"
 		]
 	},
 	"ColorPicker": {
