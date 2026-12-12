@@ -1,3 +1,4 @@
+import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { Info, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -41,6 +42,8 @@ export interface BannerProps {
 	 * @slot tag:button
 	 */
 	action?: ReactNode;
+	/** Data attributes written on the banner (`{ source: 'terminal' }` gives `data-source="terminal"`), for a host that finds it again. Same as `data` on `Badge`. */
+	data?: Record<string, string | number | boolean>;
 }
 
 /**
@@ -51,11 +54,11 @@ export interface BannerProps {
  * @registryCategory composite
  * @registryTags banner message feedback alert action
  */
-export function Banner({ variant = 'info', ariaLabel, announce, children, action }: BannerProps) {
+export function Banner({ variant = 'info', ariaLabel, announce, children, action, data }: BannerProps) {
 	warnUnknownChoice('Banner', 'announce', announce, ANNOUNCE_CHOICES);
 	const Icon = bannerIconOf(variant);
 	return (
-		<div role={announce !== undefined && Object.prototype.hasOwnProperty.call(ANNOUNCE_CHOICES, announce) ? announce : variant === 'danger' ? 'alert' : 'status'} aria-label={ariaLabel} data-variant={Object.prototype.hasOwnProperty.call(VARIANT_CLASS, variant) ? variant : 'info'} className={`${BANNER_CLASS} ${classFor('Banner', 'variant', variant, VARIANT_CLASS, 'info')}`}>
+		<div role={announce !== undefined && Object.prototype.hasOwnProperty.call(ANNOUNCE_CHOICES, announce) ? announce : variant === 'danger' ? 'alert' : 'status'} aria-label={ariaLabel} data-variant={Object.prototype.hasOwnProperty.call(VARIANT_CLASS, variant) ? variant : 'info'} className={`${BANNER_CLASS} ${classFor('Banner', 'variant', variant, VARIANT_CLASS, 'info')}`} {...dataAttributes(data)}>
 			<Icon aria-hidden="true" className={ICON_CLASS} />
 			<div className={BODY_CLASS}>{children}</div>
 			{action}

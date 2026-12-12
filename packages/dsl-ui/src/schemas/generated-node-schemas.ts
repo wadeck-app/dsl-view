@@ -312,6 +312,7 @@ export const BannerNodeSchema = baseNode.extend({
 	announce: z.unknown().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	action: dsl(z.array(z.unknown())).optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
 const ChartSeriesConfigSchema = z.object({

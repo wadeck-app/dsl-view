@@ -176,7 +176,7 @@ items:
       - $type: "Banner"
         variant: "$vars.Banner__variant"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | danger / warning / info | no |\n| `ariaLabel` | string | no |\n| `announce` | unknown | no |\n| `items` | array | no |\n| `action` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | danger / warning / info | no |\n| `ariaLabel` | string | no |\n| `announce` | unknown | no |\n| `items` | array | no |\n| `action` | array | no |\n| `data` | record | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

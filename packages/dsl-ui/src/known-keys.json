@@ -149,6 +149,7 @@
 			"action",
 			"announce",
 			"ariaLabel",
+			"data",
 			"items",
 			"variant"
 		],
