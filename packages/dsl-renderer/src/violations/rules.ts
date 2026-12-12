@@ -36,6 +36,8 @@ interface DslLibRule {
 	tags: string;
 	defaultScope: string[];
 	defaultSeverity: Severity;
+	// false: the finding is only a warning wherever the rules are enforced (a module check does not stop on it). Unset: it blocks.
+	blocking?: false;
 	alwaysActive: boolean;
 	check(files: string[], config?: RuleConfig): Promise<Violation[]>;
 }
@@ -194,7 +196,9 @@ export const forkBudget: DslLibRule = {
 	id: 'dsl-renderer/fork-budget',
 	tags: 'react',
 	defaultScope: DEFAULT_SCOPE,
-	defaultSeverity: SEVERITY,
+	// The user's decision (2026-12-12): the share of forks warns, it never stops a module.
+	defaultSeverity: 'warning',
+	blocking: false,
 	alwaysActive: true,
 	async check(files) {
 		const packages = new Map<string, { components: number; forks: Array<{ file: string; none: boolean }> }>();

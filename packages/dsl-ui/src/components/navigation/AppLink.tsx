@@ -11,7 +11,7 @@ export interface AppLinkProps {
 	/** Inline style of the anchor (the custom properties of a hue colour, for instance). */
 	style?: React.CSSProperties;
 	'aria-label'?: string;
-	'aria-current'?: 'true';
+	'aria-current'?: 'page' | 'true';
 	title?: string;
 	/** Data attributes are written on the anchor (a list row marks itself with them). */
 	[dataAttribute: `data-${string}`]: string | undefined;

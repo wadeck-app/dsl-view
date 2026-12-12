@@ -94,3 +94,16 @@ describe('fork-budget', () => {
 		expect(violations[0]!.message).toContain('4 of 4 components are forks');
 	});
 });
+
+describe('fork-budget is a warning, never a blocking rule', () => {
+	it('declares itself non blocking so a module is never stopped by its share of forks', () => {
+		expect(forkBudget.blocking).toBe(false);
+		expect(forkBudget.defaultSeverity).toBe('warning');
+	});
+
+	it('every other rule keeps blocking by default', () => {
+		for (const rule of dslLibRules.filter((candidate) => candidate !== forkBudget)) {
+			expect(rule.blocking, rule.id).not.toBe(false);
+		}
+	});
+});
