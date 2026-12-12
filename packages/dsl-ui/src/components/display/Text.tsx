@@ -56,6 +56,8 @@ export interface TextProps {
 	 * changes: a region added together with its text is often not announced. Same meaning as `live` on `VerticalTimeline`. `live: assertive` makes it an alert (`role="alert"`, interrupts): for a failure the person must hear now. Default false.
 	 */
 	live?: boolean | 'assertive';
+	/** The run is a heading of this level, 1 to 6 (`role="heading"` and `aria-level`): the name of a session in a header line, a title that is not a Section or a PageHeader. The look stays that of `size` and `weight`. Another value is reported and ignored. Not with `live`. */
+	heading?: 1 | 2 | 3 | 4 | 5 | 6;
 	/** Only assistive technology gets the text: it is in the page but takes no room on screen (`sr-only`), for a status or an error announced without a visible line. Combine it with `live`. Default false. */
 	visuallyHidden?: boolean;
 	/** Digits of one width (`tabular-nums`), so a number that changes (a count, a duration) does not move what sits next to it. Default false. */
@@ -143,7 +145,7 @@ const FOCUSABLE_CLASSES = 'rounded-sm focus-visible:outline focus-visible:outlin
  * @registryCategory atomic
  * @registryTags text muted mono code inline inline-text
  */
-export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, italic = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, block = false, visuallyHidden = false, data, 'aria-describedby': describedBy }: TextProps) {
+export function Text({ text, children, tone = 'default', size = 'inherit', weight, wrap, mono = false, italic = false, inlineCode = false, truncate = false, maxWidth, live = false, tabular = false, reserve, focusable = false, block = false, visuallyHidden = false, heading, data, 'aria-describedby': describedBy }: TextProps) {
 	// The measured element is kept in state: it is replaced when the tooltip wrapper appears or goes away.
 	const [element, setElement] = useState<HTMLSpanElement | null>(null);
 	const [cut, setCut] = useState(false);
@@ -181,6 +183,13 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 	if (block && reserve !== undefined && reserve !== null) {
 		reportAuthoringError('[Text] block is ignored with reserve: the reserved box is an inline box. Remove one of them.');
 	}
+	const headingLevel = heading === undefined ? undefined : [1, 2, 3, 4, 5, 6].includes(heading) ? heading : undefined;
+	if (heading !== undefined && headingLevel === undefined) {
+		reportAuthoringError(`[Text] heading "${String(heading)}" is ignored: the levels are 1 to 6.`);
+	}
+	if (headingLevel !== undefined && live) {
+		reportAuthoringError('[Text] heading is ignored with live: a status region cannot also be a heading. Remove one of them.');
+	}
 	const hasWidth = truncate && maxWidth !== undefined && maxWidth !== null;
 	const truncateClasses = !truncate
 		? ''
@@ -205,7 +214,7 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 		.filter(Boolean)
 		.join(' ');
 	const run = (
-		<span ref={truncate ? setElement : undefined} className={classes} tabIndex={focusable ? 0 : undefined} aria-describedby={describedBy} role={live === 'assertive' ? 'alert' : live ? 'status' : undefined} aria-live={live === 'assertive' ? 'assertive' : live ? 'polite' : undefined} {...dataAttributes(data)}>
+		<span ref={truncate ? setElement : undefined} className={classes} tabIndex={focusable ? 0 : undefined} aria-describedby={describedBy} role={live === 'assertive' ? 'alert' : live ? 'status' : headingLevel === undefined ? undefined : 'heading'} aria-level={live || headingLevel === undefined ? undefined : headingLevel} aria-live={live === 'assertive' ? 'assertive' : live ? 'polite' : undefined} {...dataAttributes(data)}>
 			{inlineCode ? renderInlineCode(words) : words}
 			{children}
 		</span>

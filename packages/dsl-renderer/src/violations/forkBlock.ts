@@ -2,7 +2,7 @@
  * The `@fork` block: what a hand-written component outside the business layer must say about itself. It is the justification an agent owes before
  * writing a component dsl-ui might already offer, and the backlog of the dsl-ui owner (every fork is a candidate for upstream).
  *
- * A file under `forks/` starts with:
+ * A file under `src/dsl-forks/` (or a `forks/` folder, still accepted) starts with:
  *
  *   /**
  *    * @fork

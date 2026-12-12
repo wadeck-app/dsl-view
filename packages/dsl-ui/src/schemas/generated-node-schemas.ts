@@ -319,6 +319,10 @@ const ChartSeriesConfigSchema = z.object({
 	color: z.string().optional(),
 	type: z.enum(['line', 'bar', 'area']).default('line'),
 	yAxisId: z.enum(['left', 'right']).default('left'),
+	href: z.string().optional(),
+	hrefKey: z.string().optional(),
+	labelKey: z.string().optional(),
+	baseline: z.boolean().default(false),
 });
 
 export const ChartNodeSchema = baseNode.extend({
@@ -559,6 +563,7 @@ export const TextNodeSchema = baseNode.extend({
 	maxWidth: dsl(z.enum(['4xs', '3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl'])).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	live: dsl(z.union([z.boolean(), z.literal('assertive')])).optional(),
+	heading: dsl(z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)])).optional(),
 	visuallyHidden: dsl(z.boolean()).optional(),
 	tabular: dsl(z.boolean()).optional(),
 	reserve: dsl(z.enum(['8ch', '10ch', '12ch', '16ch'])).optional(),

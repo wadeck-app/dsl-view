@@ -54,11 +54,11 @@ export function findStylingInComponent(fileName: string, source: string): Stylin
 		if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
 			const tag = node.tagName;
 			if (ts.isIdentifier(tag) && isLowercase(tag.text)) {
-				add(node, 'intrinsic-element', `<${tag.text}> is markup: a business component renders components, never elements. Compose dsl-ui (VerticalStack, HorizontalStack, Card, Text, ...); when none fits, move the file to forks/ with an @fork block.`);
+				add(node, 'intrinsic-element', `<${tag.text}> is markup: a business component renders components, never elements. Compose dsl-ui (VerticalStack, HorizontalStack, Card, Text, ...); when none fits, move the file to src/dsl-forks/ with an @fork block.`);
 			}
 		}
 		if (ts.isJsxAttribute(node) && ts.isIdentifier(node.name) && STYLE_ATTRIBUTES.has(node.name.text)) {
-			add(node, 'style-attribute', `\`${node.name.text}\` carries a look: a business component never styles. Use the props of the dsl-ui component; when it lacks one, ask the dsl-view owner or fork the component (forks/ with an @fork block).`);
+			add(node, 'style-attribute', `\`${node.name.text}\` carries a look: a business component never styles. Use the props of the dsl-ui component; when it lacks one, ask the dsl-view owner or fork the component (src/dsl-forks/ with an @fork block).`);
 		}
 		if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && isStylingImport(node.moduleSpecifier.text)) {
 			add(node, 'styling-import', `import of "${node.moduleSpecifier.text}": stylesheets and drawing/styling libraries belong to dsl-ui, not to a business component. Use the dsl-ui component that draws it.`);

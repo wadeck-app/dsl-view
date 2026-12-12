@@ -10,7 +10,7 @@ import { findStylingInComponent } from './stylingInComponent.js';
 /**
  * Rules of the `violations` runner about the hand-written components of a DSL app (the `dsl-lib-*` packages and `src/dsl-components` of an app-module).
  * An app has three layers: views (pure YAML), business components (logic and calls to other components, never a look), and forks (components that
- * draw because dsl-ui could not, each one justified and a candidate for upstream). Folder `forks/` is the third layer; everything else is business.
+ * draw because dsl-ui could not, each one justified and a candidate for upstream). The third layer lives in `src/dsl-forks/` (preferred) or in a `forks/` folder (still accepted, under dsl-components or dsl-lib-*); everything else is business.
  *
  * Shaped as the runner expects but importing nothing from it (as `@wadeck-app/app-core-sdk/violations` does). A project turns each on with a one-line
  * file in `.violations/rules/`, for example `no-styling-in-business.js`:
@@ -41,9 +41,9 @@ interface DslLibRule {
 }
 
 // Shared by the three rules: where the hand-written components of an app live. Tests, stories and generated files are not components of the app.
-const DEFAULT_SCOPE = ['**/dsl-lib-*/src/**/*.tsx', '**/app-module-*/src/dsl-components/**/*.tsx'];
+const DEFAULT_SCOPE = ['**/dsl-lib-*/src/**/*.tsx', '**/app-module-*/src/dsl-components/**/*.tsx', '**/app-module-*/src/dsl-forks/**/*.tsx'];
 // no-styling-in-business also reads the .ts files: a table of classes or a style constant in a .ts is a look as much as markup is.
-const STYLING_SCOPE = [...DEFAULT_SCOPE, '**/dsl-lib-*/src/**/*.ts', '**/app-module-*/src/dsl-components/**/*.ts'];
+const STYLING_SCOPE = [...DEFAULT_SCOPE, '**/dsl-lib-*/src/**/*.ts', '**/app-module-*/src/dsl-components/**/*.ts', '**/app-module-*/src/dsl-forks/**/*.ts'];
 // Tests, stories, declarations, generated files and the build scripts of a module (build/) are not components of the app.
 const NOT_A_COMPONENT = /(?:\.test\.tsx?|\.stories\.tsx?|\.d\.ts)$|[\\/]generated[\\/]|[\\/]__tests__[\\/]|[\\/]build[\\/]/;
 const isTsx = (file: string) => file.endsWith('.tsx');
@@ -52,7 +52,9 @@ const MIN_LACKS_CHARS = 20;
 // Rolled out as information first: the findings of every project are fixed, then each rule moves to error.
 const SEVERITY: Severity = 'info';
 
-const isForkFile = (file: string) => file.split(/[\\/]/).includes('forks');
+// A fork lives in `src/dsl-forks/` (preferred) or in a `forks/` folder (the older place, still accepted).
+const FORK_FOLDERS = ['forks', 'dsl-forks'];
+export const isForkFile = (file: string) => file.split(/[\\/]/).some((segment) => FORK_FOLDERS.includes(segment));
 const isComponentFile = (file: string) => !NOT_A_COMPONENT.test(file);
 
 // The component names dsl-ui registers, read from the known-keys.json of the dsl-ui installed for the checked file: the version the app is built with.
@@ -115,7 +117,7 @@ export const forkContract: DslLibRule = {
 	async check(files, config) {
 		const violations: Violation[] = [];
 		for (const file of files) {
-			// A .ts file under forks/ is a helper of a fork (a table of classes, a hook): only the .tsx files are forks.
+			// A .ts file in a fork folder is a helper of a fork (a table of classes, a hook): only the .tsx files are forks.
 			if (!isComponentFile(file) || !isTsx(file)) {
 				continue;
 			}
@@ -124,12 +126,12 @@ export const forkContract: DslLibRule = {
 			const at = (line: number, message: string) => violations.push({ file, line, message });
 			if (!isForkFile(file)) {
 				if (block !== undefined) {
-					at(block.line, '@fork outside forks/: a fork lives in a forks/ folder so that it is found and counted. Move the file there.');
+					at(block.line, '@fork outside a fork folder: a fork lives in src/dsl-forks/ (preferred) or in a forks/ folder so that it is found and counted. Move the file to src/dsl-forks/.');
 				}
 				continue;
 			}
 			if (block === undefined) {
-				at(1, 'a file under forks/ starts with a doc block marked @fork, with @upstream, @lacks and @considered: it says why dsl-ui could not do this. If dsl-ui does it, delete the file and use it.');
+				at(1, 'a file in src/dsl-forks/ (or a forks/ folder) starts with a doc block marked @fork, with @upstream, @lacks and @considered: it says why dsl-ui could not do this. If dsl-ui does it, delete the file and use it.');
 				continue;
 			}
 			const names = dslUiNames(file, config);
@@ -179,8 +181,9 @@ export const noDuplicateOfDslUi: DslLibRule = {
 	},
 };
 
-// Where a package of components starts: `.../dsl-lib-x/src` or `.../src/dsl-components`. The forks of one package are counted against its components.
-const PACKAGE_ROOT = /^(.*?[\\/](?:dsl-lib-[^\\/]+[\\/]src|src[\\/]dsl-components))[\\/]/;
+// Where a package of components starts: `.../dsl-lib-x/src`, or the `src` folder of an app-module (the one holding `dsl-components` or `dsl-forks`).
+// The forks of one package are counted against its components, wherever they live.
+const PACKAGE_ROOT = /^(.*?[\\/](?:dsl-lib-[^\\/]+[\\/]src|src(?=[\\/](?:dsl-components|dsl-forks))))[\\/]/;
 // A package that forks a quarter of its components, or whose forks are mostly "nothing like it upstream", is re-implementing dsl-ui behind a justification.
 export const MAX_FORK_SHARE = 0.25;
 export const MAX_UPSTREAM_NONE_SHARE = 0.4;
@@ -266,8 +269,8 @@ function forkMarkupRule(id: string, kinds: ForkMarkupKind[]): DslLibRule {
 export const forkNativeControls = forkMarkupRule('dsl-renderer/fork-native-controls', ['native-control', 'native-title']);
 export const forkDrawsSomething = forkMarkupRule('dsl-renderer/fork-draws-something', ['layout-only']);
 
-const STYLESHEET_SCOPE = ['**/dsl-lib-*/src/**/*.css', '**/app-module-*/src/dsl-components/**/*.css'];
-const TEST_SCOPE = ['**/dsl-lib-*/src/**/*.test.ts', '**/dsl-lib-*/src/**/*.test.tsx', '**/app-module-*/src/dsl-components/**/*.test.ts', '**/app-module-*/src/dsl-components/**/*.test.tsx'];
+const STYLESHEET_SCOPE = ['**/dsl-lib-*/src/**/*.css', '**/app-module-*/src/dsl-components/**/*.css', '**/app-module-*/src/dsl-forks/**/*.css'];
+const TEST_SCOPE = ['**/dsl-lib-*/src/**/*.test.ts', '**/dsl-lib-*/src/**/*.test.tsx', '**/app-module-*/src/dsl-components/**/*.test.ts', '**/app-module-*/src/dsl-components/**/*.test.tsx', '**/app-module-*/src/dsl-forks/**/*.test.ts', '**/app-module-*/src/dsl-forks/**/*.test.tsx'];
 const isGeneratedPath = (file: string) => file.split(/[\\/]/).includes('generated');
 
 // The hand-written sheets of a package are the Tailwind entry and a few tokens: a design system of its own belongs to dsl-ui or to a fork.
@@ -289,7 +292,7 @@ export const noHandwrittenCss: DslLibRule = {
 				violations.push({
 					file,
 					line: 1,
-					message: `${lines} lines of hand-written CSS (the limit is ${MAX_HANDWRITTEN_CSS_LINES}, outside forks/): densities, fonts, row tints and popup surfaces are the design system's. Ask the dsl-view owner for the token or the prop, or move the drawing to a documented fork.`,
+					message: `${lines} lines of hand-written CSS (the limit is ${MAX_HANDWRITTEN_CSS_LINES}, outside src/dsl-forks/): densities, fonts, row tints and popup surfaces are the design system's. Ask the dsl-view owner for the token or the prop, or move the drawing to a documented fork in src/dsl-forks/.`,
 				});
 			}
 		}

@@ -2564,6 +2564,7 @@
 			"block",
 			"data",
 			"focusable",
+			"heading",
 			"inlineCode",
 			"italic",
 			"items",

@@ -6,6 +6,7 @@ import {
 	ComposedChart,
 	Legend,
 	Line,
+	Rectangle,
 	ResponsiveContainer,
 	Tooltip,
 	XAxis,
@@ -17,6 +18,7 @@ import type { ChartXFormat, ChartYFormat } from './chartFormat.js';
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
+import { linkTargetProblem } from '@dsl-ui/utils/linkTarget.js';
 
 // What a `fill` chart keeps when its parent gives it no usable height (a ResponsiveContainer measuring 0 draws nothing).
 const FILL_FALLBACK_HEIGHT = 64;
@@ -45,6 +47,90 @@ export interface ChartSeriesConfig {
 	type: 'line' | 'bar' | 'area';
 	/** @default 'left' */
 	yAxisId: 'left' | 'right';
+	/**
+	 * Bar series only: one url for every bar of the series, each bar becomes a link. An app path (`/runs?status=failed`) or
+	 * an `http(s)` url; anything else (`javascript:`, `//host`, a relative path) is reported and the bar stays plain.
+	 * `hrefKey` wins when both are set.
+	 */
+	href?: string;
+	/**
+	 * Bar series only: name of the row field holding the url of each bar (same rules as `href`). A row where the field is
+	 * empty or missing draws a plain, unlinked bar.
+	 */
+	hrefKey?: string;
+	/**
+	 * Bar series only: name of the row field holding the accessible name of each linked bar. Without it (or when the row has
+	 * none) the name is "<series name>, <x value>: <value>".
+	 */
+	labelKey?: string;
+	/**
+	 * Bar series only: a bar whose value is 0 keeps its column and draws a 2px high line in the series colour instead of
+	 * nothing. A missing value (null, empty) still draws nothing.
+	 * @default false
+	 */
+	baseline?: boolean;
+}
+
+// What recharts hands a custom bar `shape` (only the fields used here).
+interface BarShapeProps {
+	x?: number;
+	y?: number;
+	width?: number;
+	height?: number;
+	fill?: string;
+	payload?: Record<string, unknown>;
+}
+
+const BASELINE_HEIGHT = 2;
+
+// A link target a chart bar may carry: an app path (single leading "/") or an http(s) url. mailto: is not a place to go from a bar.
+function barLinkProblem(href: string): string | null {
+	if (/^https?:/i.test(href)) {
+		return null;
+	}
+	return linkTargetProblem(href, false);
+}
+
+// The custom shape of a bar series (links and/or baseline), `undefined` when the default bar is all it needs.
+function makeBarShape(
+	s: ChartSeriesConfig,
+	xAxisKey: string,
+	formatX: (value: unknown) => string,
+): ((props: unknown) => React.ReactElement) | undefined {
+	const linked = s.href !== undefined || s.hrefKey !== undefined;
+	if (!linked && s.baseline !== true) {
+		return undefined;
+	}
+	return function BarShape(raw: unknown) {
+		const props = raw as BarShapeProps;
+		const row = props.payload ?? {};
+		const value = row[s.key];
+		const bar = value === 0 && s.baseline === true
+			? <rect x={props.x} y={(props.y ?? 0) - BASELINE_HEIGHT} width={props.width} height={BASELINE_HEIGHT} fill={props.fill} />
+			: <Rectangle {...(props as Record<string, unknown>)} />;
+		const target: unknown = s.hrefKey !== undefined ? row[s.hrefKey] : s.href;
+		if (target === undefined || target === null || target === '') {
+			return bar;
+		}
+		if (typeof target !== 'string') {
+			reportAuthoringMistake(`[Chart] series "${s.key}": the link of a bar must be a string, got ${typeof target}; a plain bar is drawn.`);
+			return bar;
+		}
+		const problem = barLinkProblem(target);
+		if (problem !== null) {
+			reportAuthoringMistake(`[Chart] series "${s.key}": bar link ignored, ${problem}; a plain bar is drawn.`);
+			return bar;
+		}
+		const counts = `${s.name}, ${formatX(row[xAxisKey])}: ${String(value)}`;
+		const named = s.labelKey !== undefined ? row[s.labelKey] : undefined;
+		const name = typeof named === 'string' && named !== '' ? named : counts;
+		return (
+			<a href={target} aria-label={name}>
+				<title>{counts}</title>
+				{bar}
+			</a>
+		);
+	};
 }
 
 export interface ChartProps {
@@ -123,6 +209,18 @@ export function Chart({
 		}
 	}, [xFormat, xAxisType]);
 
+	React.useEffect(() => {
+		for (const s of series) {
+			const barOnly = s.href !== undefined || s.hrefKey !== undefined || s.labelKey !== undefined || s.baseline !== undefined;
+			if (barOnly && s.type !== 'bar') {
+				reportAuthoringMistake(`[Chart] series "${s.key}": href, hrefKey, labelKey and baseline only apply to bar series (type is "${s.type ?? 'line'}"); they are ignored.`);
+			}
+			if (s.href !== undefined && s.hrefKey !== undefined) {
+				reportAuthoringMistake(`[Chart] series "${s.key}" sets both href and hrefKey: hrefKey is used, href is ignored.`);
+			}
+		}
+	}, [series]);
+
 	// Loading skeleton
 	if (data === undefined) {
 		return (
@@ -195,7 +293,7 @@ export function Chart({
 							yAxisId: s.yAxisId ?? 'left',
 						};
 						if (s.type === 'bar') {
-							return <Bar key={key} {...restProps} />;
+							return <Bar key={key} {...restProps} shape={makeBarShape(s, xAxisKey, tooltipX)} />;
 						}
 						if (s.type === 'area') {
 							return <Area key={key} {...restProps} fillOpacity={0.2} dot={false} />;
