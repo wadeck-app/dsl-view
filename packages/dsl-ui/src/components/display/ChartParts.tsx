@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
-import { ChartSwatch, type SwatchShape } from './_ChartSwatch.js';
+import { reportAuthoringMistake, reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { ChartSwatch, type SwatchDash, type SwatchShape } from './_ChartSwatch.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 
 /**
@@ -106,8 +106,26 @@ export interface ChartLegendEntry {
 	color?: string;
 	/** The marker the charts of dsl-ui draw (`ChartSwatch`): bar, area, line, dot or range. @default 'bar' */
 	shape?: SwatchShape;
+	/** `line` marker only: dashed or dotted instead of solid (a series drawn with `strokeDasharray`). Another shape reports it and keeps its own look. */
+	dash?: SwatchDash;
+	/** A marker of several colours side by side (a series that changes colour). It replaces `color`; the entry then has a marker without `color`. */
+	colors?: string[];
 	/** A hint in the dsl-ui tooltip (hover, or keyboard focus on the entry): what must be read goes in `text`. */
 	title?: string;
+}
+
+function markerOf(item: ChartLegendEntry): React.ReactNode {
+	const shape = item.shape ?? 'bar';
+	if (item.dash !== undefined && shape !== 'line') {
+		reportAuthoringMistake(`[ChartLegend] entry "${String(item.text)}": dash only applies to shape "line" (shape is "${shape}"); the marker keeps its own look.`);
+	}
+	if (item.colors !== undefined && item.colors.length > 0) {
+		return <ChartSwatch shape={shape} color={item.colors[0]!} colors={item.colors} />;
+	}
+	if (item.color === undefined) {
+		return null;
+	}
+	return <ChartSwatch shape={shape} color={item.color} {...(shape === 'line' && item.dash !== undefined ? { dash: item.dash } : {})} />;
 }
 
 /**
@@ -120,7 +138,7 @@ export function ChartLegend({ items, className = '', label }: { items: ChartLege
 			{items.map((item, i) => {
 				const body = (
 					<>
-						{item.color !== undefined ? <ChartSwatch shape={item.shape ?? 'bar'} color={item.color} /> : null}
+						{markerOf(item)}
 						{item.text}
 					</>
 				);

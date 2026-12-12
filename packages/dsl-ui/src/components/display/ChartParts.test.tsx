@@ -164,4 +164,30 @@ describe('ChartLegend', () => {
 		expect(item).not.toHaveAttribute('tabindex');
 		expect(plain.querySelector('[role="tooltip"]')).toBeNull();
 	});
+	it('draws a dashed or dotted line marker with `dash`, and a solid one by default', () => {
+		const { container } = render(
+			<ChartLegend items={[{ text: 'Solid', color: 'red', shape: 'line' }, { text: 'Dashed', color: 'red', shape: 'line', dash: 'dashed' }, { text: 'Dotted', color: 'red', shape: 'line', dash: 'dotted' }]} />,
+		);
+		const [solid, dashed, dotted] = Array.from(container.querySelectorAll('li')).map(i => i.querySelector('svg')!);
+		expect(solid.querySelector('line')).toBeNull();
+		expect(solid.querySelector('rect')).toHaveAttribute('fill', 'red');
+		expect(dashed.querySelector('line')).toHaveAttribute('stroke', 'red');
+		expect(dashed.querySelector('line')?.getAttribute('stroke-dasharray')).toBe('4 3');
+		expect(dotted.querySelector('line')?.getAttribute('stroke-dasharray')).toBe('1 3');
+		expect(container.querySelector('[style]')).toBeNull();
+	});
+	it('draws a marker of several colours with `colors`, side by side, and needs no `color`', () => {
+		const { container } = render(<ChartLegend items={[{ text: 'Mixed', colors: ['red', 'blue', 'green'], shape: 'dot' }]} />);
+		const svg = container.querySelector('li svg')!;
+		const fills = Array.from(svg.querySelectorAll('rect, circle, path')).map(n => n.getAttribute('fill'));
+		expect(fills).toEqual(['red', 'blue', 'green']);
+		expect(svg).toHaveAttribute('aria-hidden', 'true');
+	});
+	it('reports a `dash` on a shape that is not a line, and keeps drawing the shape', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { container } = render(<ChartLegend items={[{ text: 'Bar', color: 'red', shape: 'bar', dash: 'dashed' }]} />);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('dash'));
+		expect(container.querySelector('li svg rect')).toHaveAttribute('fill', 'red');
+		warn.mockRestore();
+	});
 });
