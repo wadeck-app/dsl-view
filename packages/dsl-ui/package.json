@@ -53,6 +53,7 @@
 		"@radix-ui/react-separator": "^1.0.0",
 		"@radix-ui/react-slider": "^1.0.0",
 		"@radix-ui/react-switch": "^1.0.0",
+		"@radix-ui/react-tabs": "^1.2.4",
 		"@wadeck-app/dsl-renderer": "latest",
 		"date-fns": "^3.6.0",
 		"lucide-react": "^1.88.0",

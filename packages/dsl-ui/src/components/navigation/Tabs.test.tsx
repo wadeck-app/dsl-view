@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Tabs } from './Tabs.js';
@@ -87,36 +87,37 @@ describe('Tabs', () => {
 			expect(screen.getByRole('tab', { name: 'Three' })).toHaveAttribute('tabindex', '-1');
 		});
 
-		it('ArrowRight selects and focuses the next tab and wraps from the last to the first', () => {
+		// Radix moves the focus (and so the selection) in a timeout after the key: the assertions wait for it.
+		it('ArrowRight selects and focuses the next tab and wraps from the last to the first', async () => {
 			render(<Tabs tabs={tabs} defaultTab="three" />);
 			const three = screen.getByRole('tab', { name: 'Three' });
 			three.focus();
 			expect(fireEvent.keyDown(three, { key: 'ArrowRight' })).toBe(false);
 			const one = screen.getByRole('tab', { name: 'One' });
-			expect(one).toHaveAttribute('aria-selected', 'true');
+			await waitFor(() => expect(one).toHaveAttribute('aria-selected', 'true'));
 			expect(document.activeElement).toBe(one);
 			fireEvent.keyDown(one, { key: 'ArrowRight' });
-			expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Two' }));
+			await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Two' })));
 			expect(screen.getByRole('tabpanel')).toHaveTextContent('Two content');
 		});
 
-		it('ArrowLeft goes to the previous tab and wraps from the first to the last', () => {
+		it('ArrowLeft goes to the previous tab and wraps from the first to the last', async () => {
 			render(<Tabs tabs={tabs} />);
 			const one = screen.getByRole('tab', { name: 'One' });
 			one.focus();
 			fireEvent.keyDown(one, { key: 'ArrowLeft' });
-			expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Three' }));
+			await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Three' })));
 			expect(screen.getByRole('tab', { name: 'Three' })).toHaveAttribute('aria-selected', 'true');
 		});
 
-		it('Home and End jump to the first and last tab', () => {
+		it('Home and End jump to the first and last tab', async () => {
 			render(<Tabs tabs={tabs} defaultTab="two" />);
 			const two = screen.getByRole('tab', { name: 'Two' });
 			two.focus();
 			fireEvent.keyDown(two, { key: 'End' });
-			expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Three' }));
+			await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Three' })));
 			fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Home' });
-			expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'One' }));
+			await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'One' })));
 		});
 
 		it('other keys are left alone (default not prevented)', () => {
@@ -126,11 +127,11 @@ describe('Tabs', () => {
 			expect(one).toHaveAttribute('aria-selected', 'true');
 		});
 
-		it('keyboard navigation reports through onChange', () => {
+		it('keyboard navigation reports through onChange', async () => {
 			const onChange = vi.fn();
 			render(<Tabs tabs={tabs} onChange={onChange} />);
 			fireEvent.keyDown(screen.getByRole('tab', { name: 'One' }), { key: 'ArrowRight' });
-			expect(onChange).toHaveBeenCalledExactlyOnceWith('two');
+			await waitFor(() => expect(onChange).toHaveBeenCalledExactlyOnceWith('two'));
 		});
 	});
 

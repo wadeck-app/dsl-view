@@ -214,7 +214,7 @@ items:
         label: "navigation"
     items:
       - $type: "Markdown"
-        text: "Tablist with keyboard navigation and content per tab, uncontrolled by default or controlled via value; `ariaLabel` names the strip (give one when a page has several); `fill` for a fixed-height area: the strip stays, only the panel scrolls (keyboard reachable); pick it over PageTabs when no URL persistence is needed. `size: sm` is compact (smaller tabs, tighter strip, less space in the panel) for a dense panel; `padding` (sm, md, lg) pads the panel itself, so with `fill` the strip stays pinned and only the padded panel scrolls (no padded ScrollArea around the tabs). A strip wider than its container scrolls sideways inside itself (no visible scrollbar), the chosen or focused tab is kept in view, and the page around never scrolls sideways."
+        text: "Tablist (Radix Tabs) with keyboard navigation and content per tab, uncontrolled by default or controlled via value; `ariaLabel` names the strip (give one when a page has several); `fill` for a fixed-height area: the strip stays, only the panel scrolls (keyboard reachable); pick it over PageTabs when no URL persistence is needed. `size: sm` is compact (smaller tabs, tighter strip, less space in the panel) for a dense panel; `padding` (sm, md, lg) pads the panel itself, so with `fill` the strip stays pinned and only the padded panel scrolls (no padded ScrollArea around the tabs). A strip wider than its container scrolls sideways inside itself (no visible scrollbar), the chosen or focused tab is kept in view, and the page around never scrolls sideways."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: tabs)._"
       - $type: "Markdown"

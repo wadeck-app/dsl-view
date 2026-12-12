@@ -2554,7 +2554,11 @@
 			"layout"
 		],
 		"uses": [
-			"Button"
+			"Button",
+			"TabsPrimitive.Content",
+			"TabsPrimitive.List",
+			"TabsPrimitive.Root",
+			"TabsPrimitive.Trigger"
 		]
 	},
 	"Tag": {

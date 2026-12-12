@@ -1,8 +1,8 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
 
 import { Button } from '../controls/_Button.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
-import { nextTabIndex } from './tabKeyboard.js';
 
 export interface TabDef {
 	key: string;
@@ -65,10 +65,19 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 	};
 	const [internalActive, setInternalActive] = useState(defaultTab ?? tabs[0]?.key ?? '');
 	const active = controlledValue ?? internalActive;
-	const idBase = useId();
 	const stripRef = useRef<HTMLDivElement>(null);
 
+	// Radix reports a mouse press twice (the press itself, then the focus it gives the tab, before the parent re-renders): one report per event.
+	const reportedRef = useRef<string | null>(null);
+
 	function handleChange(key: string) {
+		if (reportedRef.current === key) {
+			return;
+		}
+		reportedRef.current = key;
+		queueMicrotask(() => {
+			reportedRef.current = null;
+		});
 		if (controlledValue === undefined) {
 			setInternalActive(key);
 		}
@@ -76,6 +85,8 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 	}
 
 	const activeTab = tabs.find(t => t.key === active) ?? tabs[0];
+	// Radix is always driven (controlled): the fallback to the first tab and the controlled / uncontrolled split stay decided here.
+	const activeKey = activeTab?.key ?? '';
 
 	// The chosen tab (a click, the arrow keys, the page's own value) is kept in view of the strip.
 	useEffect(() => {
@@ -86,60 +97,39 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 		}
 	}, [active]);
 
-	// Arrow keys, Home and End move between tabs (roving tabindex); the focused tab is also selected.
-	function handleKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, index: number) {
-		const next = nextTabIndex(e.key, index, tabs.length);
-		if (next === null) {
-			return;
-		}
-		e.preventDefault();
-		const target = tabs[next];
-		if (!target) {
-			return;
-		}
-		handleChange(target.key);
-		e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
-	}
-
 	return (
-		<div className={fill ? 'flex h-full min-h-0 flex-col' : undefined}>
-			<div ref={stripRef} role="tablist" aria-label={ariaLabel} className={`${look.strip} ${STRIP_CLASSES}${fill ? ' shrink-0' : ''}`}>
-				{tabs.map(({ key, label }, index) => (
-					<Button
-						key={key}
-						type="button"
-						role="tab"
-						id={`${idBase}-tab-${key}`}
-						aria-selected={activeTab?.key === key}
-						aria-controls={`${idBase}-panel`}
-						tabIndex={activeTab?.key === key ? 0 : -1}
-						variant="chip"
-						size="none"
-						onClick={() => handleChange(key)}
-						onKeyDown={e => handleKeyDown(e, index)}
-						onFocus={e => stripRef.current && revealTab(stripRef.current, e.currentTarget)}
-						className={[
-							`-mb-px shrink-0 ${look.tab} font-medium focus-visible:ring-inset focus-visible:ring-offset-0 transition-colors`,
-							// Only the border *colour* is set here - chip's own border-width (1px, all
-							// sides) is left untouched to avoid a width collision on the same element.
-							activeTab?.key === key
-								? 'border-transparent border-b-primary text-primary'
-								: 'border-transparent text-muted hover:text-content hover:border-b-border',
-						].join(' ')}
-					>
-						{label}
-					</Button>
+		<TabsPrimitive.Root value={activeKey} onValueChange={handleChange} className={fill ? 'flex h-full min-h-0 flex-col' : undefined}>
+			{/* Radix gives Arrow/Home/End keys (wrapping, selecting the focused tab), ids and aria-controls/labelledby. Its list would be an extra tab stop that redirects to the active tab, and its tabs start all at -1: both are set explicitly so only the selected tab is a tab stop. */}
+			<TabsPrimitive.List ref={stripRef} aria-label={ariaLabel} tabIndex={-1} className={`${look.strip} ${STRIP_CLASSES}${fill ? ' shrink-0' : ''}`}>
+				{tabs.map(({ key, label }) => (
+					<TabsPrimitive.Trigger key={key} value={key} asChild>
+						<Button
+							variant="chip"
+							size="none"
+							tabIndex={activeKey === key ? 0 : -1}
+							onFocus={e => stripRef.current && revealTab(stripRef.current, e.currentTarget)}
+							className={[
+								`-mb-px shrink-0 ${look.tab} font-medium focus-visible:ring-inset focus-visible:ring-offset-0 transition-colors`,
+								// Only the border *colour* is set here - chip's own border-width (1px, all
+								// sides) is left untouched to avoid a width collision on the same element.
+								activeKey === key
+									? 'border-transparent border-b-primary text-primary'
+									: 'border-transparent text-muted hover:text-content hover:border-b-border',
+							].join(' ')}
+						>
+							{label}
+						</Button>
+					</TabsPrimitive.Trigger>
 				))}
-			</div>
-			<div
-				role="tabpanel"
-				id={`${idBase}-panel`}
-				aria-labelledby={activeTab ? `${idBase}-tab-${activeTab.key}` : undefined}
-				className={fill ? `min-h-0 flex-1 ${look.panel} overflow-auto` : look.panel}
+			</TabsPrimitive.List>
+			{/* Radix makes the panel a tab stop by default; only a scrolling (fill) panel must stay one. */}
+			<TabsPrimitive.Content
+				value={activeKey}
 				tabIndex={fill ? 0 : undefined}
+				className={fill ? `min-h-0 flex-1 ${look.panel} overflow-auto` : look.panel}
 			>
 				{activeTab?.children}
-			</div>
-		</div>
+			</TabsPrimitive.Content>
+		</TabsPrimitive.Root>
 	);
 }
