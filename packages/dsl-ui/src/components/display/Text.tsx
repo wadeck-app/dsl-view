@@ -102,10 +102,11 @@ const WEIGHT_CLASSES: Record<NonNullable<TextProps['weight']>, string> = {
 };
 
 const WRAP_CLASSES: Record<NonNullable<TextProps['wrap']>, string> = {
-	words: 'break-words',
-	anywhere: 'break-all',
+	// whitespace-normal: a run that asks to wrap wins over a no-wrap inherited from its parent (a ListRow or a chip is drawn by a button, which sets white-space: nowrap).
+	words: 'whitespace-normal break-words',
+	anywhere: 'whitespace-normal break-all',
 	// Breaks a long word (a command, a path) only where it does not fit; `anywhere` breaks at every character.
-	fit: '[overflow-wrap:anywhere]',
+	fit: 'whitespace-normal [overflow-wrap:anywhere]',
 	never: 'whitespace-nowrap',
 	preserve: 'whitespace-pre-wrap break-words',
 };
