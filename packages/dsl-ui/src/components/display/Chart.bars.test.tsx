@@ -1,5 +1,6 @@
 import React from 'react';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Same approach as Chart.test.tsx: recharts is replaced by probes that keep the raw props, so the custom bar `shape`
@@ -196,6 +197,70 @@ describe('Chart bar links (href, hrefKey, labelKey)', () => {
 		expect(failed!['fill']).toBe('#a00');
 		expect(drawBar(completed!, 0).querySelector('a')!.getAttribute('href')).toBe('/runs?day=Mon');
 		expect(drawBar(failed!, 1, 'failed', { fill: '#a00' }).querySelector('a')!.getAttribute('aria-label')).toBe('Failed, Tue: 2');
+	});
+});
+
+function Where() {
+	const loc = useLocation();
+	return <output data-testid="where">{loc.pathname + loc.search}</output>;
+}
+
+// The bar drawn inside a router, next to a probe showing the current location.
+const drawInRouter = (props: Record<string, any>, index: number) => {
+	const el = props['shape'](shapeProps(index));
+	return render(
+		<MemoryRouter initialEntries={['/start']}>
+			<svg>{el}</svg>
+			<Where />
+		</MemoryRouter>,
+	);
+};
+
+describe('Chart bar links navigate in the app', () => {
+	it('a click on an app-path bar goes through the router: default prevented, location changed', () => {
+		renderChart([bar({ hrefKey: 'url' })]);
+		const { container, getByTestId } = drawInRouter(barProps(), 0);
+		const link = container.querySelector('a')!;
+		expect(link.getAttribute('href')).toBe('/runs?day=Mon');
+		// fireEvent.click returns false when the default action (a full page load) was prevented.
+		expect(fireEvent.click(link)).toBe(false);
+		expect(getByTestId('where').textContent).toBe('/runs?day=Mon');
+	});
+
+	it.each([
+		['ctrl', { ctrlKey: true }],
+		['meta', { metaKey: true }],
+		['shift', { shiftKey: true }],
+		['middle button', { button: 1 }],
+	])('a %s click is left to the browser: no router navigation, default not prevented', (_label, init) => {
+		renderChart([bar({ hrefKey: 'url' })]);
+		const { container, getByTestId } = drawInRouter(barProps(), 0);
+		expect(fireEvent.click(container.querySelector('a')!, init)).toBe(true);
+		expect(getByTestId('where').textContent).toBe('/start');
+	});
+
+	it('an http(s) bar stays a plain link: the router is not used', () => {
+		renderChart([bar({ hrefKey: 'url' })]);
+		const { container, getByTestId } = drawInRouter(barProps(), 1);
+		const link = container.querySelector('a')!;
+		expect(link.getAttribute('href')).toBe('https://example.com/tue');
+		expect(fireEvent.click(link)).toBe(true);
+		expect(getByTestId('where').textContent).toBe('/start');
+	});
+
+	it('the series href navigates too, and the name and title survive', () => {
+		renderChart([bar({ href: '/runs?status=ok' })]);
+		const { container, getByTestId } = drawInRouter(barProps(), 1);
+		const link = container.querySelector('a')!;
+		expect(link.getAttribute('aria-label')).toBe('Completed, Tue: 7');
+		expect(link.querySelector('title')!.textContent).toBe('Completed, Tue: 7');
+		expect(fireEvent.click(link)).toBe(false);
+		expect(getByTestId('where').textContent).toBe('/runs?status=ok');
+	});
+
+	it('without a router an app-path bar is a plain anchor, not a crash', () => {
+		renderChart([bar({ hrefKey: 'url' })]);
+		expect(drawBar(barProps(), 0).querySelector('a')!.getAttribute('href')).toBe('/runs?day=Mon');
 	});
 });
 

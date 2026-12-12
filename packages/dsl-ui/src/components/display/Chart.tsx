@@ -15,6 +15,7 @@ import {
 import { CHART_CARD, CHART_EMPTY_STATE } from './_chartStates.js';
 import { formatXTick, formatYTick, seriesColor } from './chartFormat.js';
 import type { ChartXFormat, ChartYFormat } from './chartFormat.js';
+import { AppLink } from '../navigation/AppLink.js';
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
@@ -124,12 +125,17 @@ function makeBarShape(
 		const counts = `${s.name}, ${formatX(row[xAxisKey])}: ${String(value)}`;
 		const named = s.labelKey !== undefined ? row[s.labelKey] : undefined;
 		const name = typeof named === 'string' && named !== '' ? named : counts;
-		return (
-			<a href={target} aria-label={name}>
+		const content = (
+			<>
 				<title>{counts}</title>
 				{bar}
-			</a>
+			</>
 		);
+		// An http(s) url is a plain link; an app path goes through the router like every other dsl-ui link (AppLink).
+		if (/^https?:/i.test(target)) {
+			return <a href={target} aria-label={name}>{content}</a>;
+		}
+		return <AppLink href={target} aria-label={name}>{content}</AppLink>;
 	};
 }
 
