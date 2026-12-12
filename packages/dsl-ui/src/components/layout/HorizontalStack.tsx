@@ -157,6 +157,8 @@ export interface HorizontalStackProps {
 	reveal?: boolean;
 	/** Fades the whole stack to 60% (a figure the daemon is not sure about) and writes `data-dimmed="true"` on it, for a test or a host. Unset: normal. */
 	dimmed?: boolean;
+	/** The id of the text that describes the stack (a `Tooltip` around it sets it, or a page names its own hint). Written as `aria-describedby`. */
+	'aria-describedby'?: string;
 	/** Data attributes (`data-testid`...) are passed to the root element. */
 	[dataAttribute: `data-${string}`]: string | undefined;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
@@ -175,10 +177,11 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, minColumn, dimmed = false, children, itemSizes, as, role, ariaLabel, id, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
+export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, minColumn, dimmed = false, 'aria-describedby': describedBy, children, itemSizes, as, role, ariaLabel, id, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
 	const dataAttributes = dataAttributesOf(rest);
-	const { Tag, attributes } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id });
+	const { Tag, attributes: semantics } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id });
+	const attributes = typeof describedBy === 'string' && describedBy !== '' ? { ...semantics, 'aria-describedby': describedBy } : semantics;
 	warnUnknownChoice('HorizontalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'align', align, ALIGN_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'justify', justify, JUSTIFY_CHOICES);

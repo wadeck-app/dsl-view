@@ -13,6 +13,7 @@ $vars:
   Link__external: false
   Link__externalIcon: false
   Link__variant: "default"
+  Link__size: "sm"
   Tabs__fill: false
   Tabs__size: "md"
   Tabs__padding: "sm"
@@ -168,14 +169,23 @@ items:
                 label: "danger"
               - value: "inherit"
                 label: "inherit"
+          - $type: "FieldSelect"
+            label: "size"
+            bind: "Link__size"
+            options:
+              - value: "sm"
+                label: "sm"
+              - value: "inherit"
+                label: "inherit"
       - $type: "Link"
         href: "$vars.Link__href"
         label: "$vars.Link__label"
         external: "$vars.Link__external"
         externalIcon: "$vars.Link__externalIcon"
         variant: "$vars.Link__variant"
+        size: "$vars.Link__size"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `href` | string | yes |\n| `label` | string | yes |\n| `external` | boolean | no |\n| `externalIcon` | boolean | no |\n| `variant` | default / muted / danger / inherit | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `href` | string | yes |\n| `label` | string | yes |\n| `external` | boolean | no |\n| `externalIcon` | boolean | no |\n| `variant` | default / muted / danger / inherit | no |\n| `size` | sm / inherit | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

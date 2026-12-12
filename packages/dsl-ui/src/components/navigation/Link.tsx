@@ -4,6 +4,7 @@ import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { usableLinkTarget } from './AppLink.js';
 
 type LinkVariant = 'default' | 'muted' | 'danger' | 'inherit';
+type LinkSize = 'sm' | 'inherit';
 
 export interface LinkProps {
 	href: string;
@@ -12,6 +13,13 @@ export interface LinkProps {
 	/** With `external`: draws the small arrow icon after the label. `false` opens the new tab without it (a link inside a line of text). @default true */
 	externalIcon?: boolean;
 	variant?: LinkVariant;
+	/** `sm` (default) is small text; `inherit` takes the text size of the line around it (a link inside a log line or a sentence). */
+	size?: LinkSize;
+	/**
+	 * What is drawn in the anchor instead of `label` (the label with a search match marked). `label` stays the plain text: it is what is shown when the target is not usable.
+	 * @slot tag:atomic
+	 */
+	children?: React.ReactNode;
 }
 
 // @formatter:off
@@ -22,6 +30,7 @@ const VARIANT_CLASSES: Record<LinkVariant, string> = {
 	// Inside a line of text (a log line): the colour of the line, underlined, a little dimmer until hovered.
 	inherit: 'text-inherit underline opacity-80 hover:opacity-100',
 };
+const SIZE_CLASSES: Record<LinkSize, string> = { sm: 'text-sm', inherit: 'text-[length:inherit]' };
 // @formatter:on
 
 /**
@@ -31,7 +40,7 @@ const VARIANT_CLASSES: Record<LinkVariant, string> = {
  * @registryCategory atomic
  * @registryTags link anchor navigation
  */
-export function Link({ href, label, external = false, externalIcon = true, variant = 'default' }: LinkProps) {
+export function Link({ href, label, external = false, externalIcon = true, variant = 'default', size = 'sm', children }: LinkProps) {
 	const target = usableLinkTarget(href, external, 'Link');
 	if (target === undefined) {
 		return <span className="inline-flex items-center text-sm text-muted">{label}</span>;
@@ -39,10 +48,10 @@ export function Link({ href, label, external = false, externalIcon = true, varia
 	return (
 		<a
 			href={target}
-			className={`inline-flex items-center text-sm transition-colors ${classFor('Link', 'variant', variant, VARIANT_CLASSES, 'default')}`}
+			className={`inline-flex items-center ${classFor('Link', 'size', size, SIZE_CLASSES, 'sm')} transition-colors ${classFor('Link', 'variant', variant, VARIANT_CLASSES, 'default')}`}
 			{...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 		>
-			{label}
+			{children ?? label}
 			{external && externalIcon && <ExternalLink className="ml-0.5 h-3 w-3 inline" aria-hidden="true" />}
 		</a>
 	);

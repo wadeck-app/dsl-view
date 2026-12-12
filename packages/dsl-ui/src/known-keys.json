@@ -1623,6 +1623,7 @@
 	"HorizontalStack": {
 		"knownKeys": [
 			"align",
+			"aria-describedby",
 			"ariaLabel",
 			"as",
 			"breakWords",
@@ -1744,9 +1745,16 @@
 			"external",
 			"externalIcon",
 			"href",
+			"items",
 			"label",
+			"size",
 			"variant"
 		],
+		"allowedChildren": {
+			"items": [
+				"atomic"
+			]
+		},
 		"category": "atomic",
 		"tags": [
 			"link",
@@ -2953,6 +2961,7 @@
 		"knownKeys": [
 			"align",
 			"anchor",
+			"aria-describedby",
 			"ariaLabel",
 			"as",
 			"breakWords",

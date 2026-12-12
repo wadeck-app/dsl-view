@@ -105,6 +105,8 @@ export interface VerticalStackProps {
 	group?: boolean;
 	/** Hides the stack (transparent, still in the layout, the DOM and the tab order) until the pointer is over the nearest `group` stack above or the focus is inside it or inside the stack itself. Unset: always visible. */
 	reveal?: boolean;
+	/** The id of the text that describes the stack (a `Tooltip` around it sets it, or a page names its own hint). Written as `aria-describedby`. */
+	'aria-describedby'?: string;
 	/** Data attributes (`data-testid`...) are passed to the root element. */
 	[dataAttribute: `data-${string}`]: string | undefined;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
@@ -115,14 +117,15 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, tint, anchor = false, hidden = false, dimmed = false, group, reveal, fill = false, sticky, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, tint, anchor = false, hidden = false, dimmed = false, 'aria-describedby': describedBy, group, reveal, fill = false, sticky, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
 	warnUnknownChoice('VerticalStack', 'indent', indent, INDENT_CLASSES);
 	const hue = usableHue('VerticalStack', ruleHue);
 	warnUnknownChoice('VerticalStack', 'tint', tint, TINT_CLASSES);
 	const tintClass = tint !== undefined && Object.prototype.hasOwnProperty.call(TINT_CLASSES, tint) ? TINT_CLASSES[tint] : undefined;
-	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
+	const { Tag, attributes: semantics } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
+	const attributes = typeof describedBy === 'string' && describedBy !== '' ? { ...semantics, 'aria-describedby': describedBy } : semantics;
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
 	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(hidden ? 'hidden' : Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), stickyShellBarClasses('VerticalStack', sticky), tintClass, anchor && 'scroll-mt-shell-stack', ...stackRevealClasses('VerticalStack', { group, reveal }), hue !== undefined && RULE_CLASSES, dimmed && 'opacity-60')} style={hue === undefined ? undefined : hueVariables(hue)} hidden={hidden ? true : undefined} {...dimmedAttribute(dimmed)} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }

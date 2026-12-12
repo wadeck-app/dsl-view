@@ -1094,6 +1094,7 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	group: dsl(z.boolean()).optional(),
 	reveal: dsl(z.boolean()).optional(),
 	dimmed: dsl(z.boolean()).optional(),
+	'aria-describedby': z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	itemSizes: dsl(z.array(z.enum(['fixed', 'flex', 'auto', 'shrink', 'end']).optional())).optional(),
 });
@@ -1228,6 +1229,7 @@ export const VerticalStackNodeSchema = baseNode.extend({
 	elementRef: z.unknown().optional(),
 	group: dsl(z.boolean()).optional(),
 	reveal: dsl(z.boolean()).optional(),
+	'aria-describedby': z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 
@@ -1258,6 +1260,8 @@ export const LinkNodeSchema = baseNode.extend({
 	external: dsl(z.boolean()).optional(),
 	externalIcon: dsl(z.boolean()).default(true),
 	variant: dsl(z.enum(['default', 'muted', 'danger', 'inherit'])).optional(),
+	size: dsl(z.enum(['sm', 'inherit'])).optional(),
+	items: dsl(z.array(z.unknown())).optional(),
 });
 
 const PageTabDefSchema = z.object({
