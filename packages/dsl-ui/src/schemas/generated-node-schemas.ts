@@ -1067,6 +1067,8 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	paddingTop: z.unknown().optional(),
 	paddingBottom: z.unknown().optional(),
 	elementRef: z.unknown().optional(),
+	group: dsl(z.boolean()).optional(),
+	reveal: dsl(z.boolean()).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	itemSizes: dsl(z.array(z.enum(['fixed', 'flex', 'auto', 'shrink', 'end']).optional())).optional(),
 });
@@ -1185,6 +1187,7 @@ export const VerticalStackNodeSchema = baseNode.extend({
 	ruleHue: dsl(z.number()).optional(),
 	tint: z.unknown().optional(),
 	anchor: dsl(z.boolean()).default(false),
+	hidden: dsl(z.boolean()).optional(),
 	fill: dsl(z.boolean()).default(false),
 	sticky: dsl(z.boolean()).default(false),
 	as: z.unknown().optional(),
@@ -1197,6 +1200,8 @@ export const VerticalStackNodeSchema = baseNode.extend({
 	paddingTop: z.unknown().optional(),
 	paddingBottom: z.unknown().optional(),
 	elementRef: z.unknown().optional(),
+	group: dsl(z.boolean()).optional(),
+	reveal: dsl(z.boolean()).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 

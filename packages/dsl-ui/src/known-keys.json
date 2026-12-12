@@ -1615,6 +1615,7 @@
 			"gap",
 			"gapX",
 			"gapY",
+			"group",
 			"id",
 			"itemSizes",
 			"items",
@@ -1624,6 +1625,7 @@
 			"paddingTop",
 			"paddingX",
 			"paddingY",
+			"reveal",
 			"role",
 			"wrap"
 		],
@@ -2825,9 +2827,14 @@
 			"provider"
 		],
 		"providesContext": [
-			"ToastContext"
+			"ToastContext",
+			"RadixToast"
 		],
 		"uses": [
+			"RadixToast.Close",
+			"RadixToast.Description",
+			"RadixToast.Root",
+			"RadixToast.Viewport",
 			"X"
 		]
 	},
@@ -2932,6 +2939,8 @@
 			"gap",
 			"gapX",
 			"gapY",
+			"group",
+			"hidden",
 			"id",
 			"indent",
 			"items",
@@ -2940,6 +2949,7 @@
 			"paddingTop",
 			"paddingX",
 			"paddingY",
+			"reveal",
 			"role",
 			"ruleHue",
 			"sticky",

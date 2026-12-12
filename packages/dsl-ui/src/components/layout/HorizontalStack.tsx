@@ -5,6 +5,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
 import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
 import { stackPaddingClasses, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
+import { stackRevealClasses } from '@dsl-ui/utils/stackReveal.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 type TailwindGap = 'gap-0' | 'gap-0.5' | 'gap-1' | 'gap-1.5' | 'gap-2' | 'gap-2.5' | 'gap-3' | 'gap-4' | 'gap-5' | 'gap-6' | 'gap-7' | 'gap-8' | 'gap-9' | 'gap-10' | 'gap-12' | 'gap-16';
@@ -136,6 +137,10 @@ export interface HorizontalStackProps {
 	paddingBottom?: StackPaddingStep;
 	/** Code only: receives the root element of the stack (to measure its width, to find it when scrolling). A ref object or a callback. */
 	elementRef?: React.Ref<HTMLElement>;
+	/** Makes the stack the area whose hover, or whose focus inside, shows the `reveal` stacks within it (the buttons of a card). Unset: not an area. */
+	group?: boolean;
+	/** Hides the stack (transparent, still in the layout, the DOM and the tab order) until the pointer is over the nearest `group` stack above or the focus is inside it or inside the stack itself. Unset: always visible. */
+	reveal?: boolean;
 	/** Data attributes (`data-testid`...) are passed to the root element. */
 	[dataAttribute: `data-${string}`]: string | undefined;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
@@ -154,7 +159,7 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
+export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, children, itemSizes, as, role, ariaLabel, id, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
 	const dataAttributes = dataAttributesOf(rest);
 	const { Tag, attributes } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id });
@@ -171,12 +176,12 @@ export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false,
 			reportAuthoringMistake('[HorizontalStack] itemSizes is ignored when columns is set: the column tracks size the children. Remove one of the two.');
 		}
 		return (
-			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill))} style={{ gridTemplateColumns: grid.template }} {...attributes} {...dataAttributes}>
+			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }))} style={{ gridTemplateColumns: grid.template }} {...attributes} {...dataAttributes}>
 				{children}
 			</Tag>
 		);
 	}
-	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', wrap && 'flex-wrap', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill));
+	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', wrap && 'flex-wrap', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }));
 	if (!itemSizes || itemSizes.every(size => !size)) {
 		return <Tag ref={usableRef('HorizontalStack', elementRef) as never} className={containerClass} {...attributes} {...dataAttributes}>{children}</Tag>;
 	}

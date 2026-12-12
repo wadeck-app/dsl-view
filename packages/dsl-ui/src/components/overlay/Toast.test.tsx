@@ -1,8 +1,15 @@
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ToastProvider, useToast } from './Toast.js';
+
+/*
+ * Toast is built on @radix-ui/react-toast. What the tests pin is what a user (or a screen reader) gets:
+ * - each toast is a listitem of the labelled "Notifications" region, newest LAST in the DOM (the viewport is flex-col-reverse, so it shows on top);
+ * - Radix announces each toast through a hidden role=status element that lives about a second: assertive for an error, polite for the others;
+ * - the message text appears twice while the announcer lives (toast + announcer), so queries go through the listitem, never getByText on the whole screen.
+ */
 
 function Trigger() {
 	const toast = useToast();
@@ -16,11 +23,25 @@ function Trigger() {
 }
 
 function setup() {
-	render(
+	return render(
 		<ToastProvider>
 			<Trigger />
 		</ToastProvider>
 	);
+}
+
+// The toast elements themselves, oldest first (DOM order).
+const toastItems = () => screen.queryAllByRole('listitem');
+const toastTexts = () => toastItems().map(el => el.textContent ?? '');
+// The hidden announcers Radix mounts for a toast, by politeness.
+const announcements = (politeness: 'assertive' | 'polite') =>
+	Array.from(document.querySelectorAll(`[role="status"][aria-live="${politeness}"]`)).map(el => el.textContent ?? '');
+
+async function flushAnnouncer() {
+	// Radix writes the announcer text on the next animation frame.
+	await act(async () => {
+		await vi.advanceTimersByTimeAsync(100);
+	});
 }
 
 describe('ToastProvider', () => {
@@ -31,84 +52,109 @@ describe('ToastProvider', () => {
 		vi.useRealTimers();
 	});
 
-	it('success and info toasts are role=status and auto-dismiss after 4s', () => {
+	it('success and info toasts auto-dismiss after 4s, the newest on top', () => {
 		setup();
 		fireEvent.click(screen.getByText('ok'));
 		fireEvent.click(screen.getByText('info'));
-		// Newest first.
-		expect(screen.getAllByRole('status').map((el) => el.textContent)).toEqual([expect.stringContaining('FYI'), expect.stringContaining('Saved')]);
+		// Oldest first in the DOM; the viewport reverses them visually, so the newest is on top.
+		expect(toastTexts()).toEqual([expect.stringContaining('Saved'), expect.stringContaining('FYI')]);
+		expect(screen.getByRole('region', { name: /Notifications/ }).querySelector('ol')!.className).toContain('flex-col-reverse');
 		act(() => {
-			vi.advanceTimersByTime(4000);
+			vi.advanceTimersByTime(3999);
 		});
+		expect(toastItems()).toHaveLength(2);
+		act(() => {
+			vi.advanceTimersByTime(1);
+		});
+		expect(toastItems()).toHaveLength(0);
 		expect(screen.queryByText('Saved')).toBeNull();
 		expect(screen.queryByText('FYI')).toBeNull();
 	});
 
-	it('an error toast is role=alert and stays until dismissed', () => {
+	it('an error toast stays until dismissed', () => {
 		setup();
 		fireEvent.click(screen.getByText('fail'));
-		expect(screen.getByRole('alert').textContent).toContain('Daemon is not running');
-		expect(screen.queryByRole('status')).toBeNull();
+		expect(screen.getByRole('listitem').textContent).toContain('Daemon is not running');
 		act(() => {
 			vi.advanceTimersByTime(60_000);
 		});
-		expect(screen.getByRole('alert')).toBeTruthy();
+		expect(screen.getByRole('listitem')).toBeTruthy();
 		fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-		expect(screen.queryByRole('alert')).toBeNull();
+		expect(screen.queryByRole('listitem')).toBeNull();
 	});
 
 	it('dismissing a persistent error does not affect other toasts', () => {
 		setup();
 		fireEvent.click(screen.getByText('fail'));
 		fireEvent.click(screen.getByText('ok'));
-		// The error toast was added first, so with the newest on top its dismiss button is the last one.
-		fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' }).at(-1)!);
-		expect(screen.queryByRole('alert')).toBeNull();
-		expect(screen.getByRole('status').textContent).toContain('Saved');
-	});
-});
-
-describe('ToastProvider timers', () => {
-	beforeEach(() => {
-		vi.useFakeTimers();
-	});
-	afterEach(() => {
-		vi.useRealTimers();
+		// The error toast was added first, so in DOM order its dismiss button is the first one.
+		fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' })[0]!);
+		expect(toastTexts()).toEqual([expect.stringContaining('Saved')]);
 	});
 
-	it('announces each toast on its own, politely, in a region that is not read as a whole', () => {
+	it('draws the toasts in a labelled region of notifications', () => {
 		setup();
-		const region = document.querySelector('[aria-live]')!;
-		expect(region).toHaveAttribute('aria-live', 'polite');
-		expect(region).toHaveAttribute('aria-atomic', 'false');
-	});
-
-	it('drops the auto-dismiss timer of a toast the user dismissed first', () => {
-		setup();
+		const region = screen.getByRole('region', { name: /Notifications/ });
 		fireEvent.click(screen.getByText('ok'));
-		expect(vi.getTimerCount()).toBe(1);
-		fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-		expect(screen.queryByRole('status')).toBeNull();
-		expect(vi.getTimerCount()).toBe(0);
+		expect(region).toContainElement(screen.getByRole('listitem'));
 	});
 
-	it('leaves no timer behind when the provider unmounts', () => {
-		const { unmount } = render(
-			<ToastProvider>
-				<Trigger />
-			</ToastProvider>
-		);
-		fireEvent.click(screen.getByText('ok'));
-		fireEvent.click(screen.getByText('info'));
-		expect(vi.getTimerCount()).toBe(2);
-		unmount();
-		expect(vi.getTimerCount()).toBe(0);
-	});
-
-	it('starts no timer for an error, which stays until dismissed', () => {
+	it('announces an error assertively and success and info politely', async () => {
 		setup();
 		fireEvent.click(screen.getByText('fail'));
-		expect(vi.getTimerCount()).toBe(0);
+		fireEvent.click(screen.getByText('ok'));
+		fireEvent.click(screen.getByText('info'));
+		await flushAnnouncer();
+		expect(announcements('assertive')).toEqual([expect.stringContaining('Daemon is not running')]);
+		expect(announcements('polite')).toEqual([expect.stringContaining('Saved'), expect.stringContaining('FYI')]);
+	});
+
+	it('announces a folded repeat again, with its count', async () => {
+		setup();
+		fireEvent.click(screen.getByText('ok'));
+		await flushAnnouncer();
+		fireEvent.click(screen.getByText('ok'));
+		await flushAnnouncer();
+		expect(announcements('polite')).toContainEqual(expect.stringContaining('Saved ×2'));
+	});
+
+	it('removes the hidden announcer a moment after it announced', async () => {
+		setup();
+		fireEvent.click(screen.getByText('ok'));
+		await flushAnnouncer();
+		expect(announcements('polite')).toHaveLength(1);
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(1500);
+		});
+		expect(announcements('polite')).toHaveLength(0);
+	});
+
+	it('leaves no toast, announcer or later dismissal behind when the provider unmounts', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const { unmount } = setup();
+		fireEvent.click(screen.getByText('ok'));
+		fireEvent.click(screen.getByText('info'));
+		fireEvent.click(screen.getByText('fail'));
+		await flushAnnouncer();
+		unmount();
+		expect(document.body.textContent).not.toMatch(/Saved|FYI|Daemon/);
+		expect(document.querySelector('[role="status"]')).toBeNull();
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(10_000);
+		});
+		expect(error).not.toHaveBeenCalled();
+		error.mockRestore();
+	});
+
+	it('a toast dismissed by hand is gone for good, whatever its remaining time', () => {
+		setup();
+		fireEvent.click(screen.getByText('ok'));
+		fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+		expect(screen.queryByRole('listitem')).toBeNull();
+		act(() => {
+			vi.advanceTimersByTime(10_000);
+		});
+		expect(screen.queryByRole('listitem')).toBeNull();
 	});
 });
 
@@ -128,8 +174,8 @@ describe('useToast consumers', () => {
 		const before = renders;
 		fireEvent.click(screen.getByText('ok'));
 		fireEvent.click(screen.getByText('ok'));
-		// The second identical toast folds into the first (Saved ×2): one status, and still no consumer re-render.
-		expect(screen.getByRole('status').textContent).toContain('Saved ×2');
+		// The second identical toast folds into the first (Saved ×2): one toast, and still no consumer re-render.
+		expect(screen.getByRole('listitem').textContent).toContain('Saved ×2');
 		expect(renders).toBe(before);
 	});
 
@@ -156,7 +202,7 @@ describe('ToastProvider stack', () => {
 		const toast = useToast();
 		return (
 			<>
-				{[1, 2, 3, 4, 5, 6, 7].map((n) => (
+				{[1, 2, 3, 4, 5, 6, 7].map(n => (
 					<button key={n} onClick={() => toast.error(`error ${n}`)}>
 						e{n}
 					</button>
@@ -171,15 +217,16 @@ describe('ToastProvider stack', () => {
 				<Many />
 			</ToastProvider>
 		);
-	const shown = () => screen.queryAllByRole('alert').map((el) => el.textContent ?? '');
+	// Visible toasts, oldest first (the folded ones carry the hidden attribute and are out of the role queries).
+	const shown = toastTexts;
 
 	it('folds an identical toast right after the previous one into a count', () => {
 		setup();
 		fireEvent.click(screen.getByText('fail'));
 		fireEvent.click(screen.getByText('fail'));
 		fireEvent.click(screen.getByText('fail'));
-		expect(screen.getAllByRole('alert')).toHaveLength(1);
-		expect(screen.getByRole('alert').textContent).toContain('Daemon is not running ×3');
+		expect(toastItems()).toHaveLength(1);
+		expect(screen.getByRole('listitem').textContent).toContain('Daemon is not running ×3');
 	});
 
 	it('does not fold toasts that differ by variant or text, nor ones separated by another toast', () => {
@@ -187,43 +234,51 @@ describe('ToastProvider stack', () => {
 		fireEvent.click(screen.getByText('fail'));
 		fireEvent.click(screen.getByText('ok'));
 		fireEvent.click(screen.getByText('fail'));
-		expect(screen.getAllByRole('alert')).toHaveLength(2);
-		expect(screen.getAllByRole('alert').every((el) => !/×d/.test(el.textContent ?? ''))).toBe(true);
+		expect(toastItems()).toHaveLength(3);
+		expect(toastTexts().every(text => !/×\d/.test(text))).toBe(true);
 	});
 
-	it('restarts the auto-dismiss of a folded success, with a single timer', () => {
+	it('restarts the auto-dismiss of a folded success', () => {
 		setup();
 		fireEvent.click(screen.getByText('ok'));
 		act(() => {
 			vi.advanceTimersByTime(3000);
 		});
 		fireEvent.click(screen.getByText('ok'));
-		expect(vi.getTimerCount()).toBe(1);
 		act(() => {
 			vi.advanceTimersByTime(3000);
 		});
-		expect(screen.getByRole('status').textContent).toContain('Saved ×2');
+		expect(screen.getByRole('listitem').textContent).toContain('Saved ×2');
 		act(() => {
 			vi.advanceTimersByTime(1000);
 		});
-		expect(screen.queryByRole('status')).toBeNull();
+		expect(screen.queryByRole('listitem')).toBeNull();
 	});
 
-	it('shows five toasts at most, newest first, and folds the older errors behind "+N more" without dropping one', () => {
+	it('shows five toasts at most, the newest on top, and folds the older errors behind "+N more" without dropping one', () => {
 		setupMany();
 		for (let n = 1; n <= 7; n++) {
 			fireEvent.click(screen.getByText(`e${n}`));
 		}
-		expect(shown()).toEqual([7, 6, 5, 4, 3].map((n) => expect.stringContaining(`error ${n}`)));
+		expect(shown()).toEqual([3, 4, 5, 6, 7].map(n => expect.stringContaining(`error ${n}`)));
 		const more = screen.getByRole('button', { name: '+2 more' });
 		expect(more).toHaveAttribute('aria-expanded', 'false');
 		fireEvent.click(more);
 		expect(shown()).toHaveLength(7);
-		expect(shown()[6]).toContain('error 1');
+		expect(shown()[0]).toContain('error 1');
 		const fewer = screen.getByRole('button', { name: 'Show fewer' });
 		expect(fewer).toHaveAttribute('aria-expanded', 'true');
 		fireEvent.click(fewer);
 		expect(shown()).toHaveLength(5);
+	});
+
+	it('keeps announcing the toasts folded behind "+N more"', async () => {
+		setupMany();
+		for (let n = 1; n <= 7; n++) {
+			fireEvent.click(screen.getByText(`e${n}`));
+		}
+		await flushAnnouncer();
+		expect(announcements('assertive')).toHaveLength(7);
 	});
 
 	it('shows no fold control up to five toasts', () => {
@@ -249,10 +304,10 @@ describe('ToastProvider stack', () => {
 			</ToastProvider>
 		);
 		fireEvent.click(screen.getByText('long'));
-		const message = screen.getByText(/failed: x+/);
+		const bubble = screen.getByRole('listitem');
+		const message = within(bubble).getByText(/failed: x+/);
 		expect(message.className).toContain('min-w-0');
 		expect(message.className).toMatch(/break-words|\[overflow-wrap:anywhere\]/);
-		const bubble = screen.getByRole('alert');
 		// Top right, level with the first line, whatever the message length.
 		expect(bubble.className).toContain('items-start');
 		expect(bubble.className).not.toContain('items-center');
@@ -267,7 +322,8 @@ describe('ToastProvider stack', () => {
 		fireEvent.click(screen.getByText('fail'));
 		fireEvent.click(screen.getByText('ok'));
 		fireEvent.click(screen.getByText('info'));
-		for (const bubble of [screen.getByRole('alert'), ...screen.getAllByRole('status')]) {
+		expect(toastItems()).toHaveLength(3);
+		for (const bubble of toastItems()) {
 			expect(bubble.className).toContain('text-content');
 			expect(bubble.className).toContain('border-l-4');
 			expect(bubble.className).not.toMatch(/text-(danger|success)-text|text-primary\b/);
@@ -280,9 +336,10 @@ describe('ToastProvider stack', () => {
 		fireEvent.click(screen.getByText('fail'));
 		fireEvent.click(screen.getByText('ok'));
 		fireEvent.click(screen.getByText('info'));
-		expect(screen.getByRole('alert').querySelectorAll('svg')).toHaveLength(1);
-		expect(screen.getByRole('alert').querySelector('button svg')).not.toBeNull();
-		for (const bubble of screen.getAllByRole('status')) {
+		const [error, ...others] = toastItems();
+		expect(error!.querySelectorAll('svg')).toHaveLength(1);
+		expect(error!.querySelector('button svg')).not.toBeNull();
+		for (const bubble of others) {
 			expect(bubble.querySelectorAll('svg')).toHaveLength(2);
 		}
 	});
@@ -292,10 +349,11 @@ describe('ToastProvider stack', () => {
 		for (let n = 1; n <= 6; n++) {
 			fireEvent.click(screen.getByText(`e${n}`));
 		}
-		expect(shown().some((text) => text.includes('error 1'))).toBe(false);
-		fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' })[0]!);
+		expect(shown().some(text => text.includes('error 1'))).toBe(false);
+		// The newest is the last in DOM order.
+		fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' }).at(-1)!);
 		expect(shown()).toHaveLength(5);
-		expect(shown().some((text) => text.includes('error 1'))).toBe(true);
+		expect(shown().some(text => text.includes('error 1'))).toBe(true);
 		expect(screen.queryByRole('button', { name: /more/i })).toBeNull();
 	});
 });
@@ -311,17 +369,17 @@ describe('error toast with autoDismiss', () => {
 		render(
 			<ToastProvider>
 				<Grab />
-			</ToastProvider>,
+			</ToastProvider>
 		);
 		act(() => {
 			toast.error('transient one', { autoDismiss: true });
 			toast.error('sticky one');
 		});
+		expect(toastItems()).toHaveLength(2);
 		act(() => {
 			vi.advanceTimersByTime(6000);
 		});
-		expect(screen.queryByText('transient one')).not.toBeInTheDocument();
-		expect(screen.getByText('sticky one')).toBeInTheDocument();
+		expect(toastTexts()).toEqual([expect.stringContaining('sticky one')]);
 		vi.useRealTimers();
 	});
 });
@@ -334,7 +392,7 @@ describe('ToastProvider under StrictMode', () => {
 		vi.useRealTimers();
 	});
 
-	// StrictMode mounts, cleans up and mounts again: a toast added from a mount effect used to lose its timer in between.
+	// StrictMode mounts, cleans up and mounts again: a toast added from a mount effect must still leave by itself.
 	function AddOnMount({ autoDismiss }: { autoDismiss: boolean }) {
 		const toast = useToast();
 		// A ref survives the StrictMode remount: the toast is added once, in the first mount only.
@@ -364,10 +422,10 @@ describe('ToastProvider under StrictMode', () => {
 				</ToastProvider>
 			</React.StrictMode>
 		);
-		expect(screen.getAllByText(/from a mount effect/).length).toBeGreaterThan(0);
+		expect(toastItems()).toHaveLength(1);
 		act(() => {
 			vi.advanceTimersByTime(6000);
 		});
-		expect(screen.queryByText(/from a mount effect/)).not.toBeInTheDocument();
+		expect(toastItems()).toHaveLength(0);
 	});
 });

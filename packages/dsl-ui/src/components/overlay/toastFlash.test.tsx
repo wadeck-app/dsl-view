@@ -61,17 +61,19 @@ afterEach(() => {
 });
 
 describe('flash + ToastFlashHost', () => {
+	// The toast is a listitem of the notifications region; Radix announces it through a hidden role=status element.
 	it.each([
-		['success', 'status'],
-		['info', 'status'],
-		['error', 'alert'],
-	] as const)('shows a flashed %s message as a %s, with its own text', async (kind, role) => {
+		['success', 'polite'],
+		['info', 'polite'],
+		['error', 'assertive'],
+	] as const)('shows a flashed %s message as a toast announced %s, with its own text', async (kind, politeness) => {
 		flash(kind, `Message of kind ${kind}`);
 		nextPage();
-		await settleTimers();
+		await settleTimers(100);
 
-		expect(screen.getByRole(role)).toHaveTextContent(`Message of kind ${kind}`);
-		expect(screen.queryByRole(role === 'status' ? 'alert' : 'status')).toBeNull();
+		expect(screen.getByRole('listitem')).toHaveTextContent(`Message of kind ${kind}`);
+		const announcers = Array.from(document.querySelectorAll('[role="status"][aria-live]'));
+		expect(announcers.map(el => [el.getAttribute('aria-live'), el.textContent])).toEqual([[politeness, expect.stringContaining(`Message of kind ${kind}`)]]);
 	});
 
 	it.each(['success', 'error', 'info'] as const)('raises a flashed %s message through the toast method of that kind, and no other', async kind => {
@@ -94,8 +96,8 @@ describe('flash + ToastFlashHost', () => {
 		nextPage();
 		await settleTimers();
 
-		expect(screen.queryByRole('status')).toBeNull();
-		expect(screen.queryByRole('alert')).toBeNull();
+		expect(screen.queryByRole('listitem')).toBeNull();
+		expect(screen.queryByRole('listitem')).toBeNull();
 		expect(warn).not.toHaveBeenCalled();
 	});
 
@@ -104,26 +106,26 @@ describe('flash + ToastFlashHost', () => {
 		await settleTimers();
 		flash('success', 'Saved');
 		await settleTimers(5000);
-		expect(screen.queryByRole('status')).toBeNull();
+		expect(screen.queryByRole('listitem')).toBeNull();
 		expect(stored()).not.toBeNull();
 
 		first.unmount();
 		nextPage();
 		await settleTimers();
-		expect(screen.getByRole('status')).toHaveTextContent('Saved');
+		expect(screen.getByRole('listitem')).toHaveTextContent('Saved');
 	});
 
 	it('consumes it: removed from storage once shown, and not shown by the page after', async () => {
 		flash('success', 'Saved');
 		const page = nextPage();
 		await settleTimers();
-		expect(screen.getByRole('status')).toHaveTextContent('Saved');
+		expect(screen.getByRole('listitem')).toHaveTextContent('Saved');
 		expect(sessionStorage.getItem(KEY)).toBeNull();
 
 		page.unmount();
 		nextPage();
 		await settleTimers();
-		expect(screen.queryByRole('status')).toBeNull();
+		expect(screen.queryByRole('listitem')).toBeNull();
 	});
 
 	it('shows it once under StrictMode, whose effects run twice', async () => {
@@ -131,18 +133,18 @@ describe('flash + ToastFlashHost', () => {
 		render(<StrictMode><Page /></StrictMode>);
 		await settleTimers();
 
-		expect(screen.getAllByRole('status')).toHaveLength(1);
+		expect(screen.getAllByRole('listitem')).toHaveLength(1);
 	});
 
 	it.each(['success', 'info'] as const)('still dismisses a flashed %s toast by itself under StrictMode', async kind => {
 		flash(kind, 'Saved');
 		render(<StrictMode><Page /></StrictMode>);
 		await settleTimers();
-		expect(screen.getAllByRole('status')).toHaveLength(1);
+		expect(screen.getAllByRole('listitem')).toHaveLength(1);
 
 		// Past dsl-ui's auto-dismiss (4 s): the simulated remount must not have left the toast without a timer.
 		await settleTimers(10_000);
-		expect(screen.queryByRole('status')).toBeNull();
+		expect(screen.queryByRole('listitem')).toBeNull();
 	});
 
 	it('does not announce again when the page re-renders', async () => {
@@ -153,8 +155,8 @@ describe('flash + ToastFlashHost', () => {
 		page.rerender(<Page host={{ storageKey: KEY, maxAgeMs: 5 }} />);
 		await settleTimers();
 
-		expect(screen.getAllByRole('status')).toHaveLength(1);
-		expect(screen.getByRole('status')).not.toHaveTextContent('×2');
+		expect(screen.getAllByRole('listitem')).toHaveLength(1);
+		expect(screen.getByRole('listitem')).not.toHaveTextContent('×2');
 	});
 
 	it('keeps only the last of two flashes', async () => {
@@ -163,8 +165,8 @@ describe('flash + ToastFlashHost', () => {
 		nextPage();
 		await settleTimers();
 
-		expect(screen.getByRole('status')).toHaveTextContent('Second');
-		expect(screen.queryByRole('alert')).toBeNull();
+		expect(screen.getByRole('listitem')).toHaveTextContent('Second');
+		expect(screen.queryByText('First')).toBeNull();
 	});
 
 	it('leaves the toast to dsl-ui afterwards: a success goes away by itself, an error waits for a click', async () => {
@@ -173,17 +175,16 @@ describe('flash + ToastFlashHost', () => {
 		flash('error', 'Broke');
 		nextPage();
 		await settleTimers();
-		expect(screen.getByRole('alert')).toBeInTheDocument();
+		expect(screen.getByRole('listitem')).toHaveTextContent('Broke');
 
 		sessionStorage.clear();
 		flash('success', 'Saved');
 		nextPage();
 		await settleTimers();
-		expect(screen.getByRole('status')).toBeInTheDocument();
+		expect(screen.getAllByRole('listitem').map(el => el.textContent)).toEqual([expect.stringContaining('Broke'), expect.stringContaining('Saved')]);
 
 		await settleTimers(10_000);
-		expect(screen.queryByRole('status')).toBeNull();
-		expect(screen.getByRole('alert')).toBeInTheDocument();
+		expect(screen.getByRole('listitem')).toHaveTextContent('Broke');
 	});
 
 	describe('storage key', () => {
@@ -199,13 +200,13 @@ describe('flash + ToastFlashHost', () => {
 
 			const defaultPage = nextPage();
 			await settleTimers();
-			expect(screen.queryByRole('status')).toBeNull();
+			expect(screen.queryByRole('listitem')).toBeNull();
 			expect(sessionStorage.getItem('shop.cart.flash')).not.toBeNull();
 
 			defaultPage.unmount();
 			nextPage({ storageKey: 'shop.cart.flash' });
 			await settleTimers();
-			expect(screen.getByRole('status')).toHaveTextContent('For the cart');
+			expect(screen.getByRole('listitem')).toHaveTextContent('For the cart');
 			expect(sessionStorage.getItem('shop.cart.flash')).toBeNull();
 		});
 
@@ -219,7 +220,7 @@ describe('flash + ToastFlashHost', () => {
 			nextPage({ storageKey: bad as never });
 			await settleTimers();
 
-			expect(screen.getByRole('status')).toHaveTextContent('Saved');
+			expect(screen.getByRole('listitem')).toHaveTextContent('Saved');
 			expect(warn).toHaveBeenCalledTimes(1);
 			expect(String(warn.mock.calls[0]?.[0])).toContain('storageKey');
 		});
@@ -242,7 +243,7 @@ describe('flash + ToastFlashHost', () => {
 			const { container } = nextPage();
 			await settleTimers();
 
-			expect(screen.getByRole('status')).toHaveTextContent(message);
+			expect(screen.getByRole('listitem')).toHaveTextContent(message);
 			expect(container.querySelector('img, script, b')).toBeNull();
 			expect(document.body.querySelector('img, script, b')).toBeNull();
 			expect(document.title).not.toBe('pwned');
@@ -256,7 +257,7 @@ describe('flash + ToastFlashHost', () => {
 			nextPage();
 			await settleTimers();
 
-			expect(screen.getByRole('status')).toHaveTextContent('Saved');
+			expect(screen.getByRole('listitem')).toHaveTextContent('Saved');
 		});
 
 		it('drops, silently and for good, a message one millisecond past the limit', async () => {
@@ -265,7 +266,7 @@ describe('flash + ToastFlashHost', () => {
 			nextPage();
 			await settleTimers();
 
-			expect(screen.queryByRole('status')).toBeNull();
+			expect(screen.queryByRole('listitem')).toBeNull();
 			expect(sessionStorage.getItem(KEY)).toBeNull();
 			expect(warn).not.toHaveBeenCalled();
 		});
@@ -275,12 +276,12 @@ describe('flash + ToastFlashHost', () => {
 			vi.setSystemTime(Date.now() + 1000);
 			nextPage({ maxAgeMs: 999 }).unmount();
 			await settleTimers();
-			expect(screen.queryByRole('status')).toBeNull();
+			expect(screen.queryByRole('listitem')).toBeNull();
 
 			flash('success', 'Saved again');
 			nextPage({ maxAgeMs: 0 });
 			await settleTimers();
-			expect(screen.getByRole('status')).toHaveTextContent('Saved again');
+			expect(screen.getByRole('listitem')).toHaveTextContent('Saved again');
 		});
 
 		it.each([
@@ -294,7 +295,7 @@ describe('flash + ToastFlashHost', () => {
 			nextPage({ maxAgeMs: bad as never });
 			await settleTimers();
 
-			expect(screen.queryByRole('status')).toBeNull();
+			expect(screen.queryByRole('listitem')).toBeNull();
 			expect(warn).toHaveBeenCalledTimes(1);
 			expect(String(warn.mock.calls[0]?.[0])).toContain('maxAgeMs');
 		});
@@ -328,8 +329,8 @@ describe('flash + ToastFlashHost', () => {
 			const page = nextPage();
 			await settleTimers();
 
-			expect(screen.queryByRole('status')).toBeNull();
-			expect(screen.queryByRole('alert')).toBeNull();
+			expect(screen.queryByRole('listitem')).toBeNull();
+			expect(screen.queryByRole('listitem')).toBeNull();
 			expect(sessionStorage.getItem(KEY)).toBeNull();
 			expect(warn).toHaveBeenCalledTimes(1);
 			expect(String(warn.mock.calls[0]?.[0])).toContain('[toastFlash]');
@@ -341,7 +342,7 @@ describe('flash + ToastFlashHost', () => {
 			flash('success', 'Fine');
 			nextPage();
 			await settleTimers();
-			expect(screen.getByRole('status')).toHaveTextContent('Fine');
+			expect(screen.getByRole('listitem')).toHaveTextContent('Fine');
 		});
 
 		it('accepts a message of exactly the limit', async () => {
@@ -350,7 +351,7 @@ describe('flash + ToastFlashHost', () => {
 			nextPage();
 			await settleTimers();
 
-			expect(screen.getByRole('status')).toHaveTextContent(message);
+			expect(screen.getByRole('listitem')).toHaveTextContent(message);
 			expect(warn).not.toHaveBeenCalled();
 		});
 
@@ -360,7 +361,7 @@ describe('flash + ToastFlashHost', () => {
 			nextPage();
 			await settleTimers();
 
-			expect(screen.getByRole('status')).toBeInTheDocument();
+			expect(screen.getByRole('listitem')).toBeInTheDocument();
 			expect(warn).not.toHaveBeenCalled();
 		});
 	});
@@ -409,7 +410,7 @@ describe('flash + ToastFlashHost', () => {
 			await settleTimers();
 
 			expect(screen.getByText('page content')).toBeInTheDocument();
-			expect(screen.queryByRole('status')).toBeNull();
+			expect(screen.queryByRole('listitem')).toBeNull();
 			expect(warn).toHaveBeenCalledTimes(1);
 			expect(String(warn.mock.calls[0]?.[0])).toContain('access denied');
 		});
@@ -434,7 +435,7 @@ describe('flash + ToastFlashHost', () => {
 			nextPage();
 			await settleTimers();
 
-			expect(screen.queryByRole('status')).toBeNull();
+			expect(screen.queryByRole('listitem')).toBeNull();
 			expect(warn).toHaveBeenCalledTimes(1);
 		});
 	});
@@ -452,7 +453,7 @@ describe('flash + ToastFlashHost', () => {
 			bare.unmount();
 			nextPage();
 			await settleTimers();
-			expect(screen.getByRole('status')).toHaveTextContent('Saved');
+			expect(screen.getByRole('listitem')).toHaveTextContent('Saved');
 		});
 	});
 });

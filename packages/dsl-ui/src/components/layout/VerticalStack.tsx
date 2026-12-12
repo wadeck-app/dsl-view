@@ -4,6 +4,7 @@ import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
 import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
 import { stackPaddingClasses, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
+import { stackRevealClasses } from '@dsl-ui/utils/stackReveal.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
 import { stickyShellBarClasses } from '@dsl-ui/utils/stickyShellBar.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
@@ -51,6 +52,8 @@ export interface VerticalStackProps {
 	tint?: keyof typeof TINT_CLASSES;
 	/** The stack is a target of a link or a scroll to (a log row found by a search): when scrolled to, it stops below the app shell bar and its sub-bar, not under them. @default false */
 	anchor?: boolean;
+	/** Takes the stack out of the page (`display: none`) while its children stay mounted: a form that is replaced by a status line while it is busy keeps its fields, their values and the focus target. Unset: shown. */
+	hidden?: boolean;
 	/**
 	 * Takes the height its parent gives it (a dashboard tile) instead of the height of its content, so children that
 	 * also `fill` (a Chart, a nested stack, a Card) share the room left. The parent needs a definite height.
@@ -94,6 +97,10 @@ export interface VerticalStackProps {
 	paddingBottom?: StackPaddingStep;
 	/** Code only: receives the root element of the stack (to measure its width, to find it when scrolling). A ref object or a callback. */
 	elementRef?: React.Ref<HTMLElement>;
+	/** Makes the stack the area whose hover, or whose focus inside, shows the `reveal` stacks within it (the buttons of a card). Unset: not an area. */
+	group?: boolean;
+	/** Hides the stack (transparent, still in the layout, the DOM and the tab order) until the pointer is over the nearest `group` stack above or the focus is inside it or inside the stack itself. Unset: always visible. */
+	reveal?: boolean;
 	/** Data attributes (`data-testid`...) are passed to the root element. */
 	[dataAttribute: `data-${string}`]: string | undefined;
 	/** @slot tag:atomic, tag:composite, tag:disposition */
@@ -104,7 +111,7 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, tint, anchor = false, fill = false, sticky, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, tint, anchor = false, hidden = false, group, reveal, fill = false, sticky, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
 	warnUnknownChoice('VerticalStack', 'indent', indent, INDENT_CLASSES);
@@ -113,5 +120,5 @@ export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, a
 	const tintClass = tint !== undefined && Object.prototype.hasOwnProperty.call(TINT_CLASSES, tint) ? TINT_CLASSES[tint] : undefined;
 	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), stickyShellBarClasses('VerticalStack', sticky), tintClass, anchor && 'scroll-mt-shell-stack', hue !== undefined && RULE_CLASSES)} style={hue === undefined ? undefined : hueVariables(hue)} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
+	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(hidden ? 'hidden' : Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), stickyShellBarClasses('VerticalStack', sticky), tintClass, anchor && 'scroll-mt-shell-stack', ...stackRevealClasses('VerticalStack', { group, reveal }), hue !== undefined && RULE_CLASSES)} style={hue === undefined ? undefined : hueVariables(hue)} hidden={hidden ? true : undefined} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }
