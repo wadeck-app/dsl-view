@@ -137,6 +137,10 @@ export interface HorizontalStackProps {
 	 * `section`, a `nav`, `role: region` and `role: navigation`.
 	 */
 	ariaLabel?: string;
+	/** With `role` treeitem or listitem: the depth of the item in its tree or list (a whole number, 1 or more), written as `aria-level`. Another role: reported, not written. */
+	ariaLevel?: number;
+	/** With `role` treeitem or option: whether the item is selected, written as `aria-selected`. Another role: reported, not written. Unset: nothing is written. */
+	ariaSelected?: boolean;
 	/** The `id` of the element, so a page can link to it or a label can point at it. */
 	id?: string;
 	/** Inner space of the stack: `sm` 8px, `md` 12px, `lg` 16px, on every side. Unset: none. */
@@ -177,10 +181,10 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, minColumn, dimmed = false, 'aria-describedby': describedBy, children, itemSizes, as, role, ariaLabel, id, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
+export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, minColumn, dimmed = false, 'aria-describedby': describedBy, children, itemSizes, as, role, ariaLabel, id, ariaLevel, ariaSelected, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
 	const dataAttributes = dataAttributesOf(rest);
-	const { Tag, attributes: semantics } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id });
+	const { Tag, attributes: semantics } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id, ariaLevel, ariaSelected });
 	const attributes = typeof describedBy === 'string' && describedBy !== '' ? { ...semantics, 'aria-describedby': describedBy } : semantics;
 	warnUnknownChoice('HorizontalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'align', align, ALIGN_CHOICES);

@@ -22,6 +22,8 @@ export interface StackSemanticsProps {
 	role?: StackRole;
 	ariaLabel?: string;
 	id?: string;
+	ariaLevel?: number;
+	ariaSelected?: boolean;
 }
 
 /** The `data-*` entries of a props object: the only keys that reach the root element, any other key a caller spreads in stays out of the DOM. */
@@ -46,7 +48,7 @@ export function usableRef(component: string, value: unknown): React.Ref<HTMLElem
 }
 
 /** The element and the attributes (role, aria-label, id) of a stack, with the authoring mistakes reported under `component`. */
-export function stackSemantics(component: string, { as, role, ariaLabel, id }: StackSemanticsProps): { Tag: StackElement; attributes: Record<string, string | undefined> } {
+export function stackSemantics(component: string, { as, role, ariaLabel, id, ariaLevel, ariaSelected }: StackSemanticsProps): { Tag: StackElement; attributes: Record<string, string | undefined> } {
 	// classFor answers with a value of ELEMENTS (or its fallback), whose values are the element names.
 	const Tag = classFor<StackElement>(component, 'as', as, ELEMENTS, 'div') as StackElement;
 	const label = textOf(component, 'ariaLabel', ariaLabel);
@@ -68,5 +70,24 @@ export function stackSemantics(component: string, { as, role, ariaLabel, id }: S
 	}
 	// aria-label is not allowed on a generic div: the name only counts once the div is a group.
 	const finalRole = usableRole ?? (label !== undefined && (Tag === 'div' || Tag === 'span') ? 'group' : undefined);
-	return { Tag, attributes: { role: finalRole, 'aria-label': label, id: textOf(component, 'id', id) } };
+	// aria-level is for a list item or a tree item, aria-selected for a tree item or an option: on another role the attribute means nothing, so it is reported and left out.
+	let level: string | undefined;
+	if (ariaLevel !== undefined && ariaLevel !== null) {
+		if (typeof ariaLevel !== 'number' || !Number.isInteger(ariaLevel) || ariaLevel < 1) {
+			reportAuthoringMistake(`[${component}] ariaLevel ${String(ariaLevel)}: a whole number, 1 or more, is expected. It is not written.`);
+		} else if (finalRole !== 'treeitem' && finalRole !== 'listitem') {
+			reportAuthoringMistake(`[${component}] ariaLevel needs role treeitem or listitem (got ${finalRole ?? 'none'}): it is not written.`);
+		} else {
+			level = String(ariaLevel);
+		}
+	}
+	let selected: string | undefined;
+	if (ariaSelected !== undefined && ariaSelected !== null) {
+		if (finalRole !== 'treeitem' && finalRole !== 'option') {
+			reportAuthoringMistake(`[${component}] ariaSelected needs role treeitem or option (got ${finalRole ?? 'none'}): it is not written.`);
+		} else {
+			selected = String(ariaSelected === true);
+		}
+	}
+	return { Tag, attributes: { role: finalRole, 'aria-label': label, id: textOf(component, 'id', id), 'aria-level': level, 'aria-selected': selected } };
 }
