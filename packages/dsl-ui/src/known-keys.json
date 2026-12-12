@@ -594,7 +594,8 @@
 		"knownKeys": [
 			"bind",
 			"label",
-			"options"
+			"options",
+			"radio"
 		],
 		"category": "atomic",
 		"tags": [
@@ -603,7 +604,8 @@
 		],
 		"uses": [
 			"Button",
-			"Check"
+			"Check",
+			"RadioSwatches"
 		]
 	},
 	"CompactMultiSelect": {

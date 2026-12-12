@@ -107,12 +107,15 @@ export const ChipButtonNodeSchema = baseNode.extend({
 const ColorOptionSchema = z.object({
 	value: z.string(),
 	label: z.string(),
+	color: z.string().optional(),
+	none: z.boolean().optional(),
 });
 
 export const ColorPickerNodeSchema = baseNode.extend({
 	bind: z.string().optional(),
 	label: z.string(),
 	options: dsl(z.array(ColorOptionSchema)),
+	radio: dsl(z.boolean()).default(false),
 });
 
 const CompactMultiSelectOptionSchema = z.object({
