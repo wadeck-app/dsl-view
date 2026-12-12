@@ -12,11 +12,16 @@ const LINEAR_PATTERN = new RegExp(`^color\\(\\s*srgb-linear\\s+(${NUMBER})\\s+($
 
 const OKLCH_PATTERN = new RegExp(`^oklch\\(\\s*(${NUMBER})(%?)\\s+(${NUMBER})(%?)\\s+(${NUMBER})(?:deg)?(?:\\s*/\\s*(${NUMBER})(%?))?\\s*\\)$`);
 
+const OKLAB_PATTERN = new RegExp(`^oklab\\(\\s*(${NUMBER})(%?)\\s+(${NUMBER})(%?)\\s+(${NUMBER})(%?)(?:\\s*/\\s*(${NUMBER})(%?))?\\s*\\)$`);
+
 /** OKLCH to the 0 to 255 sRGB channels (Ottosson's matrices), clamped to the gamut. */
 function oklchToRgb(lightness: number, chroma: number, hueDegrees: number): Pick<Rgba, 'r' | 'g' | 'b'> {
 	const hue = (hueDegrees * Math.PI) / 180;
-	const a = chroma * Math.cos(hue);
-	const b = chroma * Math.sin(hue);
+	return oklabToRgb(lightness, chroma * Math.cos(hue), chroma * Math.sin(hue));
+}
+
+/** OKLAB to the 0 to 255 sRGB channels, clamped to the gamut. */
+function oklabToRgb(lightness: number, a: number, b: number): Pick<Rgba, 'r' | 'g' | 'b'> {
 	const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
 	const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
 	const n = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
@@ -42,7 +47,7 @@ function alphaOf(raw: string | undefined, percent: string | undefined): number {
 	return percent === '%' ? value / 100 : value;
 }
 
-/** Reads what `getComputedStyle` returns for a colour: `rgb()`, `rgba()`, `color(srgb ...)`, `color(srgb-linear ...)` and `oklch()`. Anything else is `null`: the caller decides how to say so. */
+/** Reads what `getComputedStyle` returns for a colour: `rgb()`, `rgba()`, `color(srgb ...)`, `color(srgb-linear ...)`, `oklch()` and `oklab()`. Anything else is `null`: the caller decides how to say so. */
 export function parseCssColor(css: string): Rgba | null {
 	const text = css.trim();
 	const rgb = RGB_PATTERN.exec(text);
@@ -64,6 +69,14 @@ export function parseCssColor(css: string): Rgba | null {
 		const lightness = oklch[2] === '%' ? Number(oklch[1]) / 100 : Number(oklch[1]);
 		const chroma = oklch[4] === '%' ? (Number(oklch[3]) / 100) * 0.4 : Number(oklch[3]);
 		return { ...oklchToRgb(lightness, chroma, Number(oklch[5])), a: alphaOf(oklch[6], oklch[7]) };
+	}
+	// What a browser returns for a color-mix() or a relative colour: `oklab(L a b)`; a percent on an axis is a share of 0.4.
+	const oklab = OKLAB_PATTERN.exec(text);
+	if (oklab) {
+		const lightness = oklab[2] === '%' ? Number(oklab[1]) / 100 : Number(oklab[1]);
+		const axisA = oklab[4] === '%' ? (Number(oklab[3]) / 100) * 0.4 : Number(oklab[3]);
+		const axisB = oklab[6] === '%' ? (Number(oklab[5]) / 100) * 0.4 : Number(oklab[5]);
+		return { ...oklabToRgb(lightness, axisA, axisB), a: alphaOf(oklab[7], oklab[8]) };
 	}
 	return null;
 }

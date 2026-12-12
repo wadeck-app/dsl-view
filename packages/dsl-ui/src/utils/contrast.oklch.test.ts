@@ -33,7 +33,7 @@ describe('parseCssColor oklch()', () => {
 	});
 
 	it('still says null for a notation it does not know', () => {
-		expect(parseCssColor('oklab(0.5 0.1 -0.05)')).toBeNull();
+		expect(parseCssColor('lab(50 20 -10)')).toBeNull();
 		expect(parseCssColor('oklch(none none none)')).toBeNull();
 	});
 });

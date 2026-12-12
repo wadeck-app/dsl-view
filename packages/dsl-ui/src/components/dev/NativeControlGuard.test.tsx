@@ -14,7 +14,7 @@ describe('contrast helpers', () => {
 	});
 
 	it('returns null for a notation it cannot read', () => {
-		expect(parseCssColor('oklab(0.5 0.1 -0.05)')).toBeNull();
+		expect(parseCssColor('lab(50 20 -10)')).toBeNull();
 		expect(parseCssColor('')).toBeNull();
 	});
 
@@ -130,7 +130,7 @@ describe('NativeControlGuard', () => {
 	it('says so when a colour cannot be read, instead of passing it silently', () => {
 		render(
 			<div style={{ backgroundColor: 'rgb(255, 255, 255)' }}>
-				<button style={{ backgroundColor: 'transparent', color: 'oklab(0.5 0.1 -0.05)' }}>Odd</button>
+				<button style={{ backgroundColor: 'transparent', color: 'lab(50 20 -10)' }}>Odd</button>
 			</div>
 		);
 		render(<NativeControlGuard enabled />);
@@ -171,7 +171,7 @@ describe('NativeControlGuard on an unreadable dsl-ui button colour', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		render(
 			<div style={{ backgroundColor: 'rgb(255, 255, 255)' }}>
-				<button data-dsl-button="primary" style={{ backgroundColor: 'transparent', color: 'oklab(0.5 0.1 -0.05)' }}>Odd</button>
+				<button data-dsl-button="primary" style={{ backgroundColor: 'transparent', color: 'lab(50 20 -10)' }}>Odd</button>
 			</div>
 		);
 		render(<NativeControlGuard enabled />);
