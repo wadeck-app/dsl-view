@@ -2,6 +2,7 @@ import { Circle, CircleDot } from 'lucide-react';
 import React, { useId } from 'react';
 import * as RadixRadioGroup from '@radix-ui/react-radio-group';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { renderIconProp } from '../display/renderIconProp.js';
 
 export interface RadioOption {
 	value: string;
@@ -9,6 +10,8 @@ export interface RadioOption {
 	/** Muted second line under the label (what the choice does). Linked to the radio with aria-describedby. */
 	description?: string;
 	disabled?: boolean;
+	/** An icon name drawn before the label (the list of `Badge` and `Section`), hidden from assistive technology: the label is the name of the choice. */
+	icon?: string;
 }
 
 export interface RadioGroupProps {
@@ -68,6 +71,11 @@ export function RadioGroup({
 							>
 								{value === opt.value ? <CircleDot className={`${ICON_CLASS} text-[var(--color-primary-solid)]`} aria-hidden="true" /> : <Circle className={`${ICON_CLASS} text-muted`} aria-hidden="true" />}
 							</RadixRadioGroup.Item>
+							{opt.icon !== undefined && opt.icon !== '' && (
+								<span data-radio-option-icon="" aria-hidden="true" className="inline-flex shrink-0 text-muted">
+									{renderIconProp(opt.icon, `RadioGroup option "${opt.value}"`)}
+								</span>
+							)}
 							{opt.description ? (
 								<span className="flex flex-col">
 									<span>{opt.label}</span>

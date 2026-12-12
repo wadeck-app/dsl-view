@@ -571,7 +571,7 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Fieldset of Radix radio items with labels (and an optional muted `description` per option) bound to one string value, vertical or horizontal (`hideLabel` keeps `label` as the accessible name of the group without drawing it); use for choosing exactly one of a few visible options."
+        text: "Fieldset of Radix radio items with labels (and an optional muted `description` and an `icon` name per option) bound to one string value, vertical or horizontal (`hideLabel` keeps `label` as the accessible name of the group without drawing it); use for choosing exactly one of a few visible options."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: options)._"
       - $type: "Markdown"
