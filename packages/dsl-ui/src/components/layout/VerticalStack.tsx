@@ -5,7 +5,6 @@ import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type St
 import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
 import { stackPaddingClasses, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
-import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
 import { stickyShellBarClasses } from '@dsl-ui/utils/stickyShellBar.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
@@ -24,6 +23,8 @@ const INDENT_CLASSES = { 1: 'ml-1', 2: 'ml-2', 3: 'ml-3', 4: 'ml-4', 6: 'ml-6', 
 // @formatter:on
 // Written out in full, Tailwind reads source text; the colour is the inline --hue-fill of hueColors.ts.
 const RULE_CLASSES = 'border-l-2 border-[var(--hue-fill)]';
+// The background of a row that says something went wrong (a log line by level), full class names for Tailwind.
+const TINT_CLASSES = { danger: 'bg-danger-bg', warning: 'bg-warning-bg' } as const;
 
 export interface VerticalStackProps {
 	gap?: TailwindGap;
@@ -41,11 +42,15 @@ export interface VerticalStackProps {
 	indent?: keyof typeof INDENT_CLASSES;
 	/**
 	 * A coloured rule on the start edge, 2px, in the colour of this hue (0 to 360, a hue angle: a step's colour computed from its order), 3:1 or more on the
-	 * page in both themes. Used with `indent`: the rule sits at the edge of the indented group. Without `indent` it is reported and ignored. 360 is the same
+	 * page in both themes. With `indent` the rule sits at the edge of the indented group; without it, on the edge of the stack itself (a row of a list). 360 is the same
 	 * hue as 0; any other number outside 0..360 wraps modulo 360 (reported); a value that is not a number is ignored (reported). The content touches the
 	 * rule: add `paddingX` to space it.
 	 */
 	ruleHue?: number;
+	/** A background that marks the stack as a problem: `danger` or `warning` (a log row by level), in both themes. Unset: no background. Any other value is reported and ignored. */
+	tint?: keyof typeof TINT_CLASSES;
+	/** The stack is a target of a link or a scroll to (a log row found by a search): when scrolled to, it stops below the app shell bar and its sub-bar, not under them. @default false */
+	anchor?: boolean;
 	/**
 	 * Takes the height its parent gives it (a dashboard tile) instead of the height of its content, so children that
 	 * also `fill` (a Chart, a nested stack, a Card) share the room left. The parent needs a definite height.
@@ -99,16 +104,14 @@ export interface VerticalStackProps {
  * @registryCategory disposition
  * @registryTags layout
  */
-export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, fill = false, sticky, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, children, ...rest }: VerticalStackProps) {
+export function VerticalStack({ gap = 'gap-4', gapX, gapY, breakWords = false, align, divided = false, indent, ruleHue, tint, anchor = false, fill = false, sticky, as, role, ariaLabel, id, elementRef, padding, paddingX, paddingY, paddingTop, paddingBottom, children, ...rest }: VerticalStackProps) {
 	warnUnknownChoice('VerticalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('VerticalStack', 'align', align, ALIGN_CLASSES);
 	warnUnknownChoice('VerticalStack', 'indent', indent, INDENT_CLASSES);
 	const hue = usableHue('VerticalStack', ruleHue);
-	const ruleColour = hue !== undefined && indent === undefined ? undefined : hue;
-	if (hue !== undefined && indent === undefined) {
-		reportAuthoringError('[VerticalStack] ruleHue needs indent: the rule marks the edge of an indented group, it is ignored. Add indent, or drop ruleHue.');
-	}
+	warnUnknownChoice('VerticalStack', 'tint', tint, TINT_CLASSES);
+	const tintClass = tint !== undefined && Object.prototype.hasOwnProperty.call(TINT_CLASSES, tint) ? TINT_CLASSES[tint] : undefined;
 	const { Tag, attributes } = stackSemantics('VerticalStack', { as, role, ariaLabel, id });
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
-	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), stickyShellBarClasses('VerticalStack', sticky), ruleColour !== undefined && RULE_CLASSES)} style={ruleColour === undefined ? undefined : hueVariables(ruleColour)} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
+	return <Tag ref={usableRef('VerticalStack', elementRef) as never} className={joinClasses(Tag === 'span' ? 'inline-flex flex-col' : 'flex flex-col', gap, align === undefined ? undefined : ALIGN_CLASSES[align], divided && 'divide-y divide-border', ...stackGapAxisClasses('VerticalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('VerticalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), indent === undefined ? undefined : INDENT_CLASSES[indent], fillClasses(fill), stickyShellBarClasses('VerticalStack', sticky), tintClass, anchor && 'scroll-mt-shell-stack', hue !== undefined && RULE_CLASSES)} style={hue === undefined ? undefined : hueVariables(hue)} {...attributes} {...dataAttributesOf(rest)}>{children}</Tag>;
 }

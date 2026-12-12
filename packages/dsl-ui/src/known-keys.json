@@ -2922,6 +2922,7 @@
 	"VerticalStack": {
 		"knownKeys": [
 			"align",
+			"anchor",
 			"ariaLabel",
 			"as",
 			"breakWords",
@@ -2941,7 +2942,8 @@
 			"paddingY",
 			"role",
 			"ruleHue",
-			"sticky"
+			"sticky",
+			"tint"
 		],
 		"allowedChildren": {
 			"items": [

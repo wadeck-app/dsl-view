@@ -1183,6 +1183,8 @@ export const VerticalStackNodeSchema = baseNode.extend({
 	divided: dsl(z.boolean()).default(false),
 	indent: z.unknown().optional(),
 	ruleHue: dsl(z.number()).optional(),
+	tint: z.unknown().optional(),
+	anchor: dsl(z.boolean()).default(false),
 	fill: dsl(z.boolean()).default(false),
 	sticky: dsl(z.boolean()).default(false),
 	as: z.unknown().optional(),

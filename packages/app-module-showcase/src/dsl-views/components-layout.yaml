@@ -48,6 +48,7 @@ $vars:
   VerticalStack__gapX: "gap-0"
   VerticalStack__gapY: "gap-0"
   VerticalStack__divided: false
+  VerticalStack__anchor: false
   VerticalStack__fill: false
   VerticalStack__sticky: false
   SplitPane__detailOpen: false
@@ -863,6 +864,9 @@ items:
             label: "divided"
             bind: "VerticalStack__divided"
           - $type: "Switch"
+            label: "anchor"
+            bind: "VerticalStack__anchor"
+          - $type: "Switch"
             label: "fill"
             bind: "VerticalStack__fill"
           - $type: "Switch"
@@ -874,10 +878,11 @@ items:
         gapX: "$vars.VerticalStack__gapX"
         gapY: "$vars.VerticalStack__gapY"
         divided: "$vars.VerticalStack__divided"
+        anchor: "$vars.VerticalStack__anchor"
         fill: "$vars.VerticalStack__fill"
         sticky: "$vars.VerticalStack__sticky"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `breakWords` | boolean | no |\n| `gapX` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `gapY` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `align` | unknown | no |\n| `divided` | boolean | no |\n| `indent` | unknown | no |\n| `ruleHue` | number | no |\n| `fill` | boolean | no |\n| `sticky` | boolean | no |\n| `as` | unknown | no |\n| `role` | unknown | no |\n| `ariaLabel` | string | no |\n| `id` | string | no |\n| `padding` | unknown | no |\n| `paddingX` | unknown | no |\n| `paddingY` | unknown | no |\n| `paddingTop` | unknown | no |\n| `paddingBottom` | unknown | no |\n| `elementRef` | unknown | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `breakWords` | boolean | no |\n| `gapX` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `gapY` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `align` | unknown | no |\n| `divided` | boolean | no |\n| `indent` | unknown | no |\n| `ruleHue` | number | no |\n| `tint` | unknown | no |\n| `anchor` | boolean | no |\n| `fill` | boolean | no |\n| `sticky` | boolean | no |\n| `as` | unknown | no |\n| `role` | unknown | no |\n| `ariaLabel` | string | no |\n| `id` | string | no |\n| `padding` | unknown | no |\n| `paddingX` | unknown | no |\n| `paddingY` | unknown | no |\n| `paddingTop` | unknown | no |\n| `paddingBottom` | unknown | no |\n| `elementRef` | unknown | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

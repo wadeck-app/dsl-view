@@ -25,12 +25,11 @@ describe('VerticalStack ruleHue', () => {
 		expect(root(container).getAttribute('style')).toBeNull();
 	});
 
-	it('without indent it is reported and ignored', () => {
-		const error = spyError();
+	it('without indent the rule sits on the stack own edge (a row of a list)', () => {
 		const { container } = render(<VerticalStack ruleHue={200}>x</VerticalStack>);
-		expect(root(container)).not.toHaveClass('border-l-2');
-		expect(root(container).getAttribute('style')).toBeNull();
-		expect(error).toHaveBeenCalledWith(expect.stringContaining('[VerticalStack] ruleHue needs indent'));
+		expect(root(container)).toHaveClass('border-l-2', 'border-[var(--hue-fill)]');
+		expect(root(container)).not.toHaveClass('ml-4');
+		expect(root(container).style.getPropertyValue('--hue-fill')).toBe(hueVariables(200)['--hue-fill']);
 	});
 
 	it('an odd ruleHue is reported and ignored', () => {
