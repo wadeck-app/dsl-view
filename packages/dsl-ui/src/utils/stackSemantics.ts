@@ -8,7 +8,7 @@ import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 // @formatter:off
 // Values equal keys: `classFor` looks the element up in the map, so a made-up tag can never reach the DOM.
-const ELEMENTS = { div: 'div', ul: 'ul', li: 'li', section: 'section', nav: 'nav', ol: 'ol', span: 'span' } as const;
+const ELEMENTS = { div: 'div', ul: 'ul', li: 'li', section: 'section', nav: 'nav', ol: 'ol', span: 'span', header: 'header' } as const;
 // Keyed by the role union, so adding a role to the union without listing it here fails to compile.
 const ROLES: Record<StackRole, true> = { group: true, list: true, listitem: true, region: true, navigation: true, toolbar: true, status: true, note: true, img: true, tree: true, treeitem: true };
 // @formatter:on

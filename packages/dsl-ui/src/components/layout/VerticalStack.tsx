@@ -61,7 +61,7 @@ export interface VerticalStackProps {
 	sticky?: boolean;
 	/**
 	 * The HTML element of the stack: `div` (default), `ul` or `ol` (a list: its children are expected to be `li`, not enforced), `li`
-	 * (an item of such a list), `section`, `nav` or `span` (an inline column, for a stack inside a button or a sentence where a `div` is not valid). A `section` or a `nav` is a landmark and needs `ariaLabel`: without it the
+	 * (an item of such a list), `section`, `nav`, `header` (the top band of a page or a section) or `span` (an inline column, for a stack inside a button or a sentence where a `div` is not valid). A `section` or a `nav` is a landmark and needs `ariaLabel`: without it the
 	 * mistake is reported.
 	 */
 	as?: StackElement;

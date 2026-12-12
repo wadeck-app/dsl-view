@@ -30,7 +30,7 @@ describe.each(STACKS)('%s semantics', (name, Stack) => {
 	});
 
 	describe('as', () => {
-		it.each(['ul', 'ol', 'li', 'section', 'nav', 'div'] as const)('renders a %s', tag => {
+		it.each(['ul', 'ol', 'li', 'section', 'nav', 'header', 'div'] as const)('renders a %s', tag => {
 			const { container } = render(<Stack as={tag} ariaLabel="Named">x</Stack>);
 			expect(root(container).tagName).toBe(tag.toUpperCase());
 		});
@@ -53,7 +53,7 @@ describe.each(STACKS)('%s semantics', (name, Stack) => {
 			expect(warn).toHaveBeenCalledTimes(1);
 			const message = String(warn.mock.calls[0]![0]);
 			expect(message).toContain(`[${name}] unknown as "script"`);
-			expect(message).toContain('Allowed values: div, ul, li, section, nav, ol, span.');
+			expect(message).toContain('Allowed values: div, ul, li, section, nav, ol, span, header.');
 		});
 
 		it('keeps the layout classes whatever the element', () => {
