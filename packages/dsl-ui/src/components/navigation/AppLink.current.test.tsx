@@ -23,7 +23,7 @@ describe('AppLink aria-current', () => {
 
 	it('takes the props the shell hands to renderLink as they are (no cast)', () => {
 		const renderLink = (props: ShellLinkProps) => <AppLink {...props} />;
-		render(renderLink({ href: '/jobs', 'aria-current': 'page', children: 'Jobs' }));
+		render(renderLink({ href: '/jobs', className: '', 'aria-current': 'page', children: 'Jobs' }));
 		expect(screen.getByRole('link', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page');
 	});
 });
