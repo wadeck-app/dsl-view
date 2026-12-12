@@ -1104,6 +1104,7 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	justify: dsl(z.enum(['justify-start', 'justify-center', 'justify-end', 'justify-between', 'justify-around', 'justify-evenly'])).optional(),
 	fill: dsl(z.boolean()).default(false),
 	wrap: dsl(z.boolean()).default(false),
+	oneLine: dsl(z.boolean()).default(false),
 	columns: z.unknown().optional(),
 	minColumn: dsl(z.number()).optional(),
 	as: z.unknown().optional(),
@@ -1334,6 +1335,7 @@ export const TabsNodeSchema = baseNode.extend({
 	value: z.string().optional(),
 	ariaLabel: z.string().optional(),
 	fill: dsl(z.boolean()).optional(),
+	wrap: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['md', 'sm'])).default('md'),
 	padding: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
 });

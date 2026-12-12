@@ -110,6 +110,12 @@ export interface HorizontalStackProps {
 	 */
 	wrap?: boolean;
 	/**
+	 * Shows the first line only: the children wrap as with `wrap`, the stack is one line of text high (`1lh`) and clips what wrapped out of sight, and it may shrink
+	 * in its parent (`min-w-0`). A name followed by a folder: the folder drops out when there is no room instead of squeezing the name or opening a second line.
+	 * @default false
+	 */
+	oneLine?: boolean;
+	/**
 	 * Lays the row out as a CSS grid with these column tracks instead of a flex row (a flexible field then a fixed button:
 	 * `[{ min: 12, max: 1, unit: fr }, { min: 10, max: 10 }]` is `minmax(12rem, 1fr) minmax(10rem, 10rem)`). Children fill the
 	 * tracks in order and wrap onto the next grid row; `gap`, `align`, `justify` and `fill` still apply, `wrap` and `itemSizes`
@@ -181,7 +187,7 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, columns, minColumn, dimmed = false, 'aria-describedby': describedBy, children, itemSizes, as, role, ariaLabel, id, ariaLevel, ariaSelected, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
+export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, oneLine = false, columns, minColumn, dimmed = false, 'aria-describedby': describedBy, children, itemSizes, as, role, ariaLabel, id, ariaLevel, ariaSelected, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
 	const dataAttributes = dataAttributesOf(rest);
 	const { Tag, attributes: semantics } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id, ariaLevel, ariaSelected });
@@ -207,7 +213,10 @@ export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false,
 			</Tag>
 		);
 	}
-	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', wrap && 'flex-wrap', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }), dimmed && 'opacity-60');
+	if (typeof oneLine !== 'boolean') {
+		reportAuthoringMistake(`[HorizontalStack] oneLine must be true or false; got ${JSON.stringify(oneLine)}, ignored.`);
+	}
+	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', (wrap || oneLine === true) && 'flex-wrap', oneLine === true && 'h-[1lh] min-w-0 overflow-hidden', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }), dimmed && 'opacity-60');
 	if (!itemSizes || itemSizes.every(size => !size)) {
 		return <Tag ref={usableRef('HorizontalStack', elementRef) as never} className={containerClass} {...dimmedAttribute(dimmed)} {...attributes} {...dataAttributes}>{children}</Tag>;
 	}

@@ -16,6 +16,7 @@ $vars:
   Link__variant: "default"
   Link__size: "sm"
   Tabs__fill: false
+  Tabs__wrap: false
   Tabs__size: "md"
   Tabs__padding: "sm"
 
@@ -248,7 +249,7 @@ items:
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: tabs)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `defaultTab` | string | no |\n| `value` | string | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `size` | md / sm | no |\n| `padding` | sm / md / lg | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `defaultTab` | string | no |\n| `value` | string | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `wrap` | boolean | no |\n| `size` | md / sm | no |\n| `padding` | sm / md / lg | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

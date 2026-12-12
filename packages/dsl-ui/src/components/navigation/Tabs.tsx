@@ -27,6 +27,8 @@ export interface TabsProps {
 	 * only the panel scrolls (it is then a tab stop, so the keyboard can scroll it). The parent must give a height. Default false.
 	 */
 	fill?: boolean;
+	/** The tabs move to a further line when the strip is too narrow, instead of scrolling sideways (a narrow column whose last tab would be out of sight with no cue). Default false: the strip scrolls. */
+	wrap?: boolean;
 	/** `sm` is compact, for a dense panel (a step detail): smaller tabs, a tighter strip and less space between the blocks of the panel. @default 'md' */
 	size?: 'md' | 'sm';
 	/** Inner space of the panel: `sm` 8px, `md` 12px, `lg` 16px (the scale of `ScrollArea`). With `fill` the strip stays pinned and only the padded panel scrolls. Unset: no padding. */
@@ -43,6 +45,7 @@ const PANEL_SIZES = { md: 'space-y-4', sm: 'space-y-2' } as const;
 // the tabs is an inset shadow of the strip's own padding row, so the selected tab's underline still overlaps it without being clipped by the overflow.
 // @formatter:off
 const STRIP_CLASSES = 'relative flex min-w-0 gap-1 overflow-x-auto pb-px shadow-[inset_0_-1px_0_var(--color-border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+const STRIP_WRAP_CLASSES = 'relative flex min-w-0 flex-wrap gap-1 pb-px shadow-[inset_0_-1px_0_var(--color-border)]';
 // @formatter:on
 
 // Brings a tab into view inside its strip by setting the strip's own scroll: scrollIntoView would also move every scrolling ancestor (the panel around).
@@ -60,7 +63,7 @@ function revealTab(strip: HTMLElement, tab: HTMLElement): void {
  * @registryCategory disposition
  * @registryTags tabs layout
  */
-export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false, size = 'md', padding }: TabsProps) {
+export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false, wrap = false, size = 'md', padding }: TabsProps) {
 	warnUnknownChoice('Tabs', 'padding', padding, PANEL_PADDING);
 	const look = {
 		tab: classFor('Tabs', 'size', size, TAB_SIZES, 'md'),
@@ -105,7 +108,7 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 	return (
 		<TabsPrimitive.Root value={activeKey} onValueChange={handleChange} className={fill ? 'flex h-full min-h-0 flex-col' : undefined}>
 			{/* Radix gives Arrow/Home/End keys (wrapping, selecting the focused tab), ids and aria-controls/labelledby. Its list would be an extra tab stop that redirects to the active tab, and its tabs start all at -1: both are set explicitly so only the selected tab is a tab stop. */}
-			<TabsPrimitive.List ref={stripRef} aria-label={ariaLabel} tabIndex={-1} className={`${look.strip} ${STRIP_CLASSES}${fill ? ' shrink-0' : ''}`}>
+			<TabsPrimitive.List ref={stripRef} aria-label={ariaLabel} tabIndex={-1} className={`${look.strip} ${wrap ? STRIP_WRAP_CLASSES : STRIP_CLASSES}${fill ? ' shrink-0' : ''}`}>
 				{tabs.map(({ key, label, count, attention }) => (
 					<TabsPrimitive.Trigger key={key} value={key} asChild>
 						<Button

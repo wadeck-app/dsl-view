@@ -1676,6 +1676,7 @@
 			"items",
 			"justify",
 			"minColumn",
+			"oneLine",
 			"padding",
 			"paddingBottom",
 			"paddingTop",
@@ -2620,7 +2621,8 @@
 			"padding",
 			"size",
 			"tabs",
-			"value"
+			"value",
+			"wrap"
 		],
 		"category": "disposition",
 		"tags": [
