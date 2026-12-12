@@ -493,6 +493,7 @@ export const PageHeaderNodeSchema = baseNode.extend({
 	icon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
 	headerActions: dsl(z.array(z.unknown())).optional(),
 	size: dsl(z.enum(['default', 'sm'])).optional(),
+	level: dsl(z.union([z.literal(1), z.literal(2)])).default(2),
 	placement: dsl(z.enum(['page', 'trail'])).optional(),
 });
 

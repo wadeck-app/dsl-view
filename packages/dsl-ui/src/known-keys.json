@@ -1958,6 +1958,7 @@
 		"knownKeys": [
 			"headerActions",
 			"icon",
+			"level",
 			"placement",
 			"size",
 			"subtitle",

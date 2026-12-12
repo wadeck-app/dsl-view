@@ -65,15 +65,33 @@ describe('PageHeader layouts', () => {
 		expect(screen.getByTestId('icon')).toHaveAttribute('aria-hidden', 'true');
 	});
 
-	it('size sm renders only the title and warns once about the props it ignores', async () => {
+	it('size sm takes level 1 for the one title of a page and keeps the small look', () => {
+		render(<PageHeader title="Guardrails" size="sm" level={1} />);
+		expect(screen.getByRole('heading', { level: 1, name: 'Guardrails' })).toBeInTheDocument();
+	});
+
+	it('size sm draws its subtitle and its actions on the title line', () => {
+		render(<PageHeader title="Guardrails" size="sm" level={1} subtitle="What the plugin granted." headerActions={<button>Go</button>} />);
+		expect(screen.getByRole('heading', { level: 1, name: 'Guardrails' })).toBeInTheDocument();
+		expect(screen.getByText('What the plugin granted.')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Go' })).toBeInTheDocument();
+	});
+
+	it('level on a header that is not size sm is reported once and ignored', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const Header = await freshPageHeader();
+		render(<Header title="A" level={2} />);
+		expect(screen.getByRole('heading', { level: 1, name: 'A' })).toBeInTheDocument();
+		expect(warn).toHaveBeenCalledExactlyOnceWith('[PageHeader] a header that is not size "sm" does not render level: it is ignored.');
+	});
+
+	it('size sm renders only the title and the icon is ignored: warns once', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const Header = await freshPageHeader();
 		const Icon = () => <svg />;
-		const view = render(<Header title="Files" size="sm" subtitle="s" icon={Icon} headerActions={<button>Go</button>} />);
-		expect(screen.queryByText('s')).toBeNull();
-		expect(screen.queryByRole('button', { name: 'Go' })).toBeNull();
-		expect(warn).toHaveBeenCalledExactlyOnceWith('[PageHeader] size "sm" does not render icon, subtitle, headerActions: it is ignored.');
-		view.rerender(<Header title="Files" size="sm" subtitle="s" icon={Icon} headerActions={<button>Go</button>} />);
+		const view = render(<Header title="Files" size="sm" icon={Icon} />);
+		expect(warn).toHaveBeenCalledExactlyOnceWith('[PageHeader] size "sm" does not render icon: it is ignored.');
+		view.rerender(<Header title="Files" size="sm" icon={Icon} />);
 		expect(warn).toHaveBeenCalledTimes(1);
 	});
 

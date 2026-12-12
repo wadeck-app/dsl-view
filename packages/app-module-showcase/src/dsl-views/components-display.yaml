@@ -350,7 +350,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Recharts line, bar and area chart from source rows with time or category x axis, dual y axes and sparkline variant; shows skeleton while data is undefined."
+        text: "Recharts line, bar and area chart from source rows with time or category x axis, dual y axes and sparkline variant; a bar series takes `href` or `hrefKey` (each bar a link, name from `labelKey`) and `baseline` (a zero keeps its column as a thin line); shows skeleton while data is undefined."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: series)._"
       - $type: "Markdown"
@@ -582,7 +582,7 @@ items:
         size: "$vars.PageHeader__size"
         placement: "$vars.PageHeader__placement"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `title` | string | yes |\n| `subtitle` | string | no |\n| `icon` | unknown | no |\n| `headerActions` | array | no |\n| `size` | default / sm | no |\n| `placement` | page / trail | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `title` | string | yes |\n| `subtitle` | string | no |\n| `icon` | unknown | no |\n| `headerActions` | array | no |\n| `size` | default / sm | no |\n| `level` | literal | no |\n| `placement` | page / trail | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

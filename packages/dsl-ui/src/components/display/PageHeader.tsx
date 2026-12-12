@@ -14,8 +14,16 @@ export interface PageHeaderProps {
 	// tag:action in addition to tag:button - both must be allowed here.
 	/** @slot tag:button, tag:action */
 	headerActions?: React.ReactNode;
-	/** 'sm' = section-level header (text-base font-semibold, no margin). Default = page-level (text-2xl). */
+	/**
+	 * 'sm' = compact header (text-base font-semibold, no margin) on one line with its subtitle and `headerActions`; an h2 unless `level` says 1.
+	 * Default = page-level (text-2xl).
+	 */
 	size?: 'default' | 'sm';
+	/**
+	 * Size 'sm' only: the heading level, 1 when the header is the one title of its page, 2 for a section.
+	 * @default 2
+	 */
+	level?: 1 | 2;
 	/** 'page' (default) renders in the page. 'trail' moves the whole header into the host's HeaderActionsSlot as one row; without a slot it renders in the page. */
 	placement?: 'page' | 'trail';
 }
@@ -62,12 +70,24 @@ function TrailRow({ title, subtitle, icon, headerActions }: PageHeaderProps) {
 	);
 }
 
-function InPlaceHeader({ title, subtitle, icon, headerActions, size = 'default' }: PageHeaderProps) {
+function InPlaceHeader({ title, subtitle, icon, headerActions, size = 'default', level }: PageHeaderProps) {
 	const Icon = resolveIconProp(icon, 'PageHeader');
 	if (size === 'sm') {
-		warnIgnored('size "sm"', [Icon && 'icon', subtitle && 'subtitle', headerActions && 'headerActions'].filter((x): x is string => Boolean(x)));
-		return <h2 className="text-base font-semibold text-content">{title}</h2>;
+		warnIgnored('size "sm"', Icon ? ['icon'] : []);
+		const Heading = level === 1 ? 'h1' : 'h2';
+		const heading = <Heading className="shrink-0 text-base font-semibold text-content">{title}</Heading>;
+		if (!subtitle && !headerActions) {
+			return heading;
+		}
+		return (
+			<div className="flex min-w-0 items-center gap-2">
+				{heading}
+				{subtitle && <p className="min-w-0 truncate text-sm text-muted">{subtitle}</p>}
+				{headerActions && <div className="ml-auto flex items-center gap-2">{headerActions}</div>}
+			</div>
+		);
 	}
+	warnIgnored('a header that is not size "sm"', level === undefined ? [] : ['level']);
 	if (Icon) {
 		warnIgnored('an icon header', headerActions ? ['headerActions'] : []);
 		return (
