@@ -74,7 +74,7 @@ describe.each(STACKS)('%s semantics', (name, Stack) => {
 			expect(screen.queryByRole('group')).toBeNull();
 		});
 
-		it.each(['group', 'list', 'listitem', 'region', 'navigation', 'toolbar', 'status', 'note'] as const)('accepts the role %s without a report', role => {
+		it.each(['group', 'list', 'listitem', 'region', 'navigation', 'toolbar', 'status', 'note', 'img', 'tree', 'treeitem'] as const)('accepts the role %s without a report', role => {
 			const warn = spyWarn();
 			const { container } = render(<Stack role={role} ariaLabel="Named">x</Stack>);
 			expect(root(container)).toHaveAttribute('role', role);
@@ -88,7 +88,7 @@ describe.each(STACKS)('%s semantics', (name, Stack) => {
 			expect(warn).toHaveBeenCalledTimes(1);
 			const message = String(warn.mock.calls[0]![0]);
 			expect(message).toContain(`[${name}] unknown role "button"`);
-			expect(message).toContain('Allowed values: group, list, listitem, region, navigation, toolbar, status, note.');
+			expect(message).toContain('Allowed values: group, list, listitem, region, navigation, toolbar, status, note, img, tree, treeitem.');
 		});
 
 		it('a label that is not text is reported and ignored', () => {
@@ -124,7 +124,7 @@ describe.each(STACKS)('%s semantics', (name, Stack) => {
 			expect(warn).not.toHaveBeenCalled();
 		});
 
-		it.each(['region', 'navigation'] as const)('role %s without ariaLabel is reported too', role => {
+		it.each(['region', 'navigation', 'img', 'tree'] as const)('role %s without ariaLabel is reported too', role => {
 			const warn = spyWarn();
 			render(<Stack role={role}>x</Stack>);
 			expect(String(warn.mock.calls[0]![0])).toContain(`[${name}] role "${role}" needs an ariaLabel`);
