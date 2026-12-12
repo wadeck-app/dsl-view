@@ -16,6 +16,8 @@ export interface RadioGroupProps {
 	value: string;
 	onChange: (value: string) => void;
 	label?: string;
+	/** Keeps the label as the accessible name of the group but does not draw it (the surrounding text already says it). */
+	hideLabel?: boolean;
 	orientation?: 'vertical' | 'horizontal';
 }
 
@@ -44,12 +46,13 @@ export function RadioGroup({
 	value,
 	onChange,
 	label,
+	hideLabel = false,
 	orientation = 'vertical',
 }: RadioGroupProps) {
 	const legendId = useId();
 	return (
 		<fieldset className="border-0 p-0 m-0">
-			{label && <legend id={legendId} className={LEGEND_CLASS}>{label}</legend>}
+			{label && <legend id={legendId} className={hideLabel ? 'sr-only' : LEGEND_CLASS}>{label}</legend>}
 			<RadixRadioGroup.Root aria-labelledby={label ? legendId : undefined} value={value} onValueChange={onChange} orientation={orientation}>
 				<div className={classFor('RadioGroup', 'orientation', orientation, ORIENTATION_CLASS, 'vertical')}>
 					{options.map((opt) => (

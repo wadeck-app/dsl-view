@@ -202,6 +202,7 @@ export const RadioGroupNodeSchema = baseNode.extend({
 	bind: z.string().optional(),
 	options: dsl(z.array(RadioOptionSchema)),
 	label: z.string().optional(),
+	hideLabel: dsl(z.boolean()).optional(),
 	orientation: dsl(z.enum(['vertical', 'horizontal'])).optional(),
 });
 

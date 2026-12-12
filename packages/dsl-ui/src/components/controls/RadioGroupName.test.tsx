@@ -28,3 +28,17 @@ describe('RadioGroup accessible name', () => {
 		expect(screen.getByRole('radiogroup')).not.toHaveAttribute('aria-labelledby');
 	});
 });
+
+describe('RadioGroup hideLabel', () => {
+	it('names the radiogroup without drawing the legend', () => {
+		render(<RadioGroup options={OPTIONS} value="a" onChange={vi.fn()} label="Mode" hideLabel />);
+		const group = screen.getByRole('radiogroup', { name: 'Mode' });
+		expect(group).toBeInTheDocument();
+		expect(screen.getByText('Mode')).toHaveClass('sr-only');
+	});
+
+	it('draws the legend by default', () => {
+		render(<RadioGroup options={OPTIONS} value="a" onChange={vi.fn()} label="Mode" />);
+		expect(screen.getByText('Mode')).not.toHaveClass('sr-only');
+	});
+});

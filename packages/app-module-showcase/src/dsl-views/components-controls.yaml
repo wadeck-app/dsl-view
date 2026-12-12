@@ -48,6 +48,7 @@ $vars:
   IconButton__size: "icon"
   IconButton__pressed: false
   LiveToggle__live: false
+  RadioGroup__hideLabel: false
   RadioGroup__orientation: "vertical"
   RefreshButton__loading: false
   RefreshButton__disabled: false
@@ -559,11 +560,11 @@ items:
         label: "controls"
     items:
       - $type: "Markdown"
-        text: "Fieldset of Radix radio items with labels (and an optional muted `description` per option) bound to one string value, vertical or horizontal; use for choosing exactly one of a few visible options."
+        text: "Fieldset of Radix radio items with labels (and an optional muted `description` per option) bound to one string value, vertical or horizontal (`hideLabel` keeps `label` as the accessible name of the group without drawing it); use for choosing exactly one of a few visible options."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: options)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `options` | array | yes |\n| `label` | string | no |\n| `orientation` | vertical / horizontal | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `options` | array | yes |\n| `label` | string | no |\n| `hideLabel` | boolean | no |\n| `orientation` | vertical / horizontal | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
