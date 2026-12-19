@@ -66,6 +66,14 @@ function renderPage(yaml: string, opts: { fetcher?: ReturnType<typeof vi.fn>; no
 	return { fetcher };
 }
 
+function renderPageUnmountable(yaml: string, opts: { fetcher: ReturnType<typeof vi.fn> }) {
+	return render(
+		<MemoryRouter>
+			<GenericPageRunner yamlText={yaml} registry={registry} fetcher={opts.fetcher} brainRegistry={{}} />
+		</MemoryRouter>
+	);
+}
+
 function failure(message: string, status: number): Error {
 	return Object.assign(new Error(message), { status });
 }
@@ -163,6 +171,22 @@ describe('action feedback: default inline banner (no host notifier)', () => {
 		await waitFor(() => expect(fetcher).toHaveBeenCalled());
 		await waitFor(() => expect(error.mock.calls.some(call => String(call[0]).includes('action "clearEntry" failed: boom'))).toBe(true));
 		expect(screen.queryByRole('alert')).toBeNull();
+	});
+
+	it('a second call of a named handler while the first runs is ignored, unless the action is `concurrent: true` (a read driven by typing or paging)', async () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		for (const [body, expectedCalls] of [['    notify: false', 1], ['    notify: false\n    concurrent: true', 2]] as const) {
+			document.body.innerHTML = '';
+			const fetcher = vi.fn().mockReturnValue(new Promise(() => undefined));
+			const { unmount } = renderPageUnmountable(PAGE(body), { fetcher });
+			fireEvent.click(screen.getByText('form'));
+			fireEvent.click(screen.getByText('form'));
+			await act(async () => {
+				await new Promise<void>(resolve => setTimeout(resolve, 0));
+			});
+			expect(fetcher).toHaveBeenCalledTimes(expectedCalls);
+			unmount();
+		}
 	});
 
 	it('gives no success feedback for a local action that sent no request (confirm declined or no url)', async () => {

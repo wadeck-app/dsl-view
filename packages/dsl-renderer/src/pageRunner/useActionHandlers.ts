@@ -87,8 +87,8 @@ export function useActionHandlers(params: {
 	const [pendingCounts, setPendingCounts] = useState<Record<string, number>>({});
 	const [pendingRows, setPendingRows] = useState<Record<string, string[]>>({});
 	const begin = useCallback(
-		(actionName: string, flightKey: string, rowKey?: string): boolean => {
-			if (inFlightRef.current.has(flightKey)) {
+		(actionName: string, flightKey: string, rowKey?: string, allowOverlap = false): boolean => {
+			if (!allowOverlap && inFlightRef.current.has(flightKey)) {
 				console.warn(`[GenericPageRunner] action "${actionName}" is already running - ignoring the repeated call`);
 				return false;
 			}
@@ -185,7 +185,7 @@ export function useActionHandlers(params: {
 			handlers[name] = async (payload?: unknown) => {
 				// A button click hands over its event: only a plain object counts as data.
 				const extraBody = plainActionPayload(payload);
-				if (!begin(name, name)) {
+				if (!begin(name, name, undefined, spec.concurrent === true)) {
 					return undefined;
 				}
 				try {

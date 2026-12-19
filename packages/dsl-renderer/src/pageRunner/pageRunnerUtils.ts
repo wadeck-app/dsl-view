@@ -28,6 +28,8 @@ export interface ActionSpec {
 	notify?: boolean;
 	/** false = the CALLER shows the failure (the handler's promise rejects with the server message): the page adds no error notification, so a dialog that writes the text itself is not doubled by a toast. Default true. */
 	notifyFailure?: boolean;
+	/** true = several calls of this named handler may run at the same time (a read driven by typing or paging); default false: a call made while another runs is ignored, which protects a write from a double submit. */
+	concurrent?: boolean;
 	/**
 	 * true = the `{key}` placeholders of `url` are percent-encoded and an empty/missing one fails before any request
 	 * (named error, routed to the notifier), like row actions. Default false: values are substituted as given, because
