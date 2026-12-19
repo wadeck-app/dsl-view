@@ -16,6 +16,16 @@ const SRC_QUERY_AND_PATH: Record<string, RawSourceSpec> = {
 };
 const SRC_POLL: Record<string, RawSourceSpec> = { books: { url: 'GET /api/books', poll: '1s' } };
 const SRC_POLL_WHEN: Record<string, RawSourceSpec> = { books: { url: 'GET /api/books', poll: '1s', pollWhen: '$urlParam.live' } };
+// `a` polls every second and reloads the sources of the page; `b` is left out of that tick (pollAlone) and has no poll of its own.
+const SRC_ALONE_NO_POLL: Record<string, RawSourceSpec> = {
+	a: { url: 'GET /api/a', poll: '1s' },
+	b: { url: 'GET /api/b', pollAlone: true },
+};
+// `b` polls every 2 s on its own; `a` every second for the page.
+const SRC_ALONE_OWN_POLL: Record<string, RawSourceSpec> = {
+	a: { url: 'GET /api/a', poll: '1s' },
+	b: { url: 'GET /api/b', poll: '2s', pollAlone: true },
+};
 const SRC_PARAM: Record<string, RawSourceSpec> = { books: { url: 'GET /api/books', params: { q: '$urlParam.q' } } };
 
 const searchParamsCache = new Map<string, URLSearchParams>();
@@ -193,6 +203,30 @@ describe('useSourceLoader: polling', () => {
 			await vi.advanceTimersByTimeAsync(2500);
 		});
 		expect(fetcher).toHaveBeenCalledTimes(3);
+	});
+
+	it('a pollAlone source is not reloaded by the tick of another source', async () => {
+		vi.useFakeTimers();
+		const fetcher = vi.fn().mockResolvedValue([1]);
+		renderHook(() => useSourceLoader({ $sources: SRC_ALONE_NO_POLL, searchParams: sp(), fetcher }));
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2500);
+		});
+		const urlsCalled = fetcher.mock.calls.map(call => call[0] as string);
+		expect(urlsCalled.filter(url => url === 'GET /api/a')).toHaveLength(3);
+		expect(urlsCalled.filter(url => url === 'GET /api/b')).toHaveLength(1);
+	});
+
+	it('a pollAlone source with a poll reloads itself only, at its own pace', async () => {
+		vi.useFakeTimers();
+		const fetcher = vi.fn().mockResolvedValue([1]);
+		renderHook(() => useSourceLoader({ $sources: SRC_ALONE_OWN_POLL, searchParams: sp(), fetcher }));
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2500);
+		});
+		const urlsCalled = fetcher.mock.calls.map(call => call[0] as string);
+		expect(urlsCalled.filter(url => url === 'GET /api/a')).toHaveLength(3);
+		expect(urlsCalled.filter(url => url === 'GET /api/b')).toHaveLength(2);
 	});
 
 	it('stops polling on unmount', async () => {

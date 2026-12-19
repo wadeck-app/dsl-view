@@ -41,6 +41,8 @@ export interface SourceSpec {
 	url: string;
 	poll?: string;
 	pollWhen?: string; // "$urlParam.live" - only poll when this resolves to truthy
+	/** The tick of another source's poll never reloads this one; its own poll (if any) reloads it alone. Loaded at mount and on a param change as usual. */
+	pollAlone?: boolean;
 	params?: Record<string, string>;
 	/** Cache TTL for this source. "30s", "5m", etc. `false` or omitted = no caching. */
 	cache?: string | false;

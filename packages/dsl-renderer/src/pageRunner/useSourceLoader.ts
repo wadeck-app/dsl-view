@@ -331,7 +331,10 @@ export function useSourceLoader(params: {
 			return;
 		}
 
+		// The sources reloaded together by one tick (every source but the pollAlone ones), and the pollAlone ones that poll, each at its own pace.
 		const pollMs: number[] = [];
+		const aloneTimers: { key: string; ms: number }[] = [];
+		const sharedKeys = new Set(Object.entries($sources).filter(([, raw]) => !normalizeSource(raw).pollAlone).map(([key]) => key));
 
 		for (const [key, raw] of Object.entries($sources)) {
 			const spec = normalizeSource(raw);
@@ -365,10 +368,14 @@ export function useSourceLoader(params: {
 				}
 			}
 
-			pollMs.push(intervalMs);
+			if (spec.pollAlone) {
+				aloneTimers.push({ key, ms: intervalMs });
+			} else {
+				pollMs.push(intervalMs);
+			}
 		}
 
-		if (pollMs.length === 0) {
+		if (pollMs.length === 0 && aloneTimers.length === 0) {
 			return;
 		}
 
@@ -376,13 +383,19 @@ export function useSourceLoader(params: {
 		// bypassCache=true: poll implies fresh data - never return a stale cached value.
 		// We pass an empty ctx snapshot here; for richer $ctx support during polls
 		// a ref to the live ctx could be passed instead.
+		// A pollAlone source is left out of this reload: its cost is paid at its own pace only.
 		const tick = () => {
-			void loadSources(true, {}, undefined, true).catch(error => reportLoadError(error, 'poll'));
+			if (sharedKeys.size > 0) {
+				void loadSources(true, {}, sharedKeys, true).catch(error => reportLoadError(error, 'poll'));
+			}
+		};
+		const tickAlone = (key: string) => {
+			void loadSources(true, {}, new Set([key]), true).catch(error => reportLoadError(error, 'poll'));
 		};
 
 		let intervals: ReturnType<typeof setInterval>[] = [];
 		const startTimers = () => {
-			intervals = pollMs.map(ms => setInterval(tick, ms));
+			intervals = [...pollMs.map(ms => setInterval(tick, ms)), ...aloneTimers.map(({ key, ms }) => setInterval(() => tickAlone(key), ms))];
 		};
 		const stopTimers = () => {
 			for (const id of intervals) {
@@ -398,6 +411,9 @@ export function useSourceLoader(params: {
 			stopTimers();
 			if (!document.hidden) {
 				tick();
+				for (const { key } of aloneTimers) {
+					tickAlone(key);
+				}
 				startTimers();
 			}
 		};

@@ -45,7 +45,7 @@ export const KNOWN_ACTION_KEYS = ['url', 'resultKey', 'requestKey', 'reloadSourc
 
 // Keys an object-form `$sources.<name>` entry may carry. `dependsOn` or `refetchOn` are not among them: a source refetches
 // only when a `params` value reads `$urlParam.<k>` / `$route.<k>` and that URL value changes.
-export const KNOWN_SOURCE_KEYS = ['url', 'poll', 'pollWhen', 'params', 'cache'] as const;
+export const KNOWN_SOURCE_KEYS = ['url', 'poll', 'pollWhen', 'pollAlone', 'params', 'cache'] as const;
 
 export interface SourceProblem {
 	code: 'unknown-source-key' | 'unresolved-source-placeholder';

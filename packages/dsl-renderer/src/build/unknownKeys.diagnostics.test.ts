@@ -193,7 +193,7 @@ describe('page-level $sources', () => {
 				message:
 					'[$sources.grid] unknown source key "dependsOn" - it has no effect, and a source never refetches because of it. ' +
 					'To refetch when a value changes, read it as `params: { name: $urlParam.name }` (or `$route.name`) and write that URL param from the control (`urlParam` on CompactSelect). ' +
-					'Known keys: url, poll, pollWhen, params, cache',
+					'Known keys: url, poll, pollWhen, pollAlone, params, cache',
 			},
 		]);
 	});
