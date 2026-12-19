@@ -133,6 +133,16 @@ describe('failure notifications', () => {
 		expect(notify.mock.calls[1]![0]).toEqual({ kind: 'error', message: 'Could not save: disk full', status: undefined, action: 'save' });
 	});
 
+	it('notifyFailure: false leaves the failure to the caller, which still receives the rejection', () => {
+		const notify = vi.fn();
+
+		notifyFailure(notify, 'save', spec({ notifyFailure: false }), new Error('disk full'));
+		expect(notify).not.toHaveBeenCalled();
+
+		notifyFailure(notify, 'save', spec({ notifyFailure: true }), new Error('disk full'));
+		expect(notify).toHaveBeenCalledTimes(1);
+	});
+
 	it('a failure before the spec could be read (unknown action) is always reported', () => {
 		const notify = vi.fn();
 

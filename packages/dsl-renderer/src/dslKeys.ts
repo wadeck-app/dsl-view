@@ -41,7 +41,7 @@ export function omitNavKeys(node: Record<string, unknown>): Record<string, unkno
 
 // Keys an object-form `$actions.<name>` entry may carry. Anything else is an authoring mistake (a typo
 // such as `sucessMessage` would otherwise silently fall back to the default message).
-export const KNOWN_ACTION_KEYS = ['url', 'resultKey', 'requestKey', 'reloadSources', 'confirm', 'successMessage', 'errorPrefix', 'notify', 'strictParams', 'clear'] as const;
+export const KNOWN_ACTION_KEYS = ['url', 'resultKey', 'requestKey', 'reloadSources', 'confirm', 'successMessage', 'errorPrefix', 'notify', 'notifyFailure', 'strictParams', 'clear'] as const;
 
 // Keys an object-form `$sources.<name>` entry may carry. `dependsOn` or `refetchOn` are not among them: a source refetches
 // only when a `params` value reads `$urlParam.<k>` / `$route.<k>` and that URL value changes.

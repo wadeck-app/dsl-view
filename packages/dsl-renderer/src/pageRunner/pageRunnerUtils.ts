@@ -26,6 +26,8 @@ export interface ActionSpec {
 	errorPrefix?: string;
 	/** false = no SUCCESS feedback for this action (e.g. a silent background reload). A failure is always reported to the user, with `errorPrefix` applied. */
 	notify?: boolean;
+	/** false = the CALLER shows the failure (the handler's promise rejects with the server message): the page adds no error notification, so a dialog that writes the text itself is not doubled by a toast. Default true. */
+	notifyFailure?: boolean;
 	/**
 	 * true = the `{key}` placeholders of `url` are percent-encoded and an empty/missing one fails before any request
 	 * (named error, routed to the notifier), like row actions. Default false: values are substituted as given, because
@@ -380,6 +382,9 @@ export function notifyLoadFailure(notify: Notify, error: unknown): void {
 
 /** Failure feedback. `spec` is undefined when the failure happened before the spec could be read (unknown action name). A failure is ALWAYS reported: `notify: false` only silences the success message. */
 export function notifyFailure(notify: Notify, actionName: string, spec: ActionSpec | undefined, error: unknown): void {
+	if (spec?.notifyFailure === false) {
+		return;
+	}
 	const message = getErrorMessage(error);
 	notify({
 		kind: 'error',

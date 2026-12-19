@@ -372,7 +372,8 @@ items:
 |---|---|
 | `successMessage` | Success text. Default `Done`. A `message` string in the JSON response overrides it. |
 | `errorPrefix` | Failure text becomes `<prefix>: <message>`. |
-| `notify: false` | No SUCCESS message for this action (e.g. a silent background reload). A failure is always shown (with `errorPrefix`), logged and passed to `onActionError`. |
+| `notify: false` | No SUCCESS message for this action (e.g. a silent background reload). A failure is shown (with `errorPrefix`), logged and passed to `onActionError`, unless `notifyFailure: false`. |
+| `notifyFailure: false` | The page adds no error notification: the CALLER of the handler (`$ctx.<action>(payload)`) receives the rejection with the server message and shows it itself (a dialog that writes the error next to its button is not doubled by a toast). Default true: a failure is never silent. |
 | `strictParams: true` | Form handlers (`$ctx.<name>`) only: encode `{key}` values and fail on an empty or missing one (see above). |
 
 - A failed `$brains` entry is always shown and published as `$brains.<id>.$error`. The former `$brains.<id>.$notify` key is ignored with a one-time `console.warn`: remove it.
@@ -1338,6 +1339,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | next | `$sources.<name>.pollAlone: true`: the poll tick of the other sources no longer reloads that source (it still loads at mount and on a `$urlParam`/`$route` param change, and `refresh(<name>)` reloads it); with its own `poll` it reloads itself alone at its own pace. Without the key every tick still reloads every source, as before. |
 | next | Two sources of a page polling at the same pace now share one timer (each tick reloaded every source once per timer, so N sources at 5s fetched each source N times per 5s). Sources at different paces keep one timer each, and a tick still reloads every source except the `pollAlone` ones. |
 | next | A source skipped because a `{placeholder}` of its url resolved to empty (no `?session=` yet) logs its "Skipping source" warning once per page, not at every poll tick; the warning comes back if the value reappears and disappears again. |
+| next | `$actions.<name>.notifyFailure: false`: no page notification for a failed action, the caller of the named handler shows the rejection itself (default true, a failure stays reported). |
 | `2026.12.12-578` | `ColorPicker` option `color` accepts `var(--token, #fallback)` (a `var()` with a colour fallback), not only `var(--token)`: a theme token with a default is a plain colour. |
 | `2026.12.12-576` | `ColorPicker` takes `radio` (a radiogroup of small swatches: `role="radio"`, `aria-checked`, one tab stop on the checked one, arrow keys pick and wrap, `data-swatch`), and its options take `color` (`#hex`, `rgb()`, `hsl()` or `var(--token)`, anything else is reported and left grey) and `none` (the no-colour option, a mark instead of a dot). Without `radio` nothing changes. |
 | `2026.12.12-574` | `Link` takes `sameTab` (with `external`): the absolute address opens in the current tab, no `target="_blank"` (an endpoint whose response opens a file on the machine without leaving the page). Without `external` it is reported and ignored. |
