@@ -352,10 +352,10 @@ export const componentSize: DslLibRule = {
 	},
 };
 
-// Every component, business or fork, has at least one story next to it: a way to see it in each of its states without a live session (a count badge on a
-// 22px and a 36px button is measured in a story, not by waiting for a session that has a blocked count). A WARNING during a grace period (user decision
-// 2026-12-19: 4 hours), then an ERROR like the other rules, with no one to remember to flip it. A story nobody can render is not a story, so an app needs a
-// Storybook of its own (`app-core-cli storybook`) to satisfy it.
+// Every FORK has at least one story next to it: a way to see it in each of its states without a live session (a count badge on a 22px and a 36px button is
+// measured in a story, not by waiting for a session that has a blocked count). Business components are not asked for one: unit tests cover them (user decision
+// 2026-12-19). A WARNING during a grace period (user decision 2026-12-19: 4 hours), then an ERROR like the other rules, with no one to remember to flip it.
+// The app runs its own Storybook, which dsl-ui provides as a dependency.
 const STORY_EXTENSIONS = ['.stories.tsx', '.stories.ts', '.stories.jsx', '.stories.mdx'];
 // FIXME(2026-12-19): remove the grace period once the deadline has passed and the app-modules have their stories: drop STORY_GRACE_UNTIL, inStoryGrace,
 // the `blocking` getter, the "warning until" suffix of the message and the grace tests of componentHasStory.test.ts, so the rule is a plain blocking rule.
@@ -375,7 +375,7 @@ export const componentHasStory: DslLibRule = {
 		// One finding per package, not one per file: an app that has no story yet would print hundreds of lines. The first file carries it, the message counts the rest.
 		const missingByPackage = new Map<string, Array<{ file: string; line: number; name: string }>>();
 		for (const file of files) {
-			if (!isComponentFile(file) || !isTsx(file)) {
+			if (!isForkFile(file) || !isComponentFile(file) || !isTsx(file)) {
 				continue;
 			}
 			const components = exportedComponents(fs.readFileSync(file, 'utf8'));
@@ -398,7 +398,7 @@ export const componentHasStory: DslLibRule = {
 			violations.push({
 				file: first.file,
 				line: first.line,
-				message: `${root}: ${missing.length} component${missing.length === 1 ? ' has' : 's have'} no story (first: ${shown}). Add \`<Component>.stories.tsx\` next to each, with one story per state it can be in (empty, full, error, each size), so it is seen and measured without a live session.${inStoryGrace() ? ` This is a warning until ${STORY_GRACE_UNTIL}, then an error.` : ''}`,
+				message: `${root}: ${missing.length} fork${missing.length === 1 ? ' has' : 's have'} no story (first: ${shown}). Add \`<Fork>.stories.tsx\` next to each, with one story per state it can be in (empty, full, error, each size), so it is seen and measured without a live session.${inStoryGrace() ? ` This is a warning until ${STORY_GRACE_UNTIL}, then an error.` : ''}`,
 			});
 		}
 		return violations;
