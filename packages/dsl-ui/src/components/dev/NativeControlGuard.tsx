@@ -52,6 +52,9 @@ function describeControl(element: Element): string {
 	return `<${element.tagName.toLowerCase()}${name ? ` "${name}"` : ''}${classes}>`;
 }
 
+// The colour as measured, as plain rgb(): a warning that does not reproduce (a control caught while it changes) still says what was read.
+const rgbText = (colour: Rgba): string => `rgb(${Math.round(colour.r)}, ${Math.round(colour.g)}, ${Math.round(colour.b)})`;
+
 /**
  * Development guard against a native control a host styled by hand: it scans the page for `button`, `input`, `select` and
  * `textarea` whose text colour against the colour behind it is under `minRatio` (the dark-theme button that only set a border
@@ -106,7 +109,7 @@ export function NativeControlGuard({ enabled = false, minRatio = 4.5 }: NativeCo
 					variant === null
 						? `its text colour or its background is not set for this theme. ${FIX[element.tagName] ?? 'Use the dsl-ui component'}.`
 						: `this is the ${variant} variant of a dsl-ui Button, not a hand-made control: its fill or its ink token is under the minimum in this theme (the accent fill is --color-primary-solid, its ink --color-primary-ink; set both together, accentVariables does).`;
-				console.warn(`[NativeControlGuard] ${describeControl(element)} has a contrast of ${ratio.toFixed(2)}:1 (minimum ${minRatio}:1): ${advice}`);
+				console.warn(`[NativeControlGuard] ${describeControl(element)} has a contrast of ${ratio.toFixed(2)}:1 (minimum ${minRatio}:1, text ${rgbText(opaqueForeground)} on ${rgbText(background)}): ${advice}`);
 			}
 		}
 

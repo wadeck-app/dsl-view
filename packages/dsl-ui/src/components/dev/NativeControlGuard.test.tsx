@@ -49,6 +49,16 @@ describe('NativeControlGuard', () => {
 		expect(messages[0]).toContain('ButtonAction');
 	});
 
+	it('prints the two colours it measured, so a warning that does not reproduce can still be diagnosed', () => {
+		render(
+			<div style={{ backgroundColor: 'rgb(30, 30, 30)' }}>
+				<button style={{ backgroundColor: 'transparent', color: 'rgb(70, 70, 70)' }}>Reset</button>
+			</div>
+		);
+		render(<NativeControlGuard enabled />);
+		expect(guardWarnings()[0]).toContain('text rgb(70, 70, 70) on rgb(30, 30, 30)');
+	});
+
 	it('says nothing for a readable control', () => {
 		render(
 			<div style={{ backgroundColor: 'rgb(255, 255, 255)' }}>
