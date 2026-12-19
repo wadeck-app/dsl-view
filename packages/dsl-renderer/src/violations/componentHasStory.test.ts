@@ -1,37 +1,71 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { componentHasStory, dslLibRules } from './rules.js';
+import { componentHasStory, dslLibRules, STORY_GRACE_UNTIL } from './rules.js';
 
 let dir: string;
 
 beforeEach(() => {
 	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsl-lib-story-'));
 });
-afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+afterEach(() => {
+	vi.useRealTimers();
+	fs.rmSync(dir, { recursive: true, force: true });
+});
 
-function write(rel: string, content = 'export function Thing() { return null; }\n'): string {
-	const file = path.join(dir, 'app-module-x', 'src', rel);
+function write(rel: string, content = 'export function Thing() { return null; }\n', app = 'app-module-x'): string {
+	const file = path.join(dir, app, 'src', rel);
 	fs.mkdirSync(path.dirname(file), { recursive: true });
 	fs.writeFileSync(file, content);
 	return file;
 }
 
-describe('dsl-renderer/component-has-story', () => {
-	it('is one of the rules app-core-cli runs, as a warning until the app-modules have their stories (then it blocks: todo #260)', () => {
+describe('dsl-renderer/component-has-story: grace period', () => {
+	it('is one of the rules app-core-cli runs', () => {
 		expect(dslLibRules).toContain(componentHasStory);
 		expect(componentHasStory.id).toBe('dsl-renderer/component-has-story');
-		expect(componentHasStory.blocking).toBe(false);
 	});
 
-	it('flags a component, business or fork, that has no story next to it', async () => {
+	it('is a warning before the end of the grace period and an error from that instant, with nobody to flip it', () => {
+		const end = Date.parse(STORY_GRACE_UNTIL);
+		vi.useFakeTimers();
+		vi.setSystemTime(end - 1000);
+		expect(componentHasStory.blocking).toBe(false);
+		vi.setSystemTime(end);
+		expect(componentHasStory.blocking).toBeUndefined();
+		vi.setSystemTime(end + 24 * 3600 * 1000);
+		expect(componentHasStory.blocking).toBeUndefined();
+	});
+
+	it('the grace period is at most 4 hours from when it was ordered (2026-12-19 16:20 UTC)', () => {
+		expect(Date.parse(STORY_GRACE_UNTIL) - Date.parse('2026-12-19T16:20:00Z')).toBeLessThanOrEqual(4 * 3600 * 1000);
+	});
+
+	it('says until when it is a warning, and nothing about it once it is an error', async () => {
+		const component = write('dsl-components/lists/Late.tsx');
+		vi.useFakeTimers();
+		vi.setSystemTime(Date.parse(STORY_GRACE_UNTIL) - 60_000);
+		expect((await componentHasStory.check([component]))[0]!.message).toContain(`warning until ${STORY_GRACE_UNTIL}`);
+		vi.setSystemTime(Date.parse(STORY_GRACE_UNTIL) + 60_000);
+		expect((await componentHasStory.check([component]))[0]!.message).not.toContain('warning');
+	});
+});
+
+describe('dsl-renderer/component-has-story: what it flags', () => {
+	it('reports ONE finding per package with the count and the first names, not one line per component', async () => {
 		const business = write('dsl-components/lists/RowList.tsx');
 		const fork = write('dsl-forks/CountBadgeFork.tsx');
-		const violations = await componentHasStory.check([business, fork]);
-		expect(violations.map((v) => v.file).sort()).toEqual([business, fork].sort());
-		expect(violations[0]!.message).toContain('RowList.stories.tsx');
+		const third = write('dsl-components/lists/Third.tsx');
+		const other = write('dsl-components/Other.tsx', undefined, 'app-module-y');
+		const violations = await componentHasStory.check([business, fork, third, other]);
+		expect(violations).toHaveLength(2);
+		const x = violations.find((v) => v.message.includes('app-module-x'))!;
+		expect(x.message).toContain('3 components have no story');
+		expect(x.message).toContain('RowList.stories.tsx');
+		const y = violations.find((v) => v.message.includes('app-module-y'))!;
+		expect(y.message).toContain('1 component has no story');
 	});
 
 	it('accepts a component that has a story file next to it (tsx, ts or mdx)', async () => {

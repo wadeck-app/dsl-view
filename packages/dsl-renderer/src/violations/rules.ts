@@ -36,8 +36,8 @@ interface DslLibRule {
 	tags: string;
 	defaultScope: string[];
 	defaultSeverity: Severity;
-	// false: the finding is only a warning wherever the rules are enforced (a module check does not stop on it). Unset: it blocks.
-	blocking?: false;
+	// false: the finding is only a warning wherever the rules are enforced (a module check does not stop on it). Unset: it blocks. A rule with a grace period reads it when asked.
+	blocking?: false | undefined;
 	alwaysActive: boolean;
 	check(files: string[], config?: RuleConfig): Promise<Violation[]>;
 }
@@ -353,19 +353,25 @@ export const componentSize: DslLibRule = {
 };
 
 // Every component, business or fork, has at least one story next to it: a way to see it in each of its states without a live session (a count badge on a
-// 22px and a 36px button is measured in a story, not by waiting for a session that has a blocked count). A WARNING for now (user decision 2026-12-19): a story
-// that nobody can render is not a story, so an app needs a Storybook of its own (`app-core-cli storybook`) before it can satisfy it. It becomes blocking, like
-// the other rules, once the app-modules are clean: remove `blocking: false` below (todo #260) and the exception in forkBudget.test.ts.
+// 22px and a 36px button is measured in a story, not by waiting for a session that has a blocked count). A WARNING during a grace period (user decision
+// 2026-12-19: 4 hours), then an ERROR like the other rules, with no one to remember to flip it. A story nobody can render is not a story, so an app needs a
+// Storybook of its own (`app-core-cli storybook`) to satisfy it.
 const STORY_EXTENSIONS = ['.stories.tsx', '.stories.ts', '.stories.jsx', '.stories.mdx'];
+/** The end of the grace period of component-has-story: from this instant the rule blocks (ISO 8601, UTC). */
+export const STORY_GRACE_UNTIL = '2026-12-19T20:20:00Z';
+const inStoryGrace = (): boolean => Date.now() < Date.parse(STORY_GRACE_UNTIL);
 export const componentHasStory: DslLibRule = {
 	id: 'dsl-renderer/component-has-story',
 	tags: 'react',
 	defaultScope: DEFAULT_SCOPE,
 	defaultSeverity: SEVERITY,
-	blocking: false,
+	get blocking() {
+		return inStoryGrace() ? false : undefined;
+	},
 	alwaysActive: true,
 	async check(files) {
-		const violations: Violation[] = [];
+		// One finding per package, not one per file: an app that has no story yet would print hundreds of lines. The first file carries it, the message counts the rest.
+		const missingByPackage = new Map<string, Array<{ file: string; line: number; name: string }>>();
 		for (const file of files) {
 			if (!isComponentFile(file) || !isTsx(file)) {
 				continue;
@@ -378,10 +384,19 @@ export const componentHasStory: DslLibRule = {
 			if (STORY_EXTENSIONS.some((extension) => fs.existsSync(stem + extension))) {
 				continue;
 			}
+			const root = file.split(/[\\/]src[\\/]/)[0] ?? file;
+			const missing = missingByPackage.get(root) ?? [];
+			missing.push({ file, line: components[0]!.line, name: path.basename(stem) });
+			missingByPackage.set(root, missing);
+		}
+		const violations: Violation[] = [];
+		for (const [root, missing] of missingByPackage) {
+			const first = missing[0]!;
+			const shown = missing.slice(0, 3).map((entry) => `${entry.name}.stories.tsx`).join(', ');
 			violations.push({
-				file,
-				line: components[0]!.line,
-				message: `${components[0]!.name} has no story: add ${path.basename(stem)}.stories.tsx next to it, with one story per state it can be in (empty, full, error, each size), so it is seen and measured without a live session.`,
+				file: first.file,
+				line: first.line,
+				message: `${root}: ${missing.length} component${missing.length === 1 ? ' has' : 's have'} no story (first: ${shown}). Add \`<Component>.stories.tsx\` next to each, with one story per state it can be in (empty, full, error, each size), so it is seen and measured without a live session.${inStoryGrace() ? ` This is a warning until ${STORY_GRACE_UNTIL}, then an error.` : ''}`,
 			});
 		}
 		return violations;
