@@ -21,7 +21,7 @@ describe('findGlueInComponent', () => {
 	it('flags a read of the URL: location, URLSearchParams, useSearchParams, history writes', () => {
 		expect(kinds('const q = window.location.search;')).toEqual(['url']);
 		expect(kinds('const h = location.href;')).toEqual(['url']);
-		expect(kinds('const p = new URLSearchParams(q);')).toEqual(['url']);
+		expect(kinds('const p = new URLSearchParams(window.location.search);')).toEqual(['url']);
 		expect(kinds('const [p] = useSearchParams();')).toEqual(['url']);
 		expect(kinds('history.replaceState(null, "", "/x");')).toEqual(['url']);
 	});
@@ -34,11 +34,20 @@ describe('findGlueInComponent', () => {
 		expect(url?.message).toContain('$urlParam');
 	});
 
+	it('names useTickingClock of dsl-ui for a clock that re-renders, not only the poll of a source', () => {
+		const [finding] = findGlueInComponent('X.tsx', 'const id = setInterval(() => undefined, 1000);');
+		expect(finding?.message).toContain('useTickingClock');
+	});
+
 	it('does not read comments or strings, nor a method that merely shares a name', () => {
 		expect(kinds('// fetch("/x") and setInterval(f, 1)\nconst a = 1;')).toEqual([]);
 		expect(kinds('const text = "call fetch( then location.search";')).toEqual([]);
 		expect(kinds('const a = client.fetch("/x");')).toEqual([]);
 		expect(kinds('const a = props.location.search;')).toEqual([]);
+	});
+
+	it('does not take URLSearchParams for a read of the URL: building the query of a request is not reading the page address', () => {
+		expect(kinds('const p = new URLSearchParams({ day: "1" }); p.set("limit", "5");')).toEqual([]);
 	});
 
 	it('reads a .ts file as well as a .tsx file', () => {

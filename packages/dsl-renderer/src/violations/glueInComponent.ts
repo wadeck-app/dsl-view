@@ -20,13 +20,13 @@ export interface GlueFinding {
 const MESSAGES: Record<GlueKind, string> = {
 	network:
 		'A business component loads data itself. Declare the request as a `$sources` entry of the YAML view (url, params, poll) and pass the answer as a prop; a mutation is an action of the view.',
-	polling: 'A business component polls with setInterval. Set `poll` on the `$sources` entry of the YAML view that holds the data and pass the answer as a prop.',
+	polling:
+		'A business component polls with setInterval. Set `poll` on the `$sources` entry of the YAML view that holds the data and pass the answer as a prop; a clock that only re-renders (a relative time) is `useTickingClock` of dsl-ui.',
 	url: 'A business component reads or writes the URL itself. Read a parameter with `$urlParam.<name>` in the YAML view (or a dsl-ui component with `urlParam`) and pass it as a prop.',
 };
 
 const NETWORK_FUNCTIONS = new Set(['fetch']);
 const NETWORK_CONSTRUCTORS = new Set(['XMLHttpRequest', 'WebSocket', 'EventSource']);
-const URL_CONSTRUCTORS = new Set(['URLSearchParams']);
 const URL_HOOKS = new Set(['useSearchParams']);
 const LOCATION_FIELDS = new Set(['search', 'href', 'hash', 'pathname']);
 const HISTORY_WRITES = new Set(['pushState', 'replaceState']);
@@ -79,9 +79,6 @@ function classify(node: ts.Node): GlueKind | undefined {
 	if (ts.isNewExpression(node) && ts.isIdentifier(node.expression)) {
 		if (NETWORK_CONSTRUCTORS.has(node.expression.text)) {
 			return 'network';
-		}
-		if (URL_CONSTRUCTORS.has(node.expression.text)) {
-			return 'url';
 		}
 	}
 	if (ts.isPropertyAccessExpression(node) && LOCATION_FIELDS.has(node.name.text) && isGlobalLocation(node.expression)) {
