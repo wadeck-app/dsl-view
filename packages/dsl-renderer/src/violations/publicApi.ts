@@ -1,4 +1,4 @@
-export { dslLibRules, componentHasStory, componentSize, noLookPinningTests, noHandwrittenCss, forkDrawsSomething, forkNativeControls, forkBudget, forkContract, noDuplicateOfDslUi, noStylingInBusiness } from './rules.js';
+export { dslLibRules, noGlueInBusiness, componentHasStory, componentSize, noLookPinningTests, noHandwrittenCss, forkDrawsSomething, forkNativeControls, forkBudget, forkContract, noDuplicateOfDslUi, noStylingInBusiness } from './rules.js';
 export { parseForkBlock } from './forkBlock.js';
 export type { ForkBlock } from './forkBlock.js';
 export { findStylingInComponent } from './stylingInComponent.js';

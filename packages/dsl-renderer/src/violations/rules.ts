@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { parseForkBlock } from './forkBlock.js';
 import { findForkMarkup, type ForkMarkupKind } from './forkMarkup.js';
+import { findGlueInComponent } from './glueInComponent.js';
 import { codeLines, findLookAssertions, isCompiledStylesheet, MAX_BUSINESS_FILE_LINES, MAX_FORK_FILE_LINES, MAX_HANDWRITTEN_CSS_LINES } from './sourceShape.js';
 import { findStylingInComponent } from './stylingInComponent.js';
 
@@ -405,4 +406,37 @@ export const componentHasStory: DslLibRule = {
 	},
 };
 
-export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize, componentHasStory];
+// A business component does not load data, poll or read the URL itself: a page declares that in its YAML view (`$sources`, `poll`, `$urlParam`) and passes the
+// result as props, so every page says where its data comes from and a component only shows or computes with it. A WARNING during a grace period (a week:
+// moving the loading into the views is a real change, not a mechanical one), then an ERROR with no one to remember to flip it.
+// FIXME(2026-12-19): once the grace period has passed and the app-modules load their data from the YAML views, drop GLUE_GRACE_UNTIL, inGlueGrace, the `blocking`
+// getter, the "warning until" suffix and the grace tests of noGlueInBusiness.test.ts, so the rule is a plain blocking rule.
+/** The end of the grace period of no-glue-in-business: from this instant the rule blocks (ISO 8601, UTC). */
+export const GLUE_GRACE_UNTIL = '2026-12-26T00:00:00Z';
+const TEST_SETUP = /(?:^|[\\/])(?:test-setup|vitest\.setup|setupTests)\.tsx?$/;
+const inGlueGrace = (): boolean => Date.now() < Date.parse(GLUE_GRACE_UNTIL);
+export const noGlueInBusiness: DslLibRule = {
+	id: 'dsl-renderer/no-glue-in-business',
+	tags: 'react',
+	defaultScope: STYLING_SCOPE,
+	defaultSeverity: SEVERITY,
+	get blocking() {
+		return inGlueGrace() ? false : undefined;
+	},
+	alwaysActive: true,
+	async check(files) {
+		const violations: Violation[] = [];
+		for (const file of files) {
+			// The setup of the tests (a fake shell with a fetcher) is test code, whatever the name of the folder it sits in.
+			if (isForkFile(file) || !isComponentFile(file) || TEST_SETUP.test(file)) {
+				continue;
+			}
+			for (const finding of findGlueInComponent(file, fs.readFileSync(file, 'utf8'))) {
+				violations.push({ file, line: finding.line, message: `${finding.message}${inGlueGrace() ? ` This is a warning until ${GLUE_GRACE_UNTIL}, then an error.` : ''}` });
+			}
+		}
+		return violations;
+	},
+};
+
+export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize, componentHasStory, noGlueInBusiness];

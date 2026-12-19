@@ -5,6 +5,7 @@ import { forkBudget, forkContract, noDuplicateOfDslUi, noStylingInBusiness } fro
 import { rule as forkBudgetRule } from './forkBudget.js';
 import { rule as componentSizeRule } from './componentSize.js';
 import { rule as componentHasStoryRule } from './componentHasStory.js';
+import { rule as noGlueRule } from './noGlueInBusiness.js';
 import { rule as noLookPinningTestsRule } from './noLookPinningTests.js';
 import { rule as noHandwrittenCssRule } from './noHandwrittenCss.js';
 import { rule as forkDrawsSomethingRule } from './forkDrawsSomething.js';
@@ -25,6 +26,7 @@ describe('one subpath per rule for the violations runner', () => {
 		expect(forkBudgetRule).toBe(forkBudget);
 		expect(componentSizeRule).toBe(rules.componentSize);
 		expect(componentHasStoryRule).toBe(rules.componentHasStory);
+		expect(noGlueRule).toBe(rules.noGlueInBusiness);
 		expect(noLookPinningTestsRule).toBe(rules.noLookPinningTests);
 		expect(noHandwrittenCssRule).toBe(rules.noHandwrittenCss);
 		expect(forkDrawsSomethingRule).toBe(rules.forkDrawsSomething);
