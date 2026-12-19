@@ -1671,6 +1671,7 @@
 			"gapX",
 			"gapY",
 			"group",
+			"hiddenBelow",
 			"id",
 			"itemSizes",
 			"items",

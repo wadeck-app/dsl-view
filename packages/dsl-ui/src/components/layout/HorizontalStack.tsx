@@ -39,6 +39,8 @@ const ALIGN_CHOICES: Record<TailwindAlign, true> = {
 const JUSTIFY_CHOICES: Record<TailwindJustify, true> = {
 	'justify-start': true, 'justify-center': true, 'justify-end': true, 'justify-between': true, 'justify-around': true, 'justify-evenly': true,
 };
+// Max-width variants on purpose: a base `hidden` plus a breakpoint `flex` can lose against the base `flex` across module stylesheets.
+const HIDDEN_BELOW_CLASSES = { sm: 'max-sm:hidden', md: 'max-md:hidden', lg: 'max-lg:hidden' } as const;
 // @formatter:on
 
 /**
@@ -85,6 +87,8 @@ function minColumnTemplate(minColumn: unknown): { template: string } | { problem
 }
 
 export interface HorizontalStackProps {
+	/** Hides the stack below this Tailwind breakpoint (`sm` 640px, `md` 768px, `lg` 1024px) with CSS only: it stays in the DOM and keeps what it holds (a search box keeps its focus and text), so the same node can be shown and hidden by the width alone. Unset: always shown. */
+	hiddenBelow?: keyof typeof HIDDEN_BELOW_CLASSES;
 	gap?: TailwindGap;
 	/** Lets a long word with no space (a command, a path, an id) wrap inside the stack instead of pushing it wider: `overflow-wrap: anywhere`, and the stack may shrink in its parent. @default false */
 	breakWords?: boolean;
@@ -187,7 +191,7 @@ export interface HorizontalStackProps {
  * IN SCOPE: horizontal flex container with configurable gap, alignment, and justification.
  * OUT OF SCOPE: business-specific layouts - use PageHeader.headerActions for header+button patterns.
  */
-export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, oneLine = false, columns, minColumn, dimmed = false, 'aria-describedby': describedBy, children, itemSizes, as, role, ariaLabel, id, ariaLevel, ariaSelected, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
+export function HorizontalStack({ hiddenBelow, gap = 'gap-3', gapX, gapY, breakWords = false, align = 'items-center', justify, fill = false, wrap = false, oneLine = false, columns, minColumn, dimmed = false, 'aria-describedby': describedBy, children, itemSizes, as, role, ariaLabel, id, ariaLevel, ariaSelected, elementRef, group, reveal, padding, paddingX, paddingY, paddingTop, paddingBottom, ...rest }: HorizontalStackProps) {
 	// Only data attributes reach the root: any other key a caller spreads in stays out of the DOM.
 	const dataAttributes = dataAttributesOf(rest);
 	const { Tag, attributes: semantics } = stackSemantics('HorizontalStack', { as, role, ariaLabel, id, ariaLevel, ariaSelected });
@@ -195,6 +199,8 @@ export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false,
 	warnUnknownChoice('HorizontalStack', 'gap', gap, GAP_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'align', align, ALIGN_CHOICES);
 	warnUnknownChoice('HorizontalStack', 'justify', justify, JUSTIFY_CHOICES);
+	warnUnknownChoice('HorizontalStack', 'hiddenBelow', hiddenBelow, HIDDEN_BELOW_CLASSES);
+	const hiddenClass = hiddenBelow !== undefined && Object.prototype.hasOwnProperty.call(HIDDEN_BELOW_CLASSES, hiddenBelow) ? HIDDEN_BELOW_CLASSES[hiddenBelow] : undefined;
 	itemSizes?.forEach(size => warnUnknownChoice('HorizontalStack', 'itemSizes', size, ITEM_SIZE_CLASSES));
 	if (minColumn !== undefined && columns !== undefined && columns !== null) {
 		reportAuthoringMistake('[HorizontalStack] minColumn is ignored when columns is set: the column tracks win. Remove one of the two.');
@@ -208,7 +214,7 @@ export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false,
 			reportAuthoringMistake('[HorizontalStack] itemSizes is ignored when columns is set: the column tracks size the children. Remove one of the two.');
 		}
 		return (
-			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }), dimmed && 'opacity-60')} style={{ gridTemplateColumns: grid.template }} {...dimmedAttribute(dimmed)} {...attributes} {...dataAttributes}>
+			<Tag ref={usableRef('HorizontalStack', elementRef) as never} className={joinClasses('grid', hiddenClass, gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }), dimmed && 'opacity-60')} style={{ gridTemplateColumns: grid.template }} {...dimmedAttribute(dimmed)} {...attributes} {...dataAttributes}>
 				{children}
 			</Tag>
 		);
@@ -216,7 +222,7 @@ export function HorizontalStack({ gap = 'gap-3', gapX, gapY, breakWords = false,
 	if (typeof oneLine !== 'boolean') {
 		reportAuthoringMistake(`[HorizontalStack] oneLine must be true or false; got ${JSON.stringify(oneLine)}, ignored.`);
 	}
-	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', (wrap || oneLine === true) && 'flex-wrap', oneLine === true && 'h-[1lh] min-w-0 overflow-hidden', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }), dimmed && 'opacity-60');
+	const containerClass = joinClasses(Tag === 'span' ? 'inline-flex' : 'flex', hiddenClass, (wrap || oneLine === true) && 'flex-wrap', oneLine === true && 'h-[1lh] min-w-0 overflow-hidden', gap, align, justify, ...stackGapAxisClasses('HorizontalStack', { gapX, gapY }), breakWords && 'min-w-0 [overflow-wrap:anywhere]', ...stackPaddingClasses('HorizontalStack', { padding, paddingX, paddingY, paddingTop, paddingBottom }), fillClasses(fill), ...stackRevealClasses('HorizontalStack', { group, reveal }), dimmed && 'opacity-60');
 	if (!itemSizes || itemSizes.every(size => !size)) {
 		return <Tag ref={usableRef('HorizontalStack', elementRef) as never} className={containerClass} {...dimmedAttribute(dimmed)} {...attributes} {...dataAttributes}>{children}</Tag>;
 	}

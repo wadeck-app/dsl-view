@@ -1096,6 +1096,7 @@ const HorizontalStackColumnSchema = z.object({
 });
 
 export const HorizontalStackNodeSchema = baseNode.extend({
+	hiddenBelow: z.unknown().optional(),
 	gap: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
 	breakWords: dsl(z.boolean()).default(false),
 	gapX: dsl(z.enum(['gap-0', 'gap-0.5', 'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-7', 'gap-8', 'gap-9', 'gap-10', 'gap-12', 'gap-16'])).optional(),
