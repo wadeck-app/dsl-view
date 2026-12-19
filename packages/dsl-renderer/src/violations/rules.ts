@@ -4,7 +4,8 @@ import path from 'node:path';
 
 import { parseForkBlock } from './forkBlock.js';
 import { findForkMarkup, type ForkMarkupKind } from './forkMarkup.js';
-import { findGlueInComponent } from './glueInComponent.js';
+import { findGlueInComponent, type GlueKind } from './glueInComponent.js';
+import { findGlueViaHelper } from './glueViaHelper.js';
 import { codeLines, findLookAssertions, isCompiledStylesheet, MAX_BUSINESS_FILE_LINES, MAX_FORK_FILE_LINES, MAX_HANDWRITTEN_CSS_LINES } from './sourceShape.js';
 import { findStylingInComponent } from './stylingInComponent.js';
 
@@ -439,4 +440,37 @@ export const noGlueInBusiness: DslLibRule = {
 	},
 };
 
-export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize, componentHasStory, noGlueInBusiness];
+// no-glue-in-business only sees the primitives, so a component that calls a module helper wrapping `fetch` (an HTTP client imported by dozens of components, or through a
+// barrel that re-exports it) went unreported: the loophole was the wrapper. This one follows the imports and reports, at the import line, a named import of a binding that
+// reaches a primitive. Same scope and exclusions; the file that holds the primitive stays reported by no-glue-in-business only. Warning during a grace period, then an error.
+// FIXME(2027-01-09): once the grace period has passed and the app-modules no longer import a helper that loads data, drop GLUE_VIA_HELPER_GRACE_UNTIL, inGlueViaHelperGrace,
+// the `blocking` getter, the "warning until" suffix and the grace tests of noGlueViaHelper.test.ts, so the rule is a plain blocking rule.
+/** The end of the grace period of no-glue-via-helper: from this instant the rule blocks (ISO 8601, UTC). */
+export const GLUE_VIA_HELPER_GRACE_UNTIL = '2027-01-09T00:00:00Z';
+const inGlueViaHelperGrace = (): boolean => Date.now() < Date.parse(GLUE_VIA_HELPER_GRACE_UNTIL);
+const GLUE_KIND_TEXT: Record<GlueKind, string> = { network: 'the network (fetch, XMLHttpRequest, WebSocket...)', polling: 'polling (setInterval)', url: 'the URL (location, history, useSearchParams)' };
+export const noGlueViaHelper: DslLibRule = {
+	id: 'dsl-renderer/no-glue-via-helper',
+	tags: 'react',
+	defaultScope: STYLING_SCOPE,
+	defaultSeverity: SEVERITY,
+	get blocking() {
+		return inGlueViaHelperGrace() ? false : undefined;
+	},
+	alwaysActive: true,
+	async check(files) {
+		const sources = files
+			.filter((file) => !isForkFile(file) && isComponentFile(file) && !TEST_SETUP.test(file))
+			.map((file) => ({ file, source: fs.readFileSync(file, 'utf8') }));
+		return findGlueViaHelper(sources).map((finding) => {
+			const reached = `${path.relative(path.dirname(finding.file), finding.origin.file).split(path.sep).join('/')}:${finding.origin.line}`;
+			return {
+				file: finding.file,
+				line: finding.line,
+				message: `\`${finding.binding}\` reaches ${GLUE_KIND_TEXT[finding.origin.kind]} at ${reached}: importing it makes this business component load data, poll or read the URL itself. Declare the request as a \`$sources\` entry or an action of the YAML view and pass the result or the action runner as a prop; the module HTTP client must not be imported by a business component.${inGlueViaHelperGrace() ? ` This is a warning until ${GLUE_VIA_HELPER_GRACE_UNTIL}, then an error.` : ''}`,
+			};
+		});
+	},
+};
+
+export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize, componentHasStory, noGlueInBusiness, noGlueViaHelper];

@@ -85,6 +85,10 @@
 			"types": "./dist/violations/entries/noGlueInBusiness.d.ts",
 			"default": "./dist/violations/entries/noGlueInBusiness.js"
 		},
+		"./violations/no-glue-via-helper": {
+			"types": "./dist/violations/entries/noGlueViaHelper.d.ts",
+			"default": "./dist/violations/entries/noGlueViaHelper.js"
+		},
 		"./violations/component-has-story": {
 			"types": "./dist/violations/entries/componentHasStory.d.ts",
 			"default": "./dist/violations/entries/componentHasStory.js"

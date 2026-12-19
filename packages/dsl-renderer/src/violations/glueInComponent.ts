@@ -6,7 +6,8 @@ import { ts } from 'ts-morph';
  * shows it. Parsed with the TypeScript parser, not matched as text: a comment, a string or a method of another object (`client.fetch`) is never taken
  * for the global.
  *
- * Only the primitives are seen: a component that calls a helper which itself calls `fetch` is reported at the helper, not at the caller.
+ * Only the primitives are seen here: a component that calls a helper which itself calls `fetch` is reported at the helper by this analysis; the caller is
+ * reported by `glueViaHelper.ts`, which follows the imports.
  */
 
 export type GlueKind = 'network' | 'polling' | 'url';
@@ -14,6 +15,8 @@ export type GlueKind = 'network' | 'polling' | 'url';
 export interface GlueFinding {
 	kind: GlueKind;
 	line: number;
+	// Character offset of the primitive in the source, to tell which declaration holds it.
+	offset: number;
 	message: string;
 }
 
@@ -93,7 +96,7 @@ export function findGlueInComponent(file: string, source: string): GlueFinding[]
 	const visit = (node: ts.Node): void => {
 		const kind = classify(node);
 		if (kind !== undefined) {
-			findings.push({ kind, line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1, message: MESSAGES[kind] });
+			findings.push({ kind, line: sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1, offset: node.getStart(sourceFile), message: MESSAGES[kind] });
 		}
 		ts.forEachChild(node, visit);
 	};
