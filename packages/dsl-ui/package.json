@@ -10,6 +10,10 @@
 			"types": "./dist/index.d.ts"
 		},
 		"./theme.css": "./src/theme.css",
+		"./storybook-preview": {
+			"import": "./dist/storybook-preview.js",
+			"types": "./dist/storybook-preview.d.ts"
+		},
 		"./known-keys.json": "./src/known-keys.json",
 		"./tailwind-preset": "./tailwind-preset.js",
 		"./package.json": "./package.json",
