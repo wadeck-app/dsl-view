@@ -332,7 +332,7 @@ export function useSourceLoader(params: {
 		}
 
 		// The sources reloaded together by one tick (every source but the pollAlone ones), and the pollAlone ones that poll, each at its own pace.
-		const pollMs: number[] = [];
+		const pollMs = new Set<number>();
 		const aloneTimers: { key: string; ms: number }[] = [];
 		const sharedKeys = new Set(Object.entries($sources).filter(([, raw]) => !normalizeSource(raw).pollAlone).map(([key]) => key));
 
@@ -371,11 +371,12 @@ export function useSourceLoader(params: {
 			if (spec.pollAlone) {
 				aloneTimers.push({ key, ms: intervalMs });
 			} else {
-				pollMs.push(intervalMs);
+				// A tick reloads every shared source: two sources at the same pace need one timer, not one each.
+				pollMs.add(intervalMs);
 			}
 		}
 
-		if (pollMs.length === 0 && aloneTimers.length === 0) {
+		if (pollMs.size === 0 && aloneTimers.length === 0) {
 			return;
 		}
 
@@ -395,7 +396,7 @@ export function useSourceLoader(params: {
 
 		let intervals: ReturnType<typeof setInterval>[] = [];
 		const startTimers = () => {
-			intervals = [...pollMs.map(ms => setInterval(tick, ms)), ...aloneTimers.map(({ key, ms }) => setInterval(() => tickAlone(key), ms))];
+			intervals = [...[...pollMs].map(ms => setInterval(tick, ms)), ...aloneTimers.map(({ key, ms }) => setInterval(() => tickAlone(key), ms))];
 		};
 		const stopTimers = () => {
 			for (const id of intervals) {

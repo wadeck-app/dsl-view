@@ -26,6 +26,11 @@ const SRC_ALONE_OWN_POLL: Record<string, RawSourceSpec> = {
 	a: { url: 'GET /api/a', poll: '1s' },
 	b: { url: 'GET /api/b', poll: '2s', pollAlone: true },
 };
+// Two sources polling at the same pace: one timer reloads both, not one timer each.
+const SRC_TWO_SAME_POLL: Record<string, RawSourceSpec> = {
+	a: { url: 'GET /api/a', poll: '1s' },
+	b: { url: 'GET /api/b', poll: '1s' },
+};
 const SRC_PARAM: Record<string, RawSourceSpec> = { books: { url: 'GET /api/books', params: { q: '$urlParam.q' } } };
 
 const searchParamsCache = new Map<string, URLSearchParams>();
@@ -227,6 +232,18 @@ describe('useSourceLoader: polling', () => {
 		const urlsCalled = fetcher.mock.calls.map(call => call[0] as string);
 		expect(urlsCalled.filter(url => url === 'GET /api/a')).toHaveLength(3);
 		expect(urlsCalled.filter(url => url === 'GET /api/b')).toHaveLength(2);
+	});
+
+	it('two sources polling at the same pace share one timer: each is fetched once per interval', async () => {
+		vi.useFakeTimers();
+		const fetcher = vi.fn().mockResolvedValue([1]);
+		renderHook(() => useSourceLoader({ $sources: SRC_TWO_SAME_POLL, searchParams: sp(), fetcher }));
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(2500);
+		});
+		const urlsCalled = fetcher.mock.calls.map(call => call[0] as string);
+		expect(urlsCalled.filter(url => url === 'GET /api/a')).toHaveLength(3);
+		expect(urlsCalled.filter(url => url === 'GET /api/b')).toHaveLength(3);
 	});
 
 	it('stops polling on unmount', async () => {
