@@ -357,6 +357,8 @@ export const componentSize: DslLibRule = {
 // 2026-12-19: 4 hours), then an ERROR like the other rules, with no one to remember to flip it. A story nobody can render is not a story, so an app needs a
 // Storybook of its own (`app-core-cli storybook`) to satisfy it.
 const STORY_EXTENSIONS = ['.stories.tsx', '.stories.ts', '.stories.jsx', '.stories.mdx'];
+// FIXME(2026-12-19): remove the grace period once the deadline has passed and the app-modules have their stories: drop STORY_GRACE_UNTIL, inStoryGrace,
+// the `blocking` getter, the "warning until" suffix of the message and the grace tests of componentHasStory.test.ts, so the rule is a plain blocking rule.
 /** The end of the grace period of component-has-story: from this instant the rule blocks (ISO 8601, UTC). */
 export const STORY_GRACE_UNTIL = '2026-12-19T20:20:00Z';
 const inStoryGrace = (): boolean => Date.now() < Date.parse(STORY_GRACE_UNTIL);
