@@ -5,6 +5,7 @@ import path from 'node:path';
 import { parseForkBlock } from './forkBlock.js';
 import { findForkMarkup, type ForkMarkupKind } from './forkMarkup.js';
 import { findGlueInComponent, type GlueKind } from './glueInComponent.js';
+import { findImportantInBuildConfig, findScopeWrapper } from './cssScope.js';
 import { findGlueViaHelper } from './glueViaHelper.js';
 import { codeLines, findLookAssertions, isCompiledStylesheet, MAX_BUSINESS_FILE_LINES, MAX_FORK_FILE_LINES, MAX_HANDWRITTEN_CSS_LINES } from './sourceShape.js';
 import { findStylingInComponent } from './stylingInComponent.js';
@@ -473,4 +474,53 @@ export const noGlueViaHelper: DslLibRule = {
 	},
 };
 
-export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize, componentHasStory, noGlueInBusiness, noGlueViaHelper];
+// An app-module does not scope its CSS: the app follows the dsl-ui theme and style. No `important: '.some-scope'` in its Tailwind/PostCSS build, no wrapper component whose
+// purpose is a scope class. If two stylesheets collide, that is a platform issue to report to dsl-owner, not something a module fixes by scoping. A WARNING during a grace
+// period (moving off a scope is a real change), then an ERROR with no one to remember to flip it.
+// FIXME(2027-01-09): once the grace period has passed and the app-modules no longer scope their CSS, drop CSS_SCOPE_GRACE_UNTIL, inCssScopeGrace, the `blocking` getter,
+// the "warning until" suffix and the grace tests of noCssScope.test.ts, so the rule is a plain blocking rule.
+/** The end of the grace period of no-css-scope: from this instant the rule blocks (ISO 8601, UTC). */
+export const CSS_SCOPE_GRACE_UNTIL = '2027-01-09T00:00:00Z';
+const inCssScopeGrace = (): boolean => Date.now() < Date.parse(CSS_SCOPE_GRACE_UNTIL);
+// The build files of a module: a root `tailwind.config.*`, a `build-css.*` or `postcss.config.*` anywhere (dsl-components/build/ included, which the component rules skip).
+const CSS_BUILD_FILE = /(?:^|[\\/])(?:tailwind\.config|build-css|postcss\.config)\.(?:[cm]?[jt]s)$/;
+const NOT_A_BUILD_FILE = /(?:\.test\.[cm]?[jt]s|\.d\.ts)$|[\\/](?:node_modules|dist|dist-module|generated|__tests__)[\\/]/;
+const isCssBuildFile = (file: string) => CSS_BUILD_FILE.test(file) && !NOT_A_BUILD_FILE.test(file);
+// The framework passes the files that match defaultScope: the root-level config files of a module are not under src/, so their globs are added here.
+const CSS_SCOPE_DEFAULT_SCOPE = [...STYLING_SCOPE, '**/app-module-*/tailwind.config.*', '**/app-module-*/**/build-css.*', '**/app-module-*/postcss.config.*'];
+const cssScopeGraceSuffix = (): string => (inCssScopeGrace() ? ` This is a warning until ${CSS_SCOPE_GRACE_UNTIL}, then an error.` : '');
+export const noCssScope: DslLibRule = {
+	id: 'dsl-renderer/no-css-scope',
+	tags: 'react',
+	defaultScope: CSS_SCOPE_DEFAULT_SCOPE,
+	defaultSeverity: SEVERITY,
+	get blocking() {
+		return inCssScopeGrace() ? false : undefined;
+	},
+	alwaysActive: true,
+	async check(files) {
+		const violations: Violation[] = [];
+		for (const file of files) {
+			if (isCssBuildFile(file)) {
+				for (const finding of findImportantInBuildConfig(file, fs.readFileSync(file, 'utf8'))) {
+					violations.push({
+						file,
+						line: finding.line,
+						message: `A module must not scope or force-important its CSS (\`important\` is set here): the app follows the dsl-ui theme and style. Remove it, or set it to \`false\`. If two stylesheets collide, report it to dsl-owner (a platform issue), do not scope.${cssScopeGraceSuffix()}`,
+					});
+				}
+			} else if (isComponentFile(file) && !NOT_A_BUILD_FILE.test(file) && /\.tsx?$/.test(file)) {
+				for (const finding of findScopeWrapper(file, fs.readFileSync(file, 'utf8'))) {
+					violations.push({
+						file,
+						line: finding.line,
+						message: `\`${finding.name}\` is a CSS scope declared by the module: no scope wrapper in a module, the page is already drawn by the shell and styled by dsl-ui. Remove it (and the \`important\` of the Tailwind build) and render the content directly; if a style collides, report it to dsl-owner.${cssScopeGraceSuffix()}`,
+					});
+				}
+			}
+		}
+		return violations;
+	},
+};
+
+export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize, componentHasStory, noGlueInBusiness, noGlueViaHelper, noCssScope];

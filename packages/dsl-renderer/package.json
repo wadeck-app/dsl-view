@@ -89,6 +89,10 @@
 			"types": "./dist/violations/entries/noGlueViaHelper.d.ts",
 			"default": "./dist/violations/entries/noGlueViaHelper.js"
 		},
+		"./violations/no-css-scope": {
+			"types": "./dist/violations/entries/noCssScope.d.ts",
+			"default": "./dist/violations/entries/noCssScope.js"
+		},
 		"./violations/component-has-story": {
 			"types": "./dist/violations/entries/componentHasStory.d.ts",
 			"default": "./dist/violations/entries/componentHasStory.js"
