@@ -267,6 +267,8 @@ export function useActionHandlers(params: {
 						setExtras(prev => ({ ...prev, [spec.requestKey!]: undefined }));
 					}
 					// Rethrown: a form keeps its values and a caller can still react to the rejection.
+					// Always in the console, whoever shows the failure (`notifyFailure: false` leaves that to the caller): a failed write must leave a trace.
+					console.error(`[GenericPageRunner] action "${name}" failed: ${getErrorMessage(error)}`);
 					notifyFailure(notifyRef.current, name, spec, error);
 					throw error;
 				} finally {

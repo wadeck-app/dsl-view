@@ -155,6 +155,16 @@ describe('action feedback: default inline banner (no host notifier)', () => {
 		await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('boom (HTTP 500) ×2'));
 	});
 
+	it('notifyFailure: false adds no notification for a named-handler failure but the console still names the action and the message', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const fetcher = vi.fn().mockRejectedValue(failure('boom', 500));
+		renderPage(PAGE('    notify: false\n    notifyFailure: false'), { fetcher });
+		fireEvent.click(screen.getByText('form'));
+		await waitFor(() => expect(fetcher).toHaveBeenCalled());
+		await waitFor(() => expect(error.mock.calls.some(call => String(call[0]).includes('action "clearEntry" failed: boom'))).toBe(true));
+		expect(screen.queryByRole('alert')).toBeNull();
+	});
+
 	it('gives no success feedback for a local action that sent no request (confirm declined or no url)', async () => {
 		vi.spyOn(window, 'confirm').mockReturnValue(false);
 		const { fetcher } = renderPage(PAGE('    confirm: "Sure?"'));
