@@ -8,6 +8,7 @@ import {
 	SourceManager,
 	normalizeSource,
 	parsePollMs,
+	sourceReloadSet,
 	resolveAuthHeaders,
 	resolveParamValue,
 	substituteUrlParams,
@@ -338,10 +339,12 @@ export function useSourceLoader(params: {
 			return;
 		}
 
-		// The sources reloaded together by one tick (every source but the pollAlone ones), and the pollAlone ones that poll, each at its own pace.
-		const pollMs = new Set<number>();
-		const aloneTimers: { key: string; ms: number }[] = [];
-		const sharedKeys = new Set(Object.entries($sources).filter(([, raw]) => !normalizeSource(raw).pollAlone).map(([key]) => key));
+		// What each poll interval reloads: the sources that poll at that pace and the sources reading their data. A source without `poll` is never reloaded by a tick.
+		const specs: Record<string, SourceSpec> = {};
+		for (const [key, raw] of Object.entries($sources)) {
+			specs[key] = normalizeSource(raw);
+		}
+		const reloadedByInterval = new Map<number, Set<string>>();
 
 		for (const [key, raw] of Object.entries($sources)) {
 			const spec = normalizeSource(raw);
@@ -375,35 +378,30 @@ export function useSourceLoader(params: {
 				}
 			}
 
-			if (spec.pollAlone) {
-				aloneTimers.push({ key, ms: intervalMs });
-			} else {
-				// A tick reloads every shared source: two sources at the same pace need one timer, not one each.
-				pollMs.add(intervalMs);
+			// Two sources at the same pace share one timer.
+			const reloaded = reloadedByInterval.get(intervalMs) ?? new Set<string>();
+			for (const reloadKey of sourceReloadSet(specs, key)) {
+				reloaded.add(reloadKey);
 			}
+			reloadedByInterval.set(intervalMs, reloaded);
 		}
 
-		if (pollMs.size === 0 && aloneTimers.length === 0) {
+		if (reloadedByInterval.size === 0) {
 			return;
 		}
 
-		// Re-load ALL sources on each tick so dependent sources stay consistent.
+		// A tick reloads the polled sources of its interval and the sources reading their data (so they stay consistent), nothing else.
 		// bypassCache=true: poll implies fresh data - never return a stale cached value.
 		// We pass an empty ctx snapshot here; for richer $ctx support during polls
 		// a ref to the live ctx could be passed instead.
-		// A pollAlone source is left out of this reload: its cost is paid at its own pace only.
-		const tick = () => {
-			if (sharedKeys.size > 0) {
-				void loadSources(true, {}, sharedKeys, true).catch(error => reportLoadError(error, 'poll'));
-			}
+		const tick = (keys: Set<string>) => {
+			void loadSources(true, {}, keys, true).catch(error => reportLoadError(error, 'poll'));
 		};
-		const tickAlone = (key: string) => {
-			void loadSources(true, {}, new Set([key]), true).catch(error => reportLoadError(error, 'poll'));
-		};
+		const everyPolled = new Set([...reloadedByInterval.values()].flatMap(keys => [...keys]));
 
 		let intervals: ReturnType<typeof setInterval>[] = [];
 		const startTimers = () => {
-			intervals = [...[...pollMs].map(ms => setInterval(tick, ms)), ...aloneTimers.map(({ key, ms }) => setInterval(() => tickAlone(key), ms))];
+			intervals = [...reloadedByInterval].map(([ms, keys]) => setInterval(() => tick(keys), ms));
 		};
 		const stopTimers = () => {
 			for (const id of intervals) {
@@ -413,15 +411,12 @@ export function useSourceLoader(params: {
 		};
 
 		// A hidden tab polls nothing: the timers stop, and on return one reload brings the data up to date
-		// before they resume. One reload covers every polled source, since a tick reloads them all. State is
+		// before they resume. One reload covers every polled source and its dependents. State is
 		// per page runner (this effect), never global.
 		const onVisibilityChange = () => {
 			stopTimers();
 			if (!document.hidden) {
-				tick();
-				for (const { key } of aloneTimers) {
-					tickAlone(key);
-				}
+				tick(everyPolled);
 				startTimers();
 			}
 		};

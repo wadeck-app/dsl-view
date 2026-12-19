@@ -16,15 +16,16 @@ const SRC_QUERY_AND_PATH: Record<string, RawSourceSpec> = {
 };
 const SRC_POLL: Record<string, RawSourceSpec> = { books: { url: 'GET /api/books', poll: '1s' } };
 const SRC_POLL_WHEN: Record<string, RawSourceSpec> = { books: { url: 'GET /api/books', poll: '1s', pollWhen: '$urlParam.live' } };
-// `a` polls every second and reloads the sources of the page; `b` is left out of that tick (pollAlone) and has no poll of its own.
-const SRC_ALONE_NO_POLL: Record<string, RawSourceSpec> = {
+// `a` polls every second; `b` has no poll and reads nothing of `a`; `c` reads `a`.
+const SRC_TICK_OWN_AND_DEPENDENT: Record<string, RawSourceSpec> = {
 	a: { url: 'GET /api/a', poll: '1s' },
-	b: { url: 'GET /api/b', pollAlone: true },
+	b: { url: 'GET /api/b' },
+	c: { url: 'GET /api/c', params: { id: '$source.a.id' } },
 };
-// `b` polls every 2 s on its own; `a` every second for the page.
-const SRC_ALONE_OWN_POLL: Record<string, RawSourceSpec> = {
+// `a` polls every second, `b` every 2 s: each reloads on its own pace.
+const SRC_TICK_TWO_PACES: Record<string, RawSourceSpec> = {
 	a: { url: 'GET /api/a', poll: '1s' },
-	b: { url: 'GET /api/b', poll: '2s', pollAlone: true },
+	b: { url: 'GET /api/b', poll: '2s' },
 };
 // Two sources polling at the same pace: one timer reloads both, not one timer each.
 const SRC_TWO_SAME_POLL: Record<string, RawSourceSpec> = {
@@ -214,22 +215,23 @@ describe('useSourceLoader: polling', () => {
 		expect(fetcher).toHaveBeenCalledTimes(3);
 	});
 
-	it('a pollAlone source is not reloaded by the tick of another source', async () => {
+	it('a tick reloads the source that polls and the sources reading its data, not the others', async () => {
 		vi.useFakeTimers();
-		const fetcher = vi.fn().mockResolvedValue([1]);
-		renderHook(() => useSourceLoader({ $sources: SRC_ALONE_NO_POLL, searchParams: sp(), fetcher }));
+		const fetcher = vi.fn().mockResolvedValue({ id: '1' });
+		renderHook(() => useSourceLoader({ $sources: SRC_TICK_OWN_AND_DEPENDENT, searchParams: sp(), fetcher }));
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(2500);
 		});
 		const urlsCalled = fetcher.mock.calls.map(call => call[0] as string);
 		expect(urlsCalled.filter(url => url === 'GET /api/a')).toHaveLength(3);
+		expect(urlsCalled.filter(url => url.startsWith('GET /api/c'))).toHaveLength(3);
 		expect(urlsCalled.filter(url => url === 'GET /api/b')).toHaveLength(1);
 	});
 
-	it('a pollAlone source with a poll reloads itself only, at its own pace', async () => {
+	it('two sources with different poll intervals each reload at their own pace', async () => {
 		vi.useFakeTimers();
 		const fetcher = vi.fn().mockResolvedValue([1]);
-		renderHook(() => useSourceLoader({ $sources: SRC_ALONE_OWN_POLL, searchParams: sp(), fetcher }));
+		renderHook(() => useSourceLoader({ $sources: SRC_TICK_TWO_PACES, searchParams: sp(), fetcher }));
 		await act(async () => {
 			await vi.advanceTimersByTimeAsync(2500);
 		});

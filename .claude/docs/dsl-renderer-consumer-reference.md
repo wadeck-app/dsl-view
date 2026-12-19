@@ -27,10 +27,10 @@ $sources:
     url: GET /api/items/{id}
     params:
       id: $route.id             # param resolved from ctx ($vars, $route, $urlParam, $source.*)
-    poll: 10s                   # re-fetch every 10s, all sources of the page each tick; paused while the tab is hidden, one reload on return to visible
+    poll: 10s                   # re-fetch THIS source every 10s (and the sources reading its data, `$source.item.`): no other source is reloaded by the tick; paused while the tab is hidden, one reload on return to visible
     pollWhen: $urlParam.live    # polls unless the param is absent, empty, 0 or false; other expressions are logged and ignored (it polls)
     cache: 30s                  # cache response for 30s ("30s", "5m", etc.)
-    pollAlone: true             # the tick of another source never reloads this one; its own `poll` (if any) reloads it alone. Use it for an expensive read that must follow a param, not the clock
+    pollAlone: true             # DEPRECATED, no effect since 615: a tick only reloads the source that polls and the sources reading its data. Remove it
 
 $actions:
   create: POST /api/items/      # shorthand
@@ -1343,6 +1343,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | next | A source skipped because a `{placeholder}` of its url resolved to empty (no `?session=` yet) logs its "Skipping source" warning once per page, not at every poll tick; the warning comes back if the value reappears and disappears again. |
 | next | `$actions.<name>.notifyFailure: false`: no page notification for a failed action, the caller of the named handler shows the rejection itself (default true, a failure stays reported). |
 | next | The `NativeControlGuard` does not measure a control while a transition or animation runs on it or on an ancestor (it looks again 200 ms later): a colour read mid-transition was neither the old nor the new one and gave contrast warnings that did not reproduce. |
+| next | BEHAVIOUR CHANGE of `poll`: a tick reloads the source that polls and the sources reading its data (`$source.<name>.` in a param), not every source of the page. A source without `poll` is loaded at mount, on a `$urlParam`/`$route` param change, on `refresh(<name>)` and after an action with `reloadSources`, never by another source's tick. A page that relied on a polled source refreshing an unpolled one: give the other source its own `poll`. `pollAlone` (610-614) is now the default and the key is accepted with no effect (remove it). A failed named action handler also always logs `[GenericPageRunner] action "<name>" failed: <message>` in the console, whoever shows the failure. |
 | `2026.12.12-578` | `ColorPicker` option `color` accepts `var(--token, #fallback)` (a `var()` with a colour fallback), not only `var(--token)`: a theme token with a default is a plain colour. |
 | `2026.12.12-576` | `ColorPicker` takes `radio` (a radiogroup of small swatches: `role="radio"`, `aria-checked`, one tab stop on the checked one, arrow keys pick and wrap, `data-swatch`), and its options take `color` (`#hex`, `rgb()`, `hsl()` or `var(--token)`, anything else is reported and left grey) and `none` (the no-colour option, a mark instead of a dot). Without `radio` nothing changes. |
 | `2026.12.12-574` | `Link` takes `sameTab` (with `external`): the absolute address opens in the current tab, no `target="_blank"` (an endpoint whose response opens a file on the machine without leaving the page). Without `external` it is reported and ignored. |

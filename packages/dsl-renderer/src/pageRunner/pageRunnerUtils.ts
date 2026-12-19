@@ -43,7 +43,7 @@ export interface SourceSpec {
 	url: string;
 	poll?: string;
 	pollWhen?: string; // "$urlParam.live" - only poll when this resolves to truthy
-	/** The tick of another source's poll never reloads this one; its own poll (if any) reloads it alone. Loaded at mount and on a param change as usual. */
+	/** Deprecated, no effect: every source now reloads on its own poll only (and the sources reading its data). Accepted so a view written for 610-614 still checks; remove it. */
 	pollAlone?: boolean;
 	params?: Record<string, string>;
 	/** Cache TTL for this source. "30s", "5m", etc. `false` or omitted = no caching. */
@@ -265,6 +265,29 @@ export async function resolveAuthHeaders(
 		return undefined;
 	}
 	return { Authorization: `Bearer ${token}` };
+}
+
+/** `key` and every source that reads its data (`$source.<key>.` in a param), transitively: what has to reload when `key` does. An undeclared reference is ignored here (topoSortSources reports it). */
+export function sourceReloadSet(specs: Record<string, SourceSpec>, key: string): Set<string> {
+	const reloaded = new Set<string>([key]);
+	let grew = true;
+	while (grew) {
+		grew = false;
+		for (const [name, spec] of Object.entries(specs)) {
+			if (reloaded.has(name)) {
+				continue;
+			}
+			const reads = Object.values(spec.params ?? {}).some(value => {
+				const match = /^\$source\.([^.]+)\./.exec(value);
+				return match !== null && reloaded.has(match[1]!);
+			});
+			if (reads) {
+				reloaded.add(name);
+				grew = true;
+			}
+		}
+	}
+	return reloaded;
 }
 
 // Sources with $source.x.y params must load after x; loading out of order yields empty params.
