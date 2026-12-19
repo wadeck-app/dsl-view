@@ -352,4 +352,38 @@ export const componentSize: DslLibRule = {
 	},
 };
 
-export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize];
+// Every component, business or fork, has at least one story next to it: a way to see it in each of its states without a live session (a count badge on a
+// 22px and a 36px button is measured in a story, not by waiting for a session that has a blocked count). It blocks like the other rules: a story
+// that nobody can render is not a story, so an app needs a Storybook of its own before it can satisfy it.
+const STORY_EXTENSIONS = ['.stories.tsx', '.stories.ts', '.stories.jsx', '.stories.mdx'];
+export const componentHasStory: DslLibRule = {
+	id: 'dsl-renderer/component-has-story',
+	tags: 'react',
+	defaultScope: DEFAULT_SCOPE,
+	defaultSeverity: SEVERITY,
+	alwaysActive: true,
+	async check(files) {
+		const violations: Violation[] = [];
+		for (const file of files) {
+			if (!isComponentFile(file) || !isTsx(file)) {
+				continue;
+			}
+			const components = exportedComponents(fs.readFileSync(file, 'utf8'));
+			if (components.length === 0) {
+				continue;
+			}
+			const stem = file.slice(0, -'.tsx'.length);
+			if (STORY_EXTENSIONS.some((extension) => fs.existsSync(stem + extension))) {
+				continue;
+			}
+			violations.push({
+				file,
+				line: components[0]!.line,
+				message: `${components[0]!.name} has no story: add ${path.basename(stem)}.stories.tsx next to it, with one story per state it can be in (empty, full, error, each size), so it is seen and measured without a live session.`,
+			});
+		}
+		return violations;
+	},
+};
+
+export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize, componentHasStory];

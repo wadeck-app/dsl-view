@@ -81,6 +81,10 @@
 			"types": "./dist/violations/entries/componentSize.d.ts",
 			"default": "./dist/violations/entries/componentSize.js"
 		},
+		"./violations/component-has-story": {
+			"types": "./dist/violations/entries/componentHasStory.d.ts",
+			"default": "./dist/violations/entries/componentHasStory.js"
+		},
 		"./build/adapters/ZodContractAdapter": {
 			"import": "./dist/build/adapters/ZodContractAdapter.js",
 			"types": "./dist/build/adapters/ZodContractAdapter.d.ts"
