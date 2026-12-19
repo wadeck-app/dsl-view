@@ -1162,6 +1162,21 @@ A badge after the label of a side-menu row, a top-bar tab and a row of the tabs 
 - Look: the label still truncates; the badge never shrinks or wraps. `menuVariant="fit"` counts the pill or icon in the width.
 - Icons only (`resizable` menu under 6rem, `barOnScroll: 'icons'` once scrolled): no mark; the text stays in the accessible name and the tooltip becomes "Label (text)", e.g. "Jobs (3 failures)". A custom `renderLink` must forward `title`.
 
+## Stories and Storybook
+
+Every consumer (app, app-module) follows the same conventions, so a story reads the same everywhere.
+
+| Topic | Convention |
+|---|---|
+| Dependency | `@wadeck-app/dsl-ui` already depends on `storybook`, `@storybook/react`, `@storybook/react-vite` and `@storybook/addon-docs`: add none of them yourself, and no wrapper package or binary. |
+| Who runs it | Each consumer writes its own `.storybook/main.ts` and `.storybook/preview.ts` and runs its own `storybook dev`. dsl-view provides no runner. |
+| Location | `X.stories.tsx` next to `X.tsx` (`.stories.ts`, `.stories.jsx` and `.stories.mdx` also count). A story in another folder does not count. |
+| What to cover | One story per state the component can be in: empty, full, error, loading, each size or variant. A state that only exists with live data (a blocked count, an error) gets a story with fixed props, so it is seen without a live session. |
+| Rule | `dsl-renderer/component-has-story` flags every component and fork of an app-module without a story next to it. A warning until 2026-12-19T20:20Z, an error from then on; the message is one line per package (count and first three names). |
+| Preview | In `.storybook/preview.ts`: import the stylesheet that holds `@wadeck-app/dsl-ui/theme.css` and the Tailwind directives, then `import { themeGlobalTypes, themeInitialGlobals, withTheme } from '@wadeck-app/dsl-ui/storybook-preview'` and `export default { decorators: [withTheme], globalTypes: themeGlobalTypes, initialGlobals: themeInitialGlobals }`. `withTheme` gives the story the dsl-ui `ThemeContext` and the `dark` class, with a light/dark switch in the toolbar. |
+| Stories use | The real dsl-ui components and the real props of the component, not a copy of its look. dsl-ui's own `*.stories.tsx` are the reference (for example `IconButton.stories.tsx`). |
+| Alias | If the consumer imports through `@/`, mirror its tsconfig `paths` in `viteFinal` of `main.ts` (`resolve.alias`), as `packages/dsl-ui/.storybook/main.ts` does for `@dsl-ui`. |
+
 ## Behaviour changes by version
 
 First published version containing the change (`dsl-ui` and `dsl-renderer` share the version number). Regenerate `entries.tsx` and restart the dev server fully after upgrading.
