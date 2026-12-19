@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { dslLibRules, forkBudget, noStylingInBusiness, forkContract, noDuplicateOfDslUi } from './rules.js';
+import { componentHasStory, dslLibRules, forkBudget, noStylingInBusiness, forkContract, noDuplicateOfDslUi } from './rules.js';
 
 let dir: string;
 
@@ -96,13 +96,16 @@ describe('fork-budget', () => {
 });
 
 describe('fork-budget is a warning, never a blocking rule', () => {
+	// component-has-story is the only other warning, and only until the app-modules have their stories (todo #260: then it blocks and this exception goes).
+	const warningOnly = [forkBudget, componentHasStory];
+
 	it('declares itself non blocking so a module is never stopped by its share of forks', () => {
 		expect(forkBudget.blocking).toBe(false);
 		expect(forkBudget.defaultSeverity).toBe('warning');
 	});
 
 	it('every other rule keeps blocking by default', () => {
-		for (const rule of dslLibRules.filter((candidate) => candidate !== forkBudget)) {
+		for (const rule of dslLibRules.filter((candidate) => !warningOnly.includes(candidate))) {
 			expect(rule.blocking, rule.id).not.toBe(false);
 		}
 	});

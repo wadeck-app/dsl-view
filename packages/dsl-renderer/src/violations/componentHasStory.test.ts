@@ -20,10 +20,10 @@ function write(rel: string, content = 'export function Thing() { return null; }\
 }
 
 describe('dsl-renderer/component-has-story', () => {
-	it('is one of the rules app-core-cli runs, and it blocks like the others (only fork-budget is a warning)', () => {
+	it('is one of the rules app-core-cli runs, as a warning until the app-modules have their stories (then it blocks: todo #260)', () => {
 		expect(dslLibRules).toContain(componentHasStory);
 		expect(componentHasStory.id).toBe('dsl-renderer/component-has-story');
-		expect(componentHasStory.blocking).not.toBe(false);
+		expect(componentHasStory.blocking).toBe(false);
 	});
 
 	it('flags a component, business or fork, that has no story next to it', async () => {

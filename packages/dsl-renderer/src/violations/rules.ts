@@ -353,14 +353,16 @@ export const componentSize: DslLibRule = {
 };
 
 // Every component, business or fork, has at least one story next to it: a way to see it in each of its states without a live session (a count badge on a
-// 22px and a 36px button is measured in a story, not by waiting for a session that has a blocked count). It blocks like the other rules: a story
-// that nobody can render is not a story, so an app needs a Storybook of its own before it can satisfy it.
+// 22px and a 36px button is measured in a story, not by waiting for a session that has a blocked count). A WARNING for now (user decision 2026-12-19): a story
+// that nobody can render is not a story, so an app needs a Storybook of its own (`app-core-cli storybook`) before it can satisfy it. It becomes blocking, like
+// the other rules, once the app-modules are clean: remove `blocking: false` below (todo #260) and the exception in forkBudget.test.ts.
 const STORY_EXTENSIONS = ['.stories.tsx', '.stories.ts', '.stories.jsx', '.stories.mdx'];
 export const componentHasStory: DslLibRule = {
 	id: 'dsl-renderer/component-has-story',
 	tags: 'react',
 	defaultScope: DEFAULT_SCOPE,
 	defaultSeverity: SEVERITY,
+	blocking: false,
 	alwaysActive: true,
 	async check(files) {
 		const violations: Violation[] = [];
