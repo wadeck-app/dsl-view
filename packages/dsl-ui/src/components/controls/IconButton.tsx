@@ -63,11 +63,12 @@ export function IconButton({
 			)}
 		</Button>
 	);
-	// The count sits beside the button, not inside it: the icon stays centred and the name is read from the label alone.
+	// The count sits beside the button, not inside it: the icon stays centred and the name is read from the label alone. It hangs from the centre of the button, where
+	// the 16px icon is, so it overlaps the icon corner by the same amount on a 22px button and on a 36px one (a fixed offset from the button corner did not).
 	const button = counted ? (
 		<span className="relative inline-flex">
 			{plain}
-			<span aria-hidden="true" className="pointer-events-none absolute -right-1 -top-1">
+			<span aria-hidden="true" className="pointer-events-none absolute bottom-[calc(50%+1px)] left-[calc(50%+2px)] flex">
 				<Badge label={badge} variant="danger" size="xs" />
 			</span>
 		</span>

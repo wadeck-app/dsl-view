@@ -21,6 +21,19 @@ export const Sizes: Story = {
 	),
 };
 
+// One count on every size: the badge overlaps the corner of the 16px icon by the same amount whatever the button size (22px header button, 36px rail tab).
+export const Badges: Story = {
+	render: () => (
+		<div className="flex items-center gap-8 p-6">
+			<IconButton icon="triangle-alert" aria-label="Notices xs" size="icon-xs" badge={1} />
+			<IconButton icon="triangle-alert" aria-label="Notices sm" size="icon-sm" badge={1} />
+			<IconButton icon="triangle-alert" aria-label="Notices default" badge={2} />
+			<IconButton icon="triangle-alert" aria-label="Notices field" size="icon-field" badge={12} />
+			<IconButton icon="triangle-alert" aria-label="Notices many" badge="9+" pressed />
+		</div>
+	),
+};
+
 export const Variants: Story = {
 	render: () => (
 		<div className="flex items-center gap-4">

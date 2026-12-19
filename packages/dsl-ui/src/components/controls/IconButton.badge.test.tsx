@@ -29,6 +29,15 @@ describe('IconButton badge', () => {
 		}
 	});
 
+	// Measured on the real page: the same fixed offset from the button corner covered 52% of a 16px icon on a 22px button and 13.5% on a 36px one.
+	// The badge hangs from the centre of the button (where the 16px icon is), so it overlaps the icon corner by the same amount on every size.
+	it.each(['icon-xs', 'icon-sm', 'icon', 'icon-field'] as const)('anchors the count to the icon corner, not to the button corner, on size %s', (size) => {
+		render(<IconButton icon={<svg />} aria-label="Notices" size={size} badge={3} />);
+		const wrapper = screen.getByRole('button', { name: 'Notices, 3' }).nextElementSibling as HTMLElement;
+		expect(wrapper).toHaveClass('left-[calc(50%+2px)]', 'bottom-[calc(50%+1px)]');
+		expect(wrapper.className).not.toMatch(/-right-|-top-/);
+	});
+
 	it('takes a short text too, e.g. "9+"', () => {
 		render(<IconButton icon={<svg />} aria-label="Notices" badge="9+" />);
 		expect(screen.getByRole('button', { name: 'Notices, 9+' }).parentElement).toHaveTextContent('9+');
