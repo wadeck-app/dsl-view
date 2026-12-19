@@ -1082,6 +1082,17 @@ export function DataTable<T extends Record<string, unknown>>({
 		});
 	}, [rowIds]);
 
+	// The React key of each row: its `rowKey` value, so a row keeps its DOM nodes (a pressed button stays in its row) when a refresh inserts rows above it.
+	// Rows that share a value (reported elsewhere when it matters) get the number of the occurrence appended: React must never see two equal keys.
+	const reactKeys = useMemo(() => {
+		const seen = new Map<string, number>();
+		return sortedRows.map((row, index) => {
+			const base = String(row[rowKey] ?? row['key'] ?? index);
+			const count = seen.get(base) ?? 0;
+			seen.set(base, count + 1);
+			return count === 0 ? base : `${base}#${count}`;
+		});
+	}, [sortedRows, rowKey]);
 	// Derive current page row IDs for select-all calculation
 	const currentPageIds = sortedRows.map(idOf);
 	const allSelected = currentPageIds.length > 0 && currentPageIds.every(id => selectedIds.includes(id));
@@ -1278,7 +1289,7 @@ export function DataTable<T extends Record<string, unknown>>({
 								sortedRows.map((row, ri) => {
 									const stableKey = row[rowKey] ?? row['key'] ?? ri;
 									return (
-									<React.Fragment key={ri}>
+									<React.Fragment key={reactKeys[ri]}>
 										<tr
 											// A stable handle for tests and automation: the row's own key, not its position.
 											data-row-key={row[rowKey] === undefined || row[rowKey] === null ? undefined : String(row[rowKey])}
