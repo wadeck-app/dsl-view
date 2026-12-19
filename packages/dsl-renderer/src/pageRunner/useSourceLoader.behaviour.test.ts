@@ -31,6 +31,10 @@ const SRC_TWO_SAME_POLL: Record<string, RawSourceSpec> = {
 	a: { url: 'GET /api/a', poll: '1s' },
 	b: { url: 'GET /api/b', poll: '1s' },
 };
+// A source that needs a path value the URL does not give (no ?id=), polled every second.
+const SRC_POLL_MISSING_PATH: Record<string, RawSourceSpec> = {
+	item: { url: 'GET /api/items/{id}', poll: '1s', params: { id: '$urlParam.id' } },
+};
 const SRC_PARAM: Record<string, RawSourceSpec> = { books: { url: 'GET /api/books', params: { q: '$urlParam.q' } } };
 
 const searchParamsCache = new Map<string, URLSearchParams>();
@@ -244,6 +248,19 @@ describe('useSourceLoader: polling', () => {
 		const urlsCalled = fetcher.mock.calls.map(call => call[0] as string);
 		expect(urlsCalled.filter(url => url === 'GET /api/a')).toHaveLength(3);
 		expect(urlsCalled.filter(url => url === 'GET /api/b')).toHaveLength(3);
+	});
+
+	it('a source skipped for a missing path value says so once, not at every poll tick', async () => {
+		vi.useFakeTimers();
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const fetcher = vi.fn().mockResolvedValue([1]);
+		renderHook(() => useSourceLoader({ $sources: SRC_POLL_MISSING_PATH, searchParams: sp(), fetcher }));
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(3500);
+		});
+		expect(fetcher).not.toHaveBeenCalled();
+		expect(warn.mock.calls.filter(call => String(call[0]).includes('Skipping source "item"'))).toHaveLength(1);
+		warn.mockRestore();
 	});
 
 	it('stops polling on unmount', async () => {

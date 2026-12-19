@@ -116,6 +116,8 @@ export function useSourceLoader(params: {
 	// `loading` / `isRefreshing` stay on until the LAST overlapping load of their kind settles.
 	const pendingLoadsRef = useRef(0);
 	const pendingPollsRef = useRef(0);
+	// Sources already reported as skipped for a missing path value: a poll tick repeats the skip, not the warning.
+	const skipWarnedRef = useRef(new Set<string>());
 
 	const loadSources = useCallback(
 		async (
@@ -196,11 +198,16 @@ export function useSourceLoader(params: {
 								const pathPlaceholders = [...spec.url.matchAll(/\{([^}]+)\}/g)].map(match => match[1]!);
 								const emptyPlaceholders = pathPlaceholders.filter(p => !resolvedParams[p]);
 								if (emptyPlaceholders.length > 0) {
-									console.warn(
-										`[useSourceLoader] Skipping source "${key}" (${spec.url}): path placeholder(s) ${emptyPlaceholders.map(p => `"${p}"`).join(', ')} resolved to empty.`
-									);
+									if (!skipWarnedRef.current.has(key)) {
+										skipWarnedRef.current.add(key);
+										console.warn(
+											`[useSourceLoader] Skipping source "${key}" (${spec.url}): path placeholder(s) ${emptyPlaceholders.map(p => `"${p}"`).join(', ')} resolved to empty.`
+										);
+									}
 									return;
 								}
+								// Loadable again: a later disappearance of the value is reported anew.
+								skipWarnedRef.current.delete(key);
 								// Append params that weren't consumed as path placeholders as query string
 								const usedInPath = new Set(pathPlaceholders);
 								const queryParams = Object.entries(resolvedParams)
