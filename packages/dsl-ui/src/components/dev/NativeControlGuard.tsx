@@ -55,6 +55,16 @@ function describeControl(element: Element): string {
 // The colour as measured, as plain rgb(): a warning that does not reproduce (a control caught while it changes) still says what was read.
 const rgbText = (colour: Rgba): string => `rgb(${Math.round(colour.r)}, ${Math.round(colour.g)}, ${Math.round(colour.b)})`;
 
+/** True while a transition or animation runs on the element or on an ancestor whose background it may be reading (needs the Web Animations API: absent, nothing is deferred). */
+function isAnimating(element: Element): boolean {
+	for (let node: Element | null = element; node !== null; node = node.parentElement) {
+		if (typeof node.getAnimations === 'function' && node.getAnimations().some(animation => animation.playState === 'running')) {
+			return true;
+		}
+	}
+	return false;
+}
+
 /**
  * Development guard against a native control a host styled by hand: it scans the page for `button`, `input`, `select` and
  * `textarea` whose text colour against the colour behind it is under `minRatio` (the dark-theme button that only set a border
@@ -72,6 +82,11 @@ export function NativeControlGuard({ enabled = false, minRatio = 4.5 }: NativeCo
 			return undefined;
 		}
 		const states = new WeakMap<Element, ControlState>();
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const schedule = (): void => {
+			clearTimeout(timer);
+			timer = setTimeout(scan, SCAN_DELAY_MS);
+		};
 
 		function check(element: Element): void {
 			if (element.matches(':disabled')) {
@@ -80,6 +95,11 @@ export function NativeControlGuard({ enabled = false, minRatio = 4.5 }: NativeCo
 			}
 			const style = getComputedStyle(element);
 			if (style.display === 'none' || style.visibility === 'hidden') {
+				return;
+			}
+			// A colour read in the middle of a transition (a state change, a dialog fading in) is neither the old nor the new colour: look again once it is over.
+			if (isAnimating(element)) {
+				schedule();
 				return;
 			}
 			const foreground = parseCssColor(style.color);
@@ -118,11 +138,6 @@ export function NativeControlGuard({ enabled = false, minRatio = 4.5 }: NativeCo
 		}
 
 		scan();
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		const schedule = (): void => {
-			clearTimeout(timer);
-			timer = setTimeout(scan, SCAN_DELAY_MS);
-		};
 		const observer = new MutationObserver(schedule);
 		observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'disabled'] });
 		observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });

@@ -137,6 +137,27 @@ describe('NativeControlGuard', () => {
 		expect(guardWarnings()).toHaveLength(1);
 	});
 
+	it('does not measure a control while a transition or animation runs on it, and measures it once it is over', async () => {
+		render(
+			<div style={{ backgroundColor: 'rgb(30, 30, 30)' }}>
+				<button style={{ backgroundColor: 'transparent', color: 'rgb(70, 70, 70)' }}>Fading</button>
+			</div>
+		);
+		const button = document.querySelector('button')!;
+		let running = true;
+		// jsdom has no Web Animations: stand in for a colour transition that is still running.
+		Object.defineProperty(button, 'getAnimations', { configurable: true, value: () => (running ? [{ playState: 'running' }] : []) });
+		render(<NativeControlGuard enabled />);
+		expect(guardWarnings()).toHaveLength(0);
+
+		running = false;
+		await act(async () => {
+			await new Promise(resolve => setTimeout(resolve, 400));
+		});
+		expect(guardWarnings()).toHaveLength(1);
+		expect(guardWarnings()[0]).toContain('Fading');
+	});
+
 	it('says so when a colour cannot be read, instead of passing it silently', () => {
 		render(
 			<div style={{ backgroundColor: 'rgb(255, 255, 255)' }}>
