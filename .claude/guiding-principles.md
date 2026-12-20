@@ -87,6 +87,13 @@ The type of a source is always written (`$type`), never implied by the host: no 
 
 - No UPPERCASE text: table headers, captions, separators and labels keep their written case (`uppercase` / `text-transform: uppercase` / `font-variant: small-caps` are banned; it reduces readability). Stated explicitly by the user for table headers; applies to every text. Known offenders to fix: `ShellSideMenu` caption, `AbRow`, `Avatar`, `CronBuilder`, `DateRangePicker`. A global violation rule enforces it in every repo (violations-owner).
 
+## Strong typing
+Everything a page binds is typed by the tools dsl-view ships, so a consumer validates it with `tsc`; "unknown" is never a silent outcome.
+- A source or action type declares what it returns or sends (`typeOf`); `pageTypesGenerator` writes `<Page>PageSources` and `<Page>PageActions`. A type without `typeOf`, an unknown type or a missing `sourceTypes`/`actionTypes` option fails the build, naming the entry.
+- Components only receive inputs, wherever they come from: test mocks use the generated types, so a component is tested without its source.
+- Same rule for any new binding mechanism: it ships its typing in the same change, or it is reported as a partial implementation.
+- Known gap (task `typing gap`): nothing yet ties the generated types to the props bound in YAML (`$source.x.y`) nor to test mocks. `params` values and `$ctx.<handler>` are not typed either.
+
 ## Build-time safety
 - `pageTypesGenerator` Vite plugin validates YAML `$sources` URLs against Zod contract types at build time — a URL mismatch fails the TypeScript build.
 - `__baseUrl` must be stripped before merging multiple `defineRoutes` results, or TypeScript errors occur.
