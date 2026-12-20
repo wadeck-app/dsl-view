@@ -85,7 +85,8 @@ export function SearchBar({ urlParam, resetUrlParams, value: valueProp, onChange
 		throw new Error('[SearchBar] needs either "urlParam" or both "value" and "onChange"');
 	}
 	const value = urlParam != null ? urlValue ?? '' : valueProp ?? '';
-	const onChange = urlParam != null ? setUrlValue : onChangeProp!;
+	// An emptied box removes the URL param (no dangling `?q=`).
+	const onChange = urlParam != null ? (v: string) => setUrlValue(v === '' ? null : v) : onChangeProp!;
 	const [localValue, setLocalValue] = useState(value);
 	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	// An unknown size (`size: large`, an empty value) has no classes: use the default and say which are allowed.
