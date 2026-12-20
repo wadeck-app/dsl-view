@@ -31,7 +31,7 @@ describe('ci-failure-task', () => {
     assert.doesNotMatch(taskFor(run()).title, /[`$|&;<>"']/);
   });
 
-  it('ignores success, cancelled, other branches, unwatched repos and non-completed events', () => {
+  it('ignores success, cancelled, other branches, unwatched repos (agent-manager included) and non-completed events', () => {
     assert.equal(taskFor(run({ conclusion: 'success' })), null);
     assert.equal(taskFor(run({ conclusion: 'cancelled' })), null);
     assert.equal(taskFor(run({ head_branch: 'feature' })), null);

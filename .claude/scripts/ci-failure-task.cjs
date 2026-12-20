@@ -1,10 +1,11 @@
 'use strict';
-// Queue subscriber (event on.github.workflow_run): a failed CI run of one of the watched repos becomes a task of the dsl-view task project,
+// Queue subscriber (event on.github.workflow_run): a failed CI run of dsl-view becomes a task of the dsl-view task project,
 // so a red CI is never found by chance. The event JSON arrives on stdin. Installed with:
 //   queue sub add on.github.workflow_run --name ci-failure-task --type cli --scope project --when payload.action=completed --command "node <repo>/.claude/scripts/ci-failure-task.cjs"
 const { execFileSync } = require('node:child_process');
 
-const WATCHED_REPOS = ['wadeck-app/dsl-view', 'wadeck-app/agent-manager'];
+// Only this repo: a task belongs to the project of the repo that broke. Another repo's failure is its owner's task, in its own task project.
+const WATCHED_REPOS = ['wadeck-app/dsl-view'];
 const TASK_PROJECT = 'dsl-view';
 
 /** The task to create for an event, or null when the event is not a failed run of a watched repo's main branch. */
