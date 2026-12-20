@@ -579,6 +579,8 @@ export const SpinnerNodeSchema = baseNode.extend({
 export const TagNodeSchema = baseNode.extend({
 	label: z.string(),
 	color: dsl(z.enum(['default', 'blue', 'green', 'red', 'yellow', 'purple'])).optional(),
+	hue: dsl(z.number()).optional(),
+	dashed: dsl(z.boolean()).optional(),
 });
 
 export const TextNodeSchema = baseNode.extend({

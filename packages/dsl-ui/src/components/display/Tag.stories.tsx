@@ -16,6 +16,8 @@ export const Default: Story = { args: { label: 'Tag' } };
 export const Blue: Story = { args: { label: 'TypeScript', color: 'blue' } };
 export const Green: Story = { args: { label: 'Active', color: 'green' } };
 export const Red: Story = { args: { label: 'Deprecated', color: 'red' } };
+export const Hue: Story = { args: { label: 'Step 3', hue: 140 } };
+export const HueDashed: Story = { args: { label: 'Step 4 (planned)', hue: 140, dashed: true } };
 export const Removable: Story = { args: { label: 'React', color: 'blue', onRemove: () => {} } };
 
 export const AllColors: Story = {

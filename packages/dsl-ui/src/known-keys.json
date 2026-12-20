@@ -2644,6 +2644,8 @@
 	"Tag": {
 		"knownKeys": [
 			"color",
+			"dashed",
+			"hue",
 			"label",
 			"onRemove"
 		],
