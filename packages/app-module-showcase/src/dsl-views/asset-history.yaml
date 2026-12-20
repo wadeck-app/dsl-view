@@ -1,7 +1,8 @@
 # Second tab of the asset pages (group "asset"): same :id as the edit page, so the shell shows both as tabs.
 $sources:
   asset:
-    url: GET /api/modules/showcase/assets/{id}
+    $type: http
+    url: /api/modules/showcase/assets/{id}
     params:
       id: $route.id
 

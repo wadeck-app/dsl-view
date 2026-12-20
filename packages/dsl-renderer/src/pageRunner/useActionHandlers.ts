@@ -4,15 +4,23 @@ import { devError, devWarn } from '../engine/devMode.js';
 
 import { isTypedAction } from '../actionTypes.js';
 import type { ActionCall, ActionTypes, RunHandler } from '../actionTypes.js';
-import { KNOWN_ACTION_KEYS, typedActionProblems } from '../dslKeys.js';
+import { KNOWN_ACTION_KEYS, typedActionProblems, untypedActionUrlProblem, untypedQueryProblem } from '../dslKeys.js';
 import { getErrorMessage } from '../errors.js';
 import type { Confirm } from '../confirm.js';
 import type { Notify } from '../notifier.js';
-import { collectRowUrlParams, normalizeAction, notifyFailure, notifySuccess, plainActionPayload, resolveAuthHeaders, substituteUrlParams } from './pageRunnerUtils.js';
-import type { ActionErrorInfo, ActionRequestHook, ActionSpec, Fetcher, HostActionSpec, PageSpec } from './pageRunnerUtils.js';
+import { normalizeAction, notifyFailure, notifySuccess, plainActionPayload } from './pageRunnerUtils.js';
+import type { ActionErrorInfo, ActionSpec, PageSpec } from './pageRunnerUtils.js';
 
 // Read as the exact expression bundlers replace (see engine/devMode.ts).
 declare const process: { env: { NODE_ENV?: string } };
+
+/** What is wrong with an action that has no `$type` (`undefined` for a typed one and for an untyped one without url, which is page state). */
+function untypedProblem(name: string, spec: ActionSpec): { message: string } | undefined {
+	if (isTypedAction(spec)) {
+		return undefined;
+	}
+	return spec.isQuery === true ? untypedQueryProblem(name, spec) : untypedActionUrlProblem(name, spec);
+}
 
 // Row key recorded in `actionPendingRows` for a batch action: it covers every row.
 export const BATCH_ROW_KEY = '*';
@@ -26,26 +34,14 @@ export function useActionHandlers(params: {
 	initialExtras?: Record<string, unknown>;
 	/** Called when a row or batch action fails (HTTP error, missing URL placeholder...). */
 	onActionError?: (error: Error, info: ActionErrorInfo) => void;
-	/** Host hook shaping the request of a named handler; see `GenericPageRunnerProps.beforeRequest`. */
-	beforeRequest?: ActionRequestHook;
-	/** Action keys the host reads itself: not reported as unknown. */
-	hostActionKeys?: readonly string[];
 	/** The host's action types, by the name an entry writes as `$type`. */
 	actionTypes?: ActionTypes;
 	$actions: PageSpec['$actions'];
-	invalidateSourceCache: (sourceKey: string) => void;
 	mountedRef: React.RefObject<boolean>;
 	routeParams?: Record<string, string>;
 	searchParams?: URLSearchParams;
-	getToken?: () => Promise<string | null>;
-	fetcher: Fetcher;
-	loadSources: (
-		isPolled?: boolean,
-		currentCtx?: Record<string, unknown>,
-		keysToLoad?: Set<string>,
-		bypassCache?: boolean,
-		currentSearchParams?: URLSearchParams
-	) => Promise<void>;
+	/** Refetches the named sources (`undefined`: every source of the page). Called after an action that asks for it (`reloadSources`). */
+	reloadSources: (names: readonly string[] | undefined) => void;
 }): {
 	namedHandlers: Record<string, (payload?: unknown) => Promise<unknown>>;
 	/** `options.body` is the request body (a page-level button sends page state; a table row sends none). */
@@ -62,22 +58,13 @@ export function useActionHandlers(params: {
 		/** Message of the last failure of each action, until its next call starts. Exposed to YAML as `$ctx.$actionError.<name>`; an action that did not fail has no entry. */
 	actionError: Record<string, string>;
 } {
-	const { $actions, invalidateSourceCache, mountedRef, routeParams, searchParams, getToken, fetcher, loadSources, onActionError, notify, actionTypes } = params;
-	// Joined: an inline array changes identity every render, its content rarely does.
-	const hostKeysSignature = (params.hostActionKeys ?? []).join('\u0000');
-	const hostActionKeys = useMemo(() => (hostKeysSignature === '' ? [] : hostKeysSignature.split('\u0000')), [hostKeysSignature]);
+	const { $actions, mountedRef, routeParams, searchParams, reloadSources: reloadNamed, onActionError, notify, actionTypes } = params;
 
 	// A ref: the confirmer may change identity per render (an inline callback) without rebuilding every handler.
 	const confirmRef = useRef(params.confirm);
 	useEffect(() => {
 		confirmRef.current = params.confirm;
 	}, [params.confirm]);
-
-	// A ref: a hook given inline changes identity every render and must not rebuild every handler.
-	const beforeRequestRef = useRef(params.beforeRequest);
-	useEffect(() => {
-		beforeRequestRef.current = params.beforeRequest;
-	}, [params.beforeRequest]);
 
 	const actionTypesRef = useRef(params.actionTypes);
 	useEffect(() => {
@@ -96,7 +83,7 @@ export function useActionHandlers(params: {
 	}, [searchParams]);
 
 	const [extras, setExtras] = useState<Record<string, unknown>>(() => params.initialExtras ?? {});
-	// Lenient-mode (no strictParams) empty placeholders warn once per action+key, not on every click.
+	// An action with nothing to run warns once, not on every click.
 	const lenientWarnedRef = useRef(new Set<string>());
 
 	const onActionErrorRef = useRef(onActionError);
@@ -184,12 +171,16 @@ export function useActionHandlers(params: {
 		return flags;
 	}, [pendingCounts]);
 
-	// A typo in an action key (e.g. sucessMessage) would silently fall back to the default behaviour. The same
-	// check runs at compile time (findUnknownKeys); this covers pages run from raw YAML.
+	// A typo in an action key (e.g. sucessMessage) would silently fall back to the default behaviour; an untyped entry with a url
+	// (the removed untyped http path) would do nothing. The same checks run at compile time (findUnknownKeys); this covers pages run from raw YAML.
 	useEffect(() => {
 		// Authoring aid only: a production bundle neither runs it nor carries its messages.
 		if (process.env.NODE_ENV !== 'production') {
 			for (const [name, rawSpec] of Object.entries($actions ?? {})) {
+				if (typeof rawSpec === 'string') {
+					devError(`[GenericPageRunner] ${untypedActionUrlProblem(name, rawSpec)!.message}`);
+					continue;
+				}
 				if (typeof rawSpec !== 'object' || rawSpec === null) {
 					continue;
 				}
@@ -202,14 +193,23 @@ export function useActionHandlers(params: {
 					}
 					continue;
 				}
+				// An untyped query is reported by the runner (queryProblems), once.
+				if ((rawSpec as ActionSpec).isQuery === true) {
+					continue;
+				}
+				const untypedUrl = untypedActionUrlProblem(name, rawSpec);
+				if (untypedUrl) {
+					devError(`[GenericPageRunner] ${untypedUrl.message}`);
+					continue;
+				}
 				for (const key of Object.keys(rawSpec)) {
-					if (!(KNOWN_ACTION_KEYS as readonly string[]).includes(key) && !hostActionKeys.includes(key)) {
-						devError(`[GenericPageRunner] $actions.${name}: unknown action key "${key}". Known keys: ${[...KNOWN_ACTION_KEYS, ...hostActionKeys].join(', ')}`);
+					if (!(KNOWN_ACTION_KEYS as readonly string[]).includes(key)) {
+						devError(`[GenericPageRunner] $actions.${name}: unknown action key "${key}". Known keys: ${KNOWN_ACTION_KEYS.join(', ')}. A request is written with \`$type\` (\`$type: http\` or the host's type).`);
 					}
 				}
 			}
 		}
-	}, [$actions, hostActionKeys, actionTypes]);
+	}, [$actions, actionTypes]);
 
 	// Row and batch actions are fired from a click handler that does not await them, so a rejection
 	// would only surface as an unhandledrejection nobody sees. Report it instead: to the notifier, to the host hook
@@ -240,24 +240,20 @@ export function useActionHandlers(params: {
 		return type.execute(spec, call, run);
 	}, []);
 
-	// Refetch after an action. The cache is bypassed on purpose: the action just changed server data, so serving a
-	// source from its TTL cache would keep showing the rows the user just changed.
-	// `reloadSources`: a list reloads only those sources, `true` reloads all. Unset: `reloadAllWhenUnset` decides
+	// Refetch after an action: the action just changed server data, so the sources it names are read again.
+	// `reloadSources`: a list refetches only those sources, `true` all of them. Unset: `reloadAllWhenUnset` decides
 	// (row and batch actions reload everything, a named form handler reloads nothing).
 	const reloadAfterAction = useCallback(
-		async (reloadSources: ActionSpec['reloadSources'], reloadAllWhenUnset: boolean) => {
+		(reloadSources: ActionSpec['reloadSources'], reloadAllWhenUnset: boolean) => {
 			if (Array.isArray(reloadSources)) {
-				for (const sourceKey of reloadSources) {
-					invalidateSourceCache(sourceKey);
-				}
-				await loadSources(false, {}, new Set(reloadSources), true);
+				reloadNamed(reloadSources);
 				return;
 			}
 			if (reloadSources || reloadAllWhenUnset) {
-				await loadSources(false, {}, undefined, true);
+				reloadNamed(undefined);
 			}
 		},
-		[invalidateSourceCache, loadSources]
+		[reloadNamed]
 	);
 
 	// What follows an answer of a named handler: the success message, then `resultKey` and `requestKey` (the body that produced this answer).
@@ -279,7 +275,7 @@ export function useActionHandlers(params: {
 
 	// What follows the answer of a row action: `resultKey`, `requestKey` (the body that produced this SUCCESSFUL answer), the success message, the reload.
 	const finishRowAnswer = useCallback(
-		async (actionName: string, spec: ActionSpec, result: unknown, requestBody: unknown) => {
+		(actionName: string, spec: ActionSpec, result: unknown, requestBody: unknown) => {
 			// `resultKey` also works for a url action: the response becomes readable as `$<resultKey>` (like a form action's).
 			if (spec.resultKey && mountedRef.current) {
 				setExtras(prev => ({ ...prev, [spec.resultKey!]: (result as Record<string, unknown> | undefined)?.[spec.resultKey!] ?? result }));
@@ -290,7 +286,7 @@ export function useActionHandlers(params: {
 				setExtras(prev => ({ ...prev, [spec.requestKey!]: requestBody }));
 			}
 			notifySuccess(notifyRef.current, actionName, spec, result);
-			await reloadAfterAction(spec.reloadSources, true);
+			reloadAfterAction(spec.reloadSources, true);
 		},
 		[mountedRef, reloadAfterAction]
 	);
@@ -306,80 +302,20 @@ export function useActionHandlers(params: {
 					return undefined;
 				}
 				try {
+					// An untyped entry with a url (or an untyped query) does nothing: it fails loud, before any question to the user.
+					const untyped = untypedProblem(name, spec);
+					if (untyped) {
+						throw new Error(untyped.message);
+					}
 					if (spec.confirm && !(await confirmRef.current(spec.confirm))) {
 						return undefined;
 					}
-					const authHeaders = await resolveAuthHeaders(getToken);
 					const body = extraBody && Object.keys(extraBody).length > 0 ? extraBody : undefined;
 					let result: unknown;
 					if (isTypedAction(spec)) {
 						// The host's type builds and sends the request; `body` is what the page handed over (the form data).
 						result = await typedExecute(name, spec, { kind: 'named', name, routeParams: routeParamsRef.current ?? {}, searchParams: searchParamsRef.current, body });
 						recordAnswer(name, spec, result, body);
-					} else if (spec.url) {
-						// The host shapes the request: no placeholder substitution, strictParams or omitUrlParamsFromBody of ours.
-						const hooked = beforeRequestRef.current?.(spec as HostActionSpec, {
-							name,
-							urlTemplate: spec.url,
-							routeParams: routeParamsRef.current ?? {},
-							searchParams: searchParamsRef.current,
-							body,
-						});
-						// Resolve {param} placeholders in URL from route params, URL search params, and extraBody
-						const currentRouteParams = routeParamsRef.current ?? {};
-						const currentSearchParams = searchParamsRef.current;
-						const allParams: Record<string, string> = { ...currentRouteParams };
-						if (currentSearchParams) {
-							for (const [k, v] of currentSearchParams.entries()) {
-								if (!(k in allParams)) {
-									allParams[k] = v;
-								}
-							}
-						}
-						if (extraBody) {
-							for (const [k, v] of Object.entries(extraBody)) {
-								if (!(k in allParams) && v != null) {
-									allParams[k] = String(v);
-								}
-							}
-						}
-						const resolvedUrl = hooked ? hooked.url : substituteUrlParams(spec.url, allParams, {
-								encode: spec.strictParams === true,
-								onMissing: key => {
-									if (spec.strictParams) {
-										throw new Error(
-											`[$ctx.${name}] URL placeholder {${key}} has no value in "${spec.url}" ` +
-												`(available: ${Object.keys(allParams).join(', ') || 'none'}). ` +
-												`Pass it in the form data, the route or the query string, or fix $actions.${name}.url`
-										);
-									}
-									// Lenient legacy mode: an empty value is still sent, but never silently.
-									const warnKey = `${name}:${key}`;
-									if (!lenientWarnedRef.current.has(warnKey)) {
-										lenientWarnedRef.current.add(warnKey);
-										console.warn(
-											`[GenericPageRunner] $actions.${name}: URL placeholder {${key}} has no value, substituting an empty string. ` +
-												`Set "strictParams: true" on the action to fail before the request instead.`
-										);
-									}
-									return '';
-								},
-							});
-						let sentBody = hooked ? hooked.body : body;
-						if (!hooked && spec.omitUrlParamsFromBody && body) {
-							// Only the fields the URL took from the form data: a route or query value of the same name was used instead and the field stays.
-							const consumed = new Set<string>();
-							for (const match of spec.url.matchAll(/\{(\w+)\??\}/g)) {
-								const key = match[1]!;
-								if (!(key in currentRouteParams) && !(currentSearchParams?.has(key) ?? false) && key in body) {
-									consumed.add(key);
-								}
-							}
-							const rest = Object.fromEntries(Object.entries(body).filter(([k]) => !consumed.has(k)));
-							sentBody = Object.keys(rest).length > 0 ? rest : undefined;
-						}
-						result = await fetcher(resolvedUrl, undefined, sentBody, authHeaders);
-						recordAnswer(name, spec, result, hooked ? hooked.body : body);
 					} else if (spec.resultKey && spec.clear) {
 						// No-URL action that closes: remove what an opening action stored under resultKey.
 						result = undefined;
@@ -393,7 +329,7 @@ export function useActionHandlers(params: {
 							setExtras(prev => ({ ...prev, [spec.resultKey!]: result }));
 						}
 					}
-					await reloadAfterAction(spec.reloadSources, false);
+					reloadAfterAction(spec.reloadSources, false);
 					return result;
 				} catch (error) {
 					if (spec.requestKey && mountedRef.current) {
@@ -401,8 +337,8 @@ export function useActionHandlers(params: {
 					}
 					// Rethrown: a form keeps its values and a caller can still react to the rejection.
 					// Always in the console, whoever shows the failure (`notifyFailure: false` leaves that to the caller): a failed write must leave a trace.
-					// A query's caller gets the rejection and may treat it as a normal state (404 = not found): a warning, not an error.
-						(spec.isQuery === true ? console.warn : console.error)(`[GenericPageRunner] ${spec.isQuery === true ? 'query' : 'action'} "${name}" failed: ${getErrorMessage(error)}`);
+					// A query's caller gets the rejection and may treat it as a normal state (404 = not found): a warning, not an error. An untyped query is an authoring error, always an error.
+					(spec.isQuery === true && isTypedAction(spec) ? console.warn : console.error)(`[GenericPageRunner] ${spec.isQuery === true ? 'query' : 'action'} "${name}" failed: ${getErrorMessage(error)}`);
 					setActionError(name, getErrorMessage(error));
 					notifyFailure(notifyRef.current, name, spec, error);
 					throw error;
@@ -412,7 +348,7 @@ export function useActionHandlers(params: {
 			};
 		}
 		return handlers;
-	}, [$actions, fetcher, getToken, reloadAfterAction, mountedRef, begin, end, typedExecute, recordAnswer, setActionError]);
+	}, [$actions, reloadAfterAction, mountedRef, begin, end, typedExecute, recordAnswer, setActionError]);
 	useEffect(() => {
 		namedHandlersRef.current = namedHandlers;
 	}, [namedHandlers]);
@@ -431,8 +367,12 @@ export function useActionHandlers(params: {
 					);
 				}
 				spec = normalizeAction(rawSpec);
-				if (!spec.url && !isTypedAction(spec)) {
-					// No-URL row action: store the row under resultKey (e.g. openEdit stores the selected row)
+				const untyped = untypedProblem(actionName, spec);
+				if (untyped) {
+					throw new Error(untyped.message);
+				}
+				if (!isTypedAction(spec)) {
+					// Row action without a request: store the row under resultKey (e.g. openEdit stores the selected row)
 					if (spec.resultKey && spec.clear && mountedRef.current) {
 						setExtras(prev => ({ ...prev, [spec!.resultKey!]: undefined }));
 					} else if (spec.resultKey && mountedRef.current) {
@@ -444,7 +384,7 @@ export function useActionHandlers(params: {
 						if (!lenientWarnedRef.current.has(warnKey)) {
 							lenientWarnedRef.current.add(warnKey);
 							devWarn(
-								`[GenericPageRunner] $actions.${actionName} has neither a url nor a resultKey: running it does nothing. Fix $actions.${actionName}`
+								`[GenericPageRunner] $actions.${actionName} has neither a $type nor a resultKey: running it does nothing. Write \`$type: http\` (or the host's type) to send a request, or \`resultKey\` to store the row. Fix $actions.${actionName}`
 							);
 						}
 					}
@@ -460,28 +400,9 @@ export function useActionHandlers(params: {
 				if (spec.confirm && !(await confirmRef.current(spec.confirm))) {
 					return false;
 				}
-				if (isTypedAction(spec)) {
-					const rowBody = plainActionPayload(options?.body);
-					const typedResult = await typedExecute(actionName, spec, { kind: 'row', name: actionName, routeParams: routeParamsRef.current ?? {}, searchParams: searchParamsRef.current, row, body: rowBody });
-					await finishRowAnswer(actionName, spec, typedResult, options?.body);
-					return true;
-				}
-				// {key} placeholders come from the clicked row first, then route params, then URL search params.
-				// Resolved here (not left to the host fetcher) so every host gets the same behaviour.
-				const urlParams = collectRowUrlParams(row, routeParamsRef.current, searchParamsRef.current);
-				const resolvedUrl = substituteUrlParams(spec.url!, urlParams, {
-					encode: true,
-					onMissing: key => {
-						throw new Error(
-							`[onAction] action "${actionName}": URL placeholder {${key}} has no value in "${spec!.url}" ` +
-								`(row keys: ${Object.keys(row).join(', ') || 'none'}; route params: ${Object.keys(routeParamsRef.current ?? {}).join(', ') || 'none'}). ` +
-								`Use a field that exists in the row, or fix the placeholder in $actions.${actionName}.url`
-						);
-					},
-				});
-				const authHeaders = await resolveAuthHeaders(getToken);
-				const result = await fetcher(resolvedUrl, { id }, options?.body, authHeaders);
-				await finishRowAnswer(actionName, spec, result, options?.body);
+				const rowBody = plainActionPayload(options?.body);
+				const typedResult = await typedExecute(actionName, spec, { kind: 'row', name: actionName, routeParams: routeParamsRef.current ?? {}, searchParams: searchParamsRef.current, row, body: rowBody });
+				finishRowAnswer(actionName, spec, typedResult, options?.body);
 				return true;
 			} catch (error) {
 				// A failed call must not leave the previous result readable (a stale `valid: true` next to an error):
@@ -502,7 +423,7 @@ export function useActionHandlers(params: {
 				}
 			}
 		},
-		[$actions, fetcher, getToken, mountedRef, reportActionError, begin, end, typedExecute, finishRowAnswer]
+		[$actions, mountedRef, reportActionError, begin, end, typedExecute, finishRowAnswer]
 	);
 
 	const onBatchAction = useCallback(
@@ -516,8 +437,12 @@ export function useActionHandlers(params: {
 					return;
 				}
 				spec = normalizeAction(rawSpec);
-				if (!spec.url && !isTypedAction(spec)) {
-					devWarn(`[GenericPageRunner] Batch action "${actionName}" has no url - skipping fetcher`);
+				const untyped = untypedProblem(actionName, spec);
+				if (untyped) {
+					throw new Error(untyped.message);
+				}
+				if (!isTypedAction(spec)) {
+					devWarn(`[GenericPageRunner] Batch action "${actionName}" has no $type - nothing to run. Write \`$type: http\` (or the host's type) on $actions.${actionName}.`);
 					return;
 				}
 				if (!begin(actionName, `${actionName}:batch`, BATCH_ROW_KEY)) {
@@ -528,29 +453,17 @@ export function useActionHandlers(params: {
 				if (spec.confirm && !(await confirmRef.current(spec.confirm))) {
 					return;
 				}
-				if (isTypedAction(spec)) {
-					const typedResult = await typedExecute(actionName, spec, {
-						kind: 'batch',
-						name: actionName,
-						routeParams: routeParamsRef.current ?? {},
-						searchParams: searchParamsRef.current,
-						rows: rows as Record<string, unknown>[],
-						option: info?.optionId,
-						body: undefined,
-					});
-					notifySuccess(notifyRef.current, actionName, spec, typedResult);
-					await reloadAfterAction(spec.reloadSources, true);
-					return;
-				}
-				// Strip {id} placeholder from batch URL (batch sends ids in body)
-				const batchUrl = spec.url!.replace(/\{[^}]+\}/g, '').replace(/\/+$/, '');
-				const ids = rows.map(r => (r as Record<string, unknown>)['id']);
-				const authHeaders = await resolveAuthHeaders(getToken);
-				// An option chosen in the bar (a duration, a scope) travels next to the ids; without one the body is exactly what it was.
-				const body = info?.optionId === undefined ? { ids } : { ids, option: info.optionId };
-				const result = await fetcher(batchUrl, undefined, body, authHeaders);
-				notifySuccess(notifyRef.current, actionName, spec, result);
-				await reloadAfterAction(spec.reloadSources, true);
+				const typedResult = await typedExecute(actionName, spec, {
+					kind: 'batch',
+					name: actionName,
+					routeParams: routeParamsRef.current ?? {},
+					searchParams: searchParamsRef.current,
+					rows: rows as Record<string, unknown>[],
+					option: info?.optionId,
+					body: undefined,
+				});
+				notifySuccess(notifyRef.current, actionName, spec, typedResult);
+				reloadAfterAction(spec.reloadSources, true);
 			} catch (error) {
 				reportActionError(actionName, 'batch', error, spec);
 			} finally {
@@ -559,7 +472,7 @@ export function useActionHandlers(params: {
 				}
 			}
 		},
-		[$actions, fetcher, getToken, reloadAfterAction, reportActionError, begin, end, typedExecute]
+		[$actions, reloadAfterAction, reportActionError, begin, end, typedExecute]
 	);
 
 	return { namedHandlers, onAction, onBatchAction, extras, actionPending, actionPendingRows: pendingRows, actionError: actionErrors };

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fakeHost } from './fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(here, '../..');
@@ -55,6 +56,7 @@ $actions:
     resultKey: itemDialog
     clear: true
   saveItem:
+    $type: http
     url: POST /api/items
 $type: VerticalStack
 items:
@@ -76,7 +78,7 @@ ${onClose}
 function renderPage(yaml: string, fetcher: Fetcher) {
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={yaml} registry={registry} {...fakeHost(fetcher)} />
 		</MemoryRouter>
 	);
 }

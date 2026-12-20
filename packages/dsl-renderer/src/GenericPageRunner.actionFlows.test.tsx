@@ -5,6 +5,7 @@ import React from 'react';
 
 import type { ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 // violations-suppress-start: react/no-raw-button test stand-in for the generated DataTable / Form entries; dsl-renderer cannot import dsl-ui's Button
@@ -71,7 +72,7 @@ function makeFetcher(reply: unknown = {}) {
 
 function renderPage(yaml: string, opts: { fetcher?: ReturnType<typeof makeFetcher>['fetcher']; entry?: string; routePath?: string } = {}) {
 	const fetcher = opts.fetcher ?? makeFetcher().fetcher;
-	const runner = <GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={{}} />;
+	const runner = <GenericPageRunner yamlText={yaml} registry={registry} {...fakeHost(fetcher)} />;
 	render(
 		<MemoryRouter initialEntries={[opts.entry ?? '/']}>
 			{opts.routePath ? (
@@ -89,11 +90,11 @@ function renderPage(yaml: string, opts: { fetcher?: ReturnType<typeof makeFetche
 const SOURCES = `
 $sources:
   items:
+    $type: http
     url: GET /api/items
-    cache: 5m
   other:
+    $type: http
     url: GET /api/other
-    cache: 5m
 `;
 
 // Used before asserting that something did NOT happen: one macrotask turn lets every pending promise
@@ -112,6 +113,7 @@ describe('named handler: confirm, body and return value', () => {
 	const PAGE = (extra: string, body = '') => `
 $actions:
   save:
+    $type: http
     url: "POST /api/save"
 ${extra}
 $type: Probe
@@ -162,80 +164,6 @@ ${body}
 	});
 });
 
-describe('named handler: URL placeholders come from route, then query string, then form data', () => {
-	const PAGE = (body: string) => `
-$actions:
-  save:
-    url: "POST /api/{id}/{q}/{z}"
-$type: Probe
-handler: save
-body: ${body}
-`;
-
-	it('prefers the route param over the query string over the form data, and skips null form values', async () => {
-		const { fetcher } = renderPage(PAGE('{id: "B1", q: "B2", z: "B3", skipped: null}'), {
-			entry: '/p/R1?id=S1&q=Q1',
-			routePath: '/p/:id',
-		}) as { fetcher: ReturnType<typeof vi.fn> };
-		fireEvent.click(screen.getByText('form'));
-		// The whole form data is the body, null values included; only the URL placeholders skip nulls.
-		await waitFor(() =>
-			expect(fetcher).toHaveBeenCalledWith('POST /api/R1/Q1/B3', undefined, { id: 'B1', q: 'B2', z: 'B3', skipped: null }, undefined)
-		);
-	});
-
-	it('does not use a null form value for a placeholder (it counts as missing)', async () => {
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-		const { fetcher } = renderPage(PAGE('{id: "B1", q: "B2", z: null}'));
-		fireEvent.click(screen.getByText('form'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('POST /api/B1/B2/', undefined, { id: 'B1', q: 'B2', z: null }, undefined));
-		expect(warn).toHaveBeenCalledWith(expect.stringContaining('{z}'));
-	});
-
-	it('warns about an empty placeholder once per action and key, with the strictParams hint', async () => {
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-		const { fetcher } = renderPage(PAGE('{id: "B1", q: "B2"}'));
-		fireEvent.click(screen.getByText('form'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
-		fireEvent.click(screen.getByText('form'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
-		const messages = warn.mock.calls.map(c => String(c[0])).filter(m => m.includes('placeholder {z}'));
-		expect(messages).toHaveLength(1);
-		expect(messages[0]).toContain('$actions.save');
-		expect(messages[0]).toContain('strictParams: true');
-	});
-});
-
-describe('named handler: omitUrlParamsFromBody', () => {
-	const PAGE = (spec: string) => `
-$actions:
-  save:
-    url: "PUT /api/groups/{id}"
-${spec}
-$type: Probe
-handler: save
-body: {id: "g1", name: "n"}
-`;
-
-	it('sends the whole form data by default (the id is in the URL and in the body)', async () => {
-		const { fetcher } = renderPage(PAGE(''));
-		fireEvent.click(screen.getByText('form'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('PUT /api/groups/g1', undefined, { id: 'g1', name: 'n' }, undefined));
-	});
-
-	it('leaves the fields the URL consumed out of the body when the action says so, and sends no body when nothing else is left', async () => {
-		const { fetcher } = renderPage(PAGE('    omitUrlParamsFromBody: true'));
-		fireEvent.click(screen.getByText('form'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('PUT /api/groups/g1', undefined, { name: 'n' }, undefined));
-	});
-
-	it('sends no body at all when the URL consumed every field', async () => {
-		const { fetcher } = renderPage(PAGE('    omitUrlParamsFromBody: true').replace('{id: "g1", name: "n"}', '{id: "g1"}'));
-		fireEvent.click(screen.getByText('form'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('PUT /api/groups/g1', undefined, undefined, undefined));
-	});
-});
-
 describe('named handler: resultKey and local actions', () => {
 	const PAGE = (spec: string, body = '') => `
 $actions:
@@ -248,13 +176,13 @@ ${body}
 `;
 
 	it('stores the field named resultKey of the response under that key', async () => {
-		renderPage(PAGE('    url: "POST /api/save"\n    resultKey: saved'), { fetcher: makeFetcher({ saved: { a: 1 }, noise: 1 }).fetcher });
+		renderPage(PAGE('    $type: http\n    url: "POST /api/save"\n    resultKey: saved'), { fetcher: makeFetcher({ saved: { a: 1 }, noise: 1 }).fetcher });
 		fireEvent.click(screen.getByText('form'));
 		await waitFor(() => expect(screen.getByTestId('extra').textContent).toBe('{"a":1}'));
 	});
 
 	it('stores the whole response when it has no field named resultKey', async () => {
-		renderPage(PAGE('    url: "POST /api/save"\n    resultKey: saved'), { fetcher: makeFetcher({ other: 2 }).fetcher });
+		renderPage(PAGE('    $type: http\n    url: "POST /api/save"\n    resultKey: saved'), { fetcher: makeFetcher({ other: 2 }).fetcher });
 		fireEvent.click(screen.getByText('form'));
 		await waitFor(() => expect(screen.getByTestId('extra').textContent).toBe('{"other":2}'));
 	});
@@ -334,12 +262,13 @@ resultKey: dlg
 	});
 });
 
-// Both sources are cached for 5 minutes: a reload that serves the cache would show the OLD counter.
+// `reloadSources` restarts the typed source's subscription: a reload that does not would show the OLD counter.
 describe('reloadSources after an action', () => {
 	const PAGE = (reload: string) => `
 ${SOURCES}
 $actions:
   save:
+    $type: http
     url: "POST /api/{id}/save"
 ${reload}
 $type: Probe
@@ -356,7 +285,7 @@ body: {id: "r1"}
 		return harness;
 	}
 
-	it('reloadSources: true refetches every source even when it is cached', async () => {
+	it('reloadSources: true refetches every source', async () => {
 		const { calls } = await initial(PAGE('    reloadSources: true'));
 		fireEvent.click(screen.getByText('form'));
 		await waitFor(() => expect(screen.getByTestId('items').textContent).toBe('[{"n":2}]'));
@@ -364,7 +293,7 @@ body: {id: "r1"}
 		expect(calls.items).toBe(2);
 	});
 
-	it('reloadSources: [name] refetches only the named source, bypassing its cache', async () => {
+	it('reloadSources: [name] refetches only the named source', async () => {
 		const { calls } = await initial(PAGE('    reloadSources: [items]'));
 		fireEvent.click(screen.getByText('form'));
 		await waitFor(() => expect(screen.getByTestId('items').textContent).toBe('[{"n":2}]'));
@@ -382,7 +311,7 @@ body: {id: "r1"}
 		expect(screen.getByTestId('has-undefined-key').textContent).toBe('false');
 	});
 
-	it('also shows loading (not a background refresh) while a named-source reload after a row action is in flight', async () => {
+	it('reports loading and a background refresh while a named-source reload after a row action is in flight', async () => {
 		let release: (() => void) | undefined;
 		let itemsCalls = 0;
 		const fetcher = vi.fn(async (url: string) => {
@@ -402,12 +331,14 @@ body: {id: "r1"}
 		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'));
 		fireEvent.click(screen.getByText('row'));
 		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('true'));
-		expect(screen.getByTestId('refreshing').textContent).toBe('false');
+		// `ctx.loading` is `$initialLoading || $refreshing`: the first load is over, so this is a background refresh.
+		expect(screen.getByTestId('refreshing').textContent).toBe('true');
 		await act(async () => release!());
 		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'));
+		expect(screen.getByTestId('refreshing').textContent).toBe('false');
 	});
 
-	it('shows the page as loading (not as a background refresh) while the reload after a row action is in flight', async () => {
+	it('reports loading and a background refresh while the reload after a row action is in flight', async () => {
 		let release: (() => void) | undefined;
 		let itemsCalls = 0;
 		const fetcher = vi.fn(async (url: string) => {
@@ -427,13 +358,15 @@ body: {id: "r1"}
 		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'));
 		fireEvent.click(screen.getByText('row'));
 		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('true'));
-		expect(screen.getByTestId('refreshing').textContent).toBe('false');
+		// `ctx.loading` is `$initialLoading || $refreshing`: the first load is over, so this is a background refresh.
+		expect(screen.getByTestId('refreshing').textContent).toBe('true');
 		await act(async () => release!());
 		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'));
+		expect(screen.getByTestId('refreshing').textContent).toBe('false');
 		expect(screen.getByTestId('items').textContent).toBe('[{"n":2}]');
 	});
 
-	it('a row action without reloadSources refetches all sources (cache bypassed)', async () => {
+	it('a row action without reloadSources refetches all sources', async () => {
 		const { calls } = await initial(PAGE(''));
 		fireEvent.click(screen.getByText('row'));
 		await waitFor(() => expect(screen.getByTestId('items').textContent).toBe('[{"n":2}]'));
@@ -447,14 +380,14 @@ body: {id: "r1"}
 		expect(calls.items).toBe(1);
 	});
 
-	it('a row action with reloadSources: true refetches every source (cache bypassed)', async () => {
+	it('a row action with reloadSources: true refetches every source', async () => {
 		const { calls } = await initial(PAGE('    reloadSources: true'));
 		fireEvent.click(screen.getByText('row'));
 		await waitFor(() => expect(screen.getByTestId('items').textContent).toBe('[{"n":2}]'));
 		expect(calls.other).toBe(2);
 	});
 
-	it('a batch action refetches every source (cache bypassed)', async () => {
+	it('a batch action refetches every source', async () => {
 		const { calls } = await initial(PAGE(''));
 		fireEvent.click(screen.getByText('batch'));
 		await waitFor(() => expect(screen.getByTestId('items').textContent).toBe('[{"n":2}]'));
@@ -473,6 +406,7 @@ describe('batch actions honour confirm', () => {
 	const PAGE = `
 $actions:
   bulk:
+    $type: http
     url: "POST /api/dlq/{id}/"
     confirm: "Delete the selection?"
 $type: Probe
@@ -529,8 +463,10 @@ describe('row actions: authoring mistakes and local rows', () => {
 		const { fetcher } = renderPage(`
 $actions:
   pushTest:
+    $type: http
     url: "POST /api/a"
   giveUp:
+    $type: http
     url: "POST /api/b"
 $type: Probe
 handler: none
@@ -574,8 +510,8 @@ action: noop
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(screen.queryByRole('status')).toBeNull();
 		expect(screen.getByTestId('has-undefined-key').textContent).toBe('false');
-		const inertWarnings = warn.mock.calls.filter(call => String(call[0]).includes('has neither a url nor a resultKey'));
-		expect(inertWarnings).toEqual([['[GenericPageRunner] $actions.noop has neither a url nor a resultKey: running it does nothing. Fix $actions.noop']]);
+		const inertWarnings = warn.mock.calls.filter(call => String(call[0]).includes('has neither a $type nor a resultKey'));
+		expect(inertWarnings).toEqual([['[GenericPageRunner] $actions.noop has neither a $type nor a resultKey: running it does nothing. Write `$type: http` (or the host\'s type) to send a request, or `resultKey` to store the row. Fix $actions.noop']]);
 	});
 
 	it('asks for the configured confirmation and proceeds only when accepted', async () => {
@@ -583,6 +519,7 @@ action: noop
 		const { fetcher } = renderPage(`
 $actions:
   del:
+    $type: http
     url: "DELETE /api/x/{id}"
     confirm: "Delete?"
 $type: Probe
@@ -603,6 +540,7 @@ action: del
 		const { fetcher } = renderPage(`
 $actions:
   del:
+    $type: http
     url: "DELETE /api/x/{id}"
     confirm: "Delete?"
 $type: Probe
@@ -616,48 +554,12 @@ action: del
 		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
 	});
 
-	it('encodes row values and names the row keys and route params when a placeholder is missing', async () => {
-		vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		renderPage(`
-$actions:
-  del:
-    url: "DELETE /api/x/{missing}"
-$type: Probe
-handler: del
-action: del
-row: {id: "r1"}
-`);
-		fireEvent.click(screen.getByText('row'));
-		const text = (await screen.findByRole('alert')).textContent ?? '';
-		expect(text).toContain('{missing}');
-		expect(text).toContain('row keys: id');
-		expect(text).toContain('route params: none');
-	});
-
-	it('names the route params in the missing-placeholder error when the route has some', async () => {
-		vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		renderPage(
-			`
-$actions:
-  del:
-    url: "DELETE /api/x/{missing}"
-$type: Probe
-handler: del
-action: del
-row: {id: "r1"}
-`,
-			{ entry: '/w/W7', routePath: '/w/:wid' }
-		);
-		fireEvent.click(screen.getByText('row'));
-		const text = (await screen.findByRole('alert')).textContent ?? '';
-		expect(text).toContain('route params: wid');
-	});
-
 	it('takes {placeholders} from the route when the row has none, and sends the row id as the params argument', async () => {
 		const { fetcher } = renderPage(
 			`
 $actions:
   del:
+    $type: http
     url: "DELETE /api/w/{wid}/x/{id}"
 $type: Probe
 handler: del
@@ -670,22 +572,13 @@ row: {id: "r1", label: "L"}
 		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('DELETE /api/w/W7/x/r1', { id: 'r1' }, undefined, undefined));
 	});
 
-	it('a string action spec is a plain url and is not mistaken for an object with unknown keys', () => {
-		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		renderPage(`
-$actions:
-  plain: "POST /api/plain"
-$type: Probe
-handler: plain
-`);
-		expect(error).not.toHaveBeenCalledWith(expect.stringContaining('unknown action key'));
-	});
 });
 
 describe('pending state per row and for batches', () => {
 	const PAGE = `
 $actions:
   del:
+    $type: http
     url: "DELETE /api/x/{id}"
 $type: Probe
 handler: del
@@ -766,7 +659,7 @@ describe('batch actions', () => {
 		expect(fetcher).not.toHaveBeenCalled();
 	});
 
-	it('skips a batch action that has no url, saying so', async () => {
+	it('skips a batch action that has no $type, saying so', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		const { fetcher } = renderPage(`
 $actions:
@@ -778,20 +671,8 @@ action: bulk
 `);
 		fireEvent.click(screen.getByText('batch'));
 		await settle();
-		expect(warn).toHaveBeenCalledWith('[GenericPageRunner] Batch action "bulk" has no url - skipping fetcher');
+		expect(warn).toHaveBeenCalledWith('[GenericPageRunner] Batch action "bulk" has no $type - nothing to run. Write `$type: http` (or the host\'s type) on $actions.bulk.');
 		expect(fetcher).not.toHaveBeenCalled();
 	});
 
-	it('strips the {id} placeholder and trailing slashes from the url and sends the ids as the body', async () => {
-		const { fetcher } = renderPage(`
-$actions:
-  bulk:
-    url: "POST /api/dlq/{id}/"
-$type: Probe
-handler: bulk
-action: bulk
-`);
-		fireEvent.click(screen.getByText('batch'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('POST /api/dlq', undefined, { ids: ['b1', 'b2'] }, undefined));
-	});
 });

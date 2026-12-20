@@ -2,18 +2,24 @@
 # Skeleton, Spinner, FetchSpinner, Badge, DataTable (empty), JsonViewer.
 $sources:
   slow:
-    url: GET /api/modules/showcase/slow
+    $type: http
+    url: /api/modules/showcase/slow
   broken:
-    url: GET /api/modules/showcase/fail/long
+    $type: http
+    url: /api/modules/showcase/fail/long
   nothing:
-    url: GET /api/modules/showcase/assets
+    $type: http
+    url: /api/modules/showcase/assets
 
 $actions:
   failShort:
+    $type: http
     url: POST /api/modules/showcase/fail/short
   failLong:
+    $type: http
     url: POST /api/modules/showcase/fail/long
   failWord:
+    $type: http
     url: POST /api/modules/showcase/fail/word
 
 $type: VerticalStack

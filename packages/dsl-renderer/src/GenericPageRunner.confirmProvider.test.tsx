@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmProvider } from './confirm.js';
 import { createRegistry } from './ComponentRegistry.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 // violations-suppress-start: react/no-raw-button test stand-in for a registry entry; dsl-renderer cannot import dsl-ui's Button
@@ -27,7 +28,7 @@ function page(confirm?: (message: string) => boolean | Promise<boolean>) {
 	const fetcher = vi.fn(async () => ({}));
 	const runner = (
 		<MemoryRouter>
-			<GenericPageRunner yamlText={'$actions:\n  go:\n    url: "POST /api/go"\n    confirm: "Delete it?"\n$type: Run\n'} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={'$actions:\n  go:\n    $type: http\n    url: "POST /api/go"\n    confirm: "Delete it?"\n$type: Run\n'} registry={registry} {...fakeHost(fetcher)} />
 		</MemoryRouter>
 	);
 	render(confirm ? <ConfirmProvider confirm={confirm}>{runner}</ConfirmProvider> : runner);

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { renderChildren, resolveExpressionsDeep } from './engine/DslRenderer.js';
 
@@ -41,9 +42,10 @@ const registry = createRegistry([ButtonEntry, ShowEntry, GroupEntry]);
 type Fetcher = (url: string, params?: Record<string, string>, body?: unknown, headers?: Record<string, string>) => Promise<unknown>;
 
 function renderPage(yaml: string, fetcher: Fetcher) {
+	const host = fakeHost(fetcher);
 	render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={yaml} registry={registry} sourceTypes={host.sourceTypes} actionTypes={host.actionTypes} />
 		</MemoryRouter>
 	);
 }
@@ -53,6 +55,7 @@ $vars:
   payload: '{"a":1}'
 $actions:
   validate:
+    $type: http
     url: "POST /api/events/{name}/validate-payload"
     resultKey: validation
 $type: Group
@@ -79,7 +82,7 @@ describe('a page-level action call (ctx.onAction with params and a body)', () =>
 		fireEvent.click(screen.getByText('run'));
 
 		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
-		// The 2nd argument still carries the legacy `{ id }` for hosts that read it: '' because params have no id.
+		// The 2nd argument carries `{ id }` (the call shape hosts have always read): '' because params have no id.
 		expect(fetcher.mock.calls[0]).toStrictEqual(['POST /api/events/ping/validate-payload', { id: '' }, { payload: '{"a":1}' }, undefined]);
 	});
 

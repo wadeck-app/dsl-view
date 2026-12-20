@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createRegistry } from './ComponentRegistry.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 const seen: unknown[] = [];
@@ -27,7 +28,7 @@ const registry = createRegistry([
 function page(actionYaml: string, fetcher: (url: string) => Promise<unknown>) {
 	render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={`$actions:\n  go:\n${actionYaml}\n$type: Run\naction: go\n`} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={`$actions:\n  go:\n${actionYaml}\n$type: Run\naction: go\n`} registry={registry} {...fakeHost(fetcher)} />
 		</MemoryRouter>
 	);
 }
@@ -39,14 +40,14 @@ afterEach(() => {
 
 describe('ctx.onAction outcome', () => {
 	it('resolves true when the action succeeded', async () => {
-		page('    url: "POST /api/go"', async () => ({}));
+		page('    $type: http\n    url: "POST /api/go"', async () => ({}));
 		fireEvent.click(screen.getByRole('button', { name: 'run' }));
 		await waitFor(() => expect(seen).toEqual([true]));
 	});
 
 	it('resolves false when the request failed', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		page('    url: "POST /api/go"', async () => {
+		page('    $type: http\n    url: "POST /api/go"', async () => {
 			throw new Error('boom');
 		});
 		fireEvent.click(screen.getByRole('button', { name: 'run' }));
@@ -55,7 +56,7 @@ describe('ctx.onAction outcome', () => {
 
 	it('resolves false when the user declines the confirmation', async () => {
 		vi.spyOn(window, 'confirm').mockReturnValue(false);
-		page('    url: "POST /api/go"\n    confirm: "Sure?"', async () => ({}));
+		page('    $type: http\n    url: "POST /api/go"\n    confirm: "Sure?"', async () => ({}));
 		fireEvent.click(screen.getByRole('button', { name: 'run' }));
 		await waitFor(() => expect(seen).toEqual([false]));
 	});

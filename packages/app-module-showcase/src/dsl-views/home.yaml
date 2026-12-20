@@ -1,7 +1,8 @@
 # Overview: what this module shows and where to look. Hand-written; the component pages are generated.
 $sources:
   assets:
-    url: GET /api/modules/showcase/assets
+    $type: http
+    url: /api/modules/showcase/assets
 
 $type: VerticalStack
 items:

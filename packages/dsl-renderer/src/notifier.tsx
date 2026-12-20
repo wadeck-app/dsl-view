@@ -3,11 +3,11 @@ import React, { createContext, useCallback, useContext, useRef, useState } from 
 /** What happened to a user action, as the host should present it. */
 export interface Notification {
 	kind: 'success' | 'error';
-	/** Already user-facing: for an error, the optional `errorPrefix` plus the server/fetcher message. */
+	/** Already user-facing: for an error, the optional `errorPrefix` plus the server message. */
 	message: string;
-	/** HTTP status when the failure carried one (the fetcher's thrown Error has a numeric `status`). */
+	/** HTTP status when the failure carried one (the thrown Error of an action type has a numeric `status`). */
 	status?: number;
-	/** Name of the `$actions` entry (or `$brains` id) that produced it. */
+	/** Name of the `$actions` entry that produced it. */
 	action?: string;
 	/**
 	 * The failure is also shown elsewhere (the page reads `$ctx.$sourceErrors`, the console names it), so the host should let its

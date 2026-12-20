@@ -6,6 +6,7 @@ import React from 'react';
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
 import { renderChildren, resolveExpressionValue } from './engine/DslRenderer.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { NotifierProvider } from './notifier.js';
 
@@ -47,8 +48,10 @@ const registry = createRegistry([RefreshEntry, RowsEntry, StackEntry]);
 const PAGE = `
 $sources:
   history:
+    $type: http
     url: GET /api/history
   stats:
+    $type: http
     url: GET /api/stats
 $type: Stack
 items:
@@ -77,7 +80,7 @@ function countingFetcher() {
 
 function renderPage(fetcher: ReturnType<typeof vi.fn>, notify?: (n: unknown) => void) {
 	const page = (
-		<GenericPageRunner yamlText={PAGE} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+		<GenericPageRunner yamlText={PAGE} registry={registry} {...fakeHost(fetcher as never)} />
 	);
 	return render(<MemoryRouter>{notify ? <NotifierProvider notify={notify}>{page}</NotifierProvider> : page}</MemoryRouter>);
 }
@@ -151,24 +154,40 @@ describe('GenericPageRunner $refresh (RefreshButton)', () => {
 		expect(fetcher).toHaveBeenCalledTimes(2);
 	});
 
-	it('reports a failed refresh through the notifier every time and keeps the old data', async () => {
+	it('reports a failed refresh once per failure, drops the old data, and reports again once the source recovered', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		const failure = Object.assign(new Error('Daemon is not running'), { status: 503 });
 		const fetcher = vi
 			.fn()
 			.mockResolvedValueOnce({ n: 1 })
 			.mockResolvedValueOnce({ n: 1 })
-			.mockRejectedValue(failure);
+			.mockRejectedValueOnce(failure)
+			.mockRejectedValueOnce(failure)
+			.mockResolvedValueOnce({ n: 5 })
+			.mockRejectedValueOnce(failure);
 		const notify = vi.fn();
 		renderPage(fetcher, notify);
 		await waitFor(() => expect(screen.getByTestId('value-history')).toHaveTextContent('1'));
+		const expected = { kind: 'error', message: 'Could not load the data: Daemon is not running', status: 503, transient: true };
 
 		fireEvent.click(screen.getByText('refresh-history'));
 		await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+		expect(notify).toHaveBeenLastCalledWith(expected);
+		// The failed source has no value any more: the page reads the failure, not stale data.
+		expect(screen.getByTestId('value-history')).toHaveTextContent('-');
+
+		// Same message again: the request goes out, the user is not told twice.
+		fireEvent.click(screen.getByText('refresh-history'));
+		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(4));
+		expect(notify).toHaveBeenCalledTimes(1);
+
+		// An answer, then a new failure: announced again.
+		fireEvent.click(screen.getByText('refresh-history'));
+		await waitFor(() => expect(screen.getByTestId('value-history')).toHaveTextContent('5'));
 		fireEvent.click(screen.getByText('refresh-history'));
 		await waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
-
-		expect(notify).toHaveBeenLastCalledWith({ kind: 'error', message: 'Could not load the data: Daemon is not running', status: 503, transient: true });
-		expect(screen.getByTestId('value-history')).toHaveTextContent('1');
+		expect(notify).toHaveBeenLastCalledWith(expected);
+		// stats was never refreshed, so it kept its value.
+		expect(screen.getByTestId('value-stats')).toHaveTextContent('1');
 	});
 });

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fakeHost } from './fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(here, '../..');
@@ -55,14 +56,18 @@ const PAGE = `
 $vars:
   payload: $sources.event.exampleText
 $sources:
-  event: GET /api/events/ping
+  event:
+    $type: http
+    url: GET /api/events/ping
 $actions:
   validatePayload:
+    $type: http
     url: POST /api/events/ping/validate-payload
     resultKey: validation
     requestKey: validated
     successMessage: Validation answered
   pushTest:
+    $type: http
     url: POST /api/events/ping/push-test
     successMessage: Test event pushed
 $type: VerticalStack
@@ -111,7 +116,7 @@ function makeFetcher(validate: (body: { payload: string }) => unknown) {
 function renderPage(fetcher: Fetcher) {
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={PAGE} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={PAGE} registry={registry} {...fakeHost(fetcher)} />
 		</MemoryRouter>
 	);
 }

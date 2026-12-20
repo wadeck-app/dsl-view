@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { renderChildren, resolveExpressionsDeep } from './engine/DslRenderer.js';
 
@@ -70,13 +71,17 @@ $vars:
   payload: $sources.event.exampleText
   untouched: kept
 $sources:
-  event: GET /api/events/ping
+  event:
+    $type: http
+    url: GET /api/events/ping
 $actions:
   validate:
+    $type: http
     url: "POST /api/events/ping/validate-payload"
     resultKey: validation
     requestKey: validated
   push:
+    $type: http
     url: "POST /api/events/ping/push-test"
 $type: Group
 items:
@@ -106,9 +111,10 @@ items:
 `;
 
 function renderPage(fetcher: Fetcher, yaml = PAGE) {
+	const host = fakeHost(fetcher);
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={yaml} registry={registry} sourceTypes={host.sourceTypes} actionTypes={host.actionTypes} />
 		</MemoryRouter>
 	);
 }

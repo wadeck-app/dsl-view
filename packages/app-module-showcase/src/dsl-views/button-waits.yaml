@@ -3,21 +3,27 @@
 # other buttons keep their own look. Components used - ActionButton, Card, HorizontalStack, PageHeader, VerticalStack.
 $actions:
   wait_primary:
+    $type: http
     url: POST /api/modules/showcase/wait
     successMessage: primary done
   wait_secondary:
+    $type: http
     url: POST /api/modules/showcase/wait
     successMessage: secondary done
   wait_danger:
+    $type: http
     url: POST /api/modules/showcase/wait
     successMessage: danger done
   wait_danger_outline:
+    $type: http
     url: POST /api/modules/showcase/wait
     successMessage: danger outline done
   wait_icon_only:
+    $type: http
     url: POST /api/modules/showcase/wait
     successMessage: icon only done
   wait_with_icon:
+    $type: http
     url: POST /api/modules/showcase/wait
     successMessage: with icon done
 $type: VerticalStack

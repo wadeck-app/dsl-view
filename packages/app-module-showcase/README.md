@@ -35,7 +35,7 @@ A component with a required prop that is not a scalar (a list, a node) is "descr
 | Asset (route `/assets/:id`) | `Form` with optimistic locking (`version`, HTTP 409, "Simulate another user saving"), manifest tabs (Details, History) |
 | Loan request | `Stepper` wizard on page variables |
 | Reservations | Select fed by a source, date fields, an action with a body, HTTP 409 on overlapping dates |
-| Interactions | A brain re-run by a page variable, a filter kept in the URL, a forced dark `ThemeScope` |
+| Interactions | A source re-requested when a page variable changes, a filter kept in the URL, a forced dark `ThemeScope` |
 | Settings | `Tabs`, `Collapsible`, `Switch`, `ThemePicker` |
 | States | Error toasts (short, long path, 100-character word), source failure, loading, empty list |
 | Button waits (route `/button-waits`) | The one wait effect of every button (a lit ring just outside the border) on a filled, an outline, a danger, a danger-outline, an icon-only and an icon button, each clickable at once; the call answers after 4 seconds |
@@ -51,13 +51,12 @@ A component with a required prop that is not a scalar (a list, a node) is "descr
 
 ## Registering in the real app-core
 
-`dev` runs a separate app-core. To see the module in the one on this machine (port 4850), package it and register the manifest by path; app-core has no `register` command, the call is the one of the SDK `register` subpath:
+Package and register the working tree in the running app-core (the dev profile by default; `--profile prod` targets the prod one):
 
 ```sh
 cd packages/app-module-showcase
-BUNDLE_VERSION=<yyyy.mm.dd>-<n> app-core-cli package .      # no leading zero in <n>: it must be valid semver
-curl -X POST localhost:4850/api/modules/register -H 'Content-Type: application/json' \
-  -d '{"id":"showcase","source":{"type":"file","path":"<absolute path of dist-module/manifest.json>"}}'
+app-core-cli install-local .          # packages into dist-module, registers it, keeps the replaced path
+app-core-cli install-local . --revert # goes back to the previous path (or unregisters)
 ```
 
-Registering again reloads the module (run `package` first after a change). `POST /api/modules/unregister` with `{"id":"showcase"}` removes it. The module stays tied to that `dist-module` folder; it is not published to npm.
+The module ships no stylesheet of its own: it only calls dsl-ui components, whose classes the shell provides. It is not published to npm.

@@ -1,32 +1,32 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
 import type { CompiledDslArtifact } from './compiledDslArtifact.js';
 import { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { computeRegistryFingerprint } from './registryHash.js';
 
 // violations-suppress-start: react/no-raw-button test stand-in for a registry entry; dsl-renderer cannot import dsl-ui's Button
 // Shows the page's $vars.search (undefined when the page declares no such var), the output published by the
-// "type" button (page state the user changed at runtime) and the initialLoading flag.
+// "type" button (a `$vars` value the user changed at runtime) and the initialLoading flag.
 const ProbeEntry: ComponentRegistryEntry = {
 	name: 'Probe',
 	category: 'atomic',
 	tags: [],
 	render: ({ ctx }) => {
 		const vars = ctx['$vars'] as Record<string, unknown> | undefined;
-		const publishOutput = ctx['$publishOutput'] as (id: string, name: string, value: unknown) => void;
-		const outputs = ctx['$outputs'] as Record<string, Record<string, unknown>>;
+		const setVar = ctx['$setVar'] as (key: string, value: unknown) => void;
 		return (
 			<div>
 				<span data-testid="search">{vars?.['search'] === undefined ? 'undefined' : JSON.stringify(vars['search'])}</span>
-				<span data-testid="typed">{String(outputs['probe']?.['typed'] ?? 'none')}</span>
+				<span data-testid="typed">{String(vars?.['typed'] ?? 'none')}</span>
 				<span data-testid="loading">{String(ctx['$initialLoading'])}</span>
-				<button onClick={() => publishOutput('probe', 'typed', 'yes')}>type</button>
+				<button onClick={() => setVar('typed', 'yes')}>type</button>
 			</div>
 		);
 	},
@@ -48,6 +48,8 @@ function compiledOf(sourcePath: string, doc: Record<string, unknown>): CompiledD
 	} as unknown as CompiledDslArtifact;
 }
 
+const host = fakeHost(async () => ({}));
+
 function Host({ yamlText, compiled, pageKey }: { yamlText?: string; compiled?: CompiledDslArtifact; pageKey?: string }) {
 	return (
 		<MemoryRouter initialEntries={['/modules/orchestrator/page']}>
@@ -56,7 +58,8 @@ function Host({ yamlText, compiled, pageKey }: { yamlText?: string; compiled?: C
 				compiled={compiled}
 				pageKey={pageKey}
 				registry={registry}
-				fetcher={vi.fn().mockResolvedValue({})}
+				sourceTypes={host.sourceTypes}
+				actionTypes={host.actionTypes}
 			/>
 		</MemoryRouter>
 	);
@@ -143,7 +146,7 @@ describe('GenericPageRunner page identity (same element, same route params, new 
 	});
 
 	it('resets initialLoading for the next page', async () => {
-		const slow = '$type: Probe\n$sources:\n  data:\n    url: GET /api/data\n';
+		const slow = '$type: Probe\n$sources:\n  data:\n    $type: http\n    url: GET /api/data\n';
 		const { rerender } = render(<Host yamlText={slow} />);
 		await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('false'));
 

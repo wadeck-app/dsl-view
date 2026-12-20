@@ -3,16 +3,19 @@
 # when it moved. "Simulate another user" bumps the version so the next save fails; "Reload" re-reads the asset.
 $sources:
   asset:
-    url: GET /api/modules/showcase/assets/{id}
+    $type: http
+    url: /api/modules/showcase/assets/{id}
     params:
       id: $route.id
 
 $actions:
   saveAsset:
+    $type: http
     url: PATCH /api/modules/showcase/assets/{id}
     reloadSources: [asset]
     successMessage: Asset saved
   simulateOtherUser:
+    $type: http
     url: POST /api/modules/showcase/assets/{id}/touch
     # reloadSources: [] keeps this page on the version it opened, as a second browser tab would: the next save is stale.
     reloadSources: []

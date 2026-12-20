@@ -48,7 +48,7 @@ const BOOKS_TABLE = {
 };
 
 describe('buildPageTypesFile with a contract adapter', () => {
-	it('writes the typed sources, the brain bodies and the aggregated map, exactly', async () => {
+	it('writes the typed sources and the aggregated map, exactly', async () => {
 		writePage(
 			'books.yaml',
 			[
@@ -57,16 +57,6 @@ describe('buildPageTypesFile with a contract adapter', () => {
 				'  detail:',
 				'    url: GET /api/books/{id}',
 				'  nope: GET /api/zzz/',
-				'$brains:',
-				'  create:',
-				'    $brain: $brains.$http.post',
-				'    url: POST /api/books/',
-				'  local:',
-				'    $brain: $brains.$ctx.something',
-				'    url: POST /api/books/',
-				'  plain: some-string',
-				'  nourl:',
-				'    $brain: $brains.$http.get',
 				'',
 			].join('\n')
 		);
@@ -96,12 +86,6 @@ describe('buildPageTypesFile with a contract adapter', () => {
 				'\tnope: unknown;',
 				'};',
 				'',
-				'type _ContractCheck_Books_brain_create = RouteBody<C>;',
-				'',
-				'export type BooksBrainBodies = {',
-				'\tcreate: RouteBody<C>;',
-				'};',
-				'',
 				'// Aggregated map of all page source types, indexed by page filename slug',
 				'export type PageSourcesMap = {',
 				"\t'books': BooksPageSources;",
@@ -120,17 +104,15 @@ describe('buildPageTypesFile with a contract adapter', () => {
 	});
 
 	it('reports every contract error once on the console, with page, kind and name', async () => {
-		writePage('a.yaml', '$sources:\n  s: GET /api/zzz/\n$brains:\n  b:\n    $brain: $brains.$http.post\n    url: POST /api/zzz/\n');
+		writePage('a.yaml', '$sources:\n  s: GET /api/zzz/\n');
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 		await buildPageTypesFile(appRoot, fakeAdapter({}));
 		expect(error).toHaveBeenCalledTimes(1);
 		expect(error).toHaveBeenCalledWith(
 			'[pageTypesGenerator] Contract errors found:\n' +
-				'  a.yaml $sources.s: No contract match for: GET /api/zzz/ (in a.yaml)\n' +
-				'  a.yaml $brains.b: No contract match for: POST /api/zzz/ (in a.yaml)'
+				'  a.yaml $sources.s: No contract match for: GET /api/zzz/ (in a.yaml)'
 		);
-		expect(generated()).toContain('type _ContractCheck_A_brain_b = never;');
-		expect(generated()).toContain('// @ts-expect-error Contract not found — No contract match for: POST /api/zzz/ (in a.yaml)');
+		expect(generated()).toContain('// @ts-expect-error Contract not found — No contract match for: GET /api/zzz/ (in a.yaml)');
 	});
 
 	it('does not log when every URL resolves', async () => {
@@ -140,21 +122,13 @@ describe('buildPageTypesFile with a contract adapter', () => {
 		expect(error).not.toHaveBeenCalled();
 	});
 
-	it('flags a URL without an HTTP method prefix, for sources and brains', async () => {
-		writePage('a.yaml', '$sources:\n  s: /api/books/\n$brains:\n  b:\n    $brain: $brains.$http.get\n    url: /api/books/\n');
+	it('flags a URL without an HTTP method prefix', async () => {
+		writePage('a.yaml', '$sources:\n  s: /api/books/\n');
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		await buildPageTypesFile(appRoot, fakeAdapter(BOOKS_TABLE));
 		const out = generated();
 		expect(out).toContain('// ERROR: No HTTP method prefix in URL: "/api/books/" (in a.yaml)');
 		expect(out).toContain('type _ContractCheck_A_source_s = never;');
-		expect(out).toContain('type _ContractCheck_A_brain_b = never;');
-	});
-
-	it('emits a brain without a body type nothing in the bodies block', async () => {
-		writePage('a.yaml', '$brains:\n  b:\n    $brain: $brains.$http.get\n    url: GET /api/books/\n');
-		await buildPageTypesFile(appRoot, fakeAdapter(BOOKS_TABLE));
-		expect(generated()).not.toContain('BrainBodies');
-		expect(generated()).not.toContain('_ContractCheck_A_brain_b');
 	});
 
 	it('gives a page with no sources an empty record type and lists several pages sorted', async () => {
@@ -196,57 +170,27 @@ describe('buildPageTypesFile with a contract adapter', () => {
 describe('buildPageTypesFile edge cases', () => {
 	const occurrences = (text: string, needle: string) => text.split(needle).length - 1;
 
-	it('ignores a source or a brain whose value is null (a key with nothing under it)', async () => {
-		writePage('a.yaml', '$sources:\n  empty:\n  list: GET /api/books/\n$brains:\n  nothing:\n  ok:\n    $brain: $brains.$http.get\n    url: GET /api/books/\n');
+	it('ignores a source whose value is null (a key with nothing under it)', async () => {
+		writePage('a.yaml', '$sources:\n  empty:\n  list: GET /api/books/\n');
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 		await buildPageTypesFile(appRoot, fakeAdapter(BOOKS_TABLE));
 		expect(generated()).toContain('\tlist: RouteResponse<A>;');
 		expect(generated()).not.toContain('empty');
-		expect(generated()).not.toContain('nothing');
 		expect(error).not.toHaveBeenCalled();
 	});
 
 	it('reports a URL without a method once, not a second time as an unconfigured or unmatched contract', async () => {
-		writePage('a.yaml', '$sources:\n  s: /api/books/\n$brains:\n  b:\n    $brain: $brains.$http.get\n    url: /api/books/\n');
+		writePage('a.yaml', '$sources:\n  s: /api/books/\n');
 		const adapter = fakeAdapter(BOOKS_TABLE);
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		await buildPageTypesFile(appRoot, adapter);
 		const out = generated();
 		expect(occurrences(out, 'type _ContractCheck_A_source_s = never;')).toBe(1);
-		expect(occurrences(out, 'type _ContractCheck_A_brain_b = never;')).toBe(1);
 		expect(occurrences(out, '\ts: unknown;')).toBe(1);
 		expect(adapter.asked).toEqual([]);
 
 		await buildPageTypesFile(appRoot, null);
 		expect(occurrences(generated(), 'type _ContractCheck_A_source_s = never;')).toBe(1);
-	});
-
-	it('lists in the bodies block only the brains that have a body, whatever the others are', async () => {
-		writePage(
-			'a.yaml',
-			[
-				'$brains:',
-				'  noBody:',
-				'    $brain: $brains.$http.get',
-				'    url: GET /api/books/',
-				'  withBody:',
-				'    $brain: $brains.$http.post',
-				'    url: POST /api/books/',
-				'  broken:',
-				'    $brain: $brains.$http.post',
-				'    url: POST /api/zzz/',
-				'',
-			].join('\n')
-		);
-		vi.spyOn(console, 'error').mockImplementation(() => {});
-		await buildPageTypesFile(appRoot, fakeAdapter(BOOKS_TABLE));
-		const out = generated();
-		expect(out).toContain('export type ABrainBodies = {\n\twithBody: RouteBody<C>;\n};');
-		expect(occurrences(out, '\tnoBody:')).toBe(0);
-		expect(occurrences(out, '\tbroken:')).toBe(0);
-		expect(out).toContain('type _ContractCheck_A_brain_withBody = RouteBody<C>;');
-		expect(out).toContain('type _ContractCheck_A_brain_broken = never;');
-		expect(out).not.toContain('_ContractCheck_A_brain_noBody');
 	});
 
 	it('logs a single contract error (one is enough to log)', async () => {
@@ -255,13 +199,6 @@ describe('buildPageTypesFile edge cases', () => {
 		await buildPageTypesFile(appRoot, fakeAdapter(BOOKS_TABLE));
 		expect(error).toHaveBeenCalledTimes(1);
 		expect(error).toHaveBeenCalledWith('[pageTypesGenerator] Contract errors found:\n  a.yaml $sources.bad: No contract match for: GET /api/zzz/ (in a.yaml)');
-	});
-
-	it('does not log an error for a brain that resolves', async () => {
-		writePage('a.yaml', '$brains:\n  ok:\n    $brain: $brains.$http.post\n    url: POST /api/books/\n');
-		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-		await buildPageTypesFile(appRoot, fakeAdapter(BOOKS_TABLE));
-		expect(error).not.toHaveBeenCalled();
 	});
 
 	it('lists pages in alphabetical order whatever order the directory listing returns', async () => {
@@ -277,7 +214,7 @@ describe('buildPageTypesFile edge cases', () => {
 
 describe('buildPageTypesFile without a contract adapter', () => {
 	it('types every URL as unknown, with an actionable error naming the config section', async () => {
-		writePage('a.yaml', '$sources:\n  s: GET /api/books/\n$brains:\n  b:\n    $brain: $brains.$http.post\n    url: POST /api/books/\n');
+		writePage('a.yaml', '$sources:\n  s: GET /api/books/\n');
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		await buildPageTypesFile(appRoot, null);
@@ -288,7 +225,6 @@ describe('buildPageTypesFile without a contract adapter', () => {
 		const message = 'No contract configured. Add a "contracts:" section to dsl.config.yaml to enable typing for GET /api/books/';
 		expect(out).toContain(`// ERROR: ${message}`);
 		expect(error).toHaveBeenCalledWith(expect.stringContaining(`a.yaml $sources.s: ${message}`));
-		expect(error).toHaveBeenCalledWith(expect.stringContaining('a.yaml $brains.b: No contract configured. Add a "contracts:" section to dsl.config.yaml to enable typing for POST /api/books/'));
 	});
 });
 
@@ -365,7 +301,7 @@ describe('pageTypesGenerator plugin', () => {
 		await configure(plugin, appRoot);
 		await buildStart(plugin);
 		expect(warn).toHaveBeenCalledWith(
-			'[pageTypesGenerator] No contracts configured in dsl.config.yaml — source/brain types will be "unknown". Add a "contracts:" section to enable typed contracts.'
+			'[pageTypesGenerator] No contracts configured in dsl.config.yaml — source types will be "unknown". Add a "contracts:" section to enable typed contracts.'
 		);
 		expect(generated()).toContain('\tlist: unknown;');
 	});
@@ -432,7 +368,7 @@ describe('pageTypesGenerator contract loading from dsl.config.yaml', () => {
 		await configure(pageTypesGenerator(), appRoot);
 		expect(warn).toHaveBeenCalledWith('[pageTypesGenerator] Adapter "openapi" not yet implemented, skipping whatever');
 		expect(warn).toHaveBeenCalledWith(
-			'[pageTypesGenerator] No contracts configured in dsl.config.yaml — source/brain types will be "unknown". Add a "contracts:" section to enable typed contracts.'
+			'[pageTypesGenerator] No contracts configured in dsl.config.yaml — source types will be "unknown". Add a "contracts:" section to enable typed contracts.'
 		);
 	});
 

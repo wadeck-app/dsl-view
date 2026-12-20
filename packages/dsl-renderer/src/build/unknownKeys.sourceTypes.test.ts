@@ -14,10 +14,12 @@ const types: Record<string, SourceTypeDescriptor> = {
 			validateCalls.push(name);
 			return typeof spec['url'] === 'string' ? [] : [{ message: 'needs a url' }];
 		},
+		typeOf: () => ({ typeExpr: 'unknown' }),
 	},
 	storage: {
 		specKeys: ['area', 'key'],
 		validate: () => [{ message: 'prefer sessionStorage', severity: 'warning' }],
+		typeOf: () => ({ typeExpr: 'unknown' }),
 	},
 };
 
@@ -75,10 +77,6 @@ describe('$sources entries written with $type', () => {
 		expect(findUnknownKeys(page({ job: { $type: 'http' } }), manifest, { sourceTypes: types })[0]!.message).toBe('[$sources.job] needs a url');
 	});
 
-	it('an entry without $type keeps the previous checks, whatever the host registered', () => {
-		expect(summary({ a: 'GET /x', b: { url: 'GET /y', poll: '5s' } })).toStrictEqual([]);
-		expect(summary({ b: { url: 'GET /y', dependsOn: 'z' } })).toStrictEqual([['unknown-source-key', 'error', '$sources.b']]);
-	});
 });
 
 describe('dependencies between $sources entries of a page with a $type entry', () => {
@@ -98,12 +96,6 @@ describe('dependencies between $sources entries of a page with a $type entry', (
 		]);
 	});
 
-	it('an entry read through the fetcher cannot read a typed entry: the fetcher path would resolve it to an empty string', () => {
-		expect(codes({ owner: { $type: 'http', url: 'GET /api/owner' }, job: { url: 'GET /api/jobs/{id}', params: { id: '$source.owner.id' } } })).toStrictEqual([
-			['typed-source-dependency', '[$sources.job] reads $source.owner, a source written with $type: only a $type entry can read one. Give job a $type too.'],
-		]);
-	});
-
 	it('entries reading each other are reported once, with the loop', () => {
 		const a = { $type: 'http', url: 'GET /a', params: { x: '$source.b.id' } };
 		const b = { $type: 'http', url: 'GET /b', params: { x: '$source.a.id' } };
@@ -113,7 +105,8 @@ describe('dependencies between $sources entries of a page with a $type entry', (
 		]);
 	});
 
-	it('a page without any typed entry is not judged here: its checks are unchanged', () => {
-		expect(codes({ job: { url: 'GET /api/jobs/{id}', params: { id: '$source.ghost.id' } } })).toStrictEqual([]);
+	it('an untyped entry is reported as untyped, not judged for its dependencies', () => {
+		const diagnostics = findUnknownKeys(page({ job: { url: 'GET /api/jobs/{id}', params: { id: '$source.ghost.id' } } }), manifest, { sourceTypes: types });
+		expect(diagnostics.map(d => [d.code, d.nodePath])).toStrictEqual([['untyped-source', '$sources.job']]);
 	});
 });

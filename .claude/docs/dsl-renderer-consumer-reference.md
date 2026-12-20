@@ -4,7 +4,7 @@ Complete reference for building apps with `@wadeck-app/dsl-renderer`. For framew
 
 ## Core concepts
 
-- **DSL page** — a YAML file declaring `$route`, `$sources`, `$actions`, `$vars`, `$brains`, and a node tree.
+- **DSL page** — a YAML file declaring `$route`, `$sources`, `$actions`, `$queries`, `$vars` and a node tree.
 - **Node** — any YAML object with a `$type` key; maps to a registered React component.
 - **Contract** — TypeScript module using `defineRoutes()` + Zod that declares API route shapes.
 
@@ -18,60 +18,44 @@ $navLabel: My Page              # optional nav label
 $navOrder: 1                    # optional nav ordering
 
 $vars:
-  myVar: defaultValue           # local reactive state, mutable via $ctx.setVar brain
+  myVar: defaultValue           # local reactive state, written by a `bind:` field or an action's resultKey
   draft: $sources.item.text     # an expression seeds the var once, when the source value first arrives (see "Editable payload")
 
+# Every entry below is written with `$type`: the HOST registers the types (`sourceTypes` / `actionTypes` props), the keys other than
+# `$type` and `params` (sources) or the lifecycle keys (actions) belong to the type. `http` below is what app-core registers.
 $sources:
-  items: GET /api/items/        # shorthand: method + URL
-  item:                         # object form
-    url: GET /api/items/{id}
+  items:
+    $type: http
+    url: /api/items/
+  item:
+    $type: http
+    url: /api/items/{id}
     params:
-      id: $route.id             # param resolved from ctx ($vars, $route, $urlParam, $source.*)
-    poll: 10s                   # re-fetch THIS source every 10s (and the sources reading its data, `$source.item.`): no other source is reloaded by the tick; paused while the tab is hidden, one reload on return to visible
-    pollWhen: $urlParam.live    # polls unless the param is absent, empty, 0 or false; other expressions are logged and ignored (it polls)
-    cache: 30s                  # cache response for 30s ("30s", "5m", etc.)
-    pollAlone: true             # DEPRECATED, no effect since 615: a tick only reloads the source that polls and the sources reading its data. Remove it
+      id: $route.id             # resolved by dsl-renderer from ctx ($vars, $route, $urlParam, $source.*)
+    poll: 10s                   # `poll`, `cache`, `strictParams`: keys of the host's type, not of dsl-renderer
 
 $actions:
-  create: POST /api/items/      # shorthand
-  update:                       # object form
+  update:
+    $type: http
     url: PATCH /api/items/{id}
     resultKey: updatedItem      # store response in ctx under this key
     requestKey: sentItem        # store the body of the last SUCCESSFUL call under this key (cleared after a failure)
-    reloadSources: true         # reload all sources after action; or [name1, name2]
+    reloadSources: true         # refetch all sources after the action; or [name1, name2]
     confirm: Delete this item?  # window.confirm text before executing
+  openDialog:                   # no $type, no url: page state, stays valid
+    resultKey: dialog
+  closeDialog:
+    resultKey: dialog
+    clear: true
 
-# DEPRECATED (2026-12-20): do not write new brains. A write is a `$actions` entry, a read a `$queries` / `$sources` entry.
-# Navigation, `setVar` and event reactions have no replacement yet and stay supported. Each brain gets a `deprecated-brain` warning (compiler and dev console); nothing is removed, the removal date is announced first.
-$brains:
-  onSelect:
-    $brain: $brains.$ctx.setVar       # built-in: set a $var
-    varName: selectedId
-    value: $outputs.table.rowClick
-    # other built-ins: $ctx.navigate, $ctx.reload, $http.get/post/patch/put/delete
-  fetchDetail:
-    $brain: $brains.$http.get
-    url: GET /api/items/{id}
-    id: $vars.selectedId              # reactive input — brain re-runs when this changes
-    $outputs: [name, description]     # capture response fields into $brains.fetchDetail.*
-    $reload: [items]                  # reload sources after brain executes
-  chainExample:
-    $chain:
-      - id: step1
-        $brain: $brains.$http.post
-        url: POST /api/auth/token
-        $outputs: [token]
-      - id: step2
-        $brain: $brains.$ctx.setVar
-        varName: authToken
-        value: $chain.step1.token
-    $reload: [items]
+$queries:
+  detail:
+    $type: get                  # a read type; calls may overlap, no notification
 
 # Node tree starts here — all keys below are component props
 $type: PageContent
 sections:
   - $type: DataTable
-    $id: table                        # enables $outputs.table.*
     rows: $sources.items
     # ...
 ```
@@ -83,9 +67,8 @@ sections:
 | Key | Effect |
 |-----|--------|
 | `$type` | Required — maps to registry component name |
-| `$id: myId` | Enables `$outputs.myId.*` references elsewhere on the page |
+| `$id: myId` | Identifies the node |
 | `$if: $vars.show` | Skip rendering when expression is falsy |
-| `$outputs: { event: [field1] }` | Publish component events to ctx as `$outputs.myId.event` |
 | `$context.expose: { newKey: ctxKey }` | Re-expose ctx keys under different names for children |
 
 ---
@@ -101,8 +84,6 @@ Any string starting with `$` in a node prop is resolved at render time.
 | `$vars.key` | Page var |
 | `$route.param` | URL route param |
 | `$urlParam.name` | URLSearchParams value, first value of a repeated key; `undefined` when absent. Readable in any node prop (and so in nodes contributed to an `ExtensionSlot`) and in `$sources.params` |
-| `$outputs.id.event` | Published component output |
-| `$brains.id.field` | Brain result field |
 | `$ctx.key` | Raw value from ctx |
 | `$props.key` | From `ctx['$props']` |
 
@@ -196,7 +177,7 @@ export default defineConfig({
 import { dslRoutes } from './generated/routes.js';
 
 {dslRoutes.map(r => (
-  <Route key={r.route} path={r.route} element={<GenericPageRunner yamlText={r.yamlText} registry={appRegistry} fetcher={fetcher} />} />
+  <Route key={r.route} path={r.route} element={<GenericPageRunner yamlText={r.yamlText} registry={appRegistry} sourceTypes={sourceTypes} actionTypes={actionTypes} />} />
 ))}
 // r.navLabel / r.navOrder (optional) feed the nav; r.source is the YAML filename.
 ```
@@ -249,13 +230,8 @@ import { appRegistry } from './registry.js';
     <GenericPageRunner
       yamlText={pageYaml}
       registry={appRegistry}
-      fetcher={async (urlSpec, params?, body?, headers?) => {
-        // urlSpec is e.g. "GET /api/items/" or "PATCH /api/items/{id}"
-        // params contains substituted path vars
-        // return the parsed response body
-      }}
-      getToken={() => Promise.resolve(localStorage.getItem('token'))}  // optional
-      brainRegistry={{}}   // optional custom brains
+      sourceTypes={hostSourceTypes}   // the host's `$sources` types, see "Source types"
+      actionTypes={hostActionTypes}   // the host's `$actions` / `$queries` types, see "Action and query types"
       suspenseFallback={<Spinner />}   // optional, see below — irrelevant for generated @registryLazy entries
       onActionError={(error, { action, kind }) => toast.error(error.message)}   // optional, see below
     />
@@ -264,11 +240,9 @@ import { appRegistry } from './registry.js';
 ```
 
 **Row and batch actions** (a DataTable `action:` item, a bulk action):
-- `{key}` in the action `url` is filled by dsl-renderer before the fetcher is called, from the clicked row, then route params, then URL search params. Values are percent-encoded. The fetcher receives the final URL (and still `{ id }` as `params` for hosts that read it).
-- A `{key}` with no value fails loudly: no request is sent, the error names the action, the placeholder and the row keys.
+- The request (url, `{key}` placeholders, encoding) is built by the action's type from the call: the clicked row, the route, the query string. dsl-renderer owns the lifecycle around it.
+- A failure the type rejects with is reported to the notifier, to `onActionError` and to `console.error`, never as an unhandled rejection.
 - **Choice inside a batch action.** `batchActions: [{ label: Allow, action: allow, options: [{ id: once, label: Once }, { id: 15m, label: 15 min }], moreOptions: [{ id: 1d, label: 1 day }, { id: forever, label: Permanent }] }]` shows `Allow` as a group of buttons (Once, 15 min) and a `More...` menu (1 day, Permanent). The request body is `{ ids, option: <id> }` (`{ ids }` without options); a TSX handler gets `info.optionId`. `moreOptions` needs `options`; ids are unique across both lists (reported otherwise). The bar itself is neutral (surface and border), never the primary tint; the accent is the `variant` of the action.
-- A failure (HTTP error, missing placeholder) is reported to the notifier (see below), to `onActionError` and to `console.error`, never as an unhandled rejection.
-- `$actions` handlers called from a Form (`$ctx.<name>`) are lenient by default: `{key}` values come from the route, the query string and the form data, are substituted as given (no encoding, so a value you already encoded is not encoded twice), and an empty or missing one becomes an empty string with a one-time `console.warn`. Add `strictParams: true` to the action to get the row-action behaviour instead: values are percent-encoded and an empty or missing placeholder fails before any request with a named error, shown by the notifier. Switch an action only after removing any manual encoding of its values.
 
 **A button outside a table row** (`ActionButton`): `{ $type: ActionButton, action: pushTest, params: { name: $sources.event.name }, icon: rocket, label: Push test event }` runs the `$actions.pushTest` entry like a row action: same `confirm`, `reloadSources`, feedback and percent-encoded `{name}` in the url, filled from `params` (each value may be an expression), then route params, then URL search params.
 - `body: { payload: $vars.payload }` is sent as the request body (each value may be an expression); without it no body is sent, as for a row action.
@@ -320,8 +294,8 @@ $sources:
 - `params` values are resolved from `$route`, `$urlParam`, `$vars`, `$ctx.<key>` and `$source.<name>.<path>`; the type receives them as strings (an absent value is `''`, `null` too).
 - The host registers the types: `<GenericPageRunner sourceTypes={{ http, storage }} />`, and passes the same object as `sourceTypes` to `compileDslDocument` / `findUnknownKeys` (without it a `$type` entry is reported as `source-types-unchecked`, a warning). Contract: `SourceType` in `@wadeck-app/dsl-renderer` (`specKeys`, `validate(name, spec)`, `subscribe(spec, params, emit)` returning the cancel function; `emit.loading()`, `emit.data(value)`, `emit.error(error)`).
 - The type owns timing: polling, cache and ordering of its own answers. The page sees the usual `$sources.<name>`, `$ctx.$initialLoading` (until the entry answers once), `$ctx.$refreshing` and `$ctx.$sourceErrors`; `$refresh('<name>')` / `RefreshButton` cancel and restart the subscription.
-- Checked at build: unknown type (lists the host's), key the type does not declare, problems the type's `validate` finds, a dependency that is not a source, a loop, and an entry read through the fetcher that reads a typed one (`typed-source-dependency`).
-- Entries without `$type` keep going through `fetcher` and keep their keys (`url`, `poll`, `cache`...). Mixed pages work. The `$brains` requests (deprecated) are not typed. dsl-renderer ships no `http` or `storage` type: each host writes its own. Code is shared through a library only when a second real consumer needs the same code.
+- Checked at build: unknown type (lists the host's), key the type does not declare, problems the type's `validate` finds, a dependency that is not a source, a loop.
+- An entry without `$type` is an error (`untyped-source` at build, a dev error and `$ctx.$sourceErrors.<name>` at run time): write `$type: http` or the host's type. dsl-renderer ships no `http` or `storage` type: each host writes its own. Code is shared through a library only when a second real consumer needs it, never inside dsl-view.
 
 - Result type: the type may declare `typeOf(name, spec)` returning `{ typeExpr, imports? }` (a TypeScript type, written into `page-types.ts` as `<Page>PageSources`) or `{ error }` (fails the build). Pass the same `sourceTypes` object to `pageTypesGenerator({ sourceTypes })`. A `$type` entry is never typed by the contract adapter, whatever its `url`. A type without `typeOf`, no `sourceTypes` option or an unknown type fails the generator build, naming the entry: there is no silent `unknown`. `typeOf` is required in the type (a host without it fails the build; no grace period any more).
 
@@ -355,20 +329,21 @@ $queries:
 - `execute` resolves with the answer (a `message` string in it is the success feedback, `resultKey` stores it) or rejects to fail the action. `run(name, payload)` calls another handler of the page with its own confirm, feedback and reload: it is how a type implements a "then" (`onSuccess`) with the answer as payload. An unknown name rejects, listing the handlers.
 - The page reads `$ctx.$actionPending.<name>` while a call runs and `$ctx.$actionError.<name>` (the message of the last failure, until the next call of that action starts) for every action, typed or not.
 - Types of an entry: `typeOf(name, spec)` returns `{ body?, response? }` (each `{ typeExpr, imports? }`) or `{ error }`; `pageTypesGenerator({ actionTypes })` writes `<Page>PageActions = { <name>: { body; response } }` for typed `$actions` and `$queries` (a missing `body` is `never`). Same failures as for sources (including a type without `typeOf`).
-- Entries without `$type` keep going through `fetcher` and `beforeRequest`. dsl-renderer ships no `http` or `navigate` type.
+- An `$actions` entry without `$type` and with a `url` (string or object) is an error (`untyped-action-url`; calling it rejects with the same message); a `$queries` entry without `$type` too (`untyped-query`, write `$type: get`). An `$actions` entry without a url stays valid untyped (`resultKey`, `clear`: page state such as a dialog). dsl-renderer ships no `http` or `navigate` type.
+- `reloadSources` (and the default reload of row and batch actions) restarts the subscription of the named typed sources; a name that is not a source warns in development.
 
 ### Reads a component drives: `$queries` and `useQuery`
 
-A read a component asks for (typing, selection, a detail pane, a state-paced poll) is a `$queries` entry, not an action and not a `$sources` entry. A query is a GET url and nothing else; a write, a confirmation, a message or a reload is an `$actions` entry.
+A read a component asks for (typing, selection, a detail pane, a state-paced poll) is a `$queries` entry, not an action and not a `$sources` entry. A query is written with a read type (`$type: get`) and takes the keys of that type only; a write, a confirmation, a message or a reload is an `$actions` entry.
 
 ```yaml
 $queries:
-  readRun: "GET /api/runs/{runId}"      # or { url: "GET /api/runs/{runId}" }
+  readRun: { $type: get, url: "GET /api/runs/{runId}" }
 $type: RunPane
 readRun: $ctx.readRun
 ```
 
-- The runner puts `ctx.readRun` on the page like an action's handler (the payload fills the placeholders, the answer is the body, a failure rejects) with the read defaults: no notification of its own, calls may overlap, a missing placeholder fails before the request, the url fields are not repeated in the body. The host `beforeRequest` hook sees it like any handler.
+- The runner puts `ctx.readRun` on the page like an action's handler (the payload fills the placeholders, the answer is the body, a failure rejects) with the read defaults: no notification of its own, calls may overlap. The type decides what a missing placeholder does.
 - A name used in both `$actions` and `$queries` is an error; any key other than `url`, and any verb other than GET, is reported by the compiler (`unknown-query-key`, `query-not-get`, `query-without-url`).
 - An optional query value is `?name={key?}` (action and query urls alike): the whole `name=...` pair is dropped when the value is absent or empty, and the `?` when no pair is left. `{key?}` in the path is an error naming it; a plain `{key}` stays required. The fields a url consumes are not repeated in the body. This is the grammar of the legacy (untyped) path; the url of a typed entry belongs to its host type, so dsl-renderer exports no url helper.
 - In the component, `useQuery(runner, params, { paceMs })` (exported by `@wadeck-app/dsl-renderer`) returns `{ data, error, loading, refresh }`: the last good answer is kept when a later read fails, the data is cleared when the parameters change (the answer of the previous parameters is dropped), `params: null` asks nothing, equal parameters are one read. `paceMs(data, error)` gives the delay before the next read (`null` stops); the next read starts when the previous answer arrived, a hidden tab asks nothing and reads once when shown. No timer in the component.
@@ -426,8 +401,8 @@ items:
 - `Valid` follows the validated text (it disappears on an edit); the errors viewer tests `valid == false` because an empty `errors` list is truthy and would print `[]`.
 - `generatedEntries.payloadPage.test.tsx` in dsl-ui runs this exact page with the real components.
 
-**Action feedback** (every `$actions` call that sent a request, and every failed `$brains` entry):
-- Success -> `{ kind: 'success', message }`, failure -> `{ kind: 'error', message, status? }`, both with `action` = the `$actions` name or brain id. The failure message is the fetcher's `Error.message` (put the actionable server text there); `status` is the Error's numeric `status` when present.
+**Action feedback** (every `$actions` call that sent a request):
+- Success -> `{ kind: 'success', message }`, failure -> `{ kind: 'error', message, status? }`, both with `action` = the `$actions` name. The failure message is the `Error.message` the action type rejects with (put the actionable server text there); `status` is the Error's numeric `status` when present.
 - No host setup needed: without a notifier the runner shows an inline banner above the page (`role="status"` for success, auto-dismissed after 5 s; `role="alert"` for errors, dismissed by the user). Newest first; an identical notification right after the previous one folds into it (`×3`); at most five show at once and the older ones wait behind a "+N more" control (an error is folded, never dropped). Feedback is never console-only.
 - To route feedback to your toast stack, wrap the runner (or the whole app) once:
 
@@ -451,7 +426,7 @@ items:
 
   `render` returns an element (drawn inside the node's error boundary), `null` (nothing drawn) or `undefined` (not handled: the default alert). It runs while the page renders, so keep it pure; an element that reads the host's own state re-renders by itself, and the renderer asks again at every render of the node, so the real component replaces the placeholder as soon as the registry holds the type. A throw inside `render` itself is not caught here.
 
-- No feedback for an action that sent no request (no `url`, or `confirm` declined).
+- No feedback for an action that sent no request (no `$type`, or `confirm` declined).
 - Per-action keys in `$actions.<name>` (unknown keys are a compile-time error and a `console.error` at runtime):
 
 | Key | Effect |
@@ -460,13 +435,8 @@ items:
 | `errorPrefix` | Failure text becomes `<prefix>: <message>`. |
 | `notify: false` | No SUCCESS message for this action (e.g. a silent background reload). A failure is shown (with `errorPrefix`), logged and passed to `onActionError`, unless `notifyFailure: false`. |
 | `concurrent: true` | Several calls of this named handler may run at the same time (a GET driven by typing or paging: `GET /folders/search?q={q}` called as `$ctx.search({ q })`). Default false: a call made while another runs is ignored (it resolves `undefined`, a console warning names the action), which protects a write from a double submit. |
-| `omitUrlParamsFromBody: true` | A form field consumed by a `{key}` placeholder of `url` is left out of the body (`PUT /groups/{id}` with `{id, name}` sends `{name}`); no body when nothing is left. A route or query value of the same name is used by the URL, so the field stays. Default false: the whole form data is sent. |
 | `notifyFailure: false` | The page adds no error notification: the CALLER of the handler (`$ctx.<action>(payload)`) receives the rejection with the server message and shows it itself (a dialog that writes the error next to its button is not doubled by a toast). Default true: a failure is never silent. |
-| `strictParams: true` | Form handlers (`$ctx.<name>`) only: encode `{key}` values and fail on an empty or missing one (see above). |
 
-- A failed `$brains` entry is always shown and published as `$brains.<id>.$error`. The former `$brains.<id>.$notify` key is ignored with a one-time `console.warn`: remove it.
-- `$brains.$http.*` and `$ctx.navigate` fill `{key}` in `url` / `to` from the brain's parameters, then the route params. Default: values are used as given and an empty or missing one is a one-time `console.warn` (the request still goes out). `strictParams: true` on the brain (or on the `$chain`, where a step can override it) percent-encodes the values and fails before any request or navigation on an empty or missing one; the error names the brain and is published as `$brains.<id>.$error`. It is never passed to the brain as a parameter.
-- In a `$chain`, a step's `id` is its own label (`$chain.<id>.<field>`). Registry brains still receive it as a parameter; built-in `$http.*` / `$ctx.navigate` steps do not, so `url: /api/jobs/{id}` is filled from the route params (or reported as missing), never with the step id.
 - Double submit: while an action runs, a repeated call of the same action (same row for row actions) is ignored with a console warning. `$ctx.$actionPending.<name>` is `true` while it runs, e.g. `disabled: $ctx.$actionPending.clearEntry` on a button. `$ctx.$actionPendingRows.<name>` lists the row ids in flight for that action (`*` for a batch call). DataTable follows both by default: a row button is disabled and `aria-busy` only for its own row (or every row during a batch call), and the batch button follows `$actionPending`. A host that passes only `actionPending` keeps the per-action-name behaviour.
 - A failed named handler (`$ctx.<name>`) still rejects after notifying, so a form keeps its values.
 
@@ -593,7 +563,7 @@ The rules read `@wadeck-app/dsl-ui/known-keys.json` of the dsl-ui installed in t
 
 ## URL-param-backed components
 
-`$sources` reactively refetches when a `params` value references `$urlParam.<key>` or `$route.<key>` (see `useSourceLoader`'s `searchParams`/`routeParams` watch) — but only a real react-router URL change triggers it, not a `$vars`/`$outputs` change. A component makes a click actually cause that refetch by writing the URL itself, via `useUrlParam`/`useOptionalUrlParam` from `@wadeck-app/dsl-ui`:
+`$sources` reactively refetches when a `params` value references `$urlParam.<key>` or `$route.<key>` (a source reads `params` from the URL; the source type refetches when a resolved value changes) — but only a real react-router URL change moves a `$urlParam` value. A component makes a click actually cause that refetch by writing the URL itself, via `useUrlParam`/`useOptionalUrlParam` from `@wadeck-app/dsl-ui`:
 
 ```tsx
 import { useOptionalUrlParam } from '@wadeck-app/dsl-ui';
@@ -815,7 +785,7 @@ Exit code `1`, build fails before deploy — instead of every user who opens thi
 import compiled from './dsl/pages/items.compiled.json';  // produced by your own build step from compileDslDocument()
 import { GenericPageRunner } from '@wadeck-app/dsl-renderer';
 
-<GenericPageRunner compiled={compiled} registry={appRegistry} fetcher={fetcher} />
+<GenericPageRunner compiled={compiled} registry={appRegistry} sourceTypes={sourceTypes} actionTypes={actionTypes} />
 ```
 
 Rules enforced by `GenericPageRunner` itself:
@@ -1184,7 +1154,7 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 | `trigger` | `'initial'` | `'poll'` | `'params'` (URL/route param refetch) | `'refresh'` (`$refresh`, `RefreshButton`) |
 
 - Asked once per notifiable failure: a poll failing with the same message is asked once until a load succeeds; `'refresh'` is asked every time.
-- Not asked for reloads started by an action (`reloadSources`) or a brain (`$reload`): they report the action's or brain's failure, and still fill `$sourceErrors`.
+- Not asked for reloads started by an action (`reloadSources`): they report the action's failure, and still fill `$sourceErrors`.
 - Returning `false` logs (development only) one console message per source naming it and `$ctx.$sourceErrors.<source>`. A callback that throws, returns a non-boolean or is not a function is reported in development and the failure is notified.
 - When several sources fail in one load, only the first is reported and asked about; the others are in `$sourceErrors`.
 
@@ -1193,7 +1163,7 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 <GenericPageRunner
   yamlText={pageYaml}
   registry={appRegistry}
-  fetcher={fetcher}
+  sourceTypes={sourceTypes}
   shouldNotifyLoadFailure={({ status }) => status !== 503}
 />
 ```
@@ -1213,7 +1183,7 @@ A node reads it as an expression (`message: $ctx.$sourceErrors.jobs.message`) or
 ```
 
 - Disabled and spinning while it runs; the rows stay. A failed refresh (and an unknown `source`, which lists the page's sources) goes through the notifier, every time.
-- Outside a `GenericPageRunner` it logs an error and stays disabled. The legacy `onClick` / `loading` props still work (wdrive's `$outputs: onClick`).
+- Outside a `GenericPageRunner` it logs an error and stays disabled. The legacy `onClick` / `loading` props still work.
 - Needs dsl-ui and dsl-renderer from the same release; with an older generated registry the button has nothing to call (the error above).
 
 ## Dates
@@ -1511,6 +1481,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.12.12-528` | `Card` takes `maxHeight` (`viewport`, `viewport-3/4`, `viewport-1/2`): the card is at most that tall and its body scrolls, header and footer stay in view; with `sticky` the cap is the room under the shell bar and its sub-bar. An unknown value is reported and ignored. |
 | `2026.12.11-520` | `Tabs`: a strip wider than its container (a narrow side panel with many tabs) scrolls sideways inside itself instead of clipping the last tab and moving the page around it; the chosen or focused tab is scrolled into view within the strip; the focus ring is drawn inside the tab. |
 | `2026.12.11-516` | `FieldTags` takes `addAction` and `removeAction` (page actions run with `actionParams` and `{ tag }` instead of `onChange`: the page owns the list; the field is busy while an action runs and shows a rejected one as an alert); `onAction` and `actionPending` default to the page's. |
+| next | BREAKING: the untyped http path is removed. Removed props of `GenericPageRunner`: `fetcher`, `getToken`, `brainRegistry`, `beforeRequest`, `hostActionKeys` (a host reads, authenticates and sends through its `sourceTypes` / `actionTypes`). A `$sources` entry without `$type`, a `$actions` entry without `$type` that has a `url` (string or object) and a `$queries` entry without `$type` are errors (`untyped-source`, `untyped-action-url`, `untyped-query`: a build diagnostic, a development console error, and a failure of that entry at run time: `$ctx.$sourceErrors` for a source, a rejected handler for an action); write `$type: http` / `$type: get` or the host's type. Removed keys: `url`, `poll`, `pollWhen`, `pollAlone`, `cache`, `strictParams`, `omitUrlParamsFromBody` as dsl-renderer keys (they now belong to the host's types); a url-less `$actions` entry (`resultKey`, `clear`: a dialog) stays valid. `$brains` is removed (`$brains`, `$brain`, `$chain`, `$http.*`, `$ctx.*` brains, `deprecated-brain`): a `$brains` key throws at run time and is a `brains-removed` build error; use `bind:` (components tagged @registryBind), `$actions` with `reloadSources`, `$type: navigate`, or a `$sources` entry whose `params` read `$vars`. `$outputs` is gone (`$outputs` node key, `$outputs.*` and `$brains.*` expressions, `$ctx.$outputs`, `$ctx.$publishOutput`). `reloadSources` and the default reload of row and batch actions now restart typed sources (they did nothing for them); `$ctx.loading` is `$initialLoading \|\| $refreshing`. Removed exports: types `Fetcher`, `ActionRequestHook`, `ActionRequestContext`, `HostActionSpec`; `hostActionKeys` option of `findUnknownKeys` / `compileDslDocument`. |
 
 ## Pitfalls
 

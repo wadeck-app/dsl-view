@@ -1,15 +1,15 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createRegistry } from '../ComponentRegistry.js';
 import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
-import { useSourceLoader } from '../pageRunner/useSourceLoader.js';
-import type { RawSourceSpec } from '../pageRunner/pageRunnerUtils.js';
-import { DslRenderer } from './DslRenderer.js';
+import { fakeHost, type TestFetcher } from '../fakeHost.testkit.js';
+import { GenericPageRunner } from '../GenericPageRunner.js';
 
 // End-to-end check that ExtensionSlot works through the real $sources pipeline
-// (useSourceLoader -> sourceData -> ctx), not just with items injected directly into ctx.
-// Only the fetcher at the network boundary is mocked, matching useSourceLoader.test.ts's pattern.
+// (a typed source -> sourceData -> ctx), not just with items injected directly into ctx.
+// Only the fetcher behind the fake host (the network boundary) is mocked.
 
 const TextBox: ComponentRegistryEntry = {
 	name: 'TextBox',
@@ -20,27 +20,21 @@ const TextBox: ComponentRegistryEntry = {
 
 const registry = createRegistry([TextBox]);
 
-const SOURCES_CONTRIBUTIONS: Record<string, RawSourceSpec> = {
-	contributions: 'GET /api/slots/queue:subscriber-row/contributions',
-};
+const PAGE = `
+$sources:
+  contributions:
+    $type: http
+    url: GET /api/slots/queue:subscriber-row/contributions
+$type: ExtensionSlot
+items: $sources.contributions
+`;
 
 function SlotPage({ fetcher }: { fetcher: ReturnType<typeof vi.fn> }) {
-	const { sourceData, loading } = useSourceLoader({
-		$sources: SOURCES_CONTRIBUTIONS,
-		searchParams: new URLSearchParams(),
-		fetcher,
-	});
-
-	if (loading) {
-		return <div data-testid="loading">loading</div>;
-	}
-
+	const host = fakeHost(fetcher as TestFetcher);
 	return (
-		<DslRenderer
-			node={{ $type: 'ExtensionSlot', items: '$sources.contributions' }}
-			registry={registry}
-			ctx={sourceData}
-		/>
+		<MemoryRouter>
+			<GenericPageRunner yamlText={PAGE} registry={registry} sourceTypes={host.sourceTypes} actionTypes={host.actionTypes} />
+		</MemoryRouter>
 	);
 }
 
@@ -54,12 +48,11 @@ describe('ExtensionSlot + $sources integration', () => {
 		render(<SlotPage fetcher={fetcher} />);
 
 		await waitFor(() => {
-			expect(screen.queryByTestId('loading')).toBeNull();
+			expect(screen.getAllByTestId('textbox')).toHaveLength(2);
 		});
 
 		expect(fetcher).toHaveBeenCalledWith('GET /api/slots/queue:subscriber-row/contributions', undefined, undefined, undefined);
 		const textboxes = screen.getAllByTestId('textbox');
-		expect(textboxes).toHaveLength(2);
 		expect(textboxes[0]).toHaveTextContent('from-module-a');
 		expect(textboxes[1]).toHaveTextContent('from-module-b');
 	});
@@ -70,9 +63,8 @@ describe('ExtensionSlot + $sources integration', () => {
 		render(<SlotPage fetcher={fetcher} />);
 
 		await waitFor(() => {
-			expect(screen.queryByTestId('loading')).toBeNull();
+			expect(screen.getByRole('alert')).toHaveTextContent(/did not resolve to an array/i);
 		});
-
-		expect(screen.getByRole('alert')).toHaveTextContent(/did not resolve to an array/i);
+		expect(screen.queryByTestId('textbox')).toBeNull();
 	});
 });

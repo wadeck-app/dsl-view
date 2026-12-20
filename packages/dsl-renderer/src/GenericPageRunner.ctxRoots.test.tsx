@@ -8,6 +8,7 @@ import { createRegistry } from './ComponentRegistry.js';
 import type { CompiledDslArtifact } from './compiledDslArtifact.js';
 import { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
 import { renderChildren, resolveExpressionValue } from './engine/DslRenderer.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { computeRegistryFingerprint } from './registryHash.js';
 
@@ -19,13 +20,13 @@ const ProbeEntry: ComponentRegistryEntry = {
 	tags: [],
 	render: ({ node, ctx }) => {
 		const resolved = resolveExpressionValue(node['value'], ctx);
-		const publishOutput = ctx['$publishOutput'] as (id: string, name: string, value: unknown) => void;
-		const outputs = ctx['$outputs'] as Record<string, Record<string, unknown>>;
+		const setVar = ctx['$setVar'] as (name: string, value: unknown) => void;
+		const vars = ctx['$vars'] as Record<string, unknown>;
 		return (
 			<div>
 				<span data-testid="value">{resolved === undefined ? 'undefined' : JSON.stringify(resolved)}</span>
-				<span data-testid="typed">{String(outputs['probe']?.['typed'] ?? 'none')}</span>
-				<button onClick={() => publishOutput('probe', 'typed', 'yes')}>type</button>
+				<span data-testid="typed">{String(vars['typed'] ?? 'none')}</span>
+				<button onClick={() => setVar('typed', 'yes')}>type</button>
 			</div>
 		);
 	},
@@ -50,7 +51,6 @@ function Host({
 	compiled,
 	pageKey,
 	fetcher = vi.fn().mockResolvedValue({}),
-	getToken,
 	path = '/',
 	pattern = '*',
 }: {
@@ -58,7 +58,6 @@ function Host({
 	compiled?: CompiledDslArtifact;
 	pageKey?: string;
 	fetcher?: ReturnType<typeof vi.fn>;
-	getToken?: () => Promise<string | null>;
 	path?: string;
 	pattern?: string;
 }) {
@@ -73,8 +72,7 @@ function Host({
 							compiled={compiled}
 							pageKey={pageKey}
 							registry={registry}
-							fetcher={fetcher}
-							getToken={getToken}
+							{...fakeHost(fetcher as never)}
 						/>
 					}
 				/>
@@ -82,65 +80,6 @@ function Host({
 		</MemoryRouter>
 	);
 }
-
-const SOURCE_PAGE = '$type: Probe\nvalue: $sources.data\n$sources:\n  data:\n    url: GET /api/data\n';
-
-describe('GenericPageRunner: getToken on source loads', () => {
-	it('sends a bearer header with the token', async () => {
-		const fetcher = vi.fn().mockResolvedValue({ ok: 1 });
-		render(<Host yamlText={SOURCE_PAGE} fetcher={fetcher} getToken={async () => 'tok-1'} />);
-
-		await waitFor(() => expect(screen.getByTestId('value')).toHaveTextContent('{"ok":1}'));
-		expect(fetcher).toHaveBeenCalledTimes(1);
-		expect(fetcher).toHaveBeenCalledWith('GET /api/data', undefined, undefined, { Authorization: 'Bearer tok-1' });
-	});
-
-	it.each([[null], ['']])('sends no header when the token is %j', async token => {
-		const fetcher = vi.fn().mockResolvedValue({ ok: 1 });
-		render(<Host yamlText={SOURCE_PAGE} fetcher={fetcher} getToken={async () => token} />);
-
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
-		expect(fetcher).toHaveBeenCalledWith('GET /api/data', undefined, undefined, undefined);
-	});
-
-	it('sends no header when the host gives no getToken', async () => {
-		const fetcher = vi.fn().mockResolvedValue({ ok: 1 });
-		render(<Host yamlText={SOURCE_PAGE} fetcher={fetcher} />);
-
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
-		expect(fetcher).toHaveBeenCalledWith('GET /api/data', undefined, undefined, undefined);
-	});
-
-	it('asks for the token once per source, so each request carries its own', async () => {
-		const fetcher = vi.fn().mockResolvedValue({});
-		const getToken = vi.fn().mockResolvedValueOnce('t-a').mockResolvedValueOnce('t-b');
-		const yaml = '$type: Probe\n$sources:\n  a:\n    url: GET /api/a\n  b:\n    url: GET /api/b\n';
-		render(<Host yamlText={yaml} fetcher={fetcher} getToken={getToken} />);
-
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
-		expect(getToken).toHaveBeenCalledTimes(2);
-		const headers = fetcher.mock.calls.map(call => (call[3] as { Authorization: string }).Authorization).sort();
-		expect(headers).toStrictEqual(['Bearer t-a', 'Bearer t-b']);
-	});
-
-	it('does not call the API when getToken rejects, and reports it', async () => {
-		const fetcher = vi.fn().mockResolvedValue({ ok: 1 });
-		vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		render(
-			<Host
-				yamlText={SOURCE_PAGE}
-				fetcher={fetcher}
-				getToken={async () => {
-					throw new Error('token expired');
-				}}
-			/>
-		);
-
-		await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/token expired/));
-		expect(fetcher).not.toHaveBeenCalled();
-		expect(screen.getByTestId('value')).toHaveTextContent('undefined');
-	});
-});
 
 describe('GenericPageRunner: $route through a real page', () => {
 	const ROUTE_PAGE = (value: string) => `$type: Probe\nvalue: ${value}\n`;
@@ -170,7 +109,7 @@ describe('GenericPageRunner: $route through a real page', () => {
 
 	it('feeds a route param into a source URL', async () => {
 		const fetcher = vi.fn().mockResolvedValue({});
-		const yaml = '$type: Probe\n$sources:\n  item:\n    url: GET /api/items/{id}\n    params:\n      id: $route.itemId\n';
+		const yaml = '$type: Probe\n$sources:\n  item:\n    $type: http\n    url: GET /api/items/{id}\n    params:\n      id: $route.itemId\n';
 		render(<Host yamlText={yaml} fetcher={fetcher} path="/items/item-42" pattern="/items/:itemId" />);
 
 		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));

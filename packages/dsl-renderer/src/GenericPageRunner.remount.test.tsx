@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 function Toggle() {
@@ -25,6 +26,7 @@ function NavigateTo({ to }: { to: string }) {
 }
 
 const registry = createRegistry([ToggleEntry]);
+const host = fakeHost(async () => ({}));
 const yamlText = '$route: /workers/:workerId\n$type: Toggle\n';
 
 function renderAt(path: string) {
@@ -35,11 +37,11 @@ function renderAt(path: string) {
 			<Routes>
 				<Route
 					path="/workers/:workerId"
-					element={<GenericPageRunner yamlText={yamlText} registry={registry} fetcher={vi.fn().mockResolvedValue({})} />}
+					element={<GenericPageRunner yamlText={yamlText} registry={registry} sourceTypes={host.sourceTypes} actionTypes={host.actionTypes} />}
 				/>
 				<Route
 					path="/other/:workerId"
-					element={<GenericPageRunner yamlText={yamlText} registry={registry} fetcher={vi.fn().mockResolvedValue({})} />}
+					element={<GenericPageRunner yamlText={yamlText} registry={registry} sourceTypes={host.sourceTypes} actionTypes={host.actionTypes} />}
 				/>
 			</Routes>
 		</MemoryRouter>
@@ -64,7 +66,7 @@ describe('GenericPageRunner remount on route param change', () => {
 				<Routes>
 					<Route
 						path="/workers/:workerId"
-						element={<GenericPageRunner yamlText={yamlText} registry={registry} fetcher={vi.fn().mockResolvedValue({})} />}
+						element={<GenericPageRunner yamlText={yamlText} registry={registry} sourceTypes={host.sourceTypes} actionTypes={host.actionTypes} />}
 					/>
 				</Routes>
 			</MemoryRouter>

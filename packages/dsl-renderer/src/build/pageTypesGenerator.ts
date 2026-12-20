@@ -20,15 +20,10 @@ interface RawSourceSpec {
 	url?: string;
 }
 
-type RawBrainSpec =
-	| string
-	| { $brain?: string; url?: string; [key: string]: unknown };
-
 interface PageYaml {
 	$sources?: Record<string, unknown>;
 	$actions?: Record<string, unknown>;
 	$queries?: Record<string, unknown>;
-	$brains?: Record<string, string | RawBrainSpec>;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -44,19 +39,14 @@ function toPascalCase(slug: string): string {
 		.join('');
 }
 
-function extractUrl(spec: string | RawSourceSpec | RawBrainSpec | null | undefined): string | undefined {
+function extractUrl(spec: string | RawSourceSpec | null | undefined): string | undefined {
 	if (typeof spec === 'string') return spec;
 	return spec?.url;
 }
 
-function isHttpBrain(spec: string | RawBrainSpec | null | undefined): boolean {
-	if (!spec || typeof spec === 'string') return false;
-	return (spec.$brain ?? '').startsWith('$brains.$http.');
-}
-
 // ─── Code generation ─────────────────────────────────────────────────────────
 
-// One source or one brain of a page, typed against the contract. Only brains use `bodyTypeExpr`.
+// One source of a page, typed against the contract (or by its source type).
 interface ContractEntry {
 	name: string;
 	contractKey: string | null;
@@ -87,7 +77,6 @@ interface PageResult {
 	slug: string;
 	pascal: string;
 	sources: ContractEntry[];
-	brains: ContractEntry[];
 	actions: ActionEntry[];
 }
 
@@ -161,7 +150,6 @@ function typeOfTypedActions(pageActions: Record<string, unknown> | undefined, se
 
 function resolveEntries(
 	items: Record<string, unknown>,
-	mode: 'source' | 'brain',
 	adapter: ContractAdapter | null,
 	pageFile: string,
 	sourceTypes?: TypedEntryTypes['sourceTypes'],
@@ -170,16 +158,13 @@ function resolveEntries(
 
 	for (const [name, spec] of Object.entries(items)) {
 		// A typed entry (`$type`) is typed by its own type, never by the contract: its `url` means what the host says.
-		if (mode === 'source' && isTypedSource(spec)) {
+		if (isTypedSource(spec)) {
 			results.push(typeOfTypedSource(name, spec, sourceTypes));
 			continue;
 		}
-		const rawUrl = extractUrl(spec as string | RawSourceSpec | RawBrainSpec | null);
+		const rawUrl = extractUrl(spec as string | RawSourceSpec | null);
 
 		if (!rawUrl) continue;
-
-		// For brains, skip non-HTTP brains ($ctx.*, custom registry)
-		if (mode === 'brain' && !isHttpBrain(spec as RawBrainSpec | null)) continue;
 
 		const method = extractMethod(rawUrl) as HttpMethod | undefined;
 		const urlPath = extractPath(rawUrl);
@@ -291,27 +276,6 @@ function generatePageTypesFile(pages: PageResult[], adapter: ContractAdapter | n
 			lines.push('');
 		}
 
-		// Brains
-		for (const brain of page.brains) {
-			if (brain.error) {
-				lines.push(`// ERROR: ${brain.error}`);
-				lines.push(`// @ts-expect-error Contract not found — ${brain.error}`);
-				lines.push(`type _ContractCheck_${page.pascal}_brain_${brain.name} = never;`);
-			} else if (brain.bodyTypeExpr) {
-				lines.push(`type _ContractCheck_${page.pascal}_brain_${brain.name} = ${brain.bodyTypeExpr};`);
-			}
-		}
-		const brainsWithBody = page.brains.filter((b) => !b.error && b.bodyTypeExpr);
-		if (brainsWithBody.length > 0) {
-			lines.push('');
-			lines.push(`export type ${page.pascal}BrainBodies = {`);
-			for (const brain of brainsWithBody) {
-				lines.push(`\t${brain.name}: ${brain.bodyTypeExpr};`);
-			}
-			lines.push('};');
-			lines.push('');
-		}
-
 		pageSlugMap.push(`\t'${page.slug}': ${page.pascal}PageSources;`);
 	}
 
@@ -355,10 +319,8 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 		const pascal = toPascalCase(slug);
 
 		const sourceItems = raw.$sources ?? {};
-		const brainItems = raw.$brains ?? {};
 
-		const sources = resolveEntries(sourceItems, 'source', adapter, filePath, types.sourceTypes);
-		const brains = resolveEntries(brainItems, 'brain', adapter, filePath);
+		const sources = resolveEntries(sourceItems, adapter, filePath, types.sourceTypes);
 		const actions = [
 			...typeOfTypedActions(raw.$actions, '$actions', types.actionTypes),
 			...typeOfTypedActions(raw.$queries, '$queries', types.actionTypes),
@@ -368,14 +330,11 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 		for (const s of sources) {
 			if (s.error) errors.push(`  ${filename} $sources.${s.name}: ${s.error}`);
 		}
-		for (const b of brains) {
-			if (b.error) errors.push(`  ${filename} $brains.${b.name}: ${b.error}`);
-		}
 		for (const a of actions) {
 			if (a.error) errors.push(`  ${filename} ${a.error}`);
 		}
 
-		pages.push({ slug, pascal, sources, brains, actions });
+		pages.push({ slug, pascal, sources, actions });
 	}
 
 	if (errors.length > 0) {
@@ -501,7 +460,7 @@ export function pageTypesGenerator(options: PageTypesGeneratorOptions = {}): Plu
 				if (!adapter) {
 					console.warn(
 						'[pageTypesGenerator] No contracts configured in dsl.config.yaml — ' +
-							'source/brain types will be "unknown". Add a "contracts:" section to enable typed contracts.',
+							'source types will be "unknown". Add a "contracts:" section to enable typed contracts.',
 					);
 				}
 			}

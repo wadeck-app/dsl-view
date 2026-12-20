@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import type { TestFetcher } from './fakeHost.testkit.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 // A header button wired like the shipped pages: `onClick: $ctx.<action>`. The click handler receives the React
@@ -37,7 +39,7 @@ const registry = createRegistry([ButtonEntry]);
 function renderPage(yaml: string, fetcher: ReturnType<typeof vi.fn>) {
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={yaml} registry={registry} {...fakeHost(fetcher as TestFetcher)} />
 		</MemoryRouter>
 	);
 }
@@ -49,6 +51,7 @@ describe('named action called by a button click', () => {
 			`
 $actions:
   emptyTrash:
+    $type: http
     url: POST /api/trash/empty
 $type: Btn
 label: Empty
@@ -68,11 +71,11 @@ handler: emptyTrash
 
 	it('does not read URL placeholders from the click event', async () => {
 		const fetcher = vi.fn().mockResolvedValue({});
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		renderPage(
 			`
 $actions:
   go:
+    $type: http
     url: POST /api/things/{type}/run
 $type: Btn
 label: Go
@@ -85,8 +88,10 @@ handler: go
 			expect(fetcher).toHaveBeenCalledTimes(1);
 		});
 		// The click event carries a string `type` ("click"): it must not fill {type}.
-		expect((fetcher.mock.calls[0] as [string])[0]).toBe('POST /api/things//run');
-		expect(warn).toHaveBeenCalledWith(expect.stringContaining('URL placeholder {type} has no value'));
+		const [url, params, body] = fetcher.mock.calls[0] as [string, unknown, unknown];
+		expect(url).toBe('POST /api/things//run');
+		expect(params).toBeUndefined();
+		expect(body).toBeUndefined();
 	});
 
 	it('still sends a plain object payload as the body and fills placeholders from it', async () => {
@@ -105,12 +110,12 @@ handler: go
 					yamlText={`
 $actions:
   go:
+    $type: http
     url: PATCH /api/things/{id}
 $type: Payload
 `}
 					registry={createRegistry([PayloadEntry])}
-					fetcher={fetcher}
-					brainRegistry={{}}
+					{...fakeHost(fetcher as TestFetcher)}
 				/>
 			</MemoryRouter>
 		);

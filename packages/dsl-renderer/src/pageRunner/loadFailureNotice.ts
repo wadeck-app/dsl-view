@@ -12,11 +12,11 @@ export type LoadFailureTrigger = 'initial' | 'poll' | 'params' | 'refresh';
 export interface LoadFailure {
 	/** Key of the `$sources` entry whose request failed (the first to fail when several do in one load); `undefined` when the failure is not tied to one source. */
 	source: string | undefined;
-	/** HTTP status carried by the error the fetcher threw, when it is a number. */
+	/** HTTP status carried by the error the source type rejected with, when it is a number. */
 	status: number | undefined;
 	/** The error message, as shown in the notification. */
 	message: string;
-	/** The error the fetcher (or the token provider) threw, untouched. */
+	/** The error the source type rejected with, untouched. */
 	error: unknown;
 	trigger: LoadFailureTrigger;
 }

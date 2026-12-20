@@ -3,9 +3,11 @@
 # FieldText, FieldDate, ActionButton, DataTable.
 $sources:
   options:
-    url: GET /api/modules/showcase/asset-options
+    $type: http
+    url: /api/modules/showcase/asset-options
   reservations:
-    url: GET /api/modules/showcase/reservations
+    $type: http
+    url: /api/modules/showcase/reservations
 
 $vars:
   assetId: ""
@@ -15,10 +17,12 @@ $vars:
 
 $actions:
   reserve:
+    $type: http
     url: POST /api/modules/showcase/reservations
     reloadSources: [reservations]
     successMessage: Reservation created
   cancelReservation:
+    $type: http
     url: DELETE /api/modules/showcase/reservations/{id}
     confirm: Cancel this reservation?
     reloadSources: [reservations]

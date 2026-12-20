@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fakeHost } from './fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(here, '../..');
@@ -48,6 +49,7 @@ afterEach(() => {
 const PAGE = `
 $actions:
   leaveSudo:
+    $type: http
     url: POST /api/sudo/leave
 $type: VerticalStack
 items:
@@ -64,7 +66,7 @@ describe('Badge onRemove from YAML', () => {
 		const fetcher: Fetcher = vi.fn(async () => ({}));
 		render(
 			<MemoryRouter>
-				<GenericPageRunner yamlText={PAGE} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+				<GenericPageRunner yamlText={PAGE} registry={registry} {...fakeHost(fetcher)} />
 			</MemoryRouter>
 		);
 		fireEvent.click(await screen.findByRole('button', { name: 'Leave sudo mode' }));

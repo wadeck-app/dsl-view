@@ -65,7 +65,7 @@ export type ActionTypes = Readonly<Record<string, ActionType>>;
 /** Keys of a typed `$actions` entry that belong to dsl-renderer: `$type` and the lifecycle. */
 export const ENGINE_ACTION_KEYS = ['$type', 'confirm', 'successMessage', 'errorPrefix', 'notify', 'notifyFailure', 'concurrent', 'resultKey', 'requestKey', 'reloadSources', 'clear'] as const;
 
-/** An entry written as `{ $type: ... }`. A string entry or an object without `$type` is the legacy shape. */
+/** An entry written as `{ $type: ... }`. A string entry or an object without `$type` is untyped: rejected when it has a url (page state without a url stays valid). */
 export function isTypedAction(raw: unknown): raw is Record<string, unknown> & { $type: unknown } {
 	return raw !== null && typeof raw === 'object' && !Array.isArray(raw) && '$type' in (raw as object);
 }

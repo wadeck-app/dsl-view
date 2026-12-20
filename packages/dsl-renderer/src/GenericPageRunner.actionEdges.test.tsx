@@ -5,6 +5,7 @@ import React from 'react';
 
 import type { ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 // violations-suppress-start: react/no-raw-button test stand-in for the generated Form / DataTable entries; dsl-renderer cannot import dsl-ui's Button
@@ -33,8 +34,10 @@ const registry = createRegistry([ProbeEntry]);
 const PAGE = `
 $actions:
   save:
+    $type: http
     url: "POST /api/save"
   clear:
+    $type: http
     url: "POST /api/rows/{id}/clear"
 $type: Probe
 rows: [{id: "a"}, {id: "b"}]
@@ -43,6 +46,7 @@ rows: [{id: "a"}, {id: "b"}]
 const NO_ID_PAGE = `
 $actions:
   clear:
+    $type: http
     url: "POST /api/rows/{id}/clear"
 $type: Probe
 rows: [{name: "no id here"}]
@@ -51,6 +55,7 @@ rows: [{name: "no id here"}]
 const NO_PLACEHOLDER_PAGE = `
 $actions:
   clear:
+    $type: http
     url: "POST /api/clear-all"
 $type: Probe
 rows: [{name: "no id here"}]
@@ -70,7 +75,7 @@ function deferred<T = unknown>() {
 function renderPage(yaml: string, fetcher: (url: string, params?: unknown, body?: unknown, headers?: unknown) => Promise<unknown>, onActionError?: (e: Error, i: unknown) => void) {
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={{}} onActionError={onActionError} />
+			<GenericPageRunner yamlText={yaml} registry={registry} {...fakeHost(fetcher)} onActionError={onActionError} />
 		</MemoryRouter>
 	);
 }
@@ -97,7 +102,7 @@ describe('named form handler called twice while the first call is still running'
 		const twiceRegistry = createRegistry([{ name: 'Twice', category: 'atomic', tags: [], render: props => <Twice {...props} /> }]);
 		render(
 			<MemoryRouter>
-				<GenericPageRunner yamlText={'$actions:\n  save:\n    url: "POST /api/save"\n$type: Twice\n'} registry={twiceRegistry} fetcher={fetcher} brainRegistry={{}} />
+				<GenericPageRunner yamlText={'$actions:\n  save:\n    $type: http\n    url: "POST /api/save"\n$type: Twice\n'} registry={twiceRegistry} {...fakeHost(fetcher)} />
 			</MemoryRouter>
 		);
 
@@ -130,8 +135,8 @@ describe('row actions on rows without an id', () => {
 
 		await waitFor(() => expect(onActionError).toHaveBeenCalledTimes(1));
 		const [error, info] = onActionError.mock.calls[0]!;
-		expect((error as Error).message).toContain('action "clear": URL placeholder {id} has no value in "POST /api/rows/{id}/clear"');
-		expect((error as Error).message).toContain('row keys: name');
+		// The message comes from the host's action type (the fake host here); the runner forwards it untouched.
+		expect((error as Error).message).toBe('[clear] URL placeholder {id} has no value in "POST /api/rows/{id}/clear"');
 		expect(info).toStrictEqual({ action: 'clear', kind: 'row' });
 		expect(fetcher).not.toHaveBeenCalled();
 	});

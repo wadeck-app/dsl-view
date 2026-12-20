@@ -6,13 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
 import { resolveExpressionValue } from './engine/DslRenderer.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { NotifierProvider } from './notifier.js';
 import { notifyFailure } from './pageRunner/pageRunnerUtils.js';
 
 // `shouldNotifyLoadFailure` decides whether a failed `$sources` load raises the "Could not load the data" notification.
-// Every path that raises it is tested separately (initial load, poll tick, URL-param refetch, `$refresh`), and the two
-// reload paths that do NOT raise it (brain `$reload`, action `reloadSources`) are pinned too. Whatever the host answers,
+// Every path that raises it is tested separately (initial load, poll tick, URL-param refetch, `$refresh`), and the reload started by an action (`reloadSources`) goes through the same path. Whatever the host answers,
 // the failure stays readable as `$ctx.$sourceErrors.<source>`.
 
 function Controls({ ctx }: { ctx: Record<string, unknown> }) {
@@ -48,10 +48,12 @@ function page(extra = '', jobsExtra = '') {
 	return `
 $sources:
   jobs:
+    $type: http
     url: GET /api/jobs
 ${jobsExtra}
 $actions:
   save:
+    $type: http
     url: "POST /api/save"
     reloadSources: [jobs]
 ${extra}
@@ -78,7 +80,7 @@ function makeFetcher(initiallyDown = false) {
 
 function renderPage(
 	fetcher: ReturnType<typeof makeFetcher>['fetcher'],
-	options: { shouldNotifyLoadFailure?: unknown; yaml?: string; brainRegistry?: Record<string, never> } = {}
+	options: { shouldNotifyLoadFailure?: unknown; yaml?: string } = {}
 ) {
 	const notify = vi.fn();
 	const props: Record<string, unknown> = {};
@@ -91,8 +93,7 @@ function renderPage(
 				<GenericPageRunner
 					yamlText={options.yaml ?? page()}
 					registry={registry}
-					fetcher={fetcher}
-					brainRegistry={(options.brainRegistry ?? {}) as never}
+					{...fakeHost(fetcher as never)}
 					{...props}
 				/>
 			</NotifierProvider>
@@ -226,8 +227,8 @@ describe('shouldNotifyLoadFailure: poll tick', () => {
 		expect(decide).toHaveBeenCalledWith(expect.objectContaining({ source: 'jobs', trigger: 'poll', status: 503 }));
 		expect(loadNotices(notify)).toHaveLength(0);
 		expect(suppressedWarnings(warn)).toHaveLength(1);
-		// The previous data stays (poll semantics) and the failure is visible to the page.
-		expect(screen.getByTestId('jobs').textContent).toBe('{"n":1}');
+		// A typed source that fails has no data any more (the type's last answer is dropped) and the failure is visible to the page.
+		expect(screen.getByTestId('jobs').textContent).toBe('null');
 		expect(errorsOf()).toStrictEqual({ jobs: { message: 'daemon-not-running', status: 503 } });
 	});
 
@@ -248,7 +249,7 @@ describe('shouldNotifyLoadFailure: poll tick', () => {
 });
 
 describe('shouldNotifyLoadFailure: URL-param refetch', () => {
-	it('is asked with trigger "params" when a query-param change refetches a failing source', async () => {
+	it('a query-param change refetching a source that already answered is asked as "poll" (the trigger only tells first answer from later ones)', async () => {
 		spyConsole();
 		const { fetcher, state } = makeFetcher(false);
 		const decide = vi.fn(() => false);
@@ -259,14 +260,15 @@ describe('shouldNotifyLoadFailure: URL-param refetch', () => {
 		fireEvent.click(screen.getByText('change-q'));
 
 		await waitFor(() => expect(decide).toHaveBeenCalledTimes(1));
-		expect(decide).toHaveBeenCalledWith(expect.objectContaining({ source: 'jobs', trigger: 'params' }));
+		expect(decide).toHaveBeenCalledWith(expect.objectContaining({ source: 'jobs', trigger: 'poll', status: 503 }));
 		expect(loadNotices(notify)).toHaveLength(0);
 		expect(errorsOf()).toStrictEqual({ jobs: { message: 'daemon-not-running', status: 503 } });
+		expect(screen.getByTestId('jobs').textContent).toBe('null');
 	});
 });
 
 describe('shouldNotifyLoadFailure: $refresh', () => {
-	it('is asked every time the user refreshes (no deduplication), with trigger "refresh" and the refreshed source', async () => {
+	it('the same failure is asked once, however many times the user refreshes; it is asked again after the source recovered', async () => {
 		const warn = spyConsole();
 		const { fetcher, state } = makeFetcher(false);
 		const decide = vi.fn(() => false);
@@ -276,16 +278,27 @@ describe('shouldNotifyLoadFailure: $refresh', () => {
 		state.down = true;
 		fireEvent.click(screen.getByText('refresh-jobs'));
 		await waitFor(() => expect(decide).toHaveBeenCalledTimes(1));
+		expect(decide).toHaveBeenLastCalledWith(expect.objectContaining({ source: 'jobs', trigger: 'poll', status: 503, message: 'daemon-not-running' }));
+		// Second refresh, same message: the request is sent again but the decision is not asked again.
+		const getsBefore = state.gets;
 		fireEvent.click(screen.getByText('refresh-jobs'));
-		await waitFor(() => expect(decide).toHaveBeenCalledTimes(2));
-
-		expect(decide).toHaveBeenLastCalledWith(expect.objectContaining({ source: 'jobs', trigger: 'refresh', status: 503, message: 'daemon-not-running' }));
-		expect(loadNotices(notify)).toHaveLength(0);
+		await waitFor(() => expect(state.gets).toBe(getsBefore + 1));
+		expect(decide).toHaveBeenCalledTimes(1);
 		expect(suppressedWarnings(warn)).toHaveLength(1);
 		expect(errorsOf()).toStrictEqual({ jobs: { message: 'daemon-not-running', status: 503 } });
+
+		// An answer re-arms the announcement.
+		state.down = false;
+		fireEvent.click(screen.getByText('refresh-jobs'));
+		await waitFor(() => expect(screen.getByTestId('jobs').textContent).toContain('"n"'));
+		expect(errorsOf()).toStrictEqual({});
+		state.down = true;
+		fireEvent.click(screen.getByText('refresh-jobs'));
+		await waitFor(() => expect(decide).toHaveBeenCalledTimes(2));
+		expect(loadNotices(notify)).toHaveLength(0);
 	});
 
-	it('true keeps notifying on every refresh', async () => {
+	it('true notifies the first failure once, not on every refresh, and again after a recovery', async () => {
 		spyConsole();
 		const { fetcher, state } = makeFetcher(false);
 		const { notify } = renderPage(fetcher, { shouldNotifyLoadFailure: () => true });
@@ -293,13 +306,22 @@ describe('shouldNotifyLoadFailure: $refresh', () => {
 		state.down = true;
 		fireEvent.click(screen.getByText('refresh-jobs'));
 		await waitFor(() => expect(loadNotices(notify)).toHaveLength(1));
+		const getsBefore = state.gets;
+		fireEvent.click(screen.getByText('refresh-jobs'));
+		await waitFor(() => expect(state.gets).toBe(getsBefore + 1));
+		expect(loadNotices(notify)).toHaveLength(1);
+
+		state.down = false;
+		fireEvent.click(screen.getByText('refresh-jobs'));
+		await waitFor(() => expect(screen.getByTestId('jobs').textContent).toContain('"n"'));
+		state.down = true;
 		fireEvent.click(screen.getByText('refresh-jobs'));
 		await waitFor(() => expect(loadNotices(notify)).toHaveLength(2));
 	});
 });
 
-describe('shouldNotifyLoadFailure: reloads that do not raise the load banner', () => {
-	it('an action reloadSources failure is reported as the action failure, never asks the callback, and is exposed in $sourceErrors', async () => {
+describe('shouldNotifyLoadFailure: reload started by an action', () => {
+	it('an action reloadSources failure goes through the load path (asked as "poll", exposed in $sourceErrors), not as the action failure', async () => {
 		spyConsole();
 		const { fetcher, state } = makeFetcher(false);
 		const decide = vi.fn(() => false);
@@ -309,31 +331,12 @@ describe('shouldNotifyLoadFailure: reloads that do not raise the load banner', (
 		state.down = true;
 		fireEvent.click(screen.getByText('save'));
 
-		await waitFor(() => expect(notify.mock.calls.some(c => (c[0] as { action?: string }).action === 'save' && c[0].kind === 'error')).toBe(true));
-		expect(decide).not.toHaveBeenCalled();
-		expect(loadNotices(notify)).toHaveLength(0);
+		await waitFor(() => expect(decide).toHaveBeenCalledTimes(1));
+		expect(decide).toHaveBeenCalledWith(expect.objectContaining({ source: 'jobs', trigger: 'poll', status: 503 }));
 		expect(errorsOf()).toStrictEqual({ jobs: { message: 'daemon-not-running', status: 503 } });
-	});
-
-	it('a brain $reload failure is reported as the brain failure, never asks the callback, and is exposed in $sourceErrors', async () => {
-		spyConsole();
-		const { fetcher, state } = makeFetcher(false);
-		const decide = vi.fn(() => false);
-		const brainRegistry = {
-			flip: async () => {
-				// Waits for the initial load's fetch, so only the brain's own reload fails.
-				await vi.waitFor(() => expect(state.gets).toBeGreaterThan(0));
-				state.down = true;
-				return {};
-			},
-		};
-		const yaml = page().replace('$type: Page', '$brains:\n  reloader:\n    $brain: flip\n    $reload: [jobs]\n$type: Page');
-		const { notify } = renderPage(fetcher, { shouldNotifyLoadFailure: decide, yaml, brainRegistry: brainRegistry as never });
-
-		await waitFor(() => expect(notify.mock.calls.some(c => (c[0] as { action?: string }).action === 'reloader')).toBe(true));
-		expect(decide).not.toHaveBeenCalled();
+		// The save itself succeeded: nothing is reported against the action, and the suppressed load banner stays suppressed.
+		expect(notify.mock.calls.some(c => (c[0] as { action?: string }).action === 'save' && (c[0] as { kind: string }).kind === 'error')).toBe(false);
 		expect(loadNotices(notify)).toHaveLength(0);
-		expect(errorsOf()).toStrictEqual({ jobs: { message: 'daemon-not-running', status: 503 } });
 	});
 });
 
@@ -341,9 +344,11 @@ describe('load failure notification: one per failing source, short-lived', () =>
 	const twoSources = `
 $sources:
   jobs:
+    $type: http
     url: GET /api/jobs
     poll: 1s
   stats:
+    $type: http
     url: GET /api/stats
     poll: 1s
 $type: Page
@@ -406,20 +411,20 @@ jobs: $sources.jobs
 });
 
 describe('$sources authoring mistakes reach the console', () => {
-	it('an unknown source key and a placeholder without params are logged, naming the source', async () => {
+	it('an unknown key of a typed source is logged naming the source and the keys of its type', async () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		renderPage(makeFetcher(false).fetcher, {
 			yaml: `
 $sources:
   jobs:
-    url: GET /api/jobs?classId={classId}
+    $type: http
+    url: GET /api/jobs
     dependsOn: classId
 $type: Page
 jobs: $sources.jobs
 `,
 		});
-		await waitFor(() => expect(error.mock.calls.map(c => String(c[0])).some(m => m.includes('[$sources.jobs] unknown source key "dependsOn"'))).toBe(true));
-		expect(error.mock.calls.map(c => String(c[0])).some(m => m.includes('[$sources.jobs] the url has {classId}'))).toBe(true);
+		await waitFor(() => expect(error.mock.calls.map(c => String(c[0])).some(m => m.includes('[$sources.jobs] unknown key "dependsOn" for source type "http"'))).toBe(true));
 	});
 });

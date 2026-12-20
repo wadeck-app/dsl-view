@@ -5,6 +5,7 @@ import React from 'react';
 
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import { fakeHost, type TestFetcher } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { NotifierProvider, useNotifier } from './notifier.js';
 import type { Notification } from './notifier.js';
@@ -50,6 +51,7 @@ const registry = createRegistry([ActionsEntry, WidgetEntry]);
 const PAGE = (actionBody: string) => `
 $actions:
   clearEntry:
+    $type: http
     url: "POST /api/dlq/{id}/clear"
 ${actionBody}
 $type: Actions
@@ -57,19 +59,21 @@ action: clearEntry
 handler: clearEntry
 `;
 
-function renderPage(yaml: string, opts: { fetcher?: ReturnType<typeof vi.fn>; notify?: (n: Notification) => void; onActionError?: (e: Error, i: unknown) => void; brainRegistry?: Record<string, () => Promise<unknown>> } = {}) {
+function renderPage(yaml: string, opts: { fetcher?: ReturnType<typeof vi.fn>; notify?: (n: Notification) => void; onActionError?: (e: Error, i: unknown) => void } = {}) {
 	const fetcher = opts.fetcher ?? vi.fn().mockResolvedValue({});
+	const host = fakeHost(fetcher as TestFetcher);
 	const runner = (
-		<GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={opts.brainRegistry ?? {}} onActionError={opts.onActionError} />
+		<GenericPageRunner yamlText={yaml} registry={registry} sourceTypes={host.sourceTypes} actionTypes={host.actionTypes} onActionError={opts.onActionError} />
 	);
 	render(<MemoryRouter>{opts.notify ? <NotifierProvider notify={opts.notify}>{runner}</NotifierProvider> : runner}</MemoryRouter>);
 	return { fetcher };
 }
 
 function renderPageUnmountable(yaml: string, opts: { fetcher: ReturnType<typeof vi.fn> }) {
+	const host = fakeHost(opts.fetcher as TestFetcher);
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={yaml} registry={registry} fetcher={opts.fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={yaml} registry={registry} sourceTypes={host.sourceTypes} actionTypes={host.actionTypes} />
 		</MemoryRouter>
 	);
 }
@@ -189,7 +193,7 @@ describe('action feedback: default inline banner (no host notifier)', () => {
 		}
 	});
 
-	it('gives no success feedback for a local action that sent no request (confirm declined or no url)', async () => {
+	it('gives no success feedback for a local action that sent no request (confirm declined)', async () => {
 		vi.spyOn(window, 'confirm').mockReturnValue(false);
 		const { fetcher } = renderPage(PAGE('    confirm: "Sure?"'));
 		fireEvent.click(screen.getByText('row'));
@@ -246,35 +250,10 @@ describe('action feedback: in-flight state', () => {
 	});
 });
 
-describe('action feedback: brains and authoring mistakes', () => {
-	const BRAIN_PAGE = (extra: string) => `
-$brains:
-  saveThing:
-    $brain: failing
-${extra}
-$type: Actions
-action: clearEntry
-`;
-
-	it('shows a failed brain as an alert carrying the brain error message', async () => {
-		vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		const failing = vi.fn().mockRejectedValue(failure('Brain exploded', 502));
-		renderPage(BRAIN_PAGE(''), { brainRegistry: { failing } });
-		expect((await screen.findByRole('alert')).textContent).toContain('Brain exploded');
-	});
-
-	it('still shows a failed brain that carries the retired $notify: false, and says the key is ignored', async () => {
-		vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-		const failing = vi.fn().mockRejectedValue(failure('Brain exploded', 502));
-		renderPage(BRAIN_PAGE('    $notify: false'), { brainRegistry: { failing } });
-		expect((await screen.findByRole('alert')).textContent).toContain('Brain exploded');
-		expect(consoleWarn).toHaveBeenCalledWith(expect.stringContaining('brain "saveThing"'));
-	});
-
+describe('action feedback: authoring mistakes', () => {
 	it('logs an unknown action key instead of silently using the default behaviour', () => {
 		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		renderPage(PAGE('    sucessMessage: "typo"'));
-		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('unknown action key "sucessMessage"'));
+		expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('[$actions.clearEntry] unknown key "sucessMessage" for action type "http"'));
 	});
 });

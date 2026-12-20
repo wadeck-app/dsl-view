@@ -2,7 +2,8 @@
 # delete with a confirmation. Data: in-memory backend of this module (src/backend/store.ts).
 $sources:
   assets:
-    url: GET /api/modules/showcase/assets
+    $type: http
+    url: /api/modules/showcase/assets
     params:
       status: $urlParam.status
 
@@ -16,14 +17,17 @@ $actions:
     resultKey: assetDialog
     clear: true
   createAsset:
+    $type: http
     url: POST /api/modules/showcase/assets
     reloadSources: [assets]
     successMessage: Asset created
   updateAsset:
+    $type: http
     url: PATCH /api/modules/showcase/assets/{id}
     reloadSources: [assets]
     successMessage: Asset saved
   deleteAsset:
+    $type: http
     url: DELETE /api/modules/showcase/assets/{id}
     confirm: Delete this asset?
     reloadSources: [assets]

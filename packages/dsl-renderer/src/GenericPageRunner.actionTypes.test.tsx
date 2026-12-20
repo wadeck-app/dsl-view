@@ -6,7 +6,9 @@ import React from 'react';
 import type { ActionCall, ActionType, ActionTypes, RunHandler } from './actionTypes.js';
 import type { ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
+import type { SourceTypes } from './sourceTypes.js';
 import { getErrorMessage } from './errors.js';
 
 type Handler = (payload?: unknown) => Promise<unknown>;
@@ -35,7 +37,6 @@ function Probe({ ctx }: RegistryRenderProps) {
 			<span data-testid="saved">{JSON.stringify(ctx['saved'] ?? null)}</span>
 			<span data-testid="error">{JSON.stringify(ctx['$actionError'])}</span>
 			<span data-testid="pending">{JSON.stringify(ctx['$actionPending'])}</span>
-			<span data-testid="legacy">{JSON.stringify(ctx['legacy'] ?? null)}</span>
 		</div>
 	);
 }
@@ -55,6 +56,7 @@ function fakeType(access: 'read' | 'write', answer: (executed: Executed) => Prom
 		specKeys: ['url', 'onSuccess'],
 		access,
 		validate: () => [],
+		typeOf: () => ({}),
 		execute: async (spec, call, run) => {
 			const entry = { spec, call, run };
 			executed.push(entry);
@@ -64,14 +66,13 @@ function fakeType(access: 'read' | 'write', answer: (executed: Executed) => Prom
 	return { type, executed };
 }
 
-function renderPage(yaml: string, actionTypes: ActionTypes | undefined, options: { fetcher?: ReturnType<typeof vi.fn> } = {}) {
-	const fetcher = options.fetcher ?? vi.fn(async () => ({ from: 'fetcher' }));
+function renderPage(yaml: string, actionTypes: ActionTypes | undefined, options: { sourceTypes?: SourceTypes } = {}) {
 	const view = render(
 		<MemoryRouter initialEntries={['/?q=abc']}>
-			<GenericPageRunner yamlText={`${yaml}\n$type: Probe\n`} registry={registry} fetcher={fetcher as never} actionTypes={actionTypes} brainRegistry={{}} />
+			<GenericPageRunner yamlText={`${yaml}\n$type: Probe\n`} registry={registry} actionTypes={actionTypes} sourceTypes={options.sourceTypes} />
 		</MemoryRouter>
 	);
-	return { ...view, fetcher };
+	return view;
 }
 
 const read = (id: string): unknown => JSON.parse(screen.getByTestId(id).textContent ?? 'null');
@@ -82,9 +83,9 @@ const click = async (label: string) => {
 };
 
 describe('$actions entries written with $type: named handlers', () => {
-	it('are executed by their type with the raw ingredients of the call, never by the fetcher', async () => {
+	it('are executed by their type with the raw ingredients of the call', async () => {
 		const { type, executed } = fakeType('write', async () => ({ id: 'j1', message: 'Job saved' }));
-		const { fetcher } = renderPage('$actions:\n  save:\n    $type: http\n    url: POST /api/jobs/{id}\n    resultKey: saved\n', { http: type });
+		renderPage('$actions:\n  save:\n    $type: http\n    url: POST /api/jobs/{id}\n    resultKey: saved\n', { http: type });
 		await click('save');
 		await waitFor(() => expect(executed).toHaveLength(1));
 		expect(executed[0]!.spec).toStrictEqual({ $type: 'http', url: 'POST /api/jobs/{id}', resultKey: 'saved' });
@@ -93,7 +94,6 @@ describe('$actions entries written with $type: named handlers', () => {
 		expect(executed[0]!.call.body).toStrictEqual({ name: 'x' });
 		expect(executed[0]!.call.routeParams).toStrictEqual({});
 		expect(executed[0]!.call.searchParams?.get('q')).toBe('abc');
-		expect(fetcher).not.toHaveBeenCalled();
 		// The lifecycle stays the engine's: the answer is stored under resultKey and its message is the success feedback.
 		await waitFor(() => expect(read('saved')).toStrictEqual({ id: 'j1', message: 'Job saved' }));
 		expect(screen.getByText('Job saved')).toBeTruthy();
@@ -193,28 +193,29 @@ describe('$actions entries written with $type: named handlers', () => {
 		);
 	});
 
-	it('reload only the named sources when the entry says so, an entry without $type being unaffected', async () => {
+	it('reload only the named sources when the entry says so', async () => {
 		const { type, executed } = fakeType('write');
-		const fetcher = vi.fn(async () => ({ from: 'fetcher' }));
-		renderPage('$sources:\n  legacy: GET /api/legacy\n$actions:\n  save:\n    $type: http\n    url: POST /x\n    reloadSources: [legacy]\n', { http: type }, { fetcher });
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+		const fetcher = vi.fn(async (_url: string) => ({ from: 'fetcher' }));
+		renderPage('$sources:\n  other:\n    $type: http\n    url: GET /api/other\n  legacy:\n    $type: http\n    url: GET /api/legacy\n$actions:\n  save:\n    $type: http\n    url: POST /x\n    reloadSources: [legacy]\n', { http: type }, { sourceTypes: fakeHost(fetcher as never).sourceTypes });
+		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
 		await click('save');
 		await waitFor(() => expect(executed).toHaveLength(1));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+		// Only the named source was read again.
+		expect(fetcher.mock.calls.map(call => call[0])).toStrictEqual(['GET /api/other', 'GET /api/legacy', 'GET /api/legacy']);
 	});
 });
 
 describe('$actions entries written with $type: row and batch actions', () => {
 	it('a row action is executed by its type with the clicked row and the body given with the click', async () => {
 		const { type, executed } = fakeType('write', async () => ({ message: 'Row done' }));
-		const { fetcher } = renderPage('$actions:\n  rowAct:\n    $type: http\n    url: POST /api/rows/{id}\n', { http: type });
+		renderPage('$actions:\n  rowAct:\n    $type: http\n    url: POST /api/rows/{id}\n', { http: type });
 		await click('row');
 		await waitFor(() => expect(executed).toHaveLength(1));
 		expect(executed[0]!.call.kind).toBe('row');
 		expect(executed[0]!.call.row).toStrictEqual({ id: 'r1', label: 'L', nested: { a: 1 } });
 		expect(executed[0]!.call.body).toStrictEqual({ extra: true });
 		expect(executed[0]!.call.searchParams?.get('q')).toBe('abc');
-		expect(fetcher).not.toHaveBeenCalled();
 		expect(screen.getByText('Row done')).toBeTruthy();
 	});
 
@@ -231,14 +232,13 @@ describe('$actions entries written with $type: row and batch actions', () => {
 
 	it('a batch action is executed by its type with the selected rows and the option chosen in the bar', async () => {
 		const { type, executed } = fakeType('write', async () => ({ message: 'Batch done' }));
-		const { fetcher } = renderPage('$actions:\n  bulk:\n    $type: http\n    url: POST /api/bulk\n', { http: type });
+		renderPage('$actions:\n  bulk:\n    $type: http\n    url: POST /api/bulk\n', { http: type });
 		await click('batch');
 		await waitFor(() => expect(executed).toHaveLength(1));
 		expect(executed[0]!.call.kind).toBe('batch');
 		expect(executed[0]!.call.rows).toStrictEqual([{ id: 'a' }, { id: 'b' }]);
 		expect(executed[0]!.call.option).toBe('15m');
 		expect(executed[0]!.call.body).toBeUndefined();
-		expect(fetcher).not.toHaveBeenCalled();
 		expect(screen.getByText('Batch done')).toBeTruthy();
 	});
 
@@ -294,17 +294,7 @@ describe('$queries entries written with $type', () => {
 	});
 });
 
-describe('entries of the same page that do not use $type', () => {
-	it('keep going through the fetcher, in the same page as a typed action', async () => {
-		const { type, executed } = fakeType('write');
-		const fetcher = vi.fn(async () => ({ from: 'fetcher' }));
-		renderPage('$actions:\n  save:\n    $type: http\n    url: POST /x\n  readThing: GET /api/legacy-read\n', { http: type }, { fetcher });
-		await click('read');
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
-		expect(fetcher.mock.calls[0]![0]).toBe('GET /api/legacy-read');
-		expect(executed).toHaveLength(0);
-	});
-
+describe('typed action keys', () => {
 	it('an unknown key of a typed action is reported with the keys of its type and the lifecycle keys', async () => {
 		const { type } = fakeType('write');
 		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -318,5 +308,102 @@ describe('entries of the same page that do not use $type', () => {
 				)
 			).toBe(true)
 		);
+	});
+});
+
+describe('reloadSources of an action restarts the typed sources (their subscribe runs again)', () => {
+	// Counts how many times each source (by url) was subscribed and cancelled.
+	function countingSources() {
+		const started: string[] = [];
+		const cancelled: string[] = [];
+		const sourceTypes: SourceTypes = {
+			http: {
+				specKeys: ['url'],
+				validate: () => [],
+				typeOf: () => ({ typeExpr: 'unknown' }),
+				subscribe(spec, _params, emit) {
+					const url = String(spec['url']);
+					started.push(url);
+					emit.data({ url });
+					return () => {
+						cancelled.push(url);
+					};
+				},
+			},
+		};
+		return { sourceTypes, started, cancelled };
+	}
+	const SOURCES = '$sources:\n  a:\n    $type: http\n    url: GET /a\n  b:\n    $type: http\n    url: GET /b\n';
+	const action = (name: string, extra = '') => `$actions:\n  ${name}:\n    $type: http\n    url: POST /x\n${extra}`;
+	const count = (list: string[], url: string) => list.filter(entry => entry === url).length;
+
+	it('a row action without reloadSources restarts every source, the previous subscription being cancelled first', async () => {
+		const { type, executed } = fakeType('write');
+		const { sourceTypes, started, cancelled } = countingSources();
+		renderPage(SOURCES + action('rowAct'), { http: type }, { sourceTypes });
+		await waitFor(() => expect(started).toHaveLength(2));
+		await click('row');
+		await waitFor(() => expect(executed).toHaveLength(1));
+		await waitFor(() => expect(started).toHaveLength(4));
+		expect([count(started, 'GET /a'), count(started, 'GET /b')]).toStrictEqual([2, 2]);
+		expect([count(cancelled, 'GET /a'), count(cancelled, 'GET /b')]).toStrictEqual([1, 1]);
+	});
+
+	it('a batch action without reloadSources restarts every source', async () => {
+		const { type, executed } = fakeType('write');
+		const { sourceTypes, started } = countingSources();
+		renderPage(SOURCES + action('bulk'), { http: type }, { sourceTypes });
+		await waitFor(() => expect(started).toHaveLength(2));
+		await click('batch');
+		await waitFor(() => expect(executed).toHaveLength(1));
+		await waitFor(() => expect(started).toHaveLength(4));
+		expect([count(started, 'GET /a'), count(started, 'GET /b')]).toStrictEqual([2, 2]);
+	});
+
+	it('reloadSources: [a] restarts only a; a row action with it behaves the same', async () => {
+		const { type, executed } = fakeType('write');
+		const { sourceTypes, started } = countingSources();
+		renderPage(SOURCES + action('rowAct', '    reloadSources: [a]\n'), { http: type }, { sourceTypes });
+		await waitFor(() => expect(started).toHaveLength(2));
+		await click('row');
+		await waitFor(() => expect(executed).toHaveLength(1));
+		await waitFor(() => expect(started).toHaveLength(3));
+		expect([count(started, 'GET /a'), count(started, 'GET /b')]).toStrictEqual([2, 1]);
+	});
+
+	it('reloadSources: [] restarts nothing, even for a row action', async () => {
+		const { type, executed } = fakeType('write');
+		const { sourceTypes, started } = countingSources();
+		renderPage(SOURCES + action('rowAct', '    reloadSources: []\n'), { http: type }, { sourceTypes });
+		await waitFor(() => expect(started).toHaveLength(2));
+		await click('row');
+		await waitFor(() => expect(executed).toHaveLength(1));
+		await act(async () => undefined);
+		expect(started).toHaveLength(2);
+	});
+
+	it('a named handler without reloadSources restarts nothing', async () => {
+		const { type, executed } = fakeType('write');
+		const { sourceTypes, started } = countingSources();
+		renderPage(SOURCES + action('save'), { http: type }, { sourceTypes });
+		await waitFor(() => expect(started).toHaveLength(2));
+		await click('save');
+		await waitFor(() => expect(executed).toHaveLength(1));
+		await act(async () => undefined);
+		expect(started).toHaveLength(2);
+	});
+
+	it('a name that is not a source warns, and the valid names of the same list are still restarted', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		const { type, executed } = fakeType('write');
+		const { sourceTypes, started } = countingSources();
+		renderPage(SOURCES + action('save', '    reloadSources: [x, a]\n'), { http: type }, { sourceTypes });
+		await waitFor(() => expect(started).toHaveLength(2));
+		await click('save');
+		await waitFor(() => expect(executed).toHaveLength(1));
+		await waitFor(() => expect(started).toHaveLength(3));
+		expect(count(started, 'GET /a')).toBe(2);
+		const messages = warn.mock.calls.map(call => String(call[0])).filter(message => message.includes('reloadSources names'));
+		expect(messages).toStrictEqual(['[GenericPageRunner] reloadSources names "x", which is not a source of this page. Sources: a, b.']);
 	});
 });

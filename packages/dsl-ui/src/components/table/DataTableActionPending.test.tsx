@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DataTable } from './DataTable.js';
 import type { TableColumn } from './DataTable.js';
+import { fakeHost } from '../../fakeHost.testkit.js';
 
 type Row = Record<string, unknown>;
 type Deferred = { promise: Promise<unknown>; resolve: (v: unknown) => void; reject: (e: Error) => void };
@@ -52,9 +53,11 @@ const registry = createRegistry([
 const PAGE = `
 $actions:
   clearEntry:
+    $type: http
     url: "POST /api/dlq/{id}/clear"
     confirm: "Sure?"
   keepEntry:
+    $type: http
     url: "POST /api/dlq/{id}/keep"
 $type: DataTable
 selectable: true
@@ -78,7 +81,7 @@ type Fetcher = (url: string, params?: Record<string, string>, body?: unknown, he
 function renderPage(fetcher: Fetcher) {
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={PAGE} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={PAGE} registry={registry} {...fakeHost(fetcher)} />
 		</MemoryRouter>
 	);
 }

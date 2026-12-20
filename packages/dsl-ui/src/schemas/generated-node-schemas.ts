@@ -11,7 +11,6 @@ const baseNode = z.object({
 	$route: z.unknown().optional(),
 	$extends: z.unknown().optional(),
 	$id: z.unknown().optional(),
-	$outputs: z.unknown().optional(),
 });
 
 // A prop may hold an expression (`$sources.x`, `!$vars.y`, `$a != $b`) resolved at render time, so it is accepted wherever the literal is.

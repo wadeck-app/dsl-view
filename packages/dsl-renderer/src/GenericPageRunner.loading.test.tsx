@@ -6,6 +6,7 @@ import React from 'react';
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
 import { resolveExpressionValue } from './engine/DslRenderer.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { NotifierProvider } from './notifier.js';
 
@@ -30,6 +31,7 @@ const registry = createRegistry([TableEntry]);
 const PAGE = `
 $sources:
   history:
+    $type: http
     url: GET /api/history
 $type: Table
 rows: $sources.history.entries
@@ -48,7 +50,7 @@ function deferred<T>() {
 function renderPage(fetcher: ReturnType<typeof vi.fn>, yaml = PAGE) {
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={yaml} registry={registry} {...fakeHost(fetcher as never)} />
 		</MemoryRouter>
 	);
 }
@@ -98,6 +100,7 @@ describe('GenericPageRunner loading vs empty', () => {
 				`
 $sources:
   history:
+    $type: http
     url: GET /api/history
     poll: 1s
 $type: Table
@@ -127,7 +130,7 @@ rows: $sources.history.entries
 		render(
 			<MemoryRouter>
 				<NotifierProvider notify={notify}>
-					<GenericPageRunner yamlText={PAGE} registry={registry} fetcher={vi.fn().mockRejectedValue(failure)} brainRegistry={{}} />
+					<GenericPageRunner yamlText={PAGE} registry={registry} {...fakeHost(vi.fn().mockRejectedValue(failure))} />
 				</NotifierProvider>
 			</MemoryRouter>
 		);
@@ -162,14 +165,14 @@ rows: $sources.history.entries
 							yamlText={`
 $sources:
   history:
+    $type: http
     url: GET /api/history
     poll: 1s
 $type: Table
 rows: $sources.history.entries
 `}
 							registry={registry}
-							fetcher={vi.fn().mockRejectedValue(new Error('down'))}
-							brainRegistry={{}}
+							{...fakeHost(vi.fn().mockRejectedValue(new Error('down')))}
 						/>
 					</NotifierProvider>
 				</MemoryRouter>

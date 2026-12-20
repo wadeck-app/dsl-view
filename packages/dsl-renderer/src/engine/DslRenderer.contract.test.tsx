@@ -120,8 +120,6 @@ describe('$if', () => {
 describe('resolveExpressionValue path walking', () => {
 	const ctx = {
 		$vars: { user: { name: 'Ada', nothing: null, tags: ['x'] }, text: 'abc' },
-		$outputs: { picker: { id: 'p1' } },
-		$brains: { save: { $pending: false } },
 		$route: { id: 'r1' },
 		$props: { label: 'L' },
 		books: { items: [{ title: 'T' }], none: null, str: 'abc' },
@@ -130,8 +128,6 @@ describe('resolveExpressionValue path walking', () => {
 
 	it('resolves each root', () => {
 		expect(resolveExpressionValue('$vars.user.name', ctx)).toBe('Ada');
-		expect(resolveExpressionValue('$outputs.picker.id', ctx)).toBe('p1');
-		expect(resolveExpressionValue('$brains.save.$pending', ctx)).toBe(false);
 		expect(resolveExpressionValue('$route.id', ctx)).toBe('r1');
 		expect(resolveExpressionValue('$props.label', ctx)).toBe('L');
 		expect(resolveExpressionValue('$ctx.plain.x', ctx)).toBe(1);

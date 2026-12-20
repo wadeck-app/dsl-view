@@ -11,7 +11,7 @@ const registry = createRegistry([]);
 function renderYaml(yamlText: string | undefined) {
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={yamlText} registry={registry} fetcher={vi.fn()} brainRegistry={{}} />
+			<GenericPageRunner yamlText={yamlText} registry={registry} />
 		</MemoryRouter>
 	);
 }

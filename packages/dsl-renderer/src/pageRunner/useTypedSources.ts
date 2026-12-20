@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
 import { devError } from '../engine/devMode.js';
-import { pageSourceProblems, sourceProblems } from '../dslKeys.js';
+import { pageSourceProblems, sourceProblems, untypedSourceProblem } from '../dslKeys.js';
+import { isTypedSource } from '../sourceTypes.js';
 import type { SourceEmitter, SourceType, SourceTypes } from '../sourceTypes.js';
 import { toSourceError } from './loadFailureNotice.js';
 import type { LoadFailureTrigger, SourceError } from './loadFailureNotice.js';
@@ -76,9 +77,8 @@ export interface TypedSources {
  * start: after the sources it reads have data); the registered source type owns everything about reading.
  */
 export function useTypedSources(args: {
-	sources: Record<string, Record<string, unknown>>;
-	/** Every entry of the page, typed or not: the dependencies between them are judged on the whole. */
-	allSources: unknown;
+	/** Every entry of `$sources`. One without `$type` never starts: it fails loud (an error on the page, a dev error, a static diagnostic). */
+	sources: Record<string, unknown>;
 	sourceTypes: SourceTypes | undefined;
 	/** The page values `params` may read (`$vars`, `$ctx.<key>`) and the data of the sources loaded the other way. */
 	ctx: Record<string, unknown>;
@@ -86,7 +86,7 @@ export function useTypedSources(args: {
 	routeParams: Record<string, string>;
 	onLoadError: (error: unknown, info: { source: string; trigger: LoadFailureTrigger }) => void;
 }): TypedSources {
-	const { sources, allSources, sourceTypes, ctx, searchParams, routeParams } = args;
+	const { sources, sourceTypes, ctx, searchParams, routeParams } = args;
 	const [state, dispatch] = useReducer(reduce, {});
 	const [nonces, setNonces] = useState<Record<string, number>>({});
 
@@ -110,11 +110,11 @@ export function useTypedSources(args: {
 					}
 				}
 			}
-			for (const problem of pageSourceProblems(allSources)) {
+			for (const problem of pageSourceProblems(sources)) {
 				devError(`[GenericPageRunner] ${problem.message}`);
 			}
 		}
-	}, [sources, sourceTypes, allSources]);
+	}, [sources, sourceTypes]);
 
 	const names = Object.keys(sources);
 	const data: Record<string, unknown> = {};
@@ -131,7 +131,10 @@ export function useTypedSources(args: {
 
 	const plans: Plan[] = [];
 	for (const name of names) {
-		const spec = sources[name]!;
+		const spec = sources[name];
+		if (!isTypedSource(spec)) {
+			continue;
+		}
 		const type = typeof spec['$type'] === 'string' && sourceTypes !== undefined ? sourceTypes[spec['$type']] : undefined;
 		if (type === undefined) {
 			continue;
@@ -210,7 +213,13 @@ export function useTypedSources(args: {
 	const unknownTypeErrors = useMemo(() => {
 		const found: Record<string, SourceError> = {};
 		for (const name of names) {
-			const type = sources[name]!['$type'];
+			const raw = sources[name];
+			if (!isTypedSource(raw)) {
+				// No `$type`: the untyped url form was removed. Same wording as the static diagnostic.
+				found[name] = { message: untypedSourceProblem(name, raw).message };
+				continue;
+			}
+			const type = raw['$type'];
 			if (typeof type !== 'string' || sourceTypes?.[type] === undefined) {
 				found[name] = { message: `Unknown source type ${JSON.stringify(type) ?? 'nothing'}: this host registers ${sourceTypes === undefined ? 'none (no sourceTypes prop)' : Object.keys(sourceTypes).join(', ') || 'none'}.` };
 			}

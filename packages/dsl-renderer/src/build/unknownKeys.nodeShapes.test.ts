@@ -41,7 +41,7 @@ describe('document shape', () => {
 	});
 
 	it('accepts a page made of page-level keys plus a typed root', () => {
-		expect(findUnknownKeys({ $route: '/x', $sources: {}, $actions: {}, $vars: {}, $brains: {}, $type: 'Label', label: 'a' }, manifest)).toEqual([]);
+		expect(findUnknownKeys({ $route: '/x', $sources: {}, $actions: {}, $vars: {}, $type: 'Label', label: 'a' }, manifest)).toEqual([]);
 	});
 });
 
@@ -155,16 +155,16 @@ describe('map slots', () => {
 
 describe('$actions', () => {
 	it('tolerates `$actions:` with nothing under it (YAML null) and non-map values', () => {
-		for (const $actions of [null, undefined, 'POST /x', 5]) {
+		for (const $actions of [null, undefined, 5]) {
 			expect(findUnknownKeys({ $actions, $type: 'Label', label: 'a' }, manifest)).toEqual([]);
 		}
 	});
 
 	it('reports an unknown action key with sorted-known-keys text, without a suggestion when nothing is close', () => {
-		const [diagnostic] = findUnknownKeys({ $actions: { go: { url: 'POST /x', qqqqqqqqqq: 1 } }, $type: 'Label', label: 'a' }, manifest);
+		const [diagnostic] = findUnknownKeys({ $actions: { go: { resultKey: 'k', qqqqqqqqqq: 1 } }, $type: 'Label', label: 'a' }, manifest);
 		expect(diagnostic).toMatchObject({ severity: 'error', type: '$actions', nodePath: '$actions.go', code: 'unknown-action-key' });
 		expect(diagnostic!.message).toBe(
-			'[$actions.go] unknown action key "qqqqqqqqqq" - it has no effect. Known keys: url, resultKey, requestKey, reloadSources, confirm, successMessage, errorPrefix, notify, notifyFailure, concurrent, strictParams, omitUrlParamsFromBody, clear'
+			'[$actions.go] unknown action key "qqqqqqqqqq" - it has no effect. Known keys: resultKey, requestKey, reloadSources, confirm, successMessage, errorPrefix, notify, notifyFailure, concurrent, clear'
 		);
 	});
 });

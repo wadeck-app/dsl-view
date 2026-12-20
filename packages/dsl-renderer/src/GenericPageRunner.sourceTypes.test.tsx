@@ -15,7 +15,6 @@ function Probe({ ctx }: RegistryRenderProps) {
 		<div>
 			<span data-testid="job">{JSON.stringify(ctx['job'] ?? null)}</span>
 			<span data-testid="owner">{JSON.stringify(ctx['owner'] ?? null)}</span>
-			<span data-testid="legacy">{JSON.stringify(ctx['legacy'] ?? null)}</span>
 			<span data-testid="initial">{String(ctx['$initialLoading'])}</span>
 			<span data-testid="refreshing">{String(ctx['$refreshing'])}</span>
 			<span data-testid="errors">{JSON.stringify(ctx['$sourceErrors'])}</span>
@@ -40,6 +39,7 @@ function fakeType(): { type: SourceType; subscriptions: Subscription[] } {
 	const type: SourceType = {
 		specKeys: ['url'],
 		validate: () => [],
+		typeOf: () => ({ typeExpr: 'unknown' }),
 		subscribe(spec, params, emit) {
 			const cancel = vi.fn();
 			subscriptions.push({ spec, params, emit, cancel });
@@ -49,29 +49,27 @@ function fakeType(): { type: SourceType; subscriptions: Subscription[] } {
 	return { type, subscriptions };
 }
 
-function renderPage(yaml: string, sourceTypes: SourceTypes | undefined, options: { fetcher?: ReturnType<typeof vi.fn>; entry?: string; shouldNotify?: ReturnType<typeof vi.fn> } = {}) {
-	const fetcher = options.fetcher ?? vi.fn(async () => ({ from: 'fetcher' }));
+function renderPage(yaml: string, sourceTypes: SourceTypes | undefined, options: { entry?: string; shouldNotify?: ReturnType<typeof vi.fn> } = {}) {
 	const view = render(
 		<MemoryRouter initialEntries={[options.entry ?? '/']}>
-			<GenericPageRunner yamlText={`${yaml}\n$type: Probe\n`} registry={registry} fetcher={fetcher as never} sourceTypes={sourceTypes} shouldNotifyLoadFailure={options.shouldNotify as never} brainRegistry={{}} />
+			<GenericPageRunner yamlText={`${yaml}\n$type: Probe\n`} registry={registry} sourceTypes={sourceTypes} shouldNotifyLoadFailure={options.shouldNotify as never} />
 		</MemoryRouter>
 	);
-	return { ...view, fetcher };
+	return view;
 }
 
 const read = (id: string): unknown => JSON.parse(screen.getByTestId(id).textContent ?? 'null');
 
 describe('$sources entries written with $type', () => {
-	it('are read by their type, never by the fetcher, and $initialLoading stays up until the first answer', async () => {
+	it('are read by their type and $initialLoading stays up until the first answer', async () => {
 		const { type, subscriptions } = fakeType();
-		const { fetcher } = renderPage('$sources:\n  job:\n    $type: http\n    url: GET /api/job\n', { http: type });
+		renderPage('$sources:\n  job:\n    $type: http\n    url: GET /api/job\n', { http: type });
 		await waitFor(() => expect(subscriptions).toHaveLength(1));
 		expect(subscriptions[0]!.spec).toStrictEqual({ $type: 'http', url: 'GET /api/job' });
 		expect(screen.getByTestId('initial').textContent).toBe('true');
 		act(() => subscriptions[0]!.emit.data({ id: 'j1' }));
 		await waitFor(() => expect(read('job')).toStrictEqual({ id: 'j1' }));
 		expect(screen.getByTestId('initial').textContent).toBe('false');
-		expect(fetcher).not.toHaveBeenCalled();
 	});
 
 	it('get params resolved from the route query string, $vars and the route, as strings', async () => {
@@ -217,17 +215,5 @@ describe('$sources entries written with $type', () => {
 		renderPage('$sources:\n  job:\n    $type: http\n    url: GET /api/jobs/{id}\n    params:\n      id: $source.ghost.id\n', { http: type });
 		await waitFor(() => expect(errorSpy.mock.calls.filter(([message]) => String(message).includes('$source.ghost, which is not a source of this page'))).toHaveLength(1));
 		expect(subscriptions).toHaveLength(0);
-	});
-
-	it('share a page with entries that still use the fetcher, each read its own way', async () => {
-		const { type, subscriptions } = fakeType();
-		const fetcher = vi.fn(async () => ({ from: 'fetcher' }));
-		renderPage('$sources:\n  legacy: GET /api/legacy\n  job:\n    $type: http\n    url: GET /api/job\n', { http: type }, { fetcher });
-		await waitFor(() => expect(read('legacy')).toStrictEqual({ from: 'fetcher' }));
-		expect(fetcher).toHaveBeenCalledTimes(1);
-		expect(fetcher.mock.calls[0]![0]).toBe('GET /api/legacy');
-		await waitFor(() => expect(subscriptions).toHaveLength(1));
-		act(() => subscriptions[0]!.emit.data({ id: 'j1' }));
-		await waitFor(() => expect(read('job')).toStrictEqual({ id: 'j1' }));
 	});
 });

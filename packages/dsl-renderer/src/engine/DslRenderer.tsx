@@ -262,10 +262,6 @@ function resolveExpressionPath(expr: string, ctx: RenderContext): unknown {
 		current = ctx['$urlParam'];
 	} else if (root === 'vars') {
 		current = ctx['$vars'];
-	} else if (root === 'outputs') {
-		current = ctx['$outputs'];
-	} else if (root === 'brains') {
-		current = ctx['$brains'];
 	} else if (root === 'sources') {
 		// $sources.books -> ctx['books'], $sources.books.items -> ctx['books'].items
 		if (rest.length === 0) {

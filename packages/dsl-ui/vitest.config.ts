@@ -66,6 +66,7 @@ export default defineConfig({
 				'src/**/*.test.ts',
 				'src/**/*.test.tsx',
 				'src/**/*.stories.tsx',
+				'src/**/*.testkit.ts',
 				'src/test-setup.ts',
 				// Render helpers used only by tests.
 				'src/test-utils.tsx',

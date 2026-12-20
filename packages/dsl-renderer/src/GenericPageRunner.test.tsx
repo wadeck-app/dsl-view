@@ -8,6 +8,7 @@ import { createRegistry } from './ComponentRegistry.js';
 import { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
 import type { CompiledDslArtifact } from './compiledDslArtifact.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
+import { fakeHost } from './fakeHost.testkit.js';
 import { renderChildren } from './engine/DslRenderer.js';
 import { computeRegistryFingerprint } from './registryHash.js';
 
@@ -43,13 +44,6 @@ const LabelEntry: ComponentRegistryEntry = {
 					current = (current as Record<string, unknown>)[key];
 				}
 				return current;
-			} else if (root === 'brains') {
-				current = ctx['$brains'];
-				for (const key of rest) {
-					if (current == null || typeof current !== 'object') return undefined;
-					current = (current as Record<string, unknown>)[key];
-				}
-				return current;
 			} else if (root === 'route') {
 				current = ctx['$route'];
 				for (const key of rest) {
@@ -72,26 +66,6 @@ const LabelEntry: ComponentRegistryEntry = {
 			>
 				{label}
 			</div>
-		);
-	},
-};
-
-const ButtonEntry: ComponentRegistryEntry = {
-	name: 'Button',
-	category: 'atomic',
-	tags: [],
-	render: ({ node, ctx }) => {
-		const btnId = node['$id'] as string | undefined;
-		const publishOutput = ctx['$publishOutput'] as
-			| ((id: string, name: string, value: unknown) => void)
-			| undefined;
-		return (
-			<button
-				data-testid={`btn-${btnId}`}
-				onClick={() => publishOutput?.(btnId ?? '', 'onClick', { $tick: Date.now() })}
-			>
-				{node['label'] as string}
-			</button>
 		);
 	},
 };
@@ -126,7 +100,7 @@ const SectionsEntry: ComponentRegistryEntry = {
 	},
 };
 
-const registry = createRegistry([LabelEntry, ButtonEntry, VarDisplayEntry, SectionsEntry]);
+const registry = createRegistry([LabelEntry, VarDisplayEntry, SectionsEntry]);
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -138,8 +112,7 @@ function renderRunner(yamlText: string, fetcher = vi.fn().mockResolvedValue({}))
 			<GenericPageRunner
 				yamlText={yamlText}
 				registry={registry}
-				fetcher={fetcher}
-				brainRegistry={{}}
+				{...fakeHost(fetcher)}
 			/>
 		</MemoryRouter>
 	);
@@ -155,8 +128,7 @@ function renderRunnerWithRoute(yamlText: string, path: string, routePattern: str
 						<GenericPageRunner
 							yamlText={yamlText}
 							registry={registry}
-							fetcher={fetcher}
-							brainRegistry={{}}
+							{...fakeHost(fetcher)}
 						/>
 					}
 				/>
@@ -184,7 +156,7 @@ describe('GenericPageRunner integration', () => {
 		renderRunner(
 			`
 $sources:
-  books: GET /api/books/
+  books: { $type: http, url: GET /api/books/ }
 $type: Label
 label: loaded
 value: $sources.books.0.title
@@ -216,59 +188,6 @@ varName: greeting
 	});
 
 	// -------------------------------------------------------------------------
-	// Test 2b: $brains.$ctx.setVar updates a var (static value, runs at init)
-	// -------------------------------------------------------------------------
-
-	it('$brains.$ctx.setVar with static value updates var immediately', async () => {
-		renderRunner(`
-$vars:
-  count: 0
-$brains:
-  increment:
-    $brain: $brains.$ctx.setVar
-    varName: count
-    value: 42
-$type: VarDisplay
-varName: count
-`);
-
-		// The brain runs on mount (first effect pass - no reactive deps = fires once)
-		await waitFor(() => {
-			expect(screen.getByTestId('var-display')).toHaveTextContent('42');
-		});
-	});
-
-	// -------------------------------------------------------------------------
-	// $brains.$http.get calls the fetcher and publishes the captured fields
-	// -------------------------------------------------------------------------
-
-	it('$brains.$http.get calls the fetcher and exposes the captured $outputs fields as $brains.<id>.<field>', async () => {
-		const fetcher = vi.fn().mockResolvedValue({ items: [1, 2, 3], ignored: 'x' });
-
-		renderRunner(
-			`
-$brains:
-  load:
-    $brain: $brains.$http.get
-    url: GET /api/books/
-    $outputs: [items]
-$type: Label
-label: done
-value: $brains.load.items
-`,
-			fetcher
-		);
-
-		await waitFor(() => {
-			expect(fetcher).toHaveBeenCalledWith('GET /api/books/', undefined, undefined, undefined);
-		});
-		await waitFor(() => {
-			expect(screen.getByTestId('label')).toHaveAttribute('data-value', '1,2,3');
-		});
-		expect(fetcher).toHaveBeenCalledTimes(1);
-	});
-
-	// -------------------------------------------------------------------------
 	// Test 5a: $route params are exposed in ctx and resolvable via expression
 	// -------------------------------------------------------------------------
 
@@ -287,44 +206,6 @@ value: $route.itemId
 		await waitFor(() => {
 			const el = screen.getByTestId('label');
 			expect(el).toHaveAttribute('data-value', 'item-42');
-		});
-	});
-
-	// -------------------------------------------------------------------------
-	// Test 5: Full reactive loop - button click -> publishOutput -> brain -> setVar -> re-render
-	// -------------------------------------------------------------------------
-
-	it('reactive loop - click triggers brain which updates var display', async () => {
-		renderRunner(`
-$vars:
-  selectedItem: null
-$brains:
-  onSelect:
-    $brain: $brains.$ctx.setVar
-    varName: selectedItem
-    value: $outputs.selectBtn.onClick
-$type: Sections
-sections:
-  - $type: Button
-    $id: selectBtn
-    label: Select
-  - $type: VarDisplay
-    varName: selectedItem
-`);
-
-		// Step 1: initial render - VarDisplay shows "null"
-		await waitFor(() => {
-			expect(screen.getByTestId('var-display')).toHaveTextContent('null');
-		});
-
-		// Step 2: click the button - publishOutput fires
-		const btn = screen.getByTestId('btn-selectBtn');
-		fireEvent.click(btn);
-
-		// Step 3: brain detects $outputs.selectBtn.onClick changed -> setVar -> re-render.
-		// VarDisplay JSON.stringifies objects: the stored value is exactly the published {$tick: <number>} object.
-		await waitFor(() => {
-			expect(screen.getByTestId('var-display').textContent).toMatch(/^\{"\$tick":\d+\}$/);
 		});
 	});
 
@@ -352,8 +233,7 @@ sections:
 				<GenericPageRunner
 					yamlText={`$type: LazyComp`}
 					registry={lazyRegistry}
-					fetcher={vi.fn().mockResolvedValue({})}
-					brainRegistry={{}}
+					{...fakeHost(vi.fn().mockResolvedValue({}))}
 					suspenseFallback={<div data-testid="loading-fallback">loading...</div>}
 				/>
 			</MemoryRouter>
@@ -389,8 +269,7 @@ sections:
 				<GenericPageRunner
 					yamlText={`$type: LazyComp`}
 					registry={lazyRegistry}
-					fetcher={vi.fn().mockResolvedValue({})}
-					brainRegistry={{}}
+					{...fakeHost(vi.fn().mockResolvedValue({}))}
 				/>
 			</MemoryRouter>
 		);
@@ -426,8 +305,7 @@ sections:
 				<GenericPageRunner
 					yamlText={`$type: LazyComp`}
 					registry={lazyRegistry}
-					fetcher={vi.fn().mockResolvedValue({})}
-					brainRegistry={{}}
+					{...fakeHost(vi.fn().mockResolvedValue({}))}
 					suspenseFallback={null}
 				/>
 			</MemoryRouter>
@@ -455,7 +333,7 @@ describe('GenericPageRunner compiled artifact', () => {
 	it('renders the same output from `compiled` as the equivalent `yamlText`', async () => {
 		render(
 			<MemoryRouter>
-				<GenericPageRunner compiled={makeArtifact()} registry={registry} fetcher={vi.fn().mockResolvedValue({})} brainRegistry={{}} />
+				<GenericPageRunner compiled={makeArtifact()} registry={registry} {...fakeHost(vi.fn().mockResolvedValue({}))} />
 			</MemoryRouter>
 		);
 		await waitFor(() => {
@@ -463,17 +341,12 @@ describe('GenericPageRunner compiled artifact', () => {
 		});
 	});
 
-	it('renders identically via `compiled` and via the equivalent `yamlText`, including $sources/$vars/$brains', async () => {
+	it('renders identically via `compiled` and via the equivalent `yamlText`, including $sources/$vars', async () => {
 		const yamlText = `
 $sources:
-  books: GET /api/books/
+  books: { $type: http, url: GET /api/books/ }
 $vars:
   greeting: hello
-$brains:
-  increment:
-    $brain: $brains.$ctx.setVar
-    varName: greeting
-    value: $sources.books.0.title
 $type: Sections
 sections:
   - $type: Label
@@ -486,12 +359,12 @@ sections:
 
 		const yamlRender = render(
 			<MemoryRouter>
-				<GenericPageRunner yamlText={yamlText} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+				<GenericPageRunner yamlText={yamlText} registry={registry} {...fakeHost(fetcher)} />
 			</MemoryRouter>
 		);
 		await waitFor(() => {
 			expect(yamlRender.getByTestId('label')).toHaveAttribute('data-value', 'Book A');
-			expect(yamlRender.getByTestId('var-display')).toHaveTextContent('Book A');
+			expect(yamlRender.getByTestId('var-display')).toHaveTextContent('hello');
 		});
 		const yamlHtml = yamlRender.container.innerHTML;
 		yamlRender.unmount();
@@ -503,12 +376,12 @@ sections:
 
 		const compiledRender = render(
 			<MemoryRouter>
-				<GenericPageRunner compiled={compiledArtifact} registry={registry} fetcher={fetcher2} brainRegistry={{}} />
+				<GenericPageRunner compiled={compiledArtifact} registry={registry} {...fakeHost(fetcher2)} />
 			</MemoryRouter>
 		);
 		await waitFor(() => {
 			expect(compiledRender.getByTestId('label')).toHaveAttribute('data-value', 'Book A');
-			expect(compiledRender.getByTestId('var-display')).toHaveTextContent('Book A');
+			expect(compiledRender.getByTestId('var-display')).toHaveTextContent('hello');
 		});
 
 		expect(compiledRender.container.innerHTML).toBe(yamlHtml);
@@ -519,7 +392,7 @@ sections:
 		expect(() =>
 			render(
 				<MemoryRouter>
-					<GenericPageRunner registry={registry} fetcher={vi.fn().mockResolvedValue({})} brainRegistry={{}} />
+					<GenericPageRunner registry={registry} {...fakeHost(vi.fn().mockResolvedValue({}))} />
 				</MemoryRouter>
 			)
 		).toThrow(/Either `yamlText` or `compiled` must be provided/);
@@ -534,8 +407,7 @@ sections:
 					<GenericPageRunner
 						compiled={makeArtifact({ formatVersion: COMPILED_DSL_FORMAT_VERSION + 1 })}
 						registry={registry}
-						fetcher={vi.fn().mockResolvedValue({})}
-						brainRegistry={{}}
+						{...fakeHost(vi.fn().mockResolvedValue({}))}
 					/>
 				</MemoryRouter>
 			)
@@ -550,8 +422,7 @@ sections:
 				<GenericPageRunner
 					compiled={makeArtifact({ registryFingerprint: 'stale-fingerprint' })}
 					registry={registry}
-					fetcher={vi.fn().mockResolvedValue({})}
-					brainRegistry={{}}
+					{...fakeHost(vi.fn().mockResolvedValue({}))}
 				/>
 			</MemoryRouter>
 		);

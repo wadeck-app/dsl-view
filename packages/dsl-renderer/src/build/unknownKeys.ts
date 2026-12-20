@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import type { CompiledDslDiagnostic } from '../compiledDslArtifact.js';
-import { brainProblems, EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, pageSourceProblems, queryProblems, sourceProblems, typedActionProblems } from '../dslKeys.js';
+import { brainsRemovedProblem, EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, pageSourceProblems, queryProblems, sourceProblems, typedActionProblems, untypedActionUrlProblem } from '../dslKeys.js';
 import type { ItemKeysSpec, MapSlotSpec } from '../dslKeys.js';
 import { checkItemKeys, checkNodeKeys, suggestKey } from '../nodeKeyCheck.js';
 import { findInvalidNodeProps } from '../nodePropIssues.js';
@@ -17,8 +17,6 @@ import type { SourceTypeDescriptor } from '../sourceTypes.js';
 export interface PlacementOptions {
 	placement?: 'error' | 'warning';
 	providedContexts?: string[];
-	/** Extra `$actions.<name>` keys the host reads itself (see `hostActionKeys` of GenericPageRunner): accepted, and listed after the built-in ones in the known-keys message. */
-	hostActionKeys?: string[];
 	/** The host's source types (what it passes as `sourceTypes` to GenericPageRunner): an entry written with `$type` is checked against them. Without it such an entry is reported as unchecked. */
 	sourceTypes?: Readonly<Record<string, SourceTypeDescriptor>>;
 	/** The host's action types (what it passes as `actionTypes` to GenericPageRunner): a `$actions` / `$queries` entry written with `$type` is checked against them. */
@@ -83,7 +81,7 @@ export function buildKnownKeysManifest(
 // Explicitly NOT verified here (documented, not a silent gap):
 // - ctxSchema: depends on runtime $sources data, not available at compile time.
 // - "$context.expose references missing ctx keys": same reason, ctx keys come from
-//   runtime $sources/$vars/$brains data. DslRenderer.tsx keeps checking both at runtime.
+//   runtime $sources/$vars data. DslRenderer.tsx keeps checking both at runtime.
 function describeValue(value: unknown): string {
 	if (value === null) return 'null';
 	if (Array.isArray(value)) return 'a list';
@@ -464,13 +462,11 @@ function findSourceProblems($sources: unknown, diagnostics: CompiledDslDiagnosti
 	}
 }
 
-function findBrainProblems($brains: unknown, diagnostics: CompiledDslDiagnostic[]): void {
-	if ($brains == null || typeof $brains !== 'object') return;
-	for (const [name, raw] of Object.entries($brains as Record<string, unknown>)) {
-		for (const problem of brainProblems(name, raw)) {
-			diagnostics.push({ severity: problem.severity, type: '$brains', nodePath: `$brains.${name}`, code: problem.code, message: problem.message });
-		}
-	}
+// Any value under `$brains` (even `null`) is the removed feature: the key itself is the error.
+function findBrainProblems(doc: Record<string, unknown>, diagnostics: CompiledDslDiagnostic[]): void {
+	if (!('$brains' in doc)) return;
+	const problem = brainsRemovedProblem();
+	diagnostics.push({ severity: problem.severity, type: '$brains', nodePath: '$brains', code: problem.code, message: problem.message });
 }
 
 function findQueryProblems($queries: unknown, diagnostics: CompiledDslDiagnostic[], actionTypes: Readonly<Record<string, ActionTypeDescriptor>> | undefined, actionNames: readonly string[]): void {
@@ -485,21 +481,31 @@ function findQueryProblems($queries: unknown, diagnostics: CompiledDslDiagnostic
 function findUnknownActionKeys(
 	$actions: unknown,
 	diagnostics: CompiledDslDiagnostic[],
-	hostActionKeys: readonly string[] = [],
 	actionTypes?: Readonly<Record<string, ActionTypeDescriptor>>,
 	actionNames: readonly string[] = []
 ): void {
 	// `$actions:` with nothing under it parses to null: no actions, nothing to check.
 	if ($actions == null || typeof $actions !== 'object') return;
-	const known: string[] = [...KNOWN_ACTION_KEYS, ...hostActionKeys.filter(key => !(KNOWN_ACTION_KEYS as readonly string[]).includes(key))];
+	const known: string[] = [...KNOWN_ACTION_KEYS];
 	for (const [name, spec] of Object.entries($actions as Record<string, unknown>)) {
-		// String form is just the url shorthand.
+		// The string form is a url: untyped, so rejected.
+		if (typeof spec === 'string') {
+			const problem = untypedActionUrlProblem(name, spec)!;
+			diagnostics.push({ severity: problem.severity, type: '$actions', nodePath: `$actions.${name}`, code: problem.code, message: problem.message });
+			continue;
+		}
 		if (spec == null || typeof spec !== 'object') continue;
 		// An entry written with `$type` is judged by its type: the keys of the untyped shape do not apply.
 		if (isTypedAction(spec)) {
 			for (const problem of typedActionProblems('$actions', name, spec, actionTypes, actionNames)) {
 				diagnostics.push({ severity: problem.severity, type: '$actions', nodePath: `$actions.${name}`, code: problem.code, message: problem.message });
 			}
+			continue;
+		}
+		// An untyped entry with a url: the untyped http path was removed. Its other keys are not judged again here.
+		const untypedUrl = untypedActionUrlProblem(name, spec);
+		if (untypedUrl) {
+			diagnostics.push({ severity: untypedUrl.severity, type: '$actions', nodePath: `$actions.${name}`, code: untypedUrl.code, message: untypedUrl.message });
 			continue;
 		}
 		for (const key of Object.keys(spec)) {
@@ -539,7 +545,7 @@ function assertKeysNotStripped(manifest: DslKeysManifest): void {
 
 /**
  * Static check of one parsed DSL page against a manifest (a registry or the shipped known-keys JSON).
- * Page-level keys ($sources, $actions, $route, $vars, $brains, $nav*) are stripped first, like the runtime does.
+ * Page-level keys ($sources, $actions, $queries, $route, $vars, $brains, $nav*) are stripped first, like the runtime does.
  * Types not in the manifest are reported as `unknown-component-type`; pass `skipType` (e.g. `(t) => t.includes(':')`
  * for `<moduleId>:<Name>` dsl-lib components) to leave types the manifest cannot describe unchecked.
  * A document that is not a map (an empty file parses to nothing) is reported as `invalid-node`, not thrown on.
@@ -565,10 +571,10 @@ export function findUnknownKeys(
 	const { $sources, $actions, $queries, $route, $vars, $brains, ...pageNode } = doc;
 	// Handlers of the page (`$actions` and `$queries`), for a key of a typed entry that points at another one.
 	const actionNames = [...Object.keys(($actions ?? {}) as object), ...Object.keys(($queries ?? {}) as object)];
-	findUnknownActionKeys($actions, diagnostics, options?.hostActionKeys, options?.actionTypes, actionNames);
+	findUnknownActionKeys($actions, diagnostics, options?.actionTypes, actionNames);
 	findQueryProblems($queries, diagnostics, options?.actionTypes, actionNames);
 	findSourceProblems($sources, diagnostics, options?.sourceTypes);
-	findBrainProblems($brains, diagnostics);
+	findBrainProblems(doc, diagnostics);
 	walk(omitNavKeys(pageNode), manifest, '$', diagnostics, options?.skipType, undefined, [], { placement: options?.placement, providedContexts: options?.providedContexts });
 	return diagnostics;
 }

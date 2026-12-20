@@ -6,7 +6,7 @@ import { isExpressionString } from '../expression.js';
  * Page variables (`$vars`). A declared value is the variable's initial value, except when it is an expression
  * (`payload: $sources.event.exampleText`): such a variable starts undefined and is SEEDED once, the first time the
  * expression resolves to something other than undefined (a source value arrives after the first render, `$vars` are read
- * at mount). Seeding never overwrites a value the page has set since (a field edit, a brain's `setVar`), so a poll that
+ * at mount). Seeding never overwrites a value the page has set since (a field edit, a `bind:`), so a poll that
  * re-sends the source cannot erase what the user typed.
  */
 export function useVars(initialVars?: Record<string, unknown>): {

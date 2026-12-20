@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveParamValue, SourceManager } from './pageRunnerUtils.js';
+import { resolveParamValue } from './pageRunnerUtils.js';
 
-// Found by the first Stryker campaign on pageRunnerUtils.ts: the anchors of every expression pattern, the traversal
-// of $source paths and the cache invalidation methods were not pinned by any test.
+// Found by the first Stryker campaign on pageRunnerUtils.ts: the anchors of every expression pattern
+// and the traversal of $source paths were not pinned by any test.
 const noSources = {};
 
 describe('resolveParamValue: an expression only counts at the start AND the end of the value', () => {
@@ -116,56 +116,5 @@ describe('resolveParamValue: values that are not there', () => {
 		expect(resolveParamValue('$vars.nothing', ctx, noSources)).toBe('');
 		expect(resolveParamValue('$vars.absent', ctx, noSources)).toBe('');
 		expect(resolveParamValue('$vars.any', {}, noSources)).toBe('');
-	});
-});
-
-describe('SourceManager invalidation', () => {
-	function filled() {
-		const manager = new SourceManager();
-		manager.set('a:/one', 1, 60_000);
-		manager.set('a:/two', 2, 60_000);
-		manager.set('b:/one', 3, 60_000);
-		return manager;
-	}
-
-	it('invalidate drops exactly one entry', () => {
-		const manager = filled();
-
-		manager.invalidate('a:/one');
-
-		expect(manager.get('a:/one')).toBeNull();
-		expect(manager.get('a:/two')).toBe(2);
-		expect(manager.get('b:/one')).toBe(3);
-	});
-
-	it('invalidateAll drops exactly the listed entries', () => {
-		const manager = filled();
-
-		manager.invalidateAll(['a:/one', 'b:/one']);
-
-		expect(manager.get('a:/one')).toBeNull();
-		expect(manager.get('b:/one')).toBeNull();
-		expect(manager.get('a:/two')).toBe(2);
-	});
-
-	it('invalidateAll with nothing to drop changes nothing', () => {
-		const manager = filled();
-
-		manager.invalidateAll([]);
-
-		expect(manager.get('a:/one')).toBe(1);
-	});
-
-	it('invalidateSource drops every url of one source and leaves the others, and a prefix is not enough', () => {
-		const manager = filled();
-		manager.set('ab:/one', 4, 60_000);
-
-		manager.invalidateSource('a');
-
-		expect(manager.get('a:/one')).toBeNull();
-		expect(manager.get('a:/two')).toBeNull();
-		expect(manager.get('b:/one')).toBe(3);
-		// "ab" starts with "a" but is another source: only keys with the "a:" prefix go.
-		expect(manager.get('ab:/one')).toBe(4);
 	});
 });

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fakeHost } from './fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(here, '../..');
@@ -139,6 +140,7 @@ $vars:
   payload: $sources.event.exampleText
 $sources:
   event:
+    $type: http
     url: GET /api/event
     poll: 1s
 $type: FieldTextarea
@@ -150,7 +152,7 @@ mono: true
 		try {
 			render(
 				<MemoryRouter>
-					<renderer.GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+					<renderer.GenericPageRunner yamlText={yaml} registry={registry} {...fakeHost(fetcher)} />
 				</MemoryRouter>
 			);
 			const area = await screen.findByRole('textbox', { name: 'Payload' });

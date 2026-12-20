@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fakeHost } from './fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(here, '../..');
@@ -63,7 +64,7 @@ afterEach(() => {
 function renderPage(yaml: string, fetcher: Fetcher) {
 	return render(
 		<MemoryRouter>
-			<GenericPageRunner yamlText={yaml} registry={registry} fetcher={fetcher} brainRegistry={{}} />
+			<GenericPageRunner yamlText={yaml} registry={registry} {...fakeHost(fetcher)} />
 		</MemoryRouter>
 	);
 }
@@ -73,6 +74,7 @@ $vars:
   name: ping
 $actions:
   pushTest:
+    $type: http
     url: "POST /api/events/{name}/push-test"
 ${actionExtra}
 $type: ActionButton
@@ -101,9 +103,11 @@ describe('ActionButton in a page (generated registry, real GenericPageRunner)', 
 			`
 $sources:
   event:
+    $type: http
     url: GET /api/event
 $actions:
   pushTest:
+    $type: http
     url: "POST /api/events/{name}/push-test"
 $type: ActionButton
 action: pushTest
@@ -214,7 +218,7 @@ label: Nothing
 
 		await waitFor(() =>
 			expect(warn).toHaveBeenCalledWith(
-				'[GenericPageRunner] $actions.empty has neither a url nor a resultKey: running it does nothing. Fix $actions.empty'
+				'[GenericPageRunner] $actions.empty has neither a $type nor a resultKey: running it does nothing. Write `$type: http` (or the host\'s type) to send a request, or `resultKey` to store the row. Fix $actions.empty'
 			)
 		);
 		expect(fetcher).not.toHaveBeenCalled();
@@ -229,6 +233,7 @@ $vars:
   payload: '{"a":1}'
 $actions:
   validate:
+    $type: http
     url: "POST /api/events/x/validate-payload"
 $type: ActionButton
 action: validate
@@ -248,6 +253,7 @@ body:
 	const RESULT_PAGE = `
 $actions:
   validate:
+    $type: http
     url: "POST /api/events/x/validate-payload"
     resultKey: validation
 $type: VerticalStack

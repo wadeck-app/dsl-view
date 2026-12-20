@@ -130,14 +130,14 @@ describe('map slots', () => {
 });
 
 describe('page-level $actions', () => {
-	it('nothing is reported for an empty $actions, a string, a null entry or the url shorthand', () => {
-		for (const $actions of [null, 'POST /x', { a: null }, { a: 'POST /x' }, { a: { url: 'POST /x' } }]) {
+	it('nothing is reported for an empty $actions, a null entry or an untyped entry that only keeps page state', () => {
+		for (const $actions of [null, { a: null }, { open: { resultKey: 'dialog' } }, { close: { resultKey: 'dialog', clear: true } }]) {
 			expect(findUnknownKeys({ $actions, $type: 'Label', label: 'x' }, manifest)).toStrictEqual([]);
 		}
 	});
 
 	it('an unknown action key is one whole diagnostic with the known keys in declaration order', () => {
-		const diagnostics = findUnknownKeys({ $actions: { save: { url: 'POST /x', zzzzzzzz: 1 } }, $type: 'Label', label: 'x' }, manifest);
+		const diagnostics = findUnknownKeys({ $actions: { save: { resultKey: 'k', zzzzzzzz: 1 } }, $type: 'Label', label: 'x' }, manifest);
 
 		expect(diagnostics).toStrictEqual([
 			{
@@ -146,7 +146,7 @@ describe('page-level $actions', () => {
 				nodePath: '$actions.save',
 				code: 'unknown-action-key',
 				message:
-					'[$actions.save] unknown action key "zzzzzzzz" - it has no effect. Known keys: url, resultKey, requestKey, reloadSources, confirm, successMessage, errorPrefix, notify, notifyFailure, concurrent, strictParams, omitUrlParamsFromBody, clear',
+					'[$actions.save] unknown action key "zzzzzzzz" - it has no effect. Known keys: resultKey, requestKey, reloadSources, confirm, successMessage, errorPrefix, notify, notifyFailure, concurrent, clear',
 			},
 		]);
 	});
@@ -185,68 +185,13 @@ describe('the document itself', () => {
 });
 
 describe('page-level $sources', () => {
-	const page = (sources: unknown) => ({ $sources: sources, $type: 'Label', label: 'x' });
-
-	it('nothing is reported for the shorthand, an empty entry or a correct entry', () => {
-		for (const sources of [null, { a: 'GET /x' }, { a: null }, { a: { url: 'GET /x/{id}', params: { id: '$route.id' }, poll: '5s', pollWhen: '$urlParam.live', cache: '30s' } }]) {
-			expect(findUnknownKeys(page(sources), manifest)).toStrictEqual([]);
-		}
-	});
-
-	it('an unknown source key (dependsOn) is an error that says it does nothing and lists the keys', () => {
-		const diagnostics = findUnknownKeys(page({ grid: { url: 'GET /x', dependsOn: 'studentClassId' } }), manifest);
-		expect(diagnostics).toStrictEqual([
-			{
-				severity: 'error',
-				type: '$sources',
-				nodePath: '$sources.grid',
-				code: 'unknown-source-key',
-				message:
-					'[$sources.grid] unknown source key "dependsOn" - it has no effect, and a source never refetches because of it. ' +
-					'To refetch when a value changes, read it as `params: { name: $urlParam.name }` (or `$route.name`) and write that URL param from the control (`urlParam` on CompactSelect). ' +
-					'Known keys: url, poll, pollWhen, pollAlone, params, cache',
-			},
-		]);
-	});
-
-	it('a {placeholder} in the url without a params entry is reported: the request would go out with the braces', () => {
-		const diagnostics = findUnknownKeys(page({ grid: { url: 'GET /x?classId={classId}&term={term}', params: { term: '$urlParam.term' } }, plain: 'GET /y/{id}' }), manifest);
-		expect(diagnostics.map(d => [d.code, d.severity, d.nodePath])).toStrictEqual([
-			['unresolved-source-placeholder', 'warning', '$sources.grid'],
-			['unresolved-source-placeholder', 'warning', '$sources.plain'],
-		]);
-		expect(diagnostics[0]!.message).toBe(
-			'[$sources.grid] the url has {classId} but `params` has no "classId": the request goes out with the literal braces. Add `params: { classId: $urlParam.classId }` (or $route.classId, $vars.classId).'
-		);
+	it('nothing is reported for an empty $sources (the untyped and typed entries are covered by unknownKeys.untyped and unknownKeys.sourceTypes)', () => {
+		expect(findUnknownKeys({ $sources: null, $type: 'Label', label: 'x' }, manifest)).toStrictEqual([]);
 	});
 });
 
-describe('page-level $brains (deprecated)', () => {
-	const page = (brains: unknown) => ({ $brains: brains, $type: 'Label', label: 'x' });
-
-	it('a page without brains is not reported', () => {
-		expect(findUnknownKeys(page(null), manifest)).toStrictEqual([]);
-	});
-
-	it('every brain is a warning (never an error) that names the replacement of its kind', () => {
-		const diagnostics = findUnknownKeys(
-			page({
-				save: { $brain: '$brains.$http.post', url: 'POST /x' },
-				load: { $brain: '$brains.$http.get', url: 'GET /x' },
-				go: { $brain: '$brains.$ctx.navigate', to: '/' },
-				seq: { $chain: [] },
-			}),
-			manifest
-		);
-		expect(diagnostics.map(d => [d.code, d.severity, d.nodePath])).toStrictEqual([
-			['deprecated-brain', 'warning', '$brains.save'],
-			['deprecated-brain', 'warning', '$brains.load'],
-			['deprecated-brain', 'warning', '$brains.go'],
-			['deprecated-brain', 'warning', '$brains.seq'],
-		]);
-		expect(diagnostics[0]!.message).toContain('a write is a `$actions` entry');
-		expect(diagnostics[1]!.message).toContain('`$queries`');
-		expect(diagnostics[2]!.message).toContain('no replacement yet');
-		expect(diagnostics[3]!.message).toContain('`$chain`');
+describe('page-level $brains', () => {
+	it('a page without the key is not reported (the key itself is covered by unknownKeys.untyped)', () => {
+		expect(findUnknownKeys({ $type: 'Label', label: 'x' }, manifest)).toStrictEqual([]);
 	});
 });

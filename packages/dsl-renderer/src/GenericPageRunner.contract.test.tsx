@@ -17,13 +17,13 @@ const ProbeEntry: ComponentRegistryEntry = {
 	category: 'atomic',
 	tags: [],
 	render: ({ ctx }) => {
-		const publishOutput = ctx['$publishOutput'] as (id: string, name: string, value: unknown) => void;
-		const outputs = ctx['$outputs'] as Record<string, Record<string, unknown>>;
+		const setVar = ctx['$setVar'] as (name: string, value: unknown) => void;
+		const vars = ctx['$vars'] as Record<string, unknown>;
 		const refresh = ctx['$refresh'] as (source?: string) => Promise<void>;
 		return (
 			<div>
-				<span data-testid="typed">{String(outputs['probe']?.['typed'] ?? 'none')}</span>
-				<button onClick={() => publishOutput('probe', 'typed', 'yes')}>type</button>
+				<span data-testid="typed">{String(vars['typed'] ?? 'none')}</span>
+				<button onClick={() => setVar('typed', 'yes')}>type</button>
 				<button onClick={() => void refresh('ghost')}>refresh-ghost</button>
 			</div>
 		);
@@ -46,7 +46,7 @@ function compiledOf(sourcePath: string | undefined, fingerprint = computeRegistr
 function Host({ compiled }: { compiled: CompiledDslArtifact }) {
 	return (
 		<MemoryRouter>
-			<GenericPageRunner compiled={compiled} registry={registry} fetcher={vi.fn().mockResolvedValue({})} />
+			<GenericPageRunner compiled={compiled} registry={registry} />
 		</MemoryRouter>
 	);
 }
@@ -98,7 +98,7 @@ describe('lazy fallback warning', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		render(
 			<MemoryRouter>
-				<GenericPageRunner yamlText={'$type: Lazy\n'} registry={lazyRegistry} fetcher={vi.fn()} />
+				<GenericPageRunner yamlText={'$type: Lazy\n'} registry={lazyRegistry} />
 			</MemoryRouter>
 		);
 		expect(warn).toHaveBeenCalledWith(
@@ -114,7 +114,7 @@ describe('$refresh of an unknown source on a page without $sources', () => {
 		render(
 			<MemoryRouter>
 				<NotifierProvider notify={notify}>
-					<GenericPageRunner yamlText={'$type: Probe\n'} registry={registry} fetcher={vi.fn()} />
+					<GenericPageRunner yamlText={'$type: Probe\n'} registry={registry} />
 				</NotifierProvider>
 			</MemoryRouter>
 		);

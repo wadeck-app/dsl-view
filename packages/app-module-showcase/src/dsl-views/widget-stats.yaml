@@ -1,7 +1,8 @@
 # Dashboard widget: sized by the manifest (width, height).
 $sources:
   assets:
-    url: GET /api/modules/showcase/assets
+    $type: http
+    url: /api/modules/showcase/assets
 
 $type: VerticalStack
 items:

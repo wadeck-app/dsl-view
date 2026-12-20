@@ -6,10 +6,10 @@ Written 2026-12-20 from the code of every app-module and dsl app (read-only scan
 
 | Area | Feature | Notes |
 |---|---|---|
-| Page | `$route`, `$nav*`, `$vars` (seeded by expression), `$sources`, `$actions`, `$brains`, node tree | `$brains` = chained `$http.*` / `$ctx.*` steps, older style |
+| Page | `$route`, `$nav*`, `$vars` (seeded by expression), `$sources`, `$actions`, `$queries`, node tree | `$brains` removed |
 | Source (read, pulled by page state) | `url` with `{placeholders}`, `params` (`$urlParam.*`, `$route.*`, `$source.x.y`), `poll`, `pollWhen`, `cache` | A tick reloads only the polling source and the sources reading its data; paused on a hidden tab |
-| Action (command, called by a component) | `url`, `confirm`, `successMessage`, `errorPrefix`, `notify`, `notifyFailure`, `concurrent`, `reloadSources`, `resultKey`, `requestKey`, `clear`, `strictParams`, `omitUrlParamsFromBody`; host keys via `hostActionKeys` | Host may shape the request with `beforeRequest` (no CLI needed per feature) |
-| Node | `$type`, `$id`, `$if`, `$outputs`, `$context`, `$extends`; expressions with `!`, `==`, `!=`, `&&`, `\|\|`, `$concat(...)` | Operators exist since 2026-10-25 |
+| Action (command, called by a component) | `$type` (host type, with `url`...), `confirm`, `successMessage`, `errorPrefix`, `notify`, `notifyFailure`, `concurrent`, `reloadSources`, `resultKey`, `requestKey`, `clear`, `$type` keys belong to the host's type | The host's action type shapes the request |
+| Node | `$type`, `$id`, `$if`, `$context`, `$extends`; expressions with `!`, `==`, `!=`, `&&`, `\|\|`, `$concat(...)` | Operators exist since 2026-10-25 |
 | Controls bound to the URL | `urlParam`, `storageKey`, `defaultValue` on CompactSelect and search bars | Covers single values |
 | Runtime values | `$ctx.$sourceErrors`, pending flags of actions, `refresh('<source>')` | |
 | dsl-ui hooks | `useTickingClock`, `usePollTick` | A business component re-reads on each tick with an action |

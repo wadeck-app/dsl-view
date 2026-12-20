@@ -22,8 +22,9 @@ const types: Record<string, ActionTypeDescriptor> = {
 			}
 			return problems;
 		},
+		typeOf: () => ({}),
 	},
-	get: { specKeys: ['url'], access: 'read', validate: () => [] },
+	get: { specKeys: ['url'], access: 'read', validate: () => [], typeOf: () => ({}) },
 };
 
 const run = (sections: Record<string, unknown>, given: Record<string, ActionTypeDescriptor> | undefined = types) =>
@@ -81,11 +82,6 @@ describe('$actions entries written with $type', () => {
 		run({ $actions: { save: { $type: 'http', bogus: 1 } } });
 		expect(seen).toStrictEqual([]);
 	});
-
-	it('an entry without $type keeps the previous checks, whatever the host registered', () => {
-		expect(run({ $actions: { a: 'POST /x', b: { url: 'POST /y', strictParams: true, confirm: 'Sure?' } } })).toStrictEqual([]);
-		expect(run({ $actions: { b: { url: 'POST /y', sucessMessage: 'x' } } })).toStrictEqual([['unknown-action-key', 'error', '$actions.b']]);
-	});
 });
 
 describe('$queries entries written with $type', () => {
@@ -102,10 +98,5 @@ describe('$queries entries written with $type', () => {
 		expect(findUnknownKeys(page({ $queries: { look: { $type: 'http' } } }), manifest, { actionTypes: { http: types['http']! } })[0]!.message).toBe(
 			'[$queries.look] type "http" writes: a query only reads. Use a read type (none registered) or move it to $actions.'
 		);
-	});
-
-	it('a query without $type keeps its previous checks: a GET url and nothing else', () => {
-		expect(run({ $queries: { look: 'GET /y', other: { url: 'GET /z' } } })).toStrictEqual([]);
-		expect(run({ $queries: { look: 'POST /y' } })).toStrictEqual([['query-not-get', 'error', '$queries.look']]);
 	});
 });

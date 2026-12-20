@@ -24,5 +24,5 @@
 	// Stories and sources only. Test files carry their own pre-existing type debt - an intentional
 	// @ts-expect-error among it - and pulling that in here would bury the story errors this exists
 	// to surface. Checking the tests is a separate job.
-	"exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/__mocks__/**/*"]
+	"exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.testkit.ts", "src/__mocks__/**/*"]
 }

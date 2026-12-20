@@ -167,8 +167,6 @@ describe('ExtensionSlot', () => {
 describe('resolveExpressionValue', () => {
 	const ctx = {
 		'$vars': { name: 'Alice', nested: { key: 'deep-value' } },
-		'$outputs': { nav: { selectedFile: 'file.ts' } },
-		'$brains': { loadFile: { content: 'hello world' } },
 		'books': { items: ['book1', 'book2'] },
 	};
 
@@ -204,22 +202,6 @@ describe('resolveExpressionValue', () => {
 
 		it('returns undefined for missing $vars key', () => {
 			expect(resolveExpressionValue('$vars.missing', ctx)).toBeUndefined();
-		});
-	});
-
-	describe('$outputs namespace', () => {
-		it('resolves $outputs.nav.selectedFile', () => {
-			expect(resolveExpressionValue('$outputs.nav.selectedFile', ctx)).toBe('file.ts');
-		});
-
-		it('returns undefined when $outputs namespace key is absent', () => {
-			expect(resolveExpressionValue('$outputs.missing.x', ctx)).toBeUndefined();
-		});
-	});
-
-	describe('$brains namespace', () => {
-		it('resolves $brains.loadFile.content', () => {
-			expect(resolveExpressionValue('$brains.loadFile.content', ctx)).toBe('hello world');
 		});
 	});
 
