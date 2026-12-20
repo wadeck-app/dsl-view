@@ -20,7 +20,8 @@ permissions:
     packages: write
 
 jobs:
-    build-and-test:
+    # One job: install and build once, test, then (main / manual run only) publish the very build that passed.
+    ci:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v5
@@ -32,6 +33,7 @@ jobs:
                   node-version: '24'
                   registry-url: 'https://npm.pkg.github.com'
                   scope: '@wadeck-app'
+                  cache: npm
 
             - name: Install dependencies
               run: npm install --prefer-offline
@@ -49,33 +51,8 @@ jobs:
             - name: Run tests
               run: npm test --workspaces --if-present
 
-    publish:
-        needs: build-and-test
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v5
-              with:
-                  fetch-depth: 0
-
-            - uses: actions/setup-node@v5
-              with:
-                  node-version: '24'
-                  registry-url: 'https://npm.pkg.github.com'
-                  scope: '@wadeck-app'
-
-            - name: Install dependencies
-              run: npm install --prefer-offline
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-            - name: Build dsl-renderer
-              run: npm run build --workspace=packages/dsl-renderer
-
-            - name: Build dsl-ui
-              run: npm run build --workspace=packages/dsl-ui
-
             - name: Compute version
+              if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
               id: version
               uses: wadeck-app/ci-templates/.github/actions/compute-version@main
               with:
@@ -83,6 +60,7 @@ jobs:
                   breaking-input: ${{ github.event.inputs.breaking || 'false' }}
 
             - name: Set version in packages
+              if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
               run: |
                   npm pkg set version="${{ steps.version.outputs.version }}" --workspace=packages/dsl-renderer
                   npm pkg set version="${{ steps.version.outputs.version }}" --workspace=packages/dsl-ui
@@ -92,6 +70,7 @@ jobs:
             # Publish a package only when that exact version is not on the registry yet; any registry
             # error other than "not found" fails the step (no silent skip).
             - name: Publish packages (idempotent)
+              if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   VERSION: ${{ steps.version.outputs.version }}
