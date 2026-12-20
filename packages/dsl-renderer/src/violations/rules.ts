@@ -164,6 +164,20 @@ export const forkContract: DslLibRule = {
 	},
 };
 
+// A copy of a dsl-ui component renamed with one of these endings (BadgeView, ButtonV2) is still a copy. The list is short on purpose: a longer one would flag
+// real components (a "ListRowGroup" is dsl-ui's own); add an ending when a real copy slips through. Decided by dsl-owner (decisions.md, D-name-suffix).
+const COPY_SUFFIXES = ['View', 'Wrapper', 'Container', 'Base', 'Custom', 'Component', 'New', 'V2', '2'] as const;
+
+function suffixCopyOf(name: string, dslUi: ReadonlySet<string>): { original: string; suffix: string } | undefined {
+	for (const suffix of COPY_SUFFIXES) {
+		const original = name.slice(0, name.length - suffix.length);
+		if (name.endsWith(suffix) && original !== '' && dslUi.has(original)) {
+			return { original, suffix };
+		}
+	}
+	return undefined;
+}
+
 export const noDuplicateOfDslUi: DslLibRule = {
 	id: 'dsl-renderer/no-duplicate-of-dsl-ui',
 	tags: 'react',
@@ -180,6 +194,11 @@ export const noDuplicateOfDslUi: DslLibRule = {
 			for (const { name, line } of exportedComponents(fs.readFileSync(file, 'utf8'))) {
 				if (names.has(name)) {
 					violations.push({ file, line, message: `${name} exists in dsl-ui: use it. If it lacks something, ask the dsl-view owner; if you must keep your own, give it another name and an @fork block.` });
+					continue;
+				}
+				const copy = suffixCopyOf(name, names);
+				if (copy !== undefined) {
+					violations.push({ file, line, message: `${name} is dsl-ui's ${copy.original} with "${copy.suffix}" added: use ${copy.original}. If it lacks something, ask the dsl-view owner; if it is a real fork, name it for what it does (not after ${copy.original}) and give it an @fork block.` });
 				}
 			}
 		}

@@ -132,6 +132,27 @@ describe('no-duplicate-of-dsl-ui', () => {
 		expect(violations.map((v) => path.basename(v.file))).toEqual(['SegmentedControl.tsx', 'Badge.tsx']);
 	});
 
+	it('flags a dsl-ui component renamed with a copy ending, naming the original and the ending', async () => {
+		const view = write('components/BadgeView.tsx', `export function BadgeView() { return null; }`);
+		const v2 = write('forks/SegmentedControlV2.tsx', `export const SegmentedControlV2 = () => null;`);
+		const violations = await noDuplicateOfDslUi.check([view, v2], config);
+		expect(violations).toHaveLength(2);
+		expect(violations[0]!.message).toContain('BadgeView is dsl-ui\'s Badge with "View" added: use Badge.');
+		expect(violations[1]!.message).toContain('SegmentedControlV2 is dsl-ui\'s SegmentedControl with "V2" added: use SegmentedControl.');
+	});
+
+	it('does not flag a real name that merely ends like a copy, or a name that is only the ending', async () => {
+		const file = write('components/Own.tsx', `export function OwnView() { return null; }\nexport function View() { return null; }\nexport function Page2() { return null; }`);
+		expect(await noDuplicateOfDslUi.check([file], config)).toEqual([]);
+	});
+
+	it('an exact dsl-ui name is reported once, with the exact-name message', async () => {
+		const file = write('components/Badge.tsx', `export function Badge() { return null; }`);
+		const violations = await noDuplicateOfDslUi.check([file], config);
+		expect(violations).toHaveLength(1);
+		expect(violations[0]!.message).toContain('Badge exists in dsl-ui');
+	});
+
 	it('ignores hooks, helpers and components that dsl-ui does not have', async () => {
 		const file = write('components/Own.tsx', `export function useThing() {}\nexport const helper = 1;\nexport function OwnThing() { return null; }`);
 		expect(await noDuplicateOfDslUi.check([file], config)).toEqual([]);
