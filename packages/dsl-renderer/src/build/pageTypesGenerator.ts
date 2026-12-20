@@ -63,8 +63,6 @@ interface ContractEntry {
 	bodyTypeExpr?: string;
 	responseTypeExpr: string;
 	error: string | null;
-	/** Said on the console but not a build failure: the entry is typed `unknown` on purpose of its type (no typeOf). */
-	warning?: string;
 	/** Import lines the type expression needs (typed entries; contract entries use the adapter's). */
 	imports?: readonly string[];
 }
@@ -76,7 +74,6 @@ interface ActionEntry {
 	bodyTypeExpr: string;
 	responseTypeExpr: string;
 	error: string | null;
-	warning?: string;
 	imports: readonly string[];
 }
 
@@ -110,7 +107,7 @@ function typeOfTypedSource(name: string, raw: Record<string, unknown>, types: Ty
 		return fail(`unknown source type "${typeName}". Types of this host: ${Object.keys(types).join(', ') || '(none registered)'}.`);
 	}
 	if (type.typeOf === undefined) {
-		return { name, contractKey: null, responseTypeExpr: 'unknown', error: null, warning: `$sources.${name}: source type "${typeName}" has no typeOf, so its data is typed unknown. Add typeOf to the type to type it.` };
+		return fail(`source type "${typeName}" has no typeOf, so the data of this entry cannot be typed. Add typeOf to the type (it returns the TypeScript type of its data).`);
 	}
 	const spec: Record<string, unknown> = { ...raw };
 	const answer = type.typeOf(name, spec);
@@ -140,7 +137,7 @@ function typeOfTypedActions(pageActions: Record<string, unknown> | undefined, se
 			continue;
 		}
 		if (type.typeOf === undefined) {
-			out.push({ ...base, error: null, warning: `${section}.${name}: action type "${typeName}" has no typeOf, so its body and response are untyped. Add typeOf to the type to type them.` });
+			out.push({ ...base, error: `${section}.${name}: action type "${typeName}" has no typeOf, so the body and response of this entry cannot be typed. Add typeOf to the type (it returns { body?, response? }).` });
 			continue;
 		}
 		const answer = type.typeOf(name, { ...(raw as Record<string, unknown>) });
@@ -346,7 +343,6 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 
 	const pages: PageResult[] = [];
 	const errors: string[] = [];
-	const warnings: string[] = [];
 
 	for (const filename of yamlFiles) {
 		const filePath = path.join(pagesDir, filename);
@@ -375,17 +371,9 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 		}
 		for (const a of actions) {
 			if (a.error) errors.push(`  ${filename} ${a.error}`);
-			if (a.warning) warnings.push(`  ${filename} ${a.warning}`);
-		}
-		for (const s of sources) {
-			if (s.warning) warnings.push(`  ${filename} ${s.warning}`);
 		}
 
 		pages.push({ slug, pascal, sources, brains, actions });
-	}
-
-	if (warnings.length > 0) {
-		console.warn(`[pageTypesGenerator] Entries left untyped:\n${warnings.join('\n')}`);
 	}
 
 	if (errors.length > 0) {

@@ -323,7 +323,7 @@ $sources:
 - Checked at build: unknown type (lists the host's), key the type does not declare, problems the type's `validate` finds, a dependency that is not a source, a loop, and an entry read through the fetcher that reads a typed one (`typed-source-dependency`).
 - Entries without `$type` keep going through `fetcher` and keep their keys (`url`, `poll`, `cache`...). Mixed pages work. The `$brains` requests (deprecated) are not typed. dsl-renderer ships no `http` or `storage` type: each host writes its own. Code is shared through a library only when a second real consumer needs the same code.
 
-- Result type: the type may declare `typeOf(name, spec)` returning `{ typeExpr, imports? }` (a TypeScript type, written into `page-types.ts` as `<Page>PageSources`) or `{ error }` (fails the build). Pass the same `sourceTypes` object to `pageTypesGenerator({ sourceTypes })`. A `$type` entry is never typed by the contract adapter, whatever its `url`. A type without `typeOf`, or no `sourceTypes` option, leaves the entry `unknown` and the generator says which entries (a missing option or an unknown type fails the build).
+- Result type: the type may declare `typeOf(name, spec)` returning `{ typeExpr, imports? }` (a TypeScript type, written into `page-types.ts` as `<Page>PageSources`) or `{ error }` (fails the build). Pass the same `sourceTypes` object to `pageTypesGenerator({ sourceTypes })`. A `$type` entry is never typed by the contract adapter, whatever its `url`. A type without `typeOf`, no `sourceTypes` option or an unknown type fails the generator build, naming the entry: there is no silent `unknown`.
 
 ### Action and query types: `$type` on `$actions` / `$queries`
 
@@ -354,7 +354,7 @@ $queries:
 - `call` carries the raw ingredients: `kind` (`named`: a form or button handler, `row`, `batch`), `name`, `routeParams`, `searchParams`, `row` or `rows` and `option` (the choice made in the batch bar), and the plain `body`. The type decides which value wins for a placeholder, so a row action and a form action can differ without dsl-renderer knowing.
 - `execute` resolves with the answer (a `message` string in it is the success feedback, `resultKey` stores it) or rejects to fail the action. `run(name, payload)` calls another handler of the page with its own confirm, feedback and reload: it is how a type implements a "then" (`onSuccess`) with the answer as payload. An unknown name rejects, listing the handlers.
 - The page reads `$ctx.$actionPending.<name>` while a call runs and `$ctx.$actionError.<name>` (the message of the last failure, until the next call of that action starts) for every action, typed or not.
-- Types of an entry: `typeOf(name, spec)` returns `{ body?, response? }` (each `{ typeExpr, imports? }`) or `{ error }`; `pageTypesGenerator({ actionTypes })` writes `<Page>PageActions = { <name>: { body; response } }` for typed `$actions` and `$queries` (a missing `body` is `never`). Same failures and warnings as for sources.
+- Types of an entry: `typeOf(name, spec)` returns `{ body?, response? }` (each `{ typeExpr, imports? }`) or `{ error }`; `pageTypesGenerator({ actionTypes })` writes `<Page>PageActions = { <name>: { body; response } }` for typed `$actions` and `$queries` (a missing `body` is `never`). Same failures as for sources (including a type without `typeOf`).
 - Entries without `$type` keep going through `fetcher` and `beforeRequest`. dsl-renderer ships no `http` or `navigate` type.
 
 ### Reads a component drives: `$queries` and `useQuery`

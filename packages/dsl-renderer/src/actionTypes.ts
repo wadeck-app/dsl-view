@@ -21,8 +21,7 @@ export interface ActionTypeDescriptor {
 	validate(name: string, spec: Readonly<Record<string, unknown>>, actionNames: readonly string[]): ActionTypeProblem[];
 	/**
 	 * The types of one entry, written into `page-types.ts`: `body` is what the form or row sends, `response` what the call returns (the value
-	 * `run(name, response)` and `resultKey` carry). Either may be left out when the type has none. A type without `typeOf` leaves its entries untyped,
-	 * and the generator says so for each one.
+	 * `run(name, response)` and `resultKey` carry). Either may be left out when the type has none. Without `typeOf` the page-types generator fails for every entry of the type, naming the entry.
 	 */
 	typeOf?(name: string, spec: Readonly<Record<string, unknown>>): { body?: TypeExpression; response?: TypeExpression } | TypeOfError;
 }
