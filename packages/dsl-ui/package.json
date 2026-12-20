@@ -10,6 +10,7 @@
 			"types": "./dist/index.d.ts"
 		},
 		"./theme.css": "./src/theme.css",
+		"./styles.css": "./dist/styles.css",
 		"./storybook-preview": {
 			"import": "./dist/storybook-preview.js",
 			"types": "./dist/storybook-preview.d.ts"
@@ -33,7 +34,8 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "tsc --build tsconfig.json && tsc-alias -p tsconfig.json && npm run typecheck:stories && npm run typecheck:tests",
+		"build": "tsc --build tsconfig.json && tsc-alias -p tsconfig.json && npm run build:styles && npm run typecheck:stories && npm run typecheck:tests",
+		"build:styles": "tailwindcss -c tailwind.styles.config.js -i src/styles.css -o dist/styles.css --minify",
 		"typecheck:stories": "tsc --noEmit -p tsconfig.stories.json",
 		"typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
 		"clean": "rimraf dist",

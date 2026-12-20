@@ -15,6 +15,14 @@ themselves from semantic tokens (`bg-surface`, `text-content`, `border-border`, 
 
 They compose: an app toggles the theme, and a `ThemeScope` inside it opts a region out.
 
+## Compiled classes: `styles.css`
+
+The host shell owns the theme (tokens from `theme.css` plus its palette, density and surface variables); dsl-ui owns the classes that read them. `@wadeck-app/dsl-ui/styles.css` is those classes already compiled (Tailwind components and utilities of every dsl-ui component, tests and stories left out). The shell imports it once, after `theme.css`. An app-module imports and compiles nothing for dsl-ui and defines no style of its own.
+
+- Contains no preflight, no token, no `:root` rule, no `@layer`, no scope and no global `!important`: the base layer, the palette and the cascade layers are the shell's.
+- Built by `npm run build` (`build:styles`, config `tailwind.styles.config.js`); `src/styles.test.ts` reads the file and fails when it is missing or carries one of the above.
+- Decided by the user; the layering by variant tier is done by the shell at import.
+
 ## ThemeScope
 
 ```tsx

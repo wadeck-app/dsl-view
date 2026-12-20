@@ -1,0 +1,10 @@
+/*
+ * Entry of the compiled stylesheet `@wadeck-app/dsl-ui/styles.css`: the Tailwind classes the dsl-ui components use, built once here so
+ * no app-module has to compile them again.
+ *
+ * Components and utilities only: the base layer (preflight) and the colour tokens belong to the host shell
+ * (`@tailwind base` in its own sheet, tokens from `@wadeck-app/dsl-ui/theme.css`). The classes read those variables at run time,
+ * so the shell's theme, density and surface decide the look.
+ */
+@tailwind components;
+@tailwind utilities;
