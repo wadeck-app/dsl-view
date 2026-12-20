@@ -125,7 +125,10 @@ export function CompactSelect({ urlParam, resetUrlParams, value: valueProp, opti
 	// A value no option carries (hand-edited link, changed options) would otherwise show the first option while the
 	// page still uses that value. The empty text is "nothing chosen" and keeps its existing display.
 	const unlisted = urlParam != null && typeof value === 'string' && value !== '' && !options.some(opt => opt.value === value);
-	const onChange = urlParam != null ? setUrlValue : onChangeProp;
+	// The empty choice removes the param (no dangling `?range=`) when an absent param would show the same thing. With a default or a stored
+	// choice an absent param shows something else, so the empty text must stay written for the placeholder to be selectable.
+	const emptyIsAbsence = (defaultValue === undefined || defaultValue === '') && !(storageKeyUsable && urlParam != null);
+	const onChange = urlParam != null ? (next: string) => setUrlValue(next === '' && emptyIsAbsence ? null : next) : onChangeProp;
 	const select = (
 		<span className="relative inline-flex">
 			{/* violations-suppress: react/no-raw-input CompactSelect IS the atomic wrapper for this select interaction, as PageSizeSelect is for pagination */}

@@ -19,6 +19,7 @@ $vars:
   Badge__variant: "default"
   Badge__dashed: false
   Badge__loading: false
+  Badge__loadingStyle: "orbit"
   Badge__tone: "solid"
   Badge__size: "xs"
   Badge__href: "/"
@@ -246,7 +247,7 @@ items:
         tone: "$vars.AlertCard__tone"
         title: "$vars.AlertCard__title"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `tone` | info / success / warning / danger | no |\n| `title` | string | yes |\n| `meta` | string | no |\n| `closeLabel` | string | no |\n| `progress` | number | no |\n| `progressLabel` | string | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `tone` | info / success / warning / danger | no |\n| `title` | string | yes |\n| `meta` | string | no |\n| `closeLabel` | string | no |\n| `severityLabel` | string | no |\n| `progress` | number | no |\n| `progressLabel` | string | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -390,6 +391,14 @@ items:
             label: "loading"
             bind: "Badge__loading"
           - $type: "FieldSelect"
+            label: "loadingStyle"
+            bind: "Badge__loadingStyle"
+            options:
+              - value: "orbit"
+                label: "orbit"
+              - value: "spinner"
+                label: "spinner"
+          - $type: "FieldSelect"
             label: "tone"
             bind: "Badge__tone"
             options:
@@ -421,13 +430,14 @@ items:
         variant: "$vars.Badge__variant"
         dashed: "$vars.Badge__dashed"
         loading: "$vars.Badge__loading"
+        loadingStyle: "$vars.Badge__loadingStyle"
         tone: "$vars.Badge__tone"
         size: "$vars.Badge__size"
         href: "$vars.Badge__href"
         external: "$vars.Badge__external"
         focusable: "$vars.Badge__focusable"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | default / primary / success / warning / danger / info | no |\n| `hue` | unknown | no |\n| `dashed` | boolean | no |\n| `loading` | boolean | no |\n| `loadingStyle` | unknown | no |\n| `icon` | string | no |\n| `ariaLabel` | string | no |\n| `data` | record | no |\n| `tone` | solid / subtle | no |\n| `size` | xs / sm / md | no |\n| `href` | string | no |\n| `external` | boolean | no |\n| `removeLabel` | string | no |\n| `title` | string | no |\n| `focusable` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `variant` | default / primary / success / warning / danger / info | no |\n| `hue` | unknown | no |\n| `dashed` | boolean | no |\n| `loading` | boolean | no |\n| `loadingStyle` | orbit / spinner | no |\n| `icon` | string | no |\n| `ariaLabel` | string | no |\n| `data` | record | no |\n| `tone` | solid / subtle | no |\n| `size` | xs / sm / md | no |\n| `href` | string | no |\n| `external` | boolean | no |\n| `removeLabel` | string | no |\n| `title` | string | no |\n| `focusable` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

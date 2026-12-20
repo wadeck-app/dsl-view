@@ -215,6 +215,9 @@ export function HorizontalStack({ hiddenBelow, gap = 'gap-3', gapX, gapY, breakW
 		reportAuthoringMistake(`[HorizontalStack] ${columns !== undefined && columns !== null ? 'columns: ' : ''}${grid.problem} The usual flex row is used instead.`);
 	}
 	if (grid && 'template' in grid) {
+		if (reserveControlHeight === true) {
+			reportAuthoringMistake('[HorizontalStack] reserveControlHeight is ignored when columns or minColumn is set: the grid row has no minimum height. Remove one of the two.');
+		}
 		if (itemSizes?.some(size => size)) {
 			reportAuthoringMistake('[HorizontalStack] itemSizes is ignored when columns is set: the column tracks size the children. Remove one of the two.');
 		}
@@ -226,6 +229,9 @@ export function HorizontalStack({ hiddenBelow, gap = 'gap-3', gapX, gapY, breakW
 	}
 	if (typeof reserveControlHeight !== 'boolean') {
 		reportAuthoringMistake(`[HorizontalStack] reserveControlHeight must be true or false; got ${JSON.stringify(reserveControlHeight)}, ignored.`);
+	}
+	if (reserveControlHeight === true && oneLine === true) {
+		reportAuthoringMistake('[HorizontalStack] reserveControlHeight and oneLine fight: the control-height minimum is taller than one line of text, so the row shows part of the second line. Keep one of the two.');
 	}
 	if (typeof oneLine !== 'boolean') {
 		reportAuthoringMistake(`[HorizontalStack] oneLine must be true or false; got ${JSON.stringify(oneLine)}, ignored.`);

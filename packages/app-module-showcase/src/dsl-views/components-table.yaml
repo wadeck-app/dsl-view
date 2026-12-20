@@ -130,7 +130,7 @@ items:
         label: "table"
     items:
       - $type: "Markdown"
-        text: "Debounced text search input, backed by a URL search param or by value/onChange, with optional focus expansion and sm size. In YAML pass `urlParam` OR `bind`: `value` and `onChange` are the React props, and a YAML node with neither is reported when typed in."
+        text: "Debounced text search input, backed by a URL search param or by value/onChange, with optional focus expansion and sm size. In YAML pass `urlParam` OR `bind` (not both: `urlParam` wins, reported): `value` and `onChange` are the React props set by the generated bound entry, and a YAML node with neither is reported at render (development)."
       - $type: "HorizontalStack"
         wrap: true
         items:

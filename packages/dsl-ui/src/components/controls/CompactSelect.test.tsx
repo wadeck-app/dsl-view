@@ -217,6 +217,16 @@ describe('defaultValue', () => {
 		expect(screen.getByRole('combobox', { name: 'Period' })).toHaveValue('1Y');
 	});
 
+	// Without a default, an absent param already shows the placeholder, so the empty choice leaves no `?range=` behind.
+	it('picking the placeholder removes the param when nothing else would be shown for it', () => {
+		const { router } = renderAt('/p?range=1Y&keep=1', <CompactSelect urlParam="range" value="" options={RANGES} onChange={() => {}} ariaLabel="Period" placeholder="Any period" />);
+
+		fireEvent.change(screen.getByRole('combobox', { name: 'Period' }), { target: { value: '' } });
+
+		expect(router.state.location.search).toBe('?keep=1');
+		expect(screen.getByRole('combobox', { name: 'Period' })).toHaveValue('');
+	});
+
 	it('picking the placeholder writes the empty value and the default does not come back', () => {
 		const { router } = renderAt('/p', <CompactSelect urlParam="range" defaultValue="6M" value="" options={RANGES} onChange={() => {}} ariaLabel="Period" placeholder="Any period" />);
 

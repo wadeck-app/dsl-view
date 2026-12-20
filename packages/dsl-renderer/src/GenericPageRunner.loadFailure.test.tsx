@@ -268,7 +268,7 @@ describe('shouldNotifyLoadFailure: URL-param refetch', () => {
 });
 
 describe('shouldNotifyLoadFailure: $refresh', () => {
-	it('the same failure is asked once, however many times the user refreshes; it is asked again after the source recovered', async () => {
+	it('a user refresh that fails with the same message is asked again (a retry is announced); the development message stays once per source', async () => {
 		const warn = spyConsole();
 		const { fetcher, state } = makeFetcher(false);
 		const decide = vi.fn(() => false);
@@ -279,26 +279,24 @@ describe('shouldNotifyLoadFailure: $refresh', () => {
 		fireEvent.click(screen.getByText('refresh-jobs'));
 		await waitFor(() => expect(decide).toHaveBeenCalledTimes(1));
 		expect(decide).toHaveBeenLastCalledWith(expect.objectContaining({ source: 'jobs', trigger: 'poll', status: 503, message: 'daemon-not-running' }));
-		// Second refresh, same message: the request is sent again but the decision is not asked again.
-		const getsBefore = state.gets;
+		// Second refresh, same message: the user asked again, so the decision is asked again.
 		fireEvent.click(screen.getByText('refresh-jobs'));
-		await waitFor(() => expect(state.gets).toBe(getsBefore + 1));
-		expect(decide).toHaveBeenCalledTimes(1);
+		await waitFor(() => expect(decide).toHaveBeenCalledTimes(2));
 		expect(suppressedWarnings(warn)).toHaveLength(1);
 		expect(errorsOf()).toStrictEqual({ jobs: { message: 'daemon-not-running', status: 503 } });
 
-		// An answer re-arms the announcement.
+		// An answer in between changes nothing about that: the next failure is asked too.
 		state.down = false;
 		fireEvent.click(screen.getByText('refresh-jobs'));
 		await waitFor(() => expect(screen.getByTestId('jobs').textContent).toContain('"n"'));
 		expect(errorsOf()).toStrictEqual({});
 		state.down = true;
 		fireEvent.click(screen.getByText('refresh-jobs'));
-		await waitFor(() => expect(decide).toHaveBeenCalledTimes(2));
+		await waitFor(() => expect(decide).toHaveBeenCalledTimes(3));
 		expect(loadNotices(notify)).toHaveLength(0);
 	});
 
-	it('true notifies the first failure once, not on every refresh, and again after a recovery', async () => {
+	it('true notifies a failing refresh every time the user asks, and a failure nobody asked for (no refresh) only once', async () => {
 		spyConsole();
 		const { fetcher, state } = makeFetcher(false);
 		const { notify } = renderPage(fetcher, { shouldNotifyLoadFailure: () => true });
@@ -306,15 +304,6 @@ describe('shouldNotifyLoadFailure: $refresh', () => {
 		state.down = true;
 		fireEvent.click(screen.getByText('refresh-jobs'));
 		await waitFor(() => expect(loadNotices(notify)).toHaveLength(1));
-		const getsBefore = state.gets;
-		fireEvent.click(screen.getByText('refresh-jobs'));
-		await waitFor(() => expect(state.gets).toBe(getsBefore + 1));
-		expect(loadNotices(notify)).toHaveLength(1);
-
-		state.down = false;
-		fireEvent.click(screen.getByText('refresh-jobs'));
-		await waitFor(() => expect(screen.getByTestId('jobs').textContent).toContain('"n"'));
-		state.down = true;
 		fireEvent.click(screen.getByText('refresh-jobs'));
 		await waitFor(() => expect(loadNotices(notify)).toHaveLength(2));
 	});

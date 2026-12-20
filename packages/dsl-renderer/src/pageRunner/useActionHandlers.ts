@@ -186,7 +186,9 @@ export function useActionHandlers(params: {
 				}
 				if (isTypedAction(rawSpec)) {
 					// Judged by its type; `$queries` entries are merged in here and are judged by queryProblems in the runner.
-					for (const problem of typedActionProblems('$actions', name, rawSpec, actionTypes, Object.keys($actions ?? {}))) {
+					// `isQuery` is the engine's own marker of a merged `$queries` entry, not a key the author wrote.
+					const { isQuery: _marker, ...written } = rawSpec as Record<string, unknown>;
+					for (const problem of typedActionProblems('$actions', name, written, actionTypes, Object.keys($actions ?? {}))) {
 						if (problem.code !== 'action-types-unchecked') {
 							devError(`[GenericPageRunner] ${problem.message}`);
 						}
@@ -237,7 +239,9 @@ export function useActionHandlers(params: {
 			}
 			return handler(payload);
 		};
-		return type.execute(spec, call, run);
+		// The host's type gets what the author wrote: the engine's `isQuery` marker stays inside.
+		const { isQuery: _marker, ...written } = spec;
+		return type.execute(written, call, run);
 	}, []);
 
 	// Refetch after an action: the action just changed server data, so the sources it names are read again.

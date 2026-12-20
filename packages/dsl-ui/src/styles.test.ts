@@ -30,8 +30,10 @@ describe('dist/styles.css (the compiled classes of dsl-ui, loaded once by the sh
 		expect(css).toMatch(/@media \(min-width:\d+px\)\{\.(sm|md|lg)\\:/);
 	});
 
-	it('draws dark variants against the theme selectors of the preset', () => {
-		expect(load()).toMatch(/\.dark \*|\[data-theme=dark\]/);
+	// A dark: variant keys off any .dark ancestor and ignores a nested ThemeScope (theming.md); colours are tokens.
+	// A hit usually means a comment or a string quotes a class name such as a dark-prefixed palette class: Tailwind scans those too.
+	it('ships no dark: variant class (colours are theme tokens)', () => {
+		expect(load()).not.toMatch(/\.dark\\:/);
 	});
 
 	it('ships no preflight: the base layer belongs to the shell', () => {

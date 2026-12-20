@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { ActionCall, ActionType } from '../../dsl-renderer/dist/actionTypes.js';
 import { fakeHost } from './fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -69,6 +70,22 @@ function renderPage(yaml: string, fetcher: Fetcher) {
 	);
 }
 
+// A write type that records what the renderer hands it (the ActionCall): the url grammar and the encoding are the host's, not asserted here.
+function recordingType(): { type: ActionType; calls: ActionCall[] } {
+	const calls: ActionCall[] = [];
+	const type: ActionType = {
+		specKeys: ['url'],
+		access: 'write',
+		validate: () => [],
+		typeOf: () => ({}),
+		execute: async (_spec, call) => {
+			calls.push(call);
+			return {};
+		},
+	};
+	return { type, calls };
+}
+
 const PAGE = (actionExtra = '', buttonExtra = '') => `
 $vars:
   name: ping
@@ -86,21 +103,30 @@ ${buttonExtra}
 `;
 
 describe('ActionButton in a page (generated registry, real GenericPageRunner)', () => {
-	it('sends exactly one request with the url filled from params, and reports success', async () => {
-		const fetcher = vi.fn<Fetcher>().mockResolvedValue({});
-		renderPage(PAGE('    successMessage: "Test event pushed"'), fetcher);
+	it('hands the type exactly one row call whose row is the params, and reports success', async () => {
+		const { type, calls } = recordingType();
+		render(
+			<MemoryRouter>
+				<GenericPageRunner yamlText={PAGE('    successMessage: "Test event pushed"')} registry={registry} actionTypes={{ http: type }} />
+			</MemoryRouter>
+		);
 
 		fireEvent.click(screen.getByRole('button', { name: 'Push test event' }));
 
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
-		expect(fetcher.mock.calls[0]?.[0]).toBe('POST /api/events/ping/push-test');
+		await waitFor(() => expect(calls).toHaveLength(1));
+		expect(calls[0]!.kind).toBe('row');
+		expect(calls[0]!.name).toBe('pushTest');
+		expect(calls[0]!.row).toStrictEqual({ name: 'ping' });
 		expect((await screen.findByRole('status')).textContent).toContain('Test event pushed');
 	});
 
-	it('percent-encodes a param value that comes from a source', async () => {
-		const fetcher = vi.fn<Fetcher>(async url => (url.startsWith('GET') ? { name: 'a b/c' } : {}));
-		renderPage(
-			`
+	it('hands the type a param value that comes from a source as it is (encoding belongs to the type)', async () => {
+		const fetcher = vi.fn<Fetcher>(async () => ({ name: 'a b/c' }));
+		const { type, calls } = recordingType();
+		render(
+			<MemoryRouter>
+				<GenericPageRunner
+					yamlText={`
 $sources:
   event:
     $type: http
@@ -114,15 +140,19 @@ action: pushTest
 label: Push
 params:
   name: $sources.event.name
-`,
-			fetcher
+`}
+					registry={registry}
+					sourceTypes={fakeHost(fetcher).sourceTypes}
+					actionTypes={{ http: type }}
+				/>
+			</MemoryRouter>
 		);
 
-		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('GET /api/event', undefined, undefined, undefined));
 		await waitFor(() => expect(screen.getByRole('button', { name: 'Push' })).toBeEnabled());
 		fireEvent.click(screen.getByRole('button', { name: 'Push' }));
 
-		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('POST /api/events/a%20b%2Fc/push-test', expect.anything(), undefined, undefined));
+		await waitFor(() => expect(calls).toHaveLength(1));
+		expect(calls[0]!.row).toStrictEqual({ name: 'a b/c' });
 	});
 
 	it('is busy while the request runs, ignores a second click, and is usable again afterwards', async () => {

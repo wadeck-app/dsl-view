@@ -35,9 +35,9 @@ export interface SearchBarProps {
 	 * ["page"] so narrowing a filter does not leave a stale page number behind. Requires `urlParam`.
 	 */
 	resetUrlParams?: string[];
-	/** Required unless `urlParam` is set. */
+	/** The text. React callers pass it with `onChange`, unless `urlParam` is set; in YAML the generated bound entry sets it from the page variable named by `bind`, do not write it. */
 	value?: string;
-	/** Required unless `urlParam` is set. */
+	/** Called with the new text. React callers pass it with `value`, unless `urlParam` is set; in YAML the generated bound entry sets it (it writes the page variable named by `bind`), do not write it. */
 	onChange?: (value: string) => void;
 	placeholder?: string;
 	/** 0 = call onChange synchronously on every keystroke, no debounce. */
@@ -82,7 +82,7 @@ const WIDTH_CLASS = { sm: 'w-40', md: 'w-52', lg: 'w-72', full: 'w-full' } as co
 export function SearchBar({ urlParam, resetUrlParams, value: valueProp, onChange: onChangeProp, placeholder, debounceMs = 300, focusExpand = false, size = 'md', inputRef, onKeyDown, ariaControls, width = 'md', ariaLabel, ariaDescribedBy, invalid, onBlur, counter, data }: SearchBarProps) {
 	const [urlValue, setUrlValue] = useOptionalUrlParam(urlParam, { resetUrlParams });
 	if (urlParam == null && (valueProp === undefined || onChangeProp === undefined)) {
-		throw new Error('[SearchBar] needs either "urlParam" or both "value" and "onChange"');
+		throw new Error('[SearchBar] needs either "urlParam" or both "value" and "onChange" (in YAML: "urlParam" or "bind")');
 	}
 	const value = urlParam != null ? urlValue ?? '' : valueProp ?? '';
 	// An emptied box removes the URL param (no dangling `?q=`).

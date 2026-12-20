@@ -195,7 +195,7 @@ describe('an untyped $actions entry without a url (page state) stays valid', () 
 		expect(fetcher).not.toHaveBeenCalled();
 	});
 
-	it('a row action stores the row, and `clear: true` removes it', async () => {
+	it('a row action stores the clicked row under its resultKey', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		const { fetcher } = renderPage(PAGE);
 

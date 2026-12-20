@@ -18,7 +18,7 @@ export interface SourceTypeDescriptor {
 	validate(name: string, spec: Readonly<Record<string, unknown>>): SourceTypeProblem[];
 	/**
 	 * The TypeScript type of the data this entry puts in `$sources.<name>`, written into `page-types.ts` so a component bound to it, or a test
-	 * mock of it, is checked by tsc. Generalises `ContractAdapter` (which does it for url entries by contract): the host reads its own contract here.
+	 * mock of it, is checked by tsc. The host reads its own contract here.
 	 * Required: a type without it (a host in JavaScript) fails the page-types generator for every entry of the type, naming the entry.
 	 */
 	typeOf(name: string, spec: Readonly<Record<string, unknown>>): TypeExpression | TypeOfError;

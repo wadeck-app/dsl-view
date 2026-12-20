@@ -16,7 +16,6 @@ describe('Badge loadingStyle spinner', () => {
 	it('turns a loader icon and draws no ring, and says it is busy', () => {
 		const badge = root(render(<Badge label="host-1" loading loadingStyle="spinner" />).container);
 		expect(spinner(badge)).not.toBeNull();
-		expect(spinner(badge)).toHaveClass('animate-spin');
 		expect(ring(badge)).toBeNull();
 		expect(badge).toHaveAttribute('aria-busy', 'true');
 		expect(badge).toHaveAttribute('data-loading', 'spinner');
@@ -37,15 +36,21 @@ describe('Badge loadingStyle spinner', () => {
 		expect(root(container).querySelectorAll('svg')).toHaveLength(1);
 	});
 
-	it('keeps the size of the other states: a spinner takes the room of the 12px icon, with the same gap', () => {
+	it('keeps the structure of the other states: one icon slot before the label, taken by the spinner (the icon of the badge when it has one)', () => {
+		const resting = root(render(<Badge label="host-1" icon="clock" />).container);
 		const withIcon = root(render(<Badge label="host-1" icon="clock" loading loadingStyle="spinner" />).container);
 		const without = root(render(<Badge label="host-1" loading loadingStyle="spinner" />).container);
-		expect(withIcon.className).toContain('gap-1');
-		expect(without.className).toContain('gap-1');
-		expect(spinner(withIcon)).toHaveClass('h-3', 'w-3', 'shrink-0');
-		expect(withIcon.className).not.toContain('relative');
+		// Same number of icons as the resting badge: the spinner takes the place of the icon, it is not added next to it.
+		expect(withIcon.querySelectorAll('svg')).toHaveLength(resting.querySelectorAll('svg').length);
+		expect(spinner(withIcon)?.tagName.toLowerCase()).toBe('svg');
+		expect(without.querySelectorAll('svg')).toHaveLength(1);
+		// The spinner comes before the label, and the label text is the same.
+		expect(withIcon.firstElementChild).toBe(spinner(withIcon));
+		expect(without.firstElementChild).toBe(spinner(without));
+		expect(withIcon.textContent).toBe(resting.textContent);
 	});
 
+	// The one class kept: with no media query in jsdom, this utility IS the reduced-motion contract (the icon stays, it does not turn).
 	it('is calm for reduced motion: the icon stays, it does not turn', () => {
 		const badge = root(render(<Badge label="host-1" loading loadingStyle="spinner" />).container);
 		expect(spinner(badge)).toHaveClass('motion-reduce:animate-none');

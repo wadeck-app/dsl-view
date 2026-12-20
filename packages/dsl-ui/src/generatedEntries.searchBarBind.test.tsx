@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React from 'react';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { UrlParamContext } from './context/UrlParamContext.js';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(here, '../..');
@@ -17,6 +18,7 @@ const appRoot = path.join(packagesDir, '__entries-searchbar-bind-app');
 type Renderer = typeof import('../../dsl-renderer/dist/index.js');
 let registry: ReturnType<Renderer['createRegistry']>;
 let DslRenderer: Renderer['DslRenderer'];
+let resetBoundEntryReports: Renderer['resetBoundEntryReports'];
 
 beforeAll(async () => {
 	if (!fs.existsSync(generatorPath)) {
@@ -31,8 +33,14 @@ beforeAll(async () => {
 	const renderer = await import('../../dsl-renderer/dist/index.js');
 	registry = renderer.createRegistry(allEntries);
 	DslRenderer = renderer.DslRenderer;
+	resetBoundEntryReports = renderer.resetBoundEntryReports;
 	// Generating entries for the form components takes a while under a loaded machine.
 }, 300_000);
+
+// The renderer remembers what it already reported (once per component type): forget it between tests.
+beforeEach(() => {
+	resetBoundEntryReports();
+});
 
 afterAll(() => {
 	fs.rmSync(appRoot, { recursive: true, force: true });
@@ -67,13 +75,67 @@ describe('SearchBar bound to a page variable', () => {
 		expect(screen.getByRole('searchbox', { name: /search jobs/i })).toHaveValue('');
 	});
 
-	it('a node with neither bind nor urlParam is loud when typed in and writes nothing', () => {
+	it('a node with neither bind nor urlParam is reported before any edit, once, and writes nothing when typed in', () => {
 		const setVar = vi.fn();
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-		renderSearch({}, { $vars: {}, $setVar: setVar });
-		fireEvent.change(screen.getByRole('searchbox', { name: /search jobs/i }), { target: { value: 'x' } });
+		const view = renderSearch({}, { $vars: {}, $setVar: setVar });
+		const texts = () => error.mock.calls.map(call => String(call[0]));
+		// At render time, before the first keystroke.
+		expect(texts()).toHaveLength(1);
+		expect(texts()[0]).toContain('[SearchBar] has no "bind" (or "urlParam") and sits outside a Form and a table row');
+		// The suggestion says what to write.
+		expect(texts()[0]).toContain('Add a bind key (bind: <variable name>) to the node.');
+		view.rerender(<DslRenderer node={{ $type: 'SearchBar', placeholder: 'Search jobs...', debounceMs: 0 }} registry={registry} ctx={{ $vars: {}, $setVar: setVar }} />);
+		expect(texts()).toHaveLength(1);
+		const box = screen.getByRole('searchbox', { name: /search jobs/i });
+		fireEvent.change(box, { target: { value: 'x' } });
+		fireEvent.change(box, { target: { value: 'xy' } });
 		expect(setVar).not.toHaveBeenCalled();
-		expect(error.mock.calls.flat().join(' ')).toContain('has no "bind"');
-		error.mockRestore();
+		// The edit-lost message is its own report, made once for the two edits.
+		const lost = texts().filter(text => text.includes('changed but the node has no "bind"'));
+		expect(lost).toHaveLength(1);
+		expect(lost[0]).toContain('Add a bind key (bind: <name>) to the node.');
+		expect(texts()).toHaveLength(2);
+	});
+
+	it('does not report a node bound to a variable', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		renderSearch({ bind: 'search' }, { $vars: {}, $setVar: vi.fn() });
+		expect(error).not.toHaveBeenCalled();
+	});
+
+	it('reports a bind that nothing can write (no $setVar) instead of dropping the edit silently', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		renderSearch({ bind: 'search' }, { $vars: { search: 'a' } });
+		fireEvent.change(screen.getByRole('searchbox', { name: /search jobs/i }), { target: { value: 'ab' } });
+		const texts = error.mock.calls.map(call => String(call[0]));
+		expect(texts).toHaveLength(1);
+		expect(texts[0]).toContain('[SearchBar] bind "search" cannot be written');
+		expect(texts[0]).toContain('$setVar');
+	});
+
+	it('reports urlParam and bind written together (urlParam wins) once', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const setVar = vi.fn();
+		// urlParam needs the router service; a minimal one is enough to render.
+		render(
+			<UrlParamContext.Provider value={{ get: () => 'from-url', set: vi.fn() } as never}>
+				<DslRenderer node={{ $type: 'SearchBar', placeholder: 'Search jobs...', debounceMs: 0, urlParam: 'q', bind: 'search' }} registry={registry} ctx={{ $vars: { search: 'from-var' }, $setVar: setVar }} />
+			</UrlParamContext.Provider>
+		);
+		expect(screen.getByRole('searchbox', { name: /search jobs/i })).toHaveValue('from-url');
+		const texts = error.mock.calls.map(call => String(call[0]));
+		expect(texts).toHaveLength(1);
+		expect(texts[0]).toContain('[SearchBar] has both "bind" ("search") and "urlParam": "urlParam" wins');
+	});
+
+	it('a urlParam alone is not reported unbound', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		render(
+			<UrlParamContext.Provider value={{ get: () => null, set: vi.fn() } as never}>
+				<DslRenderer node={{ $type: 'SearchBar', placeholder: 'Search jobs...', debounceMs: 0, urlParam: 'q' }} registry={registry} ctx={{ $vars: {} }} />
+			</UrlParamContext.Provider>
+		);
+		expect(error).not.toHaveBeenCalled();
 	});
 });

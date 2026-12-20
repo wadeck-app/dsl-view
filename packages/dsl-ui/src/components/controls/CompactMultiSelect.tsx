@@ -150,7 +150,8 @@ export function CompactMultiSelect({ urlParam, resetUrlParams, value: valueProp,
 	const unknown = chosen.filter(value => !known.has(value));
 	const write = (values: string[]): void => {
 		if (urlParam != null) {
-			setUrlValue(values.join(SEPARATOR));
+			// An empty selection removes the param (no dangling `?machine=`), same as an emptied SearchBar.
+			setUrlValue(values.length === 0 ? null : values.join(SEPARATOR));
 		} else {
 			onChangeProp(values);
 		}

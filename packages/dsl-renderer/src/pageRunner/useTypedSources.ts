@@ -4,6 +4,7 @@ import { devError } from '../engine/devMode.js';
 import { pageSourceProblems, sourceProblems, untypedSourceProblem } from '../dslKeys.js';
 import { isTypedSource } from '../sourceTypes.js';
 import type { SourceEmitter, SourceType, SourceTypes } from '../sourceTypes.js';
+import { getErrorMessage } from '../errors.js';
 import { toSourceError } from './loadFailureNotice.js';
 import type { LoadFailureTrigger, SourceError } from './loadFailureNotice.js';
 import { resolveParamValue } from './pageRunnerUtils.js';
@@ -68,8 +69,8 @@ export interface TypedSources {
 	initialLoading: boolean;
 	/** A typed source that already answered is loading again. */
 	refreshing: boolean;
-	/** Cancels and restarts the subscription of one source. */
-	refresh: (name: string) => void;
+	/** Cancels and restarts the subscription of one source. Settles once the restarted subscription answered (data or error), or at once when the source cannot start. */
+	refresh: (name: string) => Promise<void>;
 }
 
 /**
@@ -98,6 +99,26 @@ export function useTypedSources(args: {
 	const unknownTypeReported = useRef(new Set<string>());
 	// Sources that answered at least once (decides initial or poll for a failure).
 	const answeredRef = useRef(new Set<string>());
+	// Restart count per source, and the callers of `refresh` waiting for the restarted subscription (number = the restart they asked for).
+	const noncesRef = useRef<Record<string, number>>({});
+	const waiters = useRef(new Map<string, Array<{ nonce: number; settle: () => void }>>());
+	const settleWaiters = (name: string, upTo: number): void => {
+		const list = waiters.current.get(name);
+		if (list === undefined) {
+			return;
+		}
+		const rest = list.filter(waiter => waiter.nonce > upTo);
+		for (const waiter of list) {
+			if (waiter.nonce <= upTo) {
+				waiter.settle();
+			}
+		}
+		if (rest.length === 0) {
+			waiters.current.delete(name);
+		} else {
+			waiters.current.set(name, rest);
+		}
+	};
 
 	// Authoring mistakes (unknown type, key the type does not know), said once per page version.
 	useEffect(() => {
@@ -165,6 +186,7 @@ export function useTypedSources(args: {
 			}
 			current?.cancel();
 			let live = true;
+			const restart = nonces[plan.name] ?? 0;
 			const emit: SourceEmitter = {
 				loading: () => {
 					if (live) {
@@ -176,6 +198,7 @@ export function useTypedSources(args: {
 						lastReported.current.delete(plan.name);
 						answeredRef.current.add(plan.name);
 						dispatch({ name: plan.name, kind: 'data', value });
+						settleWaiters(plan.name, restart);
 					}
 				},
 				error: error => {
@@ -186,13 +209,22 @@ export function useTypedSources(args: {
 					const trigger: LoadFailureTrigger = answeredRef.current.has(plan.name) ? 'poll' : 'initial';
 					answeredRef.current.add(plan.name);
 					dispatch({ name: plan.name, kind: 'error', error: sourceError });
+					settleWaiters(plan.name, restart);
 					if (lastReported.current.get(plan.name) !== sourceError.message) {
 						lastReported.current.set(plan.name, sourceError.message);
 						onLoadErrorRef.current(error, { source: plan.name, trigger });
 					}
 				},
 			};
-			const stop = plan.type.subscribe(plan.spec, plan.params, emit);
+			let stop: () => void;
+			try {
+				stop = plan.type.subscribe(plan.spec, plan.params, emit);
+			} catch (thrown) {
+				// A type that throws must not take the page down, nor be retried by every render: it is that source's failure until its inputs change or it is refreshed.
+				const typeName = typeof plan.spec['$type'] === 'string' ? plan.spec['$type'] : '?';
+				stop = () => undefined;
+				emit.error(new Error(`[$sources.${plan.name}] type "${typeName}" subscribe threw: ${getErrorMessage(thrown)}`));
+			}
 			active.current.set(plan.name, {
 				key,
 				cancel: () => {
@@ -205,6 +237,12 @@ export function useTypedSources(args: {
 			if (!wanted.has(name)) {
 				entry.cancel();
 				active.current.delete(name);
+			}
+		}
+		// A source that cannot start (it waits for, or reads, a source without data) will not answer: whoever refreshed it is not kept waiting.
+		for (const name of [...waiters.current.keys()]) {
+			if (!wanted.has(name)) {
+				settleWaiters(name, Infinity);
 			}
 		}
 	});
@@ -246,15 +284,42 @@ export function useTypedSources(args: {
 				entry.cancel();
 			}
 			active.current.clear();
+			for (const name of [...waiters.current.keys()]) {
+				settleWaiters(name, Infinity);
+			}
 		},
 		[]
 	);
 
-	const refresh = useCallback((name: string) => {
-		setNonces(previous => ({ ...previous, [name]: (previous[name] ?? 0) + 1 }));
+	const refresh = useCallback((name: string): Promise<void> => {
+		// A retry the user asked for is announced even when it fails with the message of the previous attempt.
+		lastReported.current.delete(name);
+		const nonce = (noncesRef.current[name] ?? 0) + 1;
+		noncesRef.current[name] = nonce;
+		const answered = new Promise<void>(settle => {
+			waiters.current.set(name, [...(waiters.current.get(name) ?? []), { nonce, settle }]);
+		});
+		setNonces(previous => ({ ...previous, [name]: nonce }));
+		return answered;
 	}, []);
 
-	const startable = names.filter(name => unknownTypeErrors[name] === undefined);
+	// A source that never started because a source it reads failed: its own error (the cause was announced once, on that source), and it no longer counts as loading.
+	const blocked: Record<string, SourceError> = {};
+	for (let grew = true; grew; ) {
+		grew = false;
+		for (const plan of plans) {
+			if (errors[plan.name] !== undefined || state[plan.name]?.answered === true) {
+				continue;
+			}
+			const cause = plan.dependencies.find(dependency => errors[dependency] !== undefined);
+			if (cause !== undefined) {
+				errors[plan.name] = blocked[plan.name] = { message: `[$sources.${plan.name}] not requested: it reads "${cause}", which failed (${errors[cause]!.message})` };
+				grew = true;
+			}
+		}
+	}
+
+	const startable = names.filter(name => unknownTypeErrors[name] === undefined && blocked[name] === undefined);
 	return {
 		data,
 		errors,

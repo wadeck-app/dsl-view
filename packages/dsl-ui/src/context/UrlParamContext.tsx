@@ -14,9 +14,9 @@ export interface UrlParamService {
 export const UrlParamContext = createContext<UrlParamService | null>(null);
 
 // Backed by RouterProvider (react-router's useSearchParams under the hood), so a .set() here
-// is a soft URL update, not a page reload - and GenericPageRunner's useSourceLoader already
-// watches searchParams, so any $sources whose params reference $urlParam.<key> refetches
-// automatically. This is the one sanctioned mechanism for a component to be URL-param-backed;
+// is a soft URL update, not a page reload - and GenericPageRunner already reads the search
+// params (useTypedSources restarts a source whose resolved `params` changed), so any $sources
+// whose params reference $urlParam.<key> refetches automatically. This is the one sanctioned mechanism for a component to be URL-param-backed;
 // any dsl-ui-* component wanting "urlParam: foo" YAML wiring should use this instead of
 // inventing its own react-router plumbing.
 export function useUrlParam(key: string): [string | null, (v: string | null) => void] {

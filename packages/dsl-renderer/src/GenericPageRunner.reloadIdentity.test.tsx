@@ -47,3 +47,40 @@ describe('GenericPageRunner: a source is fetched once at mount, whatever the hos
 		expect(fetchSpy.mock.calls.map(([url]) => url)).toStrictEqual(['GET /api/jobs']);
 	});
 });
+
+describe('GenericPageRunner: the handlers keep their identity across renders', () => {
+	it('a re-render with the same page hands the same onAction and named handler (reloadSources is stable)', async () => {
+		const seen: Array<Record<string, unknown>> = [];
+		const Capture: ComponentRegistryEntry = {
+			name: 'Capture',
+			category: 'atomic',
+			tags: [],
+			render: ({ ctx }) => {
+				seen.push(ctx);
+				return <div>capture</div>;
+			},
+		};
+		const captureRegistry = createRegistry([Capture]);
+		const page = '$type: Capture\n$sources:\n  jobs: { $type: http, url: GET /api/jobs }\n$actions:\n  save: { $type: http, url: POST /api/save }\n';
+		const host = fakeHost(async () => ({}));
+		// A new element each time: React skips the render of an element object it already rendered.
+		const element = () => (
+			<MemoryRouter initialEntries={['/p']}>
+				<GenericPageRunner yamlText={page} registry={captureRegistry} sourceTypes={host.sourceTypes} actionTypes={host.actionTypes} />
+			</MemoryRouter>
+		);
+		const { rerender } = render(element());
+		await waitFor(() => expect(seen.length).toBeGreaterThan(0));
+		const before = seen.length;
+		await act(async () => {
+			rerender(element());
+		});
+		expect(seen.length).toBeGreaterThan(before);
+		const first = seen[before - 1]!;
+		const last = seen[seen.length - 1]!;
+		expect(typeof last['save']).toBe('function');
+		expect(last['save']).toBe(first['save']);
+		expect(last['onAction']).toBe(first['onAction']);
+		expect(last['onBatchAction']).toBe(first['onBatchAction']);
+	});
+});

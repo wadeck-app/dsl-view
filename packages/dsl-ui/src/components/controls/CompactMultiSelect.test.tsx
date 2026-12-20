@@ -130,13 +130,13 @@ describe('url param', () => {
 		expect(trigger()).toHaveTextContent('All');
 	});
 
-	it('writes the comma-separated values, and the empty text when the last one is removed', () => {
+	it('writes the comma-separated values, and removes the param (no dangling `?machine=`) when the last one is removed', () => {
 		const set = withService('m2', <CompactMultiSelect urlParam="machine" value={[]} options={OPTIONS} onChange={() => {}} ariaLabel="Machine" />);
 		open();
 		fireEvent.click(screen.getByRole('checkbox', { name: 'Machine 3' }));
 		expect(set).toHaveBeenLastCalledWith('machine', 'm2,m3', { replace: true });
 		fireEvent.click(screen.getByRole('checkbox', { name: 'Machine 2' }));
-		expect(set).toHaveBeenLastCalledWith('machine', '', { replace: true });
+		expect(set).toHaveBeenLastCalledWith('machine', null, { replace: true });
 	});
 
 	it('resets the other params in the same update', () => {

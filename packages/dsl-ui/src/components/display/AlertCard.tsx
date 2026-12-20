@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import type { ReactNode } from 'react';
 
 import { AlertCardClose } from './_AlertCardClose.js';
@@ -23,6 +22,8 @@ export interface AlertCardProps {
 	onClose?: () => void;
 	/** Start of the accessible name of the close button. Default "Close". */
 	closeLabel?: string;
+	/** The word read before the title for screen readers, in the page language ("Erreur"). Default: Info, Success, Warning or Error by tone. */
+	severityLabel?: string;
 	/** Fraction done, 0 to 1. Unset: no bar (0.5 is half done). A value outside 0..1 or not a number is reported and no bar is drawn. */
 	progress?: number;
 	/** Text above the bar, also its accessible name. Default "Progress". */
@@ -59,8 +60,7 @@ const CARD_CLASS = 'flex w-full flex-col gap-2 rounded border border-l-4 border-
  * @registryCategory disposition
  * @registryTags alert card notice notification progress close
  */
-export function AlertCard({ tone = 'info', title, meta, onClose, closeLabel = 'Close', progress, progressLabel = 'Progress', children }: AlertCardProps) {
-	const titleId = useId();
+export function AlertCard({ tone = 'info', title, meta, onClose, closeLabel = 'Close', severityLabel, progress, progressLabel = 'Progress', children }: AlertCardProps) {
 	if (typeof title !== 'string' || title.trim() === '') {
 		reportAuthoringMistake('[AlertCard] has no title: the card has no name and its close button is unnamed. Set `title`.');
 	}
@@ -69,6 +69,9 @@ export function AlertCard({ tone = 'info', title, meta, onClose, closeLabel = 'C
 	}
 	if (meta !== undefined && typeof meta !== 'string') {
 		reportAuthoringMistake(`[AlertCard] meta must be a text; got ${typeof meta}, it is not drawn.`);
+	}
+	if (severityLabel !== undefined && severityLabel !== null && typeof severityLabel !== 'string') {
+		reportAuthoringMistake(`[AlertCard] severityLabel must be a text; got ${typeof severityLabel}, the default word is read.`);
 	}
 	// An unknown tone is drawn as info (classFor says so): the icon, the word and the bar follow.
 	const edge = classFor('AlertCard', 'tone', tone, EDGE_CLASS, 'info');
@@ -82,9 +85,9 @@ export function AlertCard({ tone = 'info', title, meta, onClose, closeLabel = 'C
 		}
 	}
 	return (
-		<div data-tone={usedTone} aria-labelledby={titleId} className={`${CARD_CLASS} ${edge}`}>
+		<div data-tone={usedTone} className={`${CARD_CLASS} ${edge}`}>
 			<div className="flex items-start gap-2">
-				<AlertCardHeader tone={usedTone} title={title} titleId={titleId} meta={typeof meta === 'string' ? meta : undefined} />
+				<AlertCardHeader tone={usedTone} severityLabel={typeof severityLabel === 'string' && severityLabel !== '' ? severityLabel : undefined} title={title} meta={typeof meta === 'string' ? meta : undefined} />
 				{typeof onClose === 'function' && <AlertCardClose closeLabel={closeLabel} title={title} onClose={onClose} />}
 			</div>
 			{fraction !== undefined && <Progress value={fraction} max={1} size="sm" variant={BAR_VARIANT[usedTone]} label={progressLabel} showValue />}

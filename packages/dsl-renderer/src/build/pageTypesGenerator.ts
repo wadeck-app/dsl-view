@@ -1,24 +1,16 @@
 import fs from 'fs';
 import path from 'path';
-import { pathToFileURL } from 'url';
 import { load as parseYaml } from 'js-yaml';
 import type { Plugin } from 'vite';
-import type { ContractAdapter } from './ContractAdapter.js';
-import type { HttpMethod } from '../routeBuilder.js';
 import { readDslConfig } from './dslConfig.js';
-import type { DslConfig } from './dslConfig.js';
 import { isPathInside } from './pathUtils.js';
-import { extractMethod, extractPath, normalizeUrlStructure } from './urlNormalizer.js';
+import { untypedSourceProblem } from '../dslKeys.js';
 import { isTypedSource } from '../sourceTypes.js';
 import type { SourceTypeDescriptor, TypeExpression } from '../sourceTypes.js';
 import { isTypedAction } from '../actionTypes.js';
 import type { ActionTypeDescriptor } from '../actionTypes.js';
 
 // ─── YAML page shape (only what we need) ─────────────────────────────────────
-
-interface RawSourceSpec {
-	url?: string;
-}
 
 interface PageYaml {
 	$sources?: Record<string, unknown>;
@@ -39,21 +31,14 @@ function toPascalCase(slug: string): string {
 		.join('');
 }
 
-function extractUrl(spec: string | RawSourceSpec | null | undefined): string | undefined {
-	if (typeof spec === 'string') return spec;
-	return spec?.url;
-}
-
 // ─── Code generation ─────────────────────────────────────────────────────────
 
-// One source of a page, typed against the contract (or by its source type).
-interface ContractEntry {
+// One source of a page, typed by its source type.
+interface SourceEntry {
 	name: string;
-	contractKey: string | null;
-	bodyTypeExpr?: string;
 	responseTypeExpr: string;
 	error: string | null;
-	/** Import lines the type expression needs (typed entries; contract entries use the adapter's). */
+	/** Import lines the type expression needs. */
 	imports?: readonly string[];
 }
 
@@ -76,15 +61,15 @@ export interface TypedEntryTypes {
 interface PageResult {
 	slug: string;
 	pascal: string;
-	sources: ContractEntry[];
+	sources: SourceEntry[];
 	actions: ActionEntry[];
 }
 
 const NO_TYPES_GIVEN = (kind: 'source' | 'action'): string => `no ${kind}Types were given to pageTypesGenerator (same object as the \`${kind}Types\` prop of GenericPageRunner)`;
 
-function typeOfTypedSource(name: string, raw: Record<string, unknown>, types: TypedEntryTypes['sourceTypes']): ContractEntry {
+function typeOfTypedSource(name: string, raw: Record<string, unknown>, types: TypedEntryTypes['sourceTypes']): SourceEntry {
 	const typeName = raw.$type;
-	const fail = (error: string): ContractEntry => ({ name, contractKey: null, responseTypeExpr: 'unknown', error });
+	const fail = (error: string): SourceEntry => ({ name, responseTypeExpr: 'unknown', error: `$sources.${name}: ${error}` });
 	if (typeof typeName !== 'string') {
 		return fail(`$type must be a string naming a registered source type, got ${JSON.stringify(typeName)}`);
 	}
@@ -104,7 +89,7 @@ function typeOfTypedSource(name: string, raw: Record<string, unknown>, types: Ty
 	if ('error' in answer) {
 		return fail(`${answer.error}`);
 	}
-	return { name, contractKey: null, responseTypeExpr: answer.typeExpr, error: null, imports: answer.imports ?? [] };
+	return { name, responseTypeExpr: answer.typeExpr, error: null, imports: answer.imports ?? [] };
 }
 
 function typeOfTypedActions(pageActions: Record<string, unknown> | undefined, section: '$actions' | '$queries', types: TypedEntryTypes['actionTypes']): ActionEntry[] {
@@ -148,70 +133,24 @@ function typeOfTypedActions(pageActions: Record<string, unknown> | undefined, se
 	return out;
 }
 
-function resolveEntries(
-	items: Record<string, unknown>,
-	adapter: ContractAdapter | null,
-	pageFile: string,
-	sourceTypes?: TypedEntryTypes['sourceTypes'],
-): ContractEntry[] {
-	const results: ContractEntry[] = [];
-
-	for (const [name, spec] of Object.entries(items)) {
-		// A typed entry (`$type`) is typed by its own type, never by the contract: its `url` means what the host says.
-		if (isTypedSource(spec)) {
-			results.push(typeOfTypedSource(name, spec, sourceTypes));
-			continue;
-		}
-		const rawUrl = extractUrl(spec as string | RawSourceSpec | null);
-
-		if (!rawUrl) continue;
-
-		const method = extractMethod(rawUrl) as HttpMethod | undefined;
-		const urlPath = extractPath(rawUrl);
-
-		if (!method) {
-			const error = `No HTTP method prefix in URL: "${rawUrl}" (in ${path.basename(pageFile)})`;
-			results.push({ name, contractKey: null, responseTypeExpr: 'unknown', error });
-			continue;
-		}
-
-		if (!adapter) {
-			// No contract configured — type is unknown, emit a build warning
-			const error = `No contract configured. Add a "contracts:" section to dsl.config.yaml to enable typing for ${rawUrl}`;
-			results.push({ name, contractKey: null, responseTypeExpr: 'unknown', error });
-			continue;
-		}
-
-		const normalizedPath = normalizeUrlStructure(urlPath);
-		const resolved = adapter.resolve(method, normalizedPath);
-
-		if (!resolved) {
-			const error = `No contract match for: ${method} ${urlPath} (in ${path.basename(pageFile)})`;
-			results.push({ name, contractKey: null, responseTypeExpr: 'unknown', error });
-			continue;
-		}
-
-		results.push({
-			name,
-			contractKey: resolved.contractKey,
-			responseTypeExpr: resolved.responseTypeExpr,
-			bodyTypeExpr: resolved.bodyTypeExpr,
-			error: null,
-		});
-	}
-
-	return results;
+function resolveEntries(items: Record<string, unknown>, sourceTypes?: TypedEntryTypes['sourceTypes']): SourceEntry[] {
+	return Object.entries(items).map(([name, spec]) =>
+		isTypedSource(spec)
+			? typeOfTypedSource(name, spec, sourceTypes)
+			: // No `$type`: the untyped url form was removed and the runner refuses the entry. Same message as the static diagnostic.
+				{ name, responseTypeExpr: 'unknown', error: untypedSourceProblem(name, spec).message },
+	);
 }
 
-function generatePageTypesFile(pages: PageResult[], adapter: ContractAdapter | null): string {
+function generatePageTypesFile(pages: PageResult[]): string {
 	const lines: string[] = [];
 
 	lines.push('// AUTO-GENERATED by pageTypesGenerator — DO NOT EDIT');
-	lines.push('// Source: src/dsl/pages/*.yaml + dsl.config.yaml');
+	lines.push('// Source: src/dsl/pages/*.yaml');
 	lines.push('');
 
-	// Imports of the contract adapter and of the typed entries, each line once.
-	const imports = new Set<string>(adapter ? adapter.getImports() : []);
+	// Imports of the typed entries, each line once.
+	const imports = new Set<string>();
 	for (const page of pages) {
 		for (const entry of [...page.sources, ...page.actions]) {
 			for (const imp of entry.imports ?? []) {
@@ -238,7 +177,7 @@ function generatePageTypesFile(pages: PageResult[], adapter: ContractAdapter | n
 				if (src.error) {
 					lines.push(`// ERROR: ${src.error}`);
 					// Emit a TS error that fails the build with a useful message
-					lines.push(`// @ts-expect-error Contract not found — ${src.error}`);
+					lines.push(`// @ts-expect-error Source type problem — ${src.error}`);
 					lines.push(`type _ContractCheck_${page.pascal}_source_${src.name} = never;`);
 				} else {
 					// Compile-time existence check: this line fails if the URL doesn't exist in Routes
@@ -293,7 +232,7 @@ function generatePageTypesFile(pages: PageResult[], adapter: ContractAdapter | n
 
 // ─── Core build function ──────────────────────────────────────────────────────
 
-export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapter | null, types: TypedEntryTypes = {}): Promise<void> {
+export async function buildPageTypesFile(appRoot: string, types: TypedEntryTypes = {}): Promise<void> {
 	const pagesDir = path.join(appRoot, 'src', 'dsl', 'pages');
 	const outFile = path.join(appRoot, 'src', 'generated', 'page-types.ts');
 
@@ -320,7 +259,7 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 
 		const sourceItems = raw.$sources ?? {};
 
-		const sources = resolveEntries(sourceItems, adapter, filePath, types.sourceTypes);
+		const sources = resolveEntries(sourceItems, types.sourceTypes);
 		const actions = [
 			...typeOfTypedActions(raw.$actions, '$actions', types.actionTypes),
 			...typeOfTypedActions(raw.$queries, '$queries', types.actionTypes),
@@ -328,7 +267,7 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 
 		// Collect errors for console output
 		for (const s of sources) {
-			if (s.error) errors.push(`  ${filename} $sources.${s.name}: ${s.error}`);
+			if (s.error) errors.push(`  ${filename} ${s.error}`);
 		}
 		for (const a of actions) {
 			if (a.error) errors.push(`  ${filename} ${a.error}`);
@@ -338,113 +277,23 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 	}
 
 	if (errors.length > 0) {
-		console.error(`[pageTypesGenerator] Contract errors found:\n${errors.join('\n')}`);
+		console.error(`[pageTypesGenerator] Type errors found:\n${errors.join('\n')}`);
 	}
 
-	const content = generatePageTypesFile(pages, adapter);
+	const content = generatePageTypesFile(pages);
 
 	fs.mkdirSync(path.dirname(outFile), { recursive: true });
 	fs.writeFileSync(outFile, content, 'utf-8');
-}
-
-// ─── Dynamic adapter loading ──────────────────────────────────────────────────
-
-// Entry file of an installed package, read from its package.json (exports["."] import/default, then module, main).
-// Node's ESM loader rejects both a bare absolute path (Windows) and a directory (any OS), so the entry is resolved here
-// and imported as a file URL.
-export function resolveInstalledPackageEntry(packageDir: string): string {
-	const manifestPath = path.join(packageDir, 'package.json');
-	if (!fs.existsSync(manifestPath)) {
-		throw new Error(`no package.json in ${packageDir}`);
-	}
-	const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as {
-		exports?: string | { '.'?: string | { import?: unknown; default?: unknown } };
-		module?: string;
-		main?: string;
-	};
-	const root = typeof manifest.exports === 'object' ? manifest.exports['.'] : manifest.exports;
-	const fromExports = typeof root === 'object' && root !== null ? (root.import ?? root.default) : root;
-	if (fromExports !== undefined && typeof fromExports !== 'string') {
-		throw new Error(`${manifestPath}: exports["."] must resolve to a file path for "import" or "default", got ${JSON.stringify(fromExports)}`);
-	}
-	return path.resolve(packageDir, fromExports ?? manifest.module ?? manifest.main ?? 'index.js');
-}
-
-export async function loadAdapterFromConfig(
-	config: DslConfig,
-	appRoot: string,
-): Promise<ContractAdapter | null> {
-	if (!config.contracts || config.contracts.length === 0) return null;
-
-	const { ZodContractAdapter } = await import('./adapters/ZodContractAdapter.js');
-
-	// Merge all declared contracts into a single lookup
-	const adapters: ContractAdapter[] = [];
-
-	for (const decl of config.contracts) {
-		if (decl.adapter && decl.adapter !== 'zod') {
-			console.warn(`[pageTypesGenerator] Adapter "${decl.adapter}" not yet implemented, skipping ${decl.package}`);
-			continue;
-		}
-
-		let mod: Record<string, unknown>;
-		try {
-			// Try to resolve the package from the app's node_modules first,
-			// then fall back to normal resolution
-			const resolved = path.resolve(appRoot, 'node_modules', decl.package);
-			if (fs.existsSync(resolved)) {
-				mod = await import(pathToFileURL(resolveInstalledPackageEntry(resolved)).href);
-			} else {
-				mod = await import(decl.package);
-			}
-		} catch (err) {
-			throw new Error(
-				`[pageTypesGenerator] Cannot import contract package "${decl.package}". ` +
-					`Make sure it is listed in package.json dependencies.\n${String(err)}`,
-			);
-		}
-
-		const routes = mod[decl.export];
-		if (!routes || typeof routes !== 'object') {
-			throw new Error(
-				`[pageTypesGenerator] Export "${decl.export}" from "${decl.package}" is not a valid ApiRoutes object.`,
-			);
-		}
-
-		adapters.push(
-			new ZodContractAdapter(
-				routes as Record<string, Record<string, unknown>>,
-				decl.export,
-				decl.package,
-			),
-		);
-	}
-
-	if (adapters.length === 0) return null;
-
-	// Merge the adapters (one or several): try each in order, first match wins
-	return {
-		resolve: (method, normalizedPath) => {
-			for (const a of adapters) {
-				const result = a.resolve(method, normalizedPath);
-				if (result) return result;
-			}
-			return null;
-		},
-		getImports: () => adapters.flatMap((a) => a.getImports()),
-	};
 }
 
 // ─── Vite plugin ─────────────────────────────────────────────────────────────
 
 export interface PageTypesGeneratorOptions extends TypedEntryTypes {
 	appRoot?: string;
-	adapter?: ContractAdapter;
 }
 
 export function pageTypesGenerator(options: PageTypesGeneratorOptions = {}): Plugin {
 	let appRoot = '';
-	let adapter: ContractAdapter | null = options.adapter ?? null;
 
 	return {
 		name: 'page-types-generator',
@@ -452,28 +301,29 @@ export function pageTypesGenerator(options: PageTypesGeneratorOptions = {}): Plu
 
 		async configResolved(config) {
 			appRoot = options.appRoot ?? config.root;
-
-			if (!options.adapter) {
-				const dslConfig = readDslConfig(appRoot);
-				// A contract config error rejects here on purpose: it must be fixed before building.
-				adapter = await loadAdapterFromConfig(dslConfig, appRoot);
-				if (!adapter) {
-					console.warn(
-						'[pageTypesGenerator] No contracts configured in dsl.config.yaml — ' +
-							'source types will be "unknown". Add a "contracts:" section to enable typed contracts.',
-					);
-				}
+			// A removed option fails loud: ignoring it would type every source as unknown without a word.
+			if ('adapter' in options) {
+				throw new Error(
+					'[pageTypesGenerator] The `adapter` option was removed: sources are typed by their source type (`typeOf`), not by a contract adapter. ' +
+						'Remove `adapter` and give the plugin `sourceTypes` and `actionTypes` (the objects the host passes to GenericPageRunner).',
+				);
+			}
+			if (readDslConfig(appRoot).contracts !== undefined) {
+				console.warn(
+					'[pageTypesGenerator] The `contracts:` section of dsl.config.yaml is no longer read: sources are typed by their source type (`typeOf`). ' +
+						'Remove the section and pass `sourceTypes` / `actionTypes` to pageTypesGenerator.',
+				);
 			}
 		},
 
 		async buildStart() {
-			await buildPageTypesFile(appRoot, adapter, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes });
+			await buildPageTypesFile(appRoot, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes });
 		},
 
 		async handleHotUpdate({ file }) {
 			const pagesDir = path.join(appRoot, 'src', 'dsl', 'pages');
 			if (file.endsWith('.yaml') && isPathInside(pagesDir, file)) {
-				await buildPageTypesFile(appRoot, adapter, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes });
+				await buildPageTypesFile(appRoot, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes });
 			}
 		},
 	};

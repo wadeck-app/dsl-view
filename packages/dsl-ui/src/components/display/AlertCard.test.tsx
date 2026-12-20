@@ -28,11 +28,14 @@ describe('AlertCard', () => {
 		}
 	});
 
-	it('names the card by its title and puts no live-region role on it (the shell owns that)', () => {
-		render(<AlertCard title="Backup failed" />);
+	it('puts no live-region role on the card (the shell owns that) and no name on its role-less root (invalid ARIA); the title is plain text after the severity word', () => {
+		const { container } = render(<AlertCard title="Backup failed" tone="danger" />);
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(screen.queryByRole('status')).toBeNull();
-		expect(document.querySelector('[aria-labelledby]')?.getAttribute('aria-labelledby')).toBeTruthy();
+		expect(container.querySelector('[aria-labelledby], [aria-label]')).toBeNull();
+		expect((container.firstElementChild as HTMLElement).getAttribute('role')).toBeNull();
+		// Reading order: severity word, then the title.
+		expect(container.textContent).toContain('Error: Backup failed');
 	});
 
 	it('draws a close button named after the title that calls onClose', () => {
@@ -52,9 +55,11 @@ describe('AlertCard', () => {
 		expect(screen.queryByRole('button')).toBeNull();
 	});
 
-	it('draws meta at the end of the header without wrapping', () => {
+	it('draws meta after the title, in the header', () => {
 		render(<AlertCard title="Backup failed" meta="14:05" />);
-		expect(screen.getByText('14:05')).toHaveClass('whitespace-nowrap');
+		const title = screen.getByText(/Backup failed/);
+		const meta = screen.getByText('14:05');
+		expect(title.compareDocumentPosition(meta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	});
 
 	it('draws a named progress bar for a fraction', () => {
@@ -93,6 +98,29 @@ describe('AlertCard', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const { container } = render(<AlertCard tone={'fatal' as unknown as 'info'} title="T" />);
 		expect(container.firstElementChild).toHaveAttribute('data-tone', 'info');
-		expect(warn.mock.calls.flat().join(' ')).toContain('AlertCard');
+		// The icon, the word and the bar follow the fallback.
+		expect(container.textContent).toContain('Info: T');
+		const message = warn.mock.calls.flat().join(' ');
+		expect(message).toContain('[AlertCard] unknown tone "fatal": using "info" instead');
+	});
+
+	it('reads the severity word given by severityLabel instead of the English default', () => {
+		const { container } = render(<AlertCard tone="danger" severityLabel="Erreur" title="Sauvegarde" />);
+		expect(container.textContent).toContain('Erreur: Sauvegarde');
+		expect(container.textContent).not.toContain('Error:');
+	});
+
+	it('reports a severityLabel that is not a text and keeps the default word', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { container } = render(<AlertCard tone="warning" severityLabel={3 as unknown as string} title="T" />);
+		expect(container.textContent).toContain('Warning: T');
+		expect(warn.mock.calls.flat().join(' ')).toContain('[AlertCard] severityLabel must be a text; got number');
+	});
+
+	it('an empty severityLabel keeps the default word without a report (a YAML key with nothing)', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { container } = render(<AlertCard tone="success" severityLabel="" title="T" />);
+		expect(container.textContent).toContain('Success: T');
+		expect(warn).not.toHaveBeenCalled();
 	});
 });

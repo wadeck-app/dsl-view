@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React, { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -57,7 +57,7 @@ describe('DslRenderer unknown component hook', () => {
 		expect(screen.getByTestId('known')).toBeInTheDocument();
 	});
 
-	it('asks again on a later render: the real component replaces the placeholder once registered, without remounting the page', () => {
+	it('asks again on a later render: the real component replaces the placeholder once registered, without remounting the page', async () => {
 		function Page() {
 			const [reg, setReg] = useState(registry);
 			return (
@@ -69,8 +69,24 @@ describe('DslRenderer unknown component hook', () => {
 		}
 		render(<Page />);
 		expect(screen.getByTestId('loading')).toBeInTheDocument();
-		screen.getByRole('button', { name: 'register' }).click();
-		return screen.findByTestId('late').then(() => expect(screen.queryByTestId('loading')).toBeNull());
+		act(() => {
+			fireEvent.click(screen.getByRole('button', { name: 'register' }));
+		});
+		expect(await screen.findByTestId('late')).toBeInTheDocument();
+		expect(screen.queryByTestId('loading')).toBeNull();
 	});
 
+	it('a host renderer that throws is reported with the type and the default alert is drawn (the page and its siblings survive)', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		render(
+			<UnknownComponentProvider render={() => { throw new Error('host boom'); }}>
+				<DslRenderer node={{ $type: 'machine:Ghost' }} registry={registry} />
+				<DslRenderer node={{ $type: 'Known' }} registry={registry} />
+			</UnknownComponentProvider>,
+		);
+		expect(screen.getByRole('alert').textContent).toContain('Unknown component type: machine:Ghost');
+		expect(screen.getByTestId('known')).toBeInTheDocument();
+		const texts = error.mock.calls.map(call => String(call[0]));
+		expect(texts.some(text => text.includes('machine:Ghost') && text.includes('host boom'))).toBe(true);
+	});
 });

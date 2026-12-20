@@ -1,7 +1,7 @@
 import React from 'react';
 
 /*
- * The shimmer uses the muted-bg token, not `bg-gray-200 dark:bg-gray-700`.
+ * The shimmer uses the muted-bg token, not a pair of palette greys switched by a dark variant.
  *
  * Same two colours, but a `dark:` variant keys off ANY `.dark` ancestor, so inside a ThemeScope that
  * re-asserts light within a dark app the skeleton stayed dark. Tokens inherit from the nearest scope

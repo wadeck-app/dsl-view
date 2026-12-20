@@ -77,6 +77,16 @@ export function fakeHost(fetcher: TestFetcher): FakeHost {
 		subscribe(spec, params, emit) {
 			let live = true;
 			const run = (): void => {
+				// A request that cannot be built (a placeholder of the query part has no value) is that source's error, like the answer {ok:false} of a real host, never a throw out of an effect or a timer.
+				try {
+					request();
+				} catch (error) {
+					if (live) {
+						emit.error(error);
+					}
+				}
+			};
+			const request = (): void => {
 				const template = urlOf(spec);
 				const path = template.replace(/\?.*$/, '');
 				const emptyInPath = [...path.matchAll(/\{([^}]+)\}/g)].map(match => match[1]!).filter(key => (params[key] ?? '') === '');

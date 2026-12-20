@@ -25,13 +25,18 @@ const MARKERS: Record<string, string> = {
 	'shouldNotifyLoadFailure: suppressed failure named': 'was not announced',
 	'typed source problems (useTypedSources)': 'unknown source type "',
 	'typed action problems (useActionHandlers)': 'Types of this host:',
+	// The helper the generated bound entries call: its messages must not ship either.
+	'bound entry without bind (reportBoundEntry)': 'sits outside a Form and a table row',
+	'bound entry edit lost (reportBoundEntry)': 'changed but the node has no "bind"',
+	'bound entry cannot be written (reportBoundEntry)': 'no page variable writer ($setVar) is in scope',
+	'bound entry with bind and urlParam (reportBoundEntry)': 'wins and "bind" is ignored',
 };
 
 async function bundleOf(nodeEnv: 'production' | 'development'): Promise<string> {
 	const result = await build({
 		stdin: {
-			contents: `import { DslRenderer, GenericPageRunner, renderChildren, resolveExpressionValue } from ${JSON.stringify(rendererIndex)};
-console.log(DslRenderer, GenericPageRunner, renderChildren, resolveExpressionValue);`,
+			contents: `import { DslRenderer, GenericPageRunner, renderChildren, reportBoundEntry, resolveExpressionValue } from ${JSON.stringify(rendererIndex)};
+console.log(DslRenderer, GenericPageRunner, renderChildren, reportBoundEntry, resolveExpressionValue);`,
 			resolveDir: here,
 			sourcefile: 'consumer-main.ts',
 			loader: 'ts',

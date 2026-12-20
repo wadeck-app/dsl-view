@@ -478,6 +478,30 @@ function findQueryProblems($queries: unknown, diagnostics: CompiledDslDiagnostic
 	}
 }
 
+// `reloadSources: [name]` of an action (typed or not) must name a `$sources` entry: a typo reloads nothing, and the runner only warns in development.
+function findUnknownReloadSources($actions: unknown, $sources: unknown, diagnostics: CompiledDslDiagnostic[]): void {
+	if ($actions == null || typeof $actions !== 'object') return;
+	const sourceNames = $sources != null && typeof $sources === 'object' ? Object.keys($sources) : [];
+	for (const [name, spec] of Object.entries($actions as Record<string, unknown>)) {
+		const names = spec != null && typeof spec === 'object' ? (spec as { reloadSources?: unknown }).reloadSources : undefined;
+		if (!Array.isArray(names)) continue;
+		for (const source of names) {
+			if (typeof source !== 'string' || sourceNames.includes(source)) continue;
+			const suggestion = suggestKey(source, sourceNames);
+			diagnostics.push({
+				severity: 'error',
+				type: '$actions',
+				nodePath: `$actions.${name}`,
+				code: 'unknown-reload-source',
+				message:
+					`[$actions.${name}] reloadSources names "${source}", which is not a source of this page, so nothing is reloaded for it.` +
+					(suggestion ? ` Did you mean "${suggestion}"?` : '') +
+					` Sources: ${sourceNames.length > 0 ? sourceNames.join(', ') : '(no $sources)'}.`,
+			});
+		}
+	}
+}
+
 function findUnknownActionKeys(
 	$actions: unknown,
 	diagnostics: CompiledDslDiagnostic[],
@@ -572,6 +596,7 @@ export function findUnknownKeys(
 	// Handlers of the page (`$actions` and `$queries`), for a key of a typed entry that points at another one.
 	const actionNames = [...Object.keys(($actions ?? {}) as object), ...Object.keys(($queries ?? {}) as object)];
 	findUnknownActionKeys($actions, diagnostics, options?.actionTypes, actionNames);
+	findUnknownReloadSources($actions, $sources, diagnostics);
 	findQueryProblems($queries, diagnostics, options?.actionTypes, actionNames);
 	findSourceProblems($sources, diagnostics, options?.sourceTypes);
 	findBrainProblems(doc, diagnostics);

@@ -154,7 +154,7 @@ describe('GenericPageRunner $refresh (RefreshButton)', () => {
 		expect(fetcher).toHaveBeenCalledTimes(2);
 	});
 
-	it('reports a failed refresh once per failure, drops the old data, and reports again once the source recovered', async () => {
+	it('reports a failed refresh every time the user asks, and drops the old data', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		const failure = Object.assign(new Error('Daemon is not running'), { status: 503 });
 		const fetcher = vi
@@ -176,16 +176,16 @@ describe('GenericPageRunner $refresh (RefreshButton)', () => {
 		// The failed source has no value any more: the page reads the failure, not stale data.
 		expect(screen.getByTestId('value-history')).toHaveTextContent('-');
 
-		// Same message again: the request goes out, the user is not told twice.
+		// Same message again: the user asked again, so the failure is announced again.
 		fireEvent.click(screen.getByText('refresh-history'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(4));
-		expect(notify).toHaveBeenCalledTimes(1);
+		await waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
+		expect(fetcher).toHaveBeenCalledTimes(4);
 
 		// An answer, then a new failure: announced again.
 		fireEvent.click(screen.getByText('refresh-history'));
 		await waitFor(() => expect(screen.getByTestId('value-history')).toHaveTextContent('5'));
 		fireEvent.click(screen.getByText('refresh-history'));
-		await waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
+		await waitFor(() => expect(notify).toHaveBeenCalledTimes(3));
 		expect(notify).toHaveBeenLastCalledWith(expected);
 		// stats was never refreshed, so it kept its value.
 		expect(screen.getByTestId('value-stats')).toHaveTextContent('1');

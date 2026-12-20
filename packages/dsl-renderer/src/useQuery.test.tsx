@@ -34,6 +34,8 @@ function setHidden(hidden: boolean) {
 afterEach(() => {
 	vi.useRealTimers();
 	setHidden(false);
+	// Drop the own property set by setHidden: the prototype getter of jsdom is back.
+	Reflect.deleteProperty(document, 'visibilityState');
 });
 
 describe('useQuery: loading, data, error', () => {

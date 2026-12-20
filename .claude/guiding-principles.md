@@ -25,7 +25,7 @@
 - An app has three layers: views (pure YAML), business components (logic and calls to components, no markup or styling) and forks (`src/dsl-forks/`, or `forks/` under dsl-components, each justified by `@fork`, a candidate for upstream). The `@wadeck-app/dsl-renderer/violations` rules enforce it; see the consumer reference, "The three layers of an app".
 - Consumer wires `react-router-dom` routing; renderer does not set up routes.
 - Consumer supplies `sourceTypes` / `actionTypes` to `GenericPageRunner`; the renderer sends no request itself (the untyped `fetcher` path and `$brains` were removed).
-- Consumer provides `getToken`; renderer does not enforce or validate tokens.
+- Authentication and tokens belong to the host inside its source and action types; the renderer has no `getToken`.
 - Consumer manages the Tailwind pipeline, but `dsl-ui` owns the palette: it ships `theme.css` (the tokens and `color-scheme`) plus `tailwind-preset.js`, and the consumer imports both. It ships no compiled utility CSS.
 - `content` must list dsl-ui's sources via the preset's named `dslUiContent` export — Tailwind reads `content` from the top-level config only, so a preset cannot contribute scan paths. Omitting it builds successfully and renders every dsl-ui component unstyled.
 
@@ -94,7 +94,7 @@ Everything a page binds is typed by the tools dsl-view ships, so a consumer vali
 - Known gap (task `typing gap`): nothing yet ties the generated types to the props bound in YAML (`$source.x.y`) nor to test mocks. `params` values and `$ctx.<handler>` are not typed either.
 
 ## Build-time safety
-- `pageTypesGenerator` Vite plugin validates YAML `$sources` URLs against Zod contract types at build time — a URL mismatch fails the TypeScript build.
+- `pageTypesGenerator` Vite plugin types each `$sources` / `$actions` / `$queries` entry through its type's `typeOf` (see Strong typing); a problem fails the TypeScript build, naming the entry.
 - `__baseUrl` must be stripped before merging multiple `defineRoutes` results, or TypeScript errors occur.
 - YAML files must use the `?raw` Vite import suffix.
 - `dsl.config.yaml` must be adjacent to `vite.config.ts`.

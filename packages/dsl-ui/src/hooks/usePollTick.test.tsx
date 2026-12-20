@@ -15,6 +15,8 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.useRealTimers();
+	// Drop the own property set by setHidden: the prototype getter of jsdom is back.
+	Reflect.deleteProperty(document, 'visibilityState');
 });
 
 describe('usePollTick', () => {

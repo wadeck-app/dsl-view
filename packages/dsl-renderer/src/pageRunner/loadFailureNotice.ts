@@ -5,8 +5,12 @@ import { errorStatus, notifyLoadFailure } from './pageRunnerUtils.js';
 
 declare const process: { env: { NODE_ENV?: string } };
 
-/** What made the load run: the first load, a poll tick, a refetch because a URL/route param changed, or `$refresh` / `RefreshButton`. */
-export type LoadFailureTrigger = 'initial' | 'poll' | 'params' | 'refresh';
+/**
+ * Where the failing load stands: `'initial'` is a source that never answered yet; `'poll'` is a source that already answered once, whatever
+ * restarted it (a new answer from its type, a changed `params` value, `$refresh` / `RefreshButton`, an action's `reloadSources`).
+ * The name `'poll'` is historical: the source type owns polling and the runner cannot tell a tick from a restart.
+ */
+export type LoadFailureTrigger = 'initial' | 'poll';
 
 /** A failed `$sources` load, as handed to the host's `shouldNotifyLoadFailure`. */
 export interface LoadFailure {

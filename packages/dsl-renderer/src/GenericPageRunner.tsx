@@ -1,5 +1,5 @@
 import { load as parseYaml } from 'js-yaml';
-import React, { useContext, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
 import type { CompiledDslArtifact } from './compiledDslArtifact.js';
@@ -48,10 +48,10 @@ export interface GenericPageRunnerProps {
 	 * Decides whether a failed `$sources` load raises the "Could not load the data: ..." notification. Return `false`
 	 * when the page already tells the user (its own alert for that source); default (prop absent) and `true`: notify.
 	 *
-	 * Asked once per failure that would be notified: a source that keeps failing with the same message is asked once, until it answers again.
-	 * Covers the first load, the later loads of a source (poll, a changed `params` value), `$refresh` / `RefreshButton` and the refetch an action's
-	 * `reloadSources` starts (the source type reports it like any load; the action itself does not wait for it).
-	 * The trigger the callback receives is `'initial'` until the source answered once, then `'poll'`.
+	 * Asked once per failure that would be notified: a source that keeps failing with the same message is asked once, until it answers again
+	 * or the user asks again (`$refresh` / `RefreshButton` / an action's `reloadSources`: a retry that fails is announced even with the same message).
+	 * Covers the first load, the later loads of a source (its type's polling, a changed `params` value) and those retries (the action itself does not wait for its reload).
+	 * The trigger the callback receives is `'initial'` until the source answered once, then `'poll'` (historical name: the source type owns polling, so it also covers a changed value or a retry).
 	 *
 	 * Never hides a failure from the page: whatever you return, `$ctx.$sourceErrors.<source>` holds
 	 * `{ message, status? }` until that source loads again, and development logs once per source that the
@@ -233,16 +233,24 @@ function PageRunner({
 	const isRefreshing = typed.refreshing;
 
 	// `reloadSources` of an action: the named sources are read again by their type (their subscription restarts). A name that is not a source of the page is a mistake, said once per call.
-	const reloadSources = (names: readonly string[] | undefined): void => {
-		const known = Object.keys($sources ?? {});
-		for (const name of names ?? known) {
-			if (!known.includes(name)) {
-				devWarn(`[GenericPageRunner] reloadSources names "${name}", which is not a source of this page. Sources: ${known.length > 0 ? known.join(', ') : '(no $sources)'}.`);
-				continue;
+	// Stable: it is a dependency of every action handler, which must not change identity at each render.
+	const sourceNamesRef = useRef<string[]>([]);
+	sourceNamesRef.current = Object.keys($sources ?? {});
+	const refreshSource = typed.refresh;
+	const reloadSources = useCallback(
+		(names: readonly string[] | undefined): void => {
+			const known = sourceNamesRef.current;
+			for (const name of names ?? known) {
+				if (!known.includes(name)) {
+					devWarn(`[GenericPageRunner] reloadSources names "${name}", which is not a source of this page. Sources: ${known.length > 0 ? known.join(', ') : '(no $sources)'}.`);
+					continue;
+				}
+				// The action does not wait for the reload: its own outcome is already known.
+				void refreshSource(name);
 			}
-			typed.refresh(name);
-		}
-	};
+		},
+		[refreshSource]
+	);
 
 	const confirm = useConfirm();
 	const { namedHandlers, onAction, onBatchAction, extras, actionPending, actionPendingRows, actionError } = useActionHandlers({
@@ -268,9 +276,8 @@ function PageRunner({
 			});
 			return;
 		}
-		for (const key of source === undefined ? known : [source]) {
-			typed.refresh(key);
-		}
+		// Settles once the restarted sources answered (RefreshButton keeps its spinner until then).
+		await Promise.all((source === undefined ? known : [source]).map(key => typed.refresh(key)));
 	};
 
 	const baseCtx: Record<string, unknown> = {

@@ -118,6 +118,18 @@ export interface RangePickProps {
  */
 export function RangePick(props: RangePickProps) { return null }
 `,
+	'form/UrlBound.tsx': `
+export interface UrlBoundProps {
+	urlParam?: string;
+	value?: string;
+	onChange?: (v: string) => void;
+}
+/**
+ * @registryCategory form
+ * @registryBind formData onChange
+ */
+export function UrlBound(props: UrlBoundProps) { return null }
+`,
 	'form/BoundWithBind.tsx': `
 export interface BoundWithBindProps {
 	bind: string;
@@ -282,7 +294,7 @@ describe('component discovery', () => {
 		expect(names.sort()).toEqual(
 			[
 				'Both', 'BoundWithBind', 'BoundWithSlot', 'Card', 'DatePick', 'DirectConsumer', 'Empty', 'FieldText', 'Heavy',
-				'MemberWrappedConsumer', 'NoProps', 'NumberField', 'Plain', 'RangePick', 'Switch', 'Table', 'Tags', 'ThemeProviderThing', 'WrappedConsumer',
+				'MemberWrappedConsumer', 'NoProps', 'NumberField', 'Plain', 'RangePick', 'Switch', 'Table', 'Tags', 'ThemeProviderThing', 'UrlBound', 'WrappedConsumer',
 			].sort()
 		);
 		for (const skipped of ['NotExported', 'lowercase', 'NoCategory', 'NoJsDoc', 'ignored', 'StoryOnly', 'TestOnly', 'SpecOnly', 'useSpecHook']) {
@@ -345,7 +357,7 @@ describe('metadata block', () => {
 		});
 		expect(manifest['Empty']).toMatchObject({ knownKeys: [] });
 		expect(manifest['FieldText']).toMatchObject({ knownKeys: ['bind', 'label'] });
-		expect(Object.keys(manifest)).toHaveLength(19);
+		expect(Object.keys(manifest)).toHaveLength(20);
 	});
 });
 
@@ -419,8 +431,22 @@ describe('bind-pattern wrappers', () => {
 		expect(text).toContain('const pageVars = scopedData === undefined && scopedChange === undefined');
 		expect(text).toContain("const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData");
 		expect(text).toContain("const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange");
-		expect(text).toContain('onChange?.(bind, v); }}');
-		expect(text).toContain('has no "bind": the edit is lost');
+		// Mistakes go through the renderer helper (development only, once per component type), never a bare console.error.
+		expect(text).toContain("reportBoundEntry('FieldText', 'edit-lost')");
+		expect(text).toContain("reportBoundEntry('FieldText', 'no-writer', undefined, bind)");
+		expect(text).toContain('onChange(bind, v); }}');
+		expect(text).not.toContain('console.error');
+		// Reported at render time too, before the first edit, when nothing stores the value.
+		expect(text).toContain("if (pageVars && (typeof bind !== 'string' || bind === '')) reportBoundEntry('FieldText', 'unbound', undefined)");
+		expect(out).toMatch(/import \{[^}]*\breportBoundEntry\b[^}]*\} from/);
+	});
+
+	it('a component with a urlParam alternative is only reported unbound when urlParam is absent too', () => {
+		const text = wrapper('UrlBound');
+		expect(text).toContain("&& node['urlParam'] == null) reportBoundEntry('UrlBound', 'unbound', 'urlParam')");
+		expect(text).toContain("if (typeof bind === 'string' && bind !== '' && node['urlParam'] != null) reportBoundEntry('UrlBound', 'both', 'urlParam', bind)");
+		// A component without that alternative has nothing to conflict with.
+		expect(wrapper('FieldText')).not.toContain("'both'");
 	});
 
 	it.each([
@@ -468,7 +494,7 @@ describe('bind-pattern wrappers', () => {
 describe('imports', () => {
 	it('imports the renderer helpers and the registry types, and the form hook only when something is bound', () => {
 		expect(out).toContain("import React from 'react'");
-		expect(out).toContain("import { coerceDate, coerceProp, coerceStringList, renderChildren, resolveExpressionValue } from '../../../dsl-renderer/src/engine/DslRenderer.js'");
+		expect(out).toContain("import { coerceDate, coerceProp, coerceStringList, reportBoundEntry, renderChildren, resolveExpressionValue } from '../../../dsl-renderer/src/engine/DslRenderer.js'");
 		expect(out).toContain("import type { ComponentRegistryEntry, RegistryRenderProps } from '../../../dsl-renderer/src/ComponentRegistry.js'");
 		const plain = buildEntriesFile(appRoot, [{ pkg: 'x', absDir: path.join(componentsDir, 'display') }]);
 		expect(plain).not.toContain('useFormContext');
@@ -477,7 +503,7 @@ describe('imports', () => {
 	});
 
 	it('uses package names instead of monorepo-relative paths when running as an installed package', () => {
-		expect(packageOut).toContain("import { coerceDate, coerceProp, coerceStringList, renderChildren, resolveExpressionValue } from '@wadeck-app/dsl-renderer'");
+		expect(packageOut).toContain("import { coerceDate, coerceProp, coerceStringList, reportBoundEntry, renderChildren, resolveExpressionValue } from '@wadeck-app/dsl-renderer'");
 		expect(packageOut).toContain("import type { ComponentRegistryEntry, RegistryRenderProps } from '@wadeck-app/dsl-renderer'");
 		expect(packageOut).toContain("import { useFormContext } from '@wadeck-app/dsl-ui'");
 		expect(packageOut).toContain("import { LazyBoundary } from '@wadeck-app/dsl-renderer'");

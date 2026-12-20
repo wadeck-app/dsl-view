@@ -150,21 +150,14 @@ export const ALL_ROUTES = { ...myRoutes, ...otherRoutes };
 ```ts
 import { entriesGenerator } from '@wadeck-app/dsl-renderer/build/entriesGenerator';
 import { pageTypesGenerator } from '@wadeck-app/dsl-renderer/build/pageTypesGenerator';
-import { ZodContractAdapter } from '@wadeck-app/dsl-renderer/build/adapters/ZodContractAdapter';
-import { ALL_ROUTES } from 'my-contracts-pkg';
-
-const contractAdapter = new ZodContractAdapter(
-  ALL_ROUTES,          // route object
-  'ALL_ROUTES',        // export name as string (for generated type expressions)
-  'my-contracts-pkg',  // npm package name (for generated imports)
-  'my-contracts-pkg',  // helperImportSource (optional) — package from which RouteResponse etc. are imported; defaults to 3rd arg
-);
+import { actionTypes, sourceTypes } from './src/hostTypes'; // the objects passed to GenericPageRunner
 
 export default defineConfig({
   plugins: [
     react(),
     entriesGenerator(),
-    pageTypesGenerator({ adapter: contractAdapter }),
+    // Types come from each type's typeOf; the removed `adapter` option throws.
+    pageTypesGenerator({ sourceTypes, actionTypes }),
   ],
 });
 ```
@@ -186,7 +179,7 @@ Nav keys: `$navLabel` (string, or `false` to hide), `$navOrder` (number), `$navV
 
 `dslRoutes` is typed `readonly DslRouteEntry[]` (the interface is exported from the generated file), not an `as const` union, so filtering or sorting on optional fields like `navOrder` type-checks without a consumer-side re-declaration.
 
-Two pages declaring the same `$route` fail the build, naming both files; so do routes differing only by param name (`/w/:id` vs `/w/:workerId`), which match the same URLs. Pages without `$route` are skipped. `GenericPageRunner` remounts (vars, outputs, brains, source data, action feedback all reset) when a route param changes (`/workers/001` to `/workers/002`) or when the document changes (`yamlText` text or `compiled` artifact), so no consumer-side keyed wrapper is needed, even when one element stays mounted and only swaps the document (`/jobs/new` to `/jobs`, both without params). Re-rendering the same document, polling and query-string changes never remount. Optional `pageKey` overrides the document part of the identity: the page remounts exactly when it changes.
+Two pages declaring the same `$route` fail the build, naming both files; so do routes differing only by param name (`/w/:id` vs `/w/:workerId`), which match the same URLs. Pages without `$route` are skipped. `GenericPageRunner` remounts (vars, source data, action feedback all reset) when a route param changes (`/workers/001` to `/workers/002`) or when the document changes (`yamlText` text or `compiled` artifact), so no consumer-side keyed wrapper is needed, even when one element stays mounted and only swaps the document (`/jobs/new` to `/jobs`, both without params). Re-rendering the same document, polling and query-string changes never remount. Optional `pageKey` overrides the document part of the identity: the page remounts exactly when it changes.
 
 ### `dsl.config.yaml` (adjacent to `vite.config.ts`)
 
@@ -194,10 +187,6 @@ Two pages declaring the same `$route` fail the build, naming both files; so do r
 packages:
   "@alias": my-dsl-ui-package   # additional component packages to scan; dsl-ui is always included
 
-contracts:
-  - package: "my-contracts-pkg"
-    export: ALL_ROUTES
-    adapter: zod
 ```
 
 ---
@@ -297,7 +286,7 @@ $sources:
 - Checked at build: unknown type (lists the host's), key the type does not declare, problems the type's `validate` finds, a dependency that is not a source, a loop.
 - An entry without `$type` is an error (`untyped-source` at build, a dev error and `$ctx.$sourceErrors.<name>` at run time): write `$type: http` or the host's type. dsl-renderer ships no `http` or `storage` type: each host writes its own. Code is shared through a library only when a second real consumer needs it, never inside dsl-view.
 
-- Result type: the type may declare `typeOf(name, spec)` returning `{ typeExpr, imports? }` (a TypeScript type, written into `page-types.ts` as `<Page>PageSources`) or `{ error }` (fails the build). Pass the same `sourceTypes` object to `pageTypesGenerator({ sourceTypes })`. A `$type` entry is never typed by the contract adapter, whatever its `url`. A type without `typeOf`, no `sourceTypes` option or an unknown type fails the generator build, naming the entry: there is no silent `unknown`. `typeOf` is required in the type (a host without it fails the build; no grace period any more).
+- Result type: the type may declare `typeOf(name, spec)` returning `{ typeExpr, imports? }` (a TypeScript type, written into `page-types.ts` as `<Page>PageSources`) or `{ error }` (fails the build). Pass the same `sourceTypes` object to `pageTypesGenerator({ sourceTypes })`. An entry without `$type` is reported with the `untyped-source` message (no contract typing any more; a `contracts:` section of `dsl.config.yaml` is no longer read and warns). A type without `typeOf`, no `sourceTypes` option or an unknown type fails the generator build, naming the entry: there is no silent `unknown`. `typeOf` is required in the type (a host without it fails the build; no grace period any more).
 
 ### Action and query types: `$type` on `$actions` / `$queries`
 
@@ -344,13 +333,13 @@ readRun: $ctx.readRun
 ```
 
 - The runner puts `ctx.readRun` on the page like an action's handler (the payload fills the placeholders, the answer is the body, a failure rejects) with the read defaults: no notification of its own, calls may overlap. The type decides what a missing placeholder does.
-- A name used in both `$actions` and `$queries` is an error; any key other than `url`, and any verb other than GET, is reported by the compiler (`unknown-query-key`, `query-not-get`, `query-without-url`).
-- An optional query value is `?name={key?}` (action and query urls alike): the whole `name=...` pair is dropped when the value is absent or empty, and the `?` when no pair is left. `{key?}` in the path is an error naming it; a plain `{key}` stays required. The fields a url consumes are not repeated in the body. This is the grammar of the legacy (untyped) path; the url of a typed entry belongs to its host type, so dsl-renderer exports no url helper.
+- A name used in both `$actions` and `$queries` is an error. The compiler reports an entry without `$type` (`untyped-query`), a write type (`query-type-not-read`) and a key its type does not know (`unknown-query-key`).
+- The url grammar (placeholders, optional values, what goes in the body) belongs to the host type of the entry; dsl-renderer exports no url helper.
 - In the component, `useQuery(runner, params, { paceMs })` (exported by `@wadeck-app/dsl-renderer`) returns `{ data, error, loading, refresh }`: the last good answer is kept when a later read fails, the data is cleared when the parameters change (the answer of the previous parameters is dropped), `params: null` asks nothing, equal parameters are one read. `paceMs(data, error)` gives the delay before the next read (`null` stops); the next read starts when the previous answer arrived, a hidden tab asks nothing and reads once when shown. No timer in the component.
 
 ### Editable payload: edit, validate, then push
 
-A bound field (`bind: payload`) with no `Form` and no table row around it edits the page variable `$vars.payload`. A `$vars` entry written as an expression is seeded once, when the expression first resolves (a source arrives after the first render); it is never re-seeded or overwritten once the page, a brain or the user has set the variable, so a poll cannot erase an edit. `requestKey` echoes the body the server accepted, which lets the page tell that the text changed since the last successful validation. `ctx.$setVar(key, value)` is what bound fields call to write a variable.
+A bound field (`bind: payload`) with no `Form` and no table row around it edits the page variable `$vars.payload`. A `$vars` entry written as an expression is seeded once, when the expression first resolves (a source arrives after the first render); it is never re-seeded or overwritten once the page or the user has set the variable, so a poll cannot erase an edit. `requestKey` echoes the body the server accepted, which lets the page tell that the text changed since the last successful validation. `ctx.$setVar(key, value)` is what bound fields call to write a variable.
 
 ```yaml
 $vars:
@@ -694,10 +683,14 @@ Placement constraints a component declares, checked from the registry entry (the
 |---|---|---|
 | `slot-tag-mismatch` | error | A child sits in a slot whose `@slot tag:x` list contains none of the child's `@registryTags` or its category (a button in `Form.fields`). A slot with no tag, an expression string, and a child whose entry has neither category nor tags are not judged. |
 | `missing-context` | warning | A component needs a context that a registry component provides (`ButtonSave` needs `FormContext`, from `Form`) and has no such ancestor. Only a warning: `requiresContext` comes from `useContext` calls, so it also lists optional contexts, and an app may provide one (`RouterContext`) that its views never contain. |
-| `missing-prop-group` | error | A component that needs one of several alternatives (`SearchBar`: `urlParam` or `value`) has none of them written, so it would fail to render. Declared by `@requiresOneOf urlParam | value+onChange` on the component (alternatives split on `|`, props of one alternative on `+`; list what a YAML author can write). `placement: 'warning'` downgrades it while a module is migrated; a node with `$extends` is not blamed. |
+| `missing-prop-group` | error | A component that needs one of several alternatives (`SearchBar`: `urlParam` or `bind`) has none of them written, so it would fail to render. Declared by `@requiresOneOf urlParam | bind` on the component (alternatives split on `|`, props of one alternative on `+`; list what a YAML author can write). `placement: 'warning'` downgrades it while a module is migrated; a node with `$extends` is not blamed. |
 | `missing-host-context` | warning | A prop value that only works with something the HOST provides (`PageHeader` `placement: trail` needs `HeaderActionsContext`, the shell's header slot) while the host declared its contexts (`providedContexts`) without it. Declared by `@requiresContextWhen <Context> prop=value`. Judged only when `providedContexts` is given; an `$expression` value is not judged. `HOST_CONTEXTS` (exported by `@wadeck-app/dsl-ui`) is the list of context names a host can offer, readable offline by a module's build or test. |
-| `unknown-source-key` | error | A `$sources.<name>` entry has a key the renderer does not read (`dependsOn`, `refetchOn`): it does nothing. Known: `url`, `poll`, `pollWhen`, `pollAlone`, `params`, `cache`. A source refetches only through a `params` value read from `$urlParam.<k>` / `$route.<k>` (see "URL-param-backed components"). |
-| `unresolved-source-placeholder` | warning | A `$sources` url has `{name}` and `params` has no `name`: the request goes out with the literal braces. Add `params: { name: $urlParam.name }`. |
+| `unknown-source-key` | error | A `$sources.<name>` entry has a key its source type does not list in `specKeys` (besides `$type` and `params`): it does nothing. A source refetches only through a `params` value (see "URL-param-backed components"). |
+| `untyped-source` | error | A `$sources` entry has no `$type`: the untyped url form was removed. |
+| `untyped-action-url` | error | An `$actions` entry without `$type` carries a `url`. A url-less entry (`resultKey`, `clear`) stays valid. |
+| `untyped-query` | error | A `$queries` entry has no `$type`. |
+| `brains-removed` | error | The page declares `$brains`, which was removed (the runner throws on it too). |
+| `unknown-reload-source` | error | `reloadSources: [x]` of an `$actions` entry names an `x` that is not in `$sources` (typo: nothing is reloaded). |
 | `host-contexts-unchecked` | warning | A node needs a host context (`@requiresContextWhen`) and the compiler got no `providedContexts`, so it could not judge it: a pass is never silent. Pass the shell's contexts (names of `HOST_CONTEXTS` from `@wadeck-app/dsl-ui`). |
 
 A misplaced child blocks by default: that is the point (a plain button in an `ActionBar`, where the design wants an `ActionButton`). To migrate an existing app module step by step, pass `{ placement: 'warning' }` to `compileDslDocument` / `compileDslPagesDir` (or `findUnknownKeys`): the same finding is reported as a warning that says it will become an error, and the page compiles. Remove the option once the warnings are fixed; it is not a place to stay. `{ providedContexts: ['ToastContext'] }` declares the contexts the app shell provides around its views, so `missing-context` does not report them. A provider with no slot for nodes (`RouterProvider`) is treated as app-level and is never expected in a view.
@@ -1137,7 +1130,7 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 
 - Defaults come from `@ctxDefault`: `DataTable.loading` and `StatTile.loading` read the ctx entry `$initialLoading`, `DataTable.refreshing` reads `$refreshing`. An explicit `loading:` / `refreshing:` in the YAML wins. `@ctxDefault <key>` names a differently-spelled ctx entry.
 - Page state keys start with `$`, and `$name` in an expression reads ctx `name` without it: write `loading: $ctx.$initialLoading`, never `loading: $initialLoading` (that resolves to `undefined`; development logs one warning naming the working form). Same for `$ctx.$refreshing`, `$ctx.$actionPending.<name>`, `$ctx.$actionPendingRows.<name>`.
-- `ctx.loading` (true on any non-polled load, including `reloadSources` actions) is unchanged; bind it only if you want a skeleton on action reloads.
+- `ctx.loading` is `$initialLoading || $refreshing` (a refetch of a source that already answered counts, `reloadSources` actions included); bind it only if you want a skeleton on action reloads.
 - `Skeleton` takes `decorative` (no status role, for a parent that announces once) and honours `prefers-reduced-motion`.
 
 ### Failed loads: `$ctx.$sourceErrors` and `shouldNotifyLoadFailure`
@@ -1151,12 +1144,12 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 | `source` | Key of the first source that failed in that load; `undefined` if not tied to a source |
 | `status` | Numeric HTTP status on the thrown error, else `undefined` |
 | `message`, `error` | Text shown in the notification; the error as thrown |
-| `trigger` | `'initial'` | `'poll'` | `'params'` (URL/route param refetch) | `'refresh'` (`$refresh`, `RefreshButton`) |
+| `trigger` | `'initial'` (the source never answered) or `'poll'` (it answered before: its type's polling, a changed `params` value, `$refresh`, `reloadSources`; the name is historical, the source type owns polling) |
 
-- Asked once per notifiable failure: a poll failing with the same message is asked once until a load succeeds; `'refresh'` is asked every time.
-- Not asked for reloads started by an action (`reloadSources`): they report the action's failure, and still fill `$sourceErrors`.
+- Asked once per notifiable failure: the same message from a source is asked once until it answers again or the user retries (`$refresh`, `RefreshButton`, `reloadSources`); a retry that fails is asked again.
+- A reload started by an action (`reloadSources`) goes through the same path (it is a load failure, not the action's); the action does not wait for it.
 - Returning `false` logs (development only) one console message per source naming it and `$ctx.$sourceErrors.<source>`. A callback that throws, returns a non-boolean or is not a function is reported in development and the failure is notified.
-- When several sources fail in one load, only the first is reported and asked about; the others are in `$sourceErrors`.
+- Each failing source is asked separately. A source that never started because a source it reads failed gets its own `$sourceErrors` entry (`not requested: it reads "A", which failed (...)`), stops counting as loading and is not announced again.
 
 ```tsx
 // Daemon down: the page's DaemonStatus already shows a red alert, so skip the generic one for 503 only.
@@ -1170,7 +1163,7 @@ A component must not say "empty" before its data has arrived. No YAML is needed:
 
 A node reads it as an expression (`message: $ctx.$sourceErrors.jobs.message`) or a custom component as `ctx['$sourceErrors']`.
 
-`RefreshButton` re-runs the page's sources with the same loader as the poll timer; it does not touch the poll interval.
+`RefreshButton` restarts the page's sources through `$refresh`, a promise that settles once they answered (the button waits on it); it does not touch their polling, which their type owns.
 
 ```yaml
 - $type: HorizontalStack
@@ -1482,6 +1475,9 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.12.11-520` | `Tabs`: a strip wider than its container (a narrow side panel with many tabs) scrolls sideways inside itself instead of clipping the last tab and moving the page around it; the chosen or focused tab is scrolled into view within the strip; the focus ring is drawn inside the tab. |
 | `2026.12.11-516` | `FieldTags` takes `addAction` and `removeAction` (page actions run with `actionParams` and `{ tag }` instead of `onChange`: the page owns the list; the field is busy while an action runs and shows a rejected one as an alert); `onAction` and `actionPending` default to the page's. |
 | next | BREAKING: the untyped http path is removed. Removed props of `GenericPageRunner`: `fetcher`, `getToken`, `brainRegistry`, `beforeRequest`, `hostActionKeys` (a host reads, authenticates and sends through its `sourceTypes` / `actionTypes`). A `$sources` entry without `$type`, a `$actions` entry without `$type` that has a `url` (string or object) and a `$queries` entry without `$type` are errors (`untyped-source`, `untyped-action-url`, `untyped-query`: a build diagnostic, a development console error, and a failure of that entry at run time: `$ctx.$sourceErrors` for a source, a rejected handler for an action); write `$type: http` / `$type: get` or the host's type. Removed keys: `url`, `poll`, `pollWhen`, `pollAlone`, `cache`, `strictParams`, `omitUrlParamsFromBody` as dsl-renderer keys (they now belong to the host's types); a url-less `$actions` entry (`resultKey`, `clear`: a dialog) stays valid. `$brains` is removed (`$brains`, `$brain`, `$chain`, `$http.*`, `$ctx.*` brains, `deprecated-brain`): a `$brains` key throws at run time and is a `brains-removed` build error; use `bind:` (components tagged @registryBind), `$actions` with `reloadSources`, `$type: navigate`, or a `$sources` entry whose `params` read `$vars`. `$outputs` is gone (`$outputs` node key, `$outputs.*` and `$brains.*` expressions, `$ctx.$outputs`, `$ctx.$publishOutput`). `reloadSources` and the default reload of row and batch actions now restart typed sources (they did nothing for them); `$ctx.loading` is `$initialLoading \|\| $refreshing`. Removed exports: types `Fetcher`, `ActionRequestHook`, `ActionRequestContext`, `HostActionSpec`; `hostActionKeys` option of `findUnknownKeys` / `compileDslDocument`. |
+| next | Load failures and refresh: a `$refresh` / `RefreshButton` / `reloadSources` retry that fails with the same message as before is announced again (it was silent); `$refresh` returns a promise that settles once the restarted sources answered (it returned at once); a source that reads a failed source gets its own `$sourceErrors` entry and no longer keeps `$initialLoading` up; a source type whose `subscribe` throws is that source's failure (named, announced once) instead of crashing the page; `LoadFailureTrigger` is `'initial' | 'poll'` (`'params'` and `'refresh'` were never produced); `reloadSources` has a stable identity (the action handlers no longer change at each render); new static error `unknown-reload-source`; `pageTypesGenerator` reports an untyped `$sources` entry with the `untyped-source` message, and its removed `adapter` option throws (a `contracts:` section of `dsl.config.yaml` is warned about, no longer read), `buildPageTypesFile(appRoot, types)` drops its adapter argument. |
+| next | A bound field (`bind`) with no `bind` or nothing to write it (outside a Form and a table row, no `$setVar`) is reported once per component type, in development only (it was a `console.error` at every edit, production included): at render when it is bound to nothing (`SearchBar` with neither `urlParam` nor `bind`), when edited, and when `bind` and `urlParam` are both written (`urlParam` wins). The generated entries import `reportBoundEntry` from `@wadeck-app/dsl-renderer`: regenerate `entries.tsx`. |
+| next | `CompactSelect` (`urlParam`, without `defaultValue` or `storageKey`) and `CompactMultiSelect` remove the param when the choice is empty instead of writing `?name=`; with a `defaultValue` or `storageKey` the empty choice is still written (it is how the placeholder stays selectable). `AlertCard` `severityLabel`; its root no longer carries `aria-labelledby` (invalid on a role-less element). A host `render` of `UnknownComponentProvider` that throws is logged with the type name and the default alert is drawn. `HorizontalStack` reports `reserveControlHeight` with `columns`/`minColumn` or with `oneLine`. |
 
 ## Pitfalls
 

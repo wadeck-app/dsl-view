@@ -8,7 +8,7 @@ export interface PaginationProps {
 	 * URL search param name backing the current page (0-based), e.g. "page". When set,
 	 * Pagination reads/writes it directly via UrlParamContext (see useOptionalUrlParam) and
 	 * `page`/`onPageChange` are ignored - this is what makes a page click actually trigger a
-	 * `$sources` refetch, since useSourceLoader reacts to the URL, not to component state.
+	 * `$sources` refetch: GenericPageRunner reads the URL, and a typed source whose resolved `params` changed (`$urlParam.<name>`) is restarted; component state alone restarts nothing.
 	 */
 	urlParam?: string;
 	/** Current page (0-based). Ignored when `urlParam` is set. */

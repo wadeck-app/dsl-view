@@ -892,6 +892,10 @@ function generateSimpleEntry(
 
 		const destructured = `{ node, ${usesRegistry ? 'registry, ' : ''}ctx }`;
 		const bindDecl = `\t\tconst bind = node['bind'] as string`;
+		// A component with a `urlParam` alternative (SearchBar) is legitimately bound to nothing here when that prop is written.
+		const urlParamAlternative = allProperties.some(p => p.getName() === 'urlParam');
+		const alternativeArg = urlParamAlternative ? `'urlParam'` : 'undefined';
+		const unboundCheck = urlParamAlternative ? ` && node['urlParam'] == null` : '';
 		const fullDecl = declText ? `${bindDecl}\n${declText}` : bindDecl;
 
 		moduleLevel.push(`function ${component.name}WithContext(${destructured}: RegistryRenderProps) {
@@ -903,8 +907,12 @@ ${fullDecl}
 		const pageVars = scopedData === undefined && scopedChange === undefined
 		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
 		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
-		return (
-			<${component.name}${bindAttr}${attrsText} ${boundAttr}={${valueExpr}} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { console.error('[${component.name}] changed but the node has no "bind": the edit is lost. Add a bind key (bind: <name>) to the node.'); return; } onChange?.(bind, v); }} />
+		// Shown before the first edit (development only, once per component type): a field bound to nothing.
+		if (pageVars && (typeof bind !== 'string' || bind === '')${unboundCheck}) reportBoundEntry('${component.name}', 'unbound', ${alternativeArg})
+		${urlParamAlternative ? `// Both written: the component keeps urlParam and ignores bind, say so instead of dropping one silently.
+		if (typeof bind === 'string' && bind !== '' && node['urlParam'] != null) reportBoundEntry('${component.name}', 'both', 'urlParam', bind)
+		` : ''}return (
+			<${component.name}${bindAttr}${attrsText} ${boundAttr}={${valueExpr}} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { reportBoundEntry('${component.name}', 'edit-lost'); return; } if (onChange === undefined) { reportBoundEntry('${component.name}', 'no-writer', undefined, bind); return; } onChange(bind, v); }} />
 		)
 }`);
 
@@ -1295,7 +1303,7 @@ ${metadataLines}
 		: '';
 
 	const generated = moduleLevelText + entriesBody;
-	const coerceHelpers = ['coerceDate', 'coerceProp', 'coerceStringList', 'resolveExpressionsDeep'].filter(helper => generated.includes(`${helper}(`));
+	const coerceHelpers = ['coerceDate', 'coerceProp', 'coerceStringList', 'reportBoundEntry', 'resolveExpressionsDeep'].filter(helper => generated.includes(`${helper}(`));
 	return buildHeader(coerceHelpers, (generated + tail).includes('process.env.NODE_ENV')) + moduleLevelText + '\n' + entriesBody + tail;
 }
 

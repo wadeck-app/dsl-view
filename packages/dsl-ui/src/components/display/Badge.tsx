@@ -48,7 +48,7 @@ export interface BadgeProps {
      * How `loading` shows. `orbit` (default): the lit ring around the badge. `spinner`: no ring, a loader icon turns in place of the badge `icon` (before the label when it has none),
      * same size and layout; reduced motion gets the same icon, still. Carries `data-loading="spinner"`. Unknown value: reported, drawn as `orbit`.
      */
-    loadingStyle?: BadgeLoadingStyle;
+    loadingStyle?: 'orbit' | 'spinner';
     /** An icon name drawn before the label (see the icon list of `Button`); an unknown name is reported. @iconProp */
     icon?: string;
     /** The accessible name when it must say more than the visible text (a bare count: "3 unread notices"). Named `ariaLabel` because the entries generator skips `aria-*` props. */

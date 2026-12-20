@@ -29,6 +29,10 @@ const MODULES = [
 	'components/form/Form.js',
 	'utils/onSolidToken.js',
 	'components/layout/AppShell.js',
+	'components/display/AlertCard.js',
+	'components/layout/ScrollArea.js',
+	'components/display/Badge.js',
+	'components/table/SearchBar.js',
 ];
 
 const MARKERS: Record<string, string> = {
@@ -61,6 +65,19 @@ const MARKERS: Record<string, string> = {
 	'AppShell item badge object with nothing to show': 'so there is nothing to show',
 	'AppShell resizable menu without resizeLabel': 'needs a name for assistive technology',
 	'AppShell garbage menu width in localStorage': 'Ignoring the menu width',
+	'AlertCard without a title': 'its close button is unnamed',
+	'AlertCard onClose not a function': 'the close button is not drawn',
+	'AlertCard meta not a text': 'it is not drawn.',
+	'AlertCard progress out of range': 'no bar is drawn.',
+	'AlertCard severityLabel not a text': 'the default word is read',
+	'ScrollArea maxHeight with fill': 'the parent gives the height, maxHeight is ignored',
+	'ScrollArea focusable without ariaLabel': 'a keyboard stop with no name',
+	'Badge hue and variant together': 'the hue is drawn, variant is ignored',
+	'Badge dashed without a numeric hue': 'the dashed border belongs to a hue',
+	'Badge href with onRemove': 'a link badge is not removable',
+	// Badge `loadingStyle` goes through warnUnknownChoice, whose text is the 'no style is known for it' marker above.
+	'HorizontalStack reserveControlHeight with a grid': 'the grid row has no minimum height',
+	'HorizontalStack reserveControlHeight with oneLine': 'so the row shows part of the second line',
 };
 
 // Problems that come from the data or the environment at run time keep reporting in production: dropping them would
@@ -69,6 +86,8 @@ const RUNTIME_MARKERS: Record<string, string> = {
 	'Form onSubmit failure': 'onSubmit failed; the form keeps its values',
 	// A storage that refuses is the browser's doing, not a mistake of the author.
 	'AppShell menu width not saved': 'Could not remember the menu width',
+	// A render-time throw (a React misuse), not an authoring diagnostic: it stays in production.
+	'SearchBar without urlParam or value/onChange': 'needs either "urlParam" or both',
 	'FigureRow alert text': 'must be a list of { label, value, unit?, href?, trend? }',
 };
 

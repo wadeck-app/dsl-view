@@ -84,6 +84,7 @@
 			"onClose",
 			"progress",
 			"progressLabel",
+			"severityLabel",
 			"title",
 			"tone"
 		],

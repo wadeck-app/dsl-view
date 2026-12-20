@@ -28,13 +28,13 @@ const TONE_WORD: Record<AlertTone, string> = {
 const ICON_CLASS = 'mt-0.5 h-4 w-4 shrink-0';
 
 /** The top line of an AlertCard: the icon of the tone, a word for screen readers and the bold title. */
-export function AlertCardHeader({ tone, title, titleId, meta }: { tone: AlertTone; title: string; titleId: string; meta?: string }) {
+export function AlertCardHeader({ tone, severityLabel, title, meta }: { tone: AlertTone; severityLabel?: string; title: string; meta?: string }) {
 	const Icon = TONE_ICON[tone];
 	return (
 		<div className="flex min-w-0 flex-1 items-start gap-2">
 			<Icon aria-hidden="true" className={`${ICON_CLASS} ${TONE_ICON_CLASS[tone]}`} />
-			<p id={titleId} className="m-0 min-w-0 flex-1 break-words font-semibold">
-				<span className="sr-only">{TONE_WORD[tone]}: </span>
+			<p className="m-0 min-w-0 flex-1 break-words font-semibold">
+				<span className="sr-only">{severityLabel ?? TONE_WORD[tone]}: </span>
 				{title}
 			</p>
 			{meta !== undefined && <span className="shrink-0 whitespace-nowrap text-xs text-muted">{meta}</span>}

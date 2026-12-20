@@ -24,6 +24,7 @@ export interface CompiledDslDiagnostic {
 		| 'untyped-action-url'
 		| 'untyped-query'
 		| 'brains-removed'
+		| 'unknown-reload-source'
 		| 'unknown-source-type'
 		| 'source-types-unchecked'
 		| 'source-type-problem'

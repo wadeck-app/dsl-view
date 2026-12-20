@@ -5,6 +5,7 @@ import React from 'react';
 
 import type { ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import type { ActionCall, ActionType, ActionTypes } from './actionTypes.js';
 import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
@@ -70,9 +71,26 @@ function makeFetcher(reply: unknown = {}) {
 	return { fetcher, calls };
 }
 
-function renderPage(yaml: string, opts: { fetcher?: ReturnType<typeof makeFetcher>['fetcher']; entry?: string; routePath?: string } = {}) {
+// A write type that only records what the renderer hands it (the ActionCall): for tests of the renderer, not of a host's url grammar.
+function recordingType(): { actionTypes: ActionTypes; calls: ActionCall[] } {
+	const calls: ActionCall[] = [];
+	const type: ActionType = {
+		specKeys: ['url'],
+		access: 'write',
+		validate: () => [],
+		typeOf: () => ({}),
+		execute: async (_spec, call) => {
+			calls.push(call);
+			return {};
+		},
+	};
+	return { actionTypes: { http: type }, calls };
+}
+
+function renderPage(yaml: string, opts: { fetcher?: ReturnType<typeof makeFetcher>['fetcher']; entry?: string; routePath?: string; actionTypes?: ActionTypes } = {}) {
 	const fetcher = opts.fetcher ?? makeFetcher().fetcher;
-	const runner = <GenericPageRunner yamlText={yaml} registry={registry} {...fakeHost(fetcher)} />;
+	const host = fakeHost(fetcher);
+	const runner = <GenericPageRunner yamlText={yaml} registry={registry} {...host} actionTypes={opts.actionTypes ?? host.actionTypes} />;
 	render(
 		<MemoryRouter initialEntries={[opts.entry ?? '/']}>
 			{opts.routePath ? (
@@ -305,13 +323,19 @@ body: {id: "r1"}
 		const { calls } = await initial(PAGE(''));
 		fireEvent.click(screen.getByText('form'));
 		await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Done'));
+		// Let any late refetch land before asserting there was none.
+		await settle();
 		expect(calls.items).toBe(1);
 		expect(calls.other).toBe(1);
 		// No resultKey: nothing may be stored in the ctx under a made-up key.
 		expect(screen.getByTestId('has-undefined-key').textContent).toBe('false');
 	});
 
-	it('reports loading and a background refresh while a named-source reload after a row action is in flight', async () => {
+	// Both ways a row action reloads: the named sources only, or every source.
+	it.each([
+		['reloadSources: [items]', '    reloadSources: [items]'],
+		['no reloadSources (every source)', ''],
+	])('reports loading and a background refresh while the reload after a row action is in flight (%s)', async (_title, reloadLine) => {
 		let release: (() => void) | undefined;
 		let itemsCalls = 0;
 		const fetcher = vi.fn(async (url: string) => {
@@ -327,34 +351,7 @@ body: {id: "r1"}
 			}
 			return {};
 		});
-		renderPage(PAGE('    reloadSources: [items]'), { fetcher: fetcher as never });
-		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'));
-		fireEvent.click(screen.getByText('row'));
-		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('true'));
-		// `ctx.loading` is `$initialLoading || $refreshing`: the first load is over, so this is a background refresh.
-		expect(screen.getByTestId('refreshing').textContent).toBe('true');
-		await act(async () => release!());
-		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'));
-		expect(screen.getByTestId('refreshing').textContent).toBe('false');
-	});
-
-	it('reports loading and a background refresh while the reload after a row action is in flight', async () => {
-		let release: (() => void) | undefined;
-		let itemsCalls = 0;
-		const fetcher = vi.fn(async (url: string) => {
-			if (url === 'GET /api/items') {
-				itemsCalls += 1;
-				if (itemsCalls === 1) {
-					return [{ n: 1 }];
-				}
-				await new Promise<void>(resolve => {
-					release = resolve;
-				});
-				return [{ n: 2 }];
-			}
-			return {};
-		});
-		renderPage(PAGE(''), { fetcher: fetcher as never });
+		renderPage(PAGE(reloadLine), { fetcher: fetcher as never });
 		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'));
 		fireEvent.click(screen.getByText('row'));
 		await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('true'));
@@ -516,7 +513,8 @@ action: noop
 
 	it('asks for the configured confirmation and proceeds only when accepted', async () => {
 		const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
-		const { fetcher } = renderPage(`
+		const { actionTypes, calls } = recordingType();
+		renderPage(`
 $actions:
   del:
     $type: http
@@ -525,12 +523,15 @@ $actions:
 $type: Probe
 handler: del
 action: del
-`);
+`, { actionTypes });
 		fireEvent.click(screen.getByText('row'));
 		await settle();
-		expect(fetcher).not.toHaveBeenCalled();
+		expect(calls).toHaveLength(0);
 		fireEvent.click(screen.getByText('row'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('DELETE /api/x/r1', { id: 'r1' }, undefined, undefined));
+		await waitFor(() => expect(calls).toHaveLength(1));
+		expect(calls[0]!.kind).toBe('row');
+		expect(calls[0]!.name).toBe('del');
+		expect(calls[0]!.row).toStrictEqual({ id: 'r1' });
 		expect(confirm).toHaveBeenCalledTimes(2);
 		expect(confirm).toHaveBeenCalledWith('Delete?');
 	});
@@ -554,8 +555,9 @@ action: del
 		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
 	});
 
-	it('takes {placeholders} from the route when the row has none, and sends the row id as the params argument', async () => {
-		const { fetcher } = renderPage(
+	it('hands the type the route params next to the clicked row, and does not fill the url itself', async () => {
+		const { actionTypes, calls } = recordingType();
+		renderPage(
 			`
 $actions:
   del:
@@ -566,10 +568,13 @@ handler: del
 action: del
 row: {id: "r1", label: "L"}
 `,
-			{ entry: '/w/W7', routePath: '/w/:wid' }
+			{ entry: '/w/W7', routePath: '/w/:wid', actionTypes }
 		);
 		fireEvent.click(screen.getByText('row'));
-		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('DELETE /api/w/W7/x/r1', { id: 'r1' }, undefined, undefined));
+		await waitFor(() => expect(calls).toHaveLength(1));
+		expect(calls[0]!.kind).toBe('row');
+		expect(calls[0]!.routeParams).toStrictEqual({ wid: 'W7' });
+		expect(calls[0]!.row).toStrictEqual({ id: 'r1', label: 'L' });
 	});
 
 });

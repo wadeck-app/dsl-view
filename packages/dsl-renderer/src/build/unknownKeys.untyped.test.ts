@@ -88,7 +88,7 @@ describe('untyped $actions entries', () => {
 	});
 
 	it('an untyped entry without a url (resultKey / clear: page state) has no diagnostic', () => {
-		expect(run({ $actions: { openEdit: { resultKey: 'dialog' }, closeEdit: { resultKey: 'dialog', clear: true }, both: { resultKey: 'd', requestKey: 'r', reloadSources: ['a'], confirm: 'Sure?' } } })).toStrictEqual([]);
+		expect(run({ $sources: { a: { $type: 'http', url: 'GET /a' } }, $actions: { openEdit: { resultKey: 'dialog' }, closeEdit: { resultKey: 'dialog', clear: true }, both: { resultKey: 'd', requestKey: 'r', reloadSources: ['a'], confirm: 'Sure?' } } })).toStrictEqual([]);
 	});
 
 	it('an unknown key of such an entry is still an unknown-action-key, and url / strictParams are not known keys of it', () => {

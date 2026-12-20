@@ -27,6 +27,7 @@ describe('SearchBar urlParam: emptied box', () => {
 			vi.advanceTimersByTime(500);
 		});
 		expect(set).toHaveBeenCalledTimes(1);
+		expect(set.mock.calls[0][0]).toBe('q');
 		expect(set.mock.calls[0][1]).toBeNull();
 	});
 
@@ -42,6 +43,7 @@ describe('SearchBar urlParam: emptied box', () => {
 		act(() => {
 			vi.advanceTimersByTime(500);
 		});
+		expect(set.mock.calls[0][0]).toBe('q');
 		expect(set.mock.calls[0][1]).toBe('x');
 	});
 });

@@ -8,7 +8,7 @@ export interface ChipColorClasses {
 }
 
 /*
- * Every palette is built from hue tokens, not from `bg-blue-100 dark:bg-blue-900/40` pairs.
+ * Every palette is built from hue tokens, not from light/dark pairs of palette classes.
  *
  * A Tailwind `dark:` variant applies under ANY `.dark` ancestor, so a chip inside a ThemeScope that
  * re-asserts light within a dark app kept its dark styling while everything around it went light -

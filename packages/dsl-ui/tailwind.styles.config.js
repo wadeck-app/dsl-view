@@ -7,5 +7,5 @@ import preset, { dslUiContent } from './tailwind-preset.js';
 /** @type {import('tailwindcss').Config} */
 export default {
 	presets: [preset],
-	content: [...dslUiContent, ...dslUiContent.map((glob) => `!${glob.replace('*.{ts,tsx}', '*.{test,stories}.{ts,tsx}')}`)],
+	content: [...dslUiContent, ...dslUiContent.map((glob) => `!${glob.replace('*.{ts,tsx}', '*.{test,stories,testkit}.{ts,tsx}')}`)],
 };

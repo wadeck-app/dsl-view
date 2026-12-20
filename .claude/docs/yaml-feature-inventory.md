@@ -10,7 +10,7 @@ Written 2026-12-20 from the code of every app-module and dsl app (read-only scan
 | Source (read, pulled by page state) | `url` with `{placeholders}`, `params` (`$urlParam.*`, `$route.*`, `$source.x.y`), `poll`, `pollWhen`, `cache` | A tick reloads only the polling source and the sources reading its data; paused on a hidden tab |
 | Action (command, called by a component) | `$type` (host type, with `url`...), `confirm`, `successMessage`, `errorPrefix`, `notify`, `notifyFailure`, `concurrent`, `reloadSources`, `resultKey`, `requestKey`, `clear`, `$type` keys belong to the host's type | The host's action type shapes the request |
 | Node | `$type`, `$id`, `$if`, `$context`, `$extends`; expressions with `!`, `==`, `!=`, `&&`, `\|\|`, `$concat(...)` | Operators exist since 2026-10-25 |
-| Controls bound to the URL | `urlParam`, `storageKey`, `defaultValue` on CompactSelect and search bars | Covers single values |
+| Controls bound to the URL | `urlParam`, `storageKey`, `defaultValue` on CompactSelect and search bars | Covers single values; a search bar outside a URL takes `bind` (a `$vars` key) instead |
 | Runtime values | `$ctx.$sourceErrors`, pending flags of actions, `refresh('<source>')` | |
 | dsl-ui hooks | `useTickingClock`, `usePollTick` | A business component re-reads on each tick with an action |
 | Build | compile and `check`: unknown keys, placeholders without value | |
@@ -22,7 +22,7 @@ Written 2026-12-20 from the code of every app-module and dsl app (read-only scan
 | health, todo | none | Clean |
 | flow | one `useSearchParams` writer (UrlLogFilter.ts:17); graph loader with a poll stopped by the answer (flow-chart FlowGraphLoader.ts:92-150) | YAML covers all else |
 | project, queue | none (no component, only views and routes) | Clean; the cost is YAML boilerplate (section 4) |
-| capability-framework apps (library, fleet, wdrive) | wdrive/fleet write through `$brains` (should be `$actions`); a version poller and a nav badge outside any page | Mostly migratable today |
+| capability-framework apps (library, fleet, wdrive) | wdrive/fleet wrote through `$brains` (removed: now `$actions`); a version poller and a nav badge outside any page | Mostly migratable today |
 | agent-manager | migrated this session; left: 4 polling reads, denials read, `http.ts` fetch/CSRF | Needs `$queries` or the tick pattern |
 | task (dsl-lib-task) | 5 writes bypassing `$actions`, 3 on-demand reads, 1 fallback poll, SSE, list state in URL+storage, 2 localStorage, 1 navigation | See section 3 |
 | machine (dsl-lib-machine) | ~25 writes through an `api.post` prop, 9 parameterised reads, 6 polls paced by state or answer, URL state, 5+ localStorage, 4 clipboard, ~8 countdown timers | See section 3 |
@@ -32,16 +32,16 @@ Written 2026-12-20 from the code of every app-module and dsl app (read-only scan
 
 | Class | Sites | Covered by today's YAML | What closes it |
 |---|---|---|---|
-| Write (command) | task 5, machine ~25, orchestrator ~12, wdrive/fleet brains | Yes, as `$actions` (they just do not use them) | Migration, no new feature |
+| Write (command) | task 5, machine ~25, orchestrator ~12, wdrive/fleet brains (removed) | Yes, as `$actions` (they just do not use them) | Migration, no new feature |
 | Plain read | orchestrator 4, machine 3 | Yes, as `$sources` | Migration |
 | Parameterised read driven by a component (typing, selection, detail) | task 3, machine 9, orchestrator 4, agent-manager ~12, wdrive file-preview 1 | No: action is the wrong concept (no loading/error/latest-wins/optional params) | `$queries` |
-| Poll paced by state or by the answer | flow-chart 1, task 1, machine 6, orchestrator 4, agent-manager 4 | Partly (`poll` is constant) | `$queries` with a pace given by the caller, or a stop condition on the answer |
+| Poll paced by state or by the answer | flow-chart 1, task 1, machine 6, orchestrator 4, agent-manager 4 | Partly (the source type owns polling) | `$queries` with a pace given by the caller, or a stop condition on the answer |
 | Live push (SSE) | task useLiveBoard, orchestrator useLogStream | No | Host capability (app-core), or `$sources` `refreshOn` |
 | Write URL state (multi-field) | flow UrlLogFilter, task useListState, machine useActivityPage, orchestrator `?run=` | Single values only (`urlParam`) | URL-state component or key in dsl-ui |
 | Persisted UI preferences (localStorage) | task 2, machine 5+, orchestrator 3 | `storageKey` on selects only | Host preference store (app-core) |
-| Navigation effect | task 1, orchestrator 2 | `$ctx.navigate` brain | Action key `navigate` or host |
+| Navigation effect | task 1, orchestrator 2 | `$ctx.navigate` brain (removed) | Action key `navigate` or host |
 | Clipboard, countdown timers | machine 4 + 8 | dsl-ui has `CopyButton`, `useTickingClock` | Use them |
-| Blob download/upload | wdrive | No (fetcher returns JSON) | Host fetcher capability |
+| Blob download/upload | wdrive | No (source and action types return JSON) | Host type capability |
 | Browser crypto, signer port | machine | Not glue: component logic | Stays in code |
 
 ## 4. YAML that is awkward (repeated in several modules)

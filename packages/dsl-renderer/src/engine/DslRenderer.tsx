@@ -27,6 +27,7 @@ export interface RendererProps {
 export { EXTENSION_SLOT_TYPE, KNOWN_DSL_KEYS, omitNavKeys };
 // The generated entries import their runtime helpers from this module (see buildEntriesFile).
 export { coerceProp, coerceStringList, coerceDate } from './coerceProp.js';
+export { reportBoundEntry, resetBoundEntryReports } from './boundEntryReport.js';
 export { pickPropSchema } from './pickPropSchema.js';
 export { isDevelopment } from './devMode.js';
 
@@ -63,7 +64,13 @@ export function DslRenderer({ node, registry, ctx = {} }: RendererProps): React.
 
 	const entry = registry[type];
 	if (!entry) {
-		const custom = renderUnknown?.(type, node);
+		let custom: React.ReactNode | undefined;
+		try {
+			custom = renderUnknown?.(type, node);
+		} catch (thrown) {
+			// The host's renderer is called outside any node boundary: a throw here would take the whole page down. Say which type it was.
+			console.error(`[${type}] the host's unknown-component renderer threw: ${thrown instanceof Error ? thrown.message : String(thrown)}. The default "Unknown component type" alert is drawn instead.`);
+		}
 		if (custom !== undefined) {
 			return <NodeErrorBoundary type={type} node={node}>{custom}</NodeErrorBoundary>;
 		}
