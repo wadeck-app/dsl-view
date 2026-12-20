@@ -401,7 +401,8 @@ export function useActionHandlers(params: {
 					}
 					// Rethrown: a form keeps its values and a caller can still react to the rejection.
 					// Always in the console, whoever shows the failure (`notifyFailure: false` leaves that to the caller): a failed write must leave a trace.
-					console.error(`[GenericPageRunner] action "${name}" failed: ${getErrorMessage(error)}`);
+					// A query's caller gets the rejection and may treat it as a normal state (404 = not found): a warning, not an error.
+						(spec.isQuery === true ? console.warn : console.error)(`[GenericPageRunner] ${spec.isQuery === true ? 'query' : 'action'} "${name}" failed: ${getErrorMessage(error)}`);
 					setActionError(name, getErrorMessage(error));
 					notifyFailure(notifyRef.current, name, spec, error);
 					throw error;

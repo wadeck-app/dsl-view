@@ -92,6 +92,20 @@ describe('$queries', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 	});
 
+	// The caller consumes the rejection (a 404 can be a normal "not found" state): console warning, not an error.
+	it('a failed query is logged as a warning, a failed action stays an error', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		const fetcher = vi.fn(async () => {
+			throw new Error('missing');
+		});
+		renderPage(PAGE('$queries:\n  readRun:\n    url: "GET /api/runs/{runId}"\n'), fetcher);
+		fireEvent.click(screen.getByText('read'));
+		await waitFor(() => expect(screen.getByTestId('result').textContent).toBe('rejected: missing'));
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('query "readRun" failed: missing'));
+		expect(error.mock.calls.some(c => String(c[0]).includes('"readRun" failed'))).toBe(false);
+	});
+
 	it('the same query can run twice at once (latest answer wins in the caller, not a dropped call)', async () => {
 		let release: () => void = () => undefined;
 		const gate = new Promise<void>(resolve => {

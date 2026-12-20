@@ -39,6 +39,8 @@ export interface ActionSpec {
 	strictParams?: boolean;
 	/** true = a form field the URL consumed through a `{key}` placeholder is not repeated in the request body (a route that refuses unknown fields then accepts the call); a body left empty is not sent. Default false: the whole form data is the body. */
 	omitUrlParamsFromBody?: boolean;
+	/** Set by the engine on a `$queries` entry, never written in YAML: its caller receives the rejection (useQuery) and decides what it means (a 404 can be a normal "not found" state), so the console logs it as a warning. */
+	isQuery?: boolean;
 }
 
 export type RawActionSpec = string | ActionSpec;
@@ -113,14 +115,14 @@ export function mergeQueriesIntoActions($actions: PageSpec['$actions'], $queries
 		}
 		// Written with `$type`: the host's action type owns the request. The engine only gives it the read defaults (no feedback, calls may overlap).
 		if (isTypedAction(raw)) {
-			merged[name] = { ...raw, notify: false, notifyFailure: false, concurrent: true } as ActionSpec;
+			merged[name] = { ...raw, notify: false, notifyFailure: false, concurrent: true, isQuery: true } as ActionSpec;
 			continue;
 		}
 		const url = typeof raw === 'string' ? raw : raw?.url;
 		if (typeof url !== 'string') {
 			throw new Error(`[GenericPageRunner] $queries.${name} has no url: write \`${name}: "GET /api/..."\`.`);
 		}
-		merged[name] = { url, notify: false, notifyFailure: false, concurrent: true, strictParams: true, omitUrlParamsFromBody: true };
+		merged[name] = { url, notify: false, notifyFailure: false, concurrent: true, strictParams: true, omitUrlParamsFromBody: true, isQuery: true };
 	}
 	return merged;
 }
