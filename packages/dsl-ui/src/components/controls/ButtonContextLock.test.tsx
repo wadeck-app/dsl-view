@@ -46,8 +46,8 @@ describe('a container owns the size of its buttons', () => {
 				<IconButton icon={<span />} aria-label="Edit" />
 			</ActionBar>
 		);
-		expect(screen.getByRole('button', { name: 'Edit' })).toHaveClass('h-[1.625rem]', 'w-[1.625rem]');
-		expect(screen.getByRole('button', { name: 'Edit' })).not.toHaveClass('h-9');
+		expect(screen.getByRole('button', { name: 'Edit' })).toHaveClass('h-[calc(var(--leading-xs,1rem)+0.625rem)]', 'w-[calc(var(--leading-xs,1rem)+0.625rem)]');
+		expect(screen.getByRole('button', { name: 'Edit' })).not.toHaveClass('h-[calc(var(--leading-sm,1.25rem)+1rem)]');
 		expect(warnings(warn)).toEqual([]);
 	});
 
@@ -58,7 +58,7 @@ describe('a container owns the size of its buttons', () => {
 				<IconButton icon={<span />} aria-label="Edit" size="icon" />
 			</ActionBar>
 		);
-		expect(screen.getByRole('button', { name: 'Edit' })).toHaveClass('h-[1.625rem]', 'w-[1.625rem]');
+		expect(screen.getByRole('button', { name: 'Edit' })).toHaveClass('h-[calc(var(--leading-xs,1rem)+0.625rem)]', 'w-[calc(var(--leading-xs,1rem)+0.625rem)]');
 		expect(warnings(warn)).toHaveLength(1);
 	});
 

@@ -71,7 +71,7 @@ describe('toolbar height scale', () => {
 				<Button size="icon-sm" aria-label="sm">x</Button>
 			</>
 		);
-		expect(screen.getByRole('button', { name: 'xs' })).toHaveClass('h-[1.375rem]', 'w-[1.375rem]');
-		expect(screen.getByRole('button', { name: 'sm' })).toHaveClass('h-[1.625rem]', 'w-[1.625rem]');
+		expect(screen.getByRole('button', { name: 'xs' })).toHaveClass('h-[calc(var(--leading-xs,1rem)+0.375rem)]', 'w-[calc(var(--leading-xs,1rem)+0.375rem)]');
+		expect(screen.getByRole('button', { name: 'sm' })).toHaveClass('h-[calc(var(--leading-xs,1rem)+0.625rem)]', 'w-[calc(var(--leading-xs,1rem)+0.625rem)]');
 	});
 });

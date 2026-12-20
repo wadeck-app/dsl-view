@@ -101,13 +101,13 @@ const SIZE_CLASSES: Record<Size, string> = {
 	xs: 'px-2 py-0.5 text-xs leading-4 gap-1',
 	sm: 'px-3 py-1 text-xs leading-4 gap-1.5',
 	md: 'px-4 py-2 text-sm gap-2',
-	icon: 'h-9 w-9 p-0',
+	icon: 'h-[calc(var(--leading-sm,1.25rem)+1rem)] w-[calc(var(--leading-sm,1.25rem)+1rem)] p-0',
 	// 2.375rem is 38px: the height a Field* control renders at (py-2 + text-sm line + border).
 	// A trailing icon button beside a field has to match it, and none of the other icon sizes did.
-	'icon-field': 'h-[2.375rem] w-[2.375rem] p-0',
+	'icon-field': 'h-[calc(var(--leading-sm,1.25rem)+1.125rem)] w-[calc(var(--leading-sm,1.25rem)+1.125rem)] p-0',
 	// icon-sm and icon-xs are as tall as the text buttons they sit beside: sm is 26px (py-1 text-xs), xs is 22px (the toolbar scale).
-	'icon-sm': 'h-[1.625rem] w-[1.625rem] p-0',
-	'icon-xs': 'h-[1.375rem] w-[1.375rem] p-0',
+	'icon-sm': 'h-[calc(var(--leading-xs,1rem)+0.625rem)] w-[calc(var(--leading-xs,1rem)+0.625rem)] p-0',
+	'icon-xs': 'h-[calc(var(--leading-xs,1rem)+0.375rem)] w-[calc(var(--leading-xs,1rem)+0.375rem)] p-0',
 	// Opt-out for a caller that supplies its own full geometry via className (chip, tab, swatch).
 	none: '',
 };

@@ -34,7 +34,7 @@ describe('Button reads ButtonContext', () => {
 			</ButtonContext.Provider>,
 		);
 		const btn = screen.getByRole('button');
-		expect(btn).toHaveClass('h-9', 'w-9', 'p-0');
+		expect(btn).toHaveClass('h-[calc(var(--leading-sm,1.25rem)+1rem)]', 'w-[calc(var(--leading-sm,1.25rem)+1rem)]', 'p-0');
 	});
 
 	it('uses context defaultVariant when no explicit variant prop', () => {
@@ -58,7 +58,7 @@ describe('Button reads ButtonContext', () => {
 		const btn = screen.getByRole('button');
 		// sm uses px-3 py-1; icon uses h-9 w-9 p-0
 		expect(btn).toHaveClass('px-3', 'py-1');
-		expect(btn).not.toHaveClass('h-9');
+		expect(btn).not.toHaveClass('h-[calc(var(--leading-sm,1.25rem)+1rem)]');
 	});
 
 	it('explicit variant prop wins over context defaultVariant', () => {

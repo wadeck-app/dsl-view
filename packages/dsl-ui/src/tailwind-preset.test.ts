@@ -200,3 +200,34 @@ describe('tailwind-preset font families', () => {
 		]);
 	});
 });
+
+describe('tailwind-preset density tokens', () => {
+	const compile = async (classes: string): Promise<string> => {
+		const { default: postcss } = await import('postcss');
+		const { default: tailwindcss } = await import('tailwindcss');
+		const result = await postcss([
+			tailwindcss({ presets: [preset], content: [{ raw: classes, extension: 'html' }], corePlugins: { preflight: false } }),
+		]).process('@tailwind utilities;', { from: undefined });
+		return result.css;
+	};
+
+	it.each([
+		['text-xs', '--text-xs, 0.75rem', '--leading-xs, 1rem'],
+		['text-sm', '--text-sm, 0.875rem', '--leading-sm, 1.25rem'],
+		['text-base', '--text-base, 1rem', '--leading-base, 1.5rem'],
+	])('%s reads the host size and line height, falling back to Tailwind values', async (cls, size, leading) => {
+		const css = await compile(cls);
+		expect(css).toContain(`var(${size})`);
+		expect(css).toContain(`var(${leading})`);
+	});
+
+	it('compiles an icon height written on the leading token to a valid calc()', async () => {
+		const css = await compile('h-[calc(var(--leading-xs,1rem)+0.375rem)]');
+		expect(css).toContain('height: calc(var(--leading-xs,1rem) + 0.375rem)');
+	});
+
+	it('keeps an explicit leading class winning over the token line height', async () => {
+		const css = await compile('text-xs leading-4');
+		expect(css).toContain('leading-4');
+	});
+});

@@ -35,15 +35,15 @@ describe('IconButton', () => {
 	it('defaults to a ghost, 9x9 icon button', () => {
 		render(<IconButton icon={<span />} aria-label="Act" />);
 		const btn = screen.getByRole('button', { name: 'Act' });
-		expect(btn).toHaveClass('h-9', 'w-9', 'text-muted');
+		expect(btn).toHaveClass('h-[calc(var(--leading-sm,1.25rem)+1rem)]', 'w-[calc(var(--leading-sm,1.25rem)+1rem)]', 'text-muted');
 		expect(btn).not.toHaveClass('bg-danger');
 	});
 
 	it('honours an explicit size and variant', () => {
 		render(<IconButton icon={<span />} aria-label="Act" size="icon-xs" variant="danger" />);
 		const btn = screen.getByRole('button', { name: 'Act' });
-		expect(btn).toHaveClass('h-[1.375rem]', 'w-[1.375rem]', 'bg-danger');
-		expect(btn).not.toHaveClass('h-9');
+		expect(btn).toHaveClass('h-[calc(var(--leading-xs,1rem)+0.375rem)]', 'w-[calc(var(--leading-xs,1rem)+0.375rem)]', 'bg-danger');
+		expect(btn).not.toHaveClass('h-[calc(var(--leading-sm,1.25rem)+1rem)]');
 	});
 
 	it('is not restyled by a container default variant or size (documented shadowing)', () => {
@@ -53,7 +53,7 @@ describe('IconButton', () => {
 			</ButtonContext.Provider>,
 		);
 		const btn = screen.getByRole('button', { name: 'Act' });
-		expect(btn).toHaveClass('h-9', 'w-9');
+		expect(btn).toHaveClass('h-[calc(var(--leading-sm,1.25rem)+1rem)]', 'w-[calc(var(--leading-sm,1.25rem)+1rem)]');
 		expect(btn).not.toHaveClass('bg-danger', 'px-4');
 	});
 

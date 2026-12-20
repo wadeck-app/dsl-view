@@ -58,17 +58,17 @@ describe('Button', () => {
 
 	it('applies icon size classes', () => {
 		render(<Button size="icon">X</Button>);
-		expect(screen.getByRole('button')).toHaveClass('h-9', 'w-9', 'p-0');
+		expect(screen.getByRole('button')).toHaveClass('h-[calc(var(--leading-sm,1.25rem)+1rem)]', 'w-[calc(var(--leading-sm,1.25rem)+1rem)]', 'p-0');
 	});
 
 	it('applies icon-sm size classes', () => {
 		render(<Button size="icon-sm">X</Button>);
-		expect(screen.getByRole('button')).toHaveClass('h-[1.625rem]', 'w-[1.625rem]', 'p-0');
+		expect(screen.getByRole('button')).toHaveClass('h-[calc(var(--leading-xs,1rem)+0.625rem)]', 'w-[calc(var(--leading-xs,1rem)+0.625rem)]', 'p-0');
 	});
 
 	it('applies icon-xs size classes', () => {
 		render(<Button size="icon-xs">X</Button>);
-		expect(screen.getByRole('button')).toHaveClass('h-[1.375rem]', 'w-[1.375rem]', 'p-0');
+		expect(screen.getByRole('button')).toHaveClass('h-[calc(var(--leading-xs,1rem)+0.375rem)]', 'w-[calc(var(--leading-xs,1rem)+0.375rem)]', 'p-0');
 	});
 
 	it('applies link variant classes', () => {
@@ -142,21 +142,21 @@ describe('icon-field size', () => {
 	it('is offered as a size', () => {
 		const { container } = render(<Button size="icon-field">x</Button>);
 
-		expect((container.firstElementChild as HTMLElement).className).toMatch(/h-\[2\.375rem\]/);
+		expect((container.firstElementChild as HTMLElement).className).toContain('h-[calc(var(--leading-sm,1.25rem)+1.125rem)]');
 	});
 
 	it('is square, like the other icon sizes', () => {
 		const { container } = render(<Button size="icon-field">x</Button>);
 
 		const cls = (container.firstElementChild as HTMLElement).className;
-		expect(cls).toMatch(/w-\[2\.375rem\]/);
+		expect(cls).toContain('w-[calc(var(--leading-sm,1.25rem)+1.125rem)]');
 	});
 
 	// 2.375rem is 38px: py-2 (8+8) + text-sm line-height (20) + border (1+1).
 	it('matches the height a Field* control renders at', () => {
 		const { container } = render(<Button size="icon-field">x</Button>);
 
-		expect((container.firstElementChild as HTMLElement).className).toContain('h-[2.375rem]');
+		expect((container.firstElementChild as HTMLElement).className).toContain('h-[calc(var(--leading-sm,1.25rem)+1.125rem)]');
 	});
 });
 

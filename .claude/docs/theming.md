@@ -129,6 +129,10 @@ The bar height is written frame by frame from JS (`useBarHeight`), not animated 
 
 A host that redefines `.text-xs` (font size and line height) must not change control heights: the toolbar scale (Button xs 22px, sm 26px, SearchBar sm, ChipButton, RefreshButton, CompactSelect sm) pins `leading-4`, so only the font size follows the host. If the host's rule is more specific than `.leading-4` (a scoped selector), it still wins: pin the line height there too, and measure.
 
+## Density
+
+The host (the app shell, once for the whole app, never per module) sets `--text-xs`, `--text-sm`, `--text-base` and `--leading-xs`, `--leading-sm`, `--leading-base` on `:root`; `text-xs/sm/base` read them, with Tailwind's own values as fallback (unset = unchanged). Text buttons follow through their line height; the fixed icon heights (`icon`, `icon-field`, `icon-sm`, `icon-xs`) are `calc()` on `--leading-sm`/`--leading-xs`, so they stay the height of the text button beside them. Paddings and gaps do not scale. Do not redefine `.text-xs` in a module: set the tokens.
+
 ## Fonts
 
 `font-sans` reads `--font-sans` and `font-mono` reads `--font-mono`; unset, sans is Inter (shipped by `theme.css`) then the system stack, mono is the Tailwind monospace stack. The host sets both once on `:root`. There is no per-module value: portals render under `document.body`, outside any module container.

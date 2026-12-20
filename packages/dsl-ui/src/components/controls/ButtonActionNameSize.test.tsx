@@ -38,6 +38,6 @@ describe('ActionButton ariaLabel and xs', () => {
 
 	it('an icon-only xs button is the smallest icon size', () => {
 		render(<ActionButton action="lock" label="Lock" icon="Lock" iconOnly size="xs" onAction={() => undefined} />);
-		expect(screen.getByRole('button', { name: 'Lock' })).toHaveClass('h-[1.375rem]', 'w-[1.375rem]');
+		expect(screen.getByRole('button', { name: 'Lock' })).toHaveClass('h-[calc(var(--leading-xs,1rem)+0.375rem)]', 'w-[calc(var(--leading-xs,1rem)+0.375rem)]');
 	});
 });

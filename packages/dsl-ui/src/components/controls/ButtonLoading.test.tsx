@@ -166,7 +166,7 @@ describe('through the buttons built on Button', () => {
 		render(<IconButton icon={<Home />} aria-label="Home" size="icon-sm" loading />);
 		expect(ring()).not.toBeNull();
 		expect(button()).toBeDisabled();
-		expect(button()).toHaveClass('h-[1.625rem]', 'w-[1.625rem]', 'p-0');
+		expect(button()).toHaveClass('h-[calc(var(--leading-xs,1rem)+0.625rem)]', 'w-[calc(var(--leading-xs,1rem)+0.625rem)]', 'p-0');
 		// The icon stays the first thing in the flow.
 		expect(button().firstElementChild!.tagName.toLowerCase()).toBe('svg');
 	});
