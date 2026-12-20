@@ -64,7 +64,7 @@ describe('SearchBar urlParam mode', () => {
 		}
 	});
 
-	it('the clear button writes an empty string to the url param immediately', () => {
+	it('the clear button removes the url param immediately (null, no dangling ?q=)', () => {
 		const { service, set } = serviceWith({ q: 'billing' });
 		render(
 			<UrlParamContext.Provider value={service}>
@@ -72,7 +72,7 @@ describe('SearchBar urlParam mode', () => {
 			</UrlParamContext.Provider>
 		);
 		fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
-		expect(set).toHaveBeenCalledExactlyOnceWith('q', '', { replace: true });
+		expect(set).toHaveBeenCalledExactlyOnceWith('q', null, { replace: true });
 	});
 
 	// The props-error and missing-context errors are asserted once, in SearchBar.test.tsx (misconfiguration).
