@@ -41,9 +41,7 @@ The sibling `capability-framework` repo (same parent workspace directory as this
 
 capability-framework consumes the real published `@wadeck-app/dsl-renderer` / `@wadeck-app/dsl-ui` packages, tracking the `latest` dist-tag. dsl-view's CI publishes a new `latest` build on every push to `main`, so changes here reach consumers within about a minute — no local linking needed.
 
-Note: `.github/workflows/publish.yml` calls `wadeck-app/ci-templates`'s `compute-version` action, which can in principle publish under a different dist-tag (e.g. for breaking changes) — but only when a manual `version` input is supplied via `workflow_dispatch`. On a normal push to `main` (no manual input), the action's `else` branch hardcodes `dist_tag=latest` regardless of any breaking-change flag — confirmed 2026-10-11 by reading `compute-version/action.yml` directly. There is currently no dist-tag-based signal that would warn an unpinned `latest` consumer of a breaking change.
-
-capability-framework's own `packages/dsl-renderer/` and `packages/dsl-ui/` directories - orphaned leftovers from before an Aug 2026 migration (commit `26ad35d`), never wired into its npm `workspaces` array - were deleted entirely in a 2026-10-11 cleanup. If you see either referenced again there, it's a regression, not a second source of truth to reconcile with.
+Note: `.github/workflows/publish.yml` calls `wadeck-app/ci-templates`'s `compute-version` action, which can in principle publish under a different dist-tag (e.g. for breaking changes) — but only when a manual `version` input is supplied via `workflow_dispatch`. On a normal push to `main` (no manual input), the action's `else` branch hardcodes `dist_tag=latest` regardless of any breaking-change flag. There is currently no dist-tag-based signal that would warn an unpinned `latest` consumer of a breaking change.
 
 ## Consumer documentation
 
