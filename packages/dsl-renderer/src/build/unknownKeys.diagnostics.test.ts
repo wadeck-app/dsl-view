@@ -162,14 +162,25 @@ describe('the document itself', () => {
 		expect(findUnknownKeys('text' as never, manifest)[0]!.message).toBe('The page must be a YAML map with a $type, got string');
 	});
 
-	it('skipType leaves the matching types unchecked and unrecursed', () => {
+	it('skipType leaves the matching types unchecked and unrecursed, and says so once per type (never silent)', () => {
 		const diagnostics = findUnknownKeys(
-			{ $type: 'VerticalStack', items: [{ $type: 'mod:Thing', whatever: 1, items: [{ $type: 'Nope' }] }] },
+			{
+				$type: 'VerticalStack',
+				items: [
+					{ $type: 'mod:Thing', whatever: 1, items: [{ $type: 'Nope' }] },
+					{ $type: 'mod:Thing', whatever: 2 },
+					{ $type: 'mod:Other' },
+				],
+			},
 			manifest,
 			{ skipType: type => type.includes(':') }
 		);
 
-		expect(diagnostics).toStrictEqual([]);
+		expect(diagnostics.map(d => [d.severity, d.code, d.type, d.nodePath])).toStrictEqual([
+			['warning', 'unchecked-component-type', 'mod:Thing', '$.items[0]'],
+			['warning', 'unchecked-component-type', 'mod:Other', '$.items[2]'],
+		]);
+		expect(diagnostics[0]!.message).toBe('[mod:Thing] $.items[0]: this type, its keys, children and contexts are NOT checked (skipType). Give its keys in the manifest to have it judged.');
 	});
 });
 

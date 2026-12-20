@@ -117,9 +117,21 @@ function walk(node: unknown, manifest: DslKeysManifest, nodePath: string, diagno
 		return;
 	}
 
-	if (type === EXTENSION_SLOT_TYPE || skipType?.(type)) {
+	if (type === EXTENSION_SLOT_TYPE) {
 		// ExtensionSlot: no lookup, no recursion into `items` - only resolvable at runtime via $sources.
-		// skipType: types the manifest cannot describe (e.g. app-local components), left unchecked on purpose.
+		return;
+	}
+	if (skipType?.(type)) {
+		// skipType: types the manifest cannot describe (e.g. a component of another module). Never silent: said once per type.
+		if (!diagnostics.some((d) => d.code === 'unchecked-component-type' && d.type === type)) {
+			diagnostics.push({
+				severity: 'warning',
+				type,
+				nodePath,
+				code: 'unchecked-component-type',
+				message: `[${type}] ${nodePath}: this type, its keys, children and contexts are NOT checked (skipType). Give its keys in the manifest to have it judged.`,
+			});
+		}
 		return;
 	}
 

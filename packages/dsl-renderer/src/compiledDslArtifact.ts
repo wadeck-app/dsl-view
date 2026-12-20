@@ -10,6 +10,7 @@ export interface CompiledDslDiagnostic {
 	nodePath: string;
 	code:
 		| 'unknown-component-type'
+		| 'unchecked-component-type'
 		| 'unknown-directive'
 		| 'node-schema'
 		| 'unknown-key'

@@ -53,7 +53,7 @@ describe('findUnknownKeys (manifest only, no registry, no React)', () => {
 	it('flags an unknown component type, unless skipType says the manifest cannot describe it', () => {
 		const doc = { $type: 'VerticalStack', items: [{ $type: 'mod:Custom', anything: 1 }] };
 		expect(findUnknownKeys(doc, manifest)).toEqual([expect.objectContaining({ code: 'unknown-component-type', type: 'mod:Custom' })]);
-		expect(findUnknownKeys(doc, manifest, { skipType: (type) => type.includes(':') })).toEqual([]);
+		expect(findUnknownKeys(doc, manifest, { skipType: (type) => type.includes(':') })).toEqual([expect.objectContaining({ severity: 'warning', code: 'unchecked-component-type', type: 'mod:Custom' })]);
 	});
 
 	it('warns (never silently skips) when an entry has no knownKeys', () => {

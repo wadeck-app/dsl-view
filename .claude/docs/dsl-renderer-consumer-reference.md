@@ -703,6 +703,7 @@ Shape errors, all `error`, all because the node would render nothing:
 | `invalid-node` | A slot item (or the whole page, e.g. an empty file) is not a map. |
 | `missing-type` | A map in a slot, or the page itself, has no `$type`. |
 | `invalid-slot` | A slot (`items`) is neither a list nor an expression string; `items:` with nothing under it counts. |
+| `unchecked-component-type` | warning | `skipType` skipped this type: its keys, children and contexts are NOT checked. Said once per type; give its keys in the manifest to have it judged. A host that skips the components of other modules must turn this into its own explicit issue (no silent skip). |
 
 Placement constraints a component declares, checked from the registry entry (the shipped `known-keys.json` carries them too: `category`, `tags`, `requiresContext`, `providesContext`):
 
