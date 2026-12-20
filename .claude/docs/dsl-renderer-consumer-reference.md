@@ -300,6 +300,29 @@ fields: [...]
 - The same wiring closes a `Dialog` or `ConfirmDialog` (`open: $itemDialog`, `onOpenChange: $closeItem`, called when the user closes it) and a `Drawer` (`open: $itemDialog`, `onClose: $closeItem`). Only `DialogForm` warns when it has no close handler.
 - A failed save keeps the dialog open with the typed values: `onClose` runs only after `onSubmit` resolved.
 
+### Source types: `$type` on a `$sources` entry
+
+The host decides what a source is (a request, a storage read, polling, caching); a page says which with `$type`. dsl-renderer owns the `$`-keys of an entry (`$type`, `params`) and when it may start; every bare key belongs to the type. Never implied: an entry written with `$type` is always read by that type.
+
+```yaml
+$sources:
+  owner:
+    $type: http
+    url: GET /api/owner
+  job:
+    $type: http
+    url: GET /api/jobs/{id}
+    # resolved by dsl-renderer; the entry starts once `owner` has data
+    params:
+      id: $source.owner.id
+```
+
+- `params` values are resolved from `$route`, `$urlParam`, `$vars`, `$ctx.<key>` and `$source.<name>.<path>`; the type receives them as strings (an absent value is `''`, `null` too).
+- The host registers the types: `<GenericPageRunner sourceTypes={{ http, storage }} />`, and passes the same object as `sourceTypes` to `compileDslDocument` / `findUnknownKeys` (without it a `$type` entry is reported as `source-types-unchecked`, a warning). Contract: `SourceType` in `@wadeck-app/dsl-renderer` (`specKeys`, `validate(name, spec)`, `subscribe(spec, params, emit)` returning the cancel function; `emit.loading()`, `emit.data(value)`, `emit.error(error)`).
+- The type owns timing: polling, cache and ordering of its own answers. The page sees the usual `$sources.<name>`, `$ctx.$initialLoading` (until the entry answers once), `$ctx.$refreshing` and `$ctx.$sourceErrors`; `$refresh('<name>')` / `RefreshButton` cancel and restart the subscription.
+- Checked at build: unknown type (lists the host's), key the type does not declare, problems the type's `validate` finds, a dependency that is not a source, a loop, and an entry read through the fetcher that reads a typed one (`typed-source-dependency`).
+- Entries without `$type` keep going through `fetcher` and keep their keys (`url`, `poll`, `cache`...). Mixed pages work. Not yet typed: `$actions`, `$queries` and the `$brains` requests (deprecated); not yet provided: a result type of the source (`typeOf`) and a shared library with a ready-made `http` type.
+
 ### Reads a component drives: `$queries` and `useQuery`
 
 A read a component asks for (typing, selection, a detail pane, a state-paced poll) is a `$queries` entry, not an action and not a `$sources` entry. A query is a GET url and nothing else; a write, a confirmation, a message or a reload is an `$actions` entry.
@@ -1354,6 +1377,8 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.12.19-594` | `HorizontalStack` takes `hiddenBelow` (`sm`, `md` or `lg`): the stack is hidden below that breakpoint with CSS only (`max-<bp>:hidden`), it stays in the DOM and keeps its children mounted, so a search box inside keeps its focus and text when the width crosses the breakpoint. |
 | `2026.12.19-596` | New rule `dsl-renderer/component-has-story` in `dslLibRules` (subpath `@wadeck-app/dsl-renderer/violations/component-has-story`): every component of an app-module, business or fork, has a story file next to it. It blocks in `app-core-cli check` like the other rules, so a module needs stories (and a Storybook that renders them) before it adopts a CLI that bundles this version. |
 | `2026.12.19-597` | `IconButton` `badge` is anchored to the corner of the icon, not to the corner of the button: it overlaps the 16px icon by the same 6x7 px on `icon-xs` (22px), `icon-sm`, `icon` and `icon-field`. Before, the same fixed offset covered 52% of the icon on a 22px button and 13.5% on a 36px one (measured on the real page). The badge sticks out about 8px right and 6px above a 22px button: leave that room. |
+| next | `$sources` entries may be written with `$type` and are then read by a source type the host registers (`sourceTypes` prop and compile option); see "Source types". Entries without `$type` are unchanged. |
+| next | `$brains` is deprecated: each brain gets a `deprecated-brain` warning (compiler and development console); nothing is removed. |
 | next | `dsl-renderer/component-has-story` is a WARNING until 2026-12-19T20:20Z (`blocking` is false before, undefined after: time based, read when the check runs), then an ERROR in `app-core-cli check` for every module whose CLI bundles this version, including CLIs published before that time. The message is ONE finding per package (count + first three missing stories), not one line per file. A module with components and no stories fails from the deadline: write the stories (and a Storybook that renders them) before then. |
 | next | `dsl-renderer/component-has-story` now asks a story of FORKS only (files under `dsl-forks`); business components (`dsl-components`) are no longer flagged, unit tests cover them. Same grace period (warning until 2026-12-19T20:20Z, then error); the message counts forks ("N forks have no story"). |
 | next | New rule `dsl-renderer/no-glue-in-business` (subpath `@wadeck-app/dsl-renderer/violations/no-glue-in-business`, in `dslLibRules`): a business component does not load data, poll (`setInterval`) or read the URL itself; the YAML view declares it (`$sources`, `poll`, `$urlParam`) and passes props. A warning until 2026-12-26T00:00Z (the message says so), an error from then on in every CLI that bundles it, with nobody to flip it. |

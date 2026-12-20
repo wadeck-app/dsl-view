@@ -20,6 +20,9 @@ import type { ActionErrorInfo, ActionRequestHook, Fetcher, PageSpec } from './pa
 import { mergeQueriesIntoActions } from './pageRunner/pageRunnerUtils.js';
 import { computeRegistryFingerprint } from './registryHash.js';
 import { useSourceLoader } from './pageRunner/useSourceLoader.js';
+import { useTypedSources } from './pageRunner/useTypedSources.js';
+import { isTypedSource } from './sourceTypes.js';
+import type { SourceTypes } from './sourceTypes.js';
 import { useVars } from './pageRunner/useVars.js';
 
 export interface GenericPageRunnerProps {
@@ -83,6 +86,11 @@ export interface GenericPageRunnerProps {
 	 * unknown key is still reported. Pass the same list as `hostActionKeys` to the compile step so it accepts them too.
 	 */
 	hostActionKeys?: readonly string[];
+	/**
+	 * The host's source types, by the name a `$sources` entry writes as `$type`. A typed entry is read by its type (request, storage, polling, cache:
+	 * all the type's business); an entry without `$type` still goes through `fetcher`. Pass the same object to the compile step so the entries are checked.
+	 */
+	sourceTypes?: SourceTypes;
 }
 
 // Renders only while nothing was passed for `suspenseFallback` - warns once per mount so a
@@ -135,6 +143,7 @@ function PageRunner({
 	scenarioState,
 	beforeRequest,
 	hostActionKeys,
+	sourceTypes,
 }: GenericPageRunnerProps) {
 	const doc = useMemo(() => {
 		if (!compiled && !yamlText) {
@@ -192,8 +201,22 @@ function PageRunner({
 	// Sources already named in the development message about a failure the host chose not to announce.
 	const namedSuppressedSources = useRef(new Set<string>());
 
-	const { sourceData, sourceErrors, sourceOfFailure, loading, initialLoading, isRefreshing, loadSources, mountedRef, invalidateSourceCache } = useSourceLoader({
-		$sources,
+	// An entry written with `$type` is read by the host's source type; the others keep the fetcher path.
+	const { legacySources, typedSources } = useMemo(() => {
+		const legacy: Record<string, unknown> = {};
+		const typed: Record<string, Record<string, unknown>> = {};
+		for (const [name, raw] of Object.entries($sources ?? {})) {
+			if (isTypedSource(raw)) {
+				typed[name] = raw;
+			} else {
+				legacy[name] = raw;
+			}
+		}
+		return { legacySources: $sources === undefined ? undefined : (legacy as NonNullable<PageSpec['$sources']>), typedSources: typed };
+	}, [$sources]);
+
+	const { sourceData: legacyData, sourceErrors: legacyErrors, sourceOfFailure, loading, initialLoading: legacyInitialLoading, isRefreshing: legacyRefreshing, loadSources, mountedRef, invalidateSourceCache } = useSourceLoader({
+		$sources: legacySources,
 		searchParams,
 		routeParams,
 		getToken,
@@ -202,6 +225,21 @@ function PageRunner({
 		onLoadError: (error, { source, trigger }) =>
 			reportLoadFailure({ notify, error, source, trigger, shouldNotify: shouldNotifyLoadFailure, namedSources: namedSuppressedSources.current }),
 	});
+
+	const typed = useTypedSources({
+		sources: typedSources,
+		allSources: $sources,
+		sourceTypes,
+		ctx: { ...legacyData, $vars: vars, $route: routeParams },
+		searchParams,
+		routeParams,
+		onLoadError: (error, { source, trigger }) =>
+			reportLoadFailure({ notify, error, source, trigger, shouldNotify: shouldNotifyLoadFailure, namedSources: namedSuppressedSources.current }),
+	});
+	const sourceData = { ...legacyData, ...typed.data };
+	const sourceErrors = { ...legacyErrors, ...typed.errors };
+	const initialLoading = legacyInitialLoading || typed.initialLoading;
+	const isRefreshing = legacyRefreshing || typed.refreshing;
 
 	const confirm = useConfirm();
 	const { namedHandlers, onAction, onBatchAction, extras, actionPending, actionPendingRows } = useActionHandlers({
@@ -236,6 +274,13 @@ function PageRunner({
 		const keys = source === undefined ? known : [source];
 		for (const key of keys) {
 			invalidateSourceCache(key);
+			if (key in typedSources) {
+				typed.refresh(key);
+			}
+		}
+		// A page whose only target is a typed source has nothing for the fetcher path to reload.
+		if (source !== undefined && source in typedSources) {
+			return;
 		}
 		try {
 			await loadSources(true, {}, source === undefined ? undefined : new Set([source]), true);

@@ -1,10 +1,11 @@
 import type { z } from 'zod';
 
 import type { CompiledDslDiagnostic } from '../compiledDslArtifact.js';
-import { brainProblems, EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, queryProblems, sourceProblems } from '../dslKeys.js';
+import { brainProblems, EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, pageSourceProblems, queryProblems, sourceProblems } from '../dslKeys.js';
 import type { ItemKeysSpec, MapSlotSpec } from '../dslKeys.js';
 import { checkItemKeys, checkNodeKeys, suggestKey } from '../nodeKeyCheck.js';
 import { findInvalidNodeProps } from '../nodePropIssues.js';
+import type { SourceTypeDescriptor } from '../sourceTypes.js';
 
 /**
  * Knobs of the placement checks. `placement`: how a child in a slot that does not take it is reported, `error` (default, blocks) or
@@ -16,6 +17,8 @@ export interface PlacementOptions {
 	providedContexts?: string[];
 	/** Extra `$actions.<name>` keys the host reads itself (see `hostActionKeys` of GenericPageRunner): accepted, and listed after the built-in ones in the known-keys message. */
 	hostActionKeys?: string[];
+	/** The host's source types (what it passes as `sourceTypes` to GenericPageRunner): an entry written with `$type` is checked against them. Without it such an entry is reported as unchecked. */
+	sourceTypes?: Readonly<Record<string, SourceTypeDescriptor>>;
 }
 
 // Isomorphic and React-free on purpose: a CLI can validate author views against a JSON manifest of the
@@ -432,13 +435,16 @@ function walkMapSlot(
 	}
 }
 
-function findSourceProblems($sources: unknown, diagnostics: CompiledDslDiagnostic[]): void {
+function findSourceProblems($sources: unknown, diagnostics: CompiledDslDiagnostic[], sourceTypes?: Readonly<Record<string, SourceTypeDescriptor>>): void {
 	// `$sources:` with nothing under it parses to null: no sources, nothing to check.
 	if ($sources == null || typeof $sources !== 'object') return;
 	for (const [name, raw] of Object.entries($sources as Record<string, unknown>)) {
-		for (const problem of sourceProblems(name, raw)) {
+		for (const problem of sourceProblems(name, raw, sourceTypes)) {
 			diagnostics.push({ severity: problem.severity, type: '$sources', nodePath: `$sources.${name}`, code: problem.code, message: problem.message });
 		}
+	}
+	for (const problem of pageSourceProblems($sources)) {
+		diagnostics.push({ severity: problem.severity, type: '$sources', nodePath: '$sources', code: problem.code, message: problem.message });
 	}
 }
 
@@ -530,7 +536,7 @@ export function findUnknownKeys(
 	const { $sources, $actions, $queries, $route, $vars, $brains, ...pageNode } = doc;
 	findUnknownActionKeys($actions, diagnostics, options?.hostActionKeys);
 	findQueryProblems($queries, diagnostics);
-	findSourceProblems($sources, diagnostics);
+	findSourceProblems($sources, diagnostics, options?.sourceTypes);
 	findBrainProblems($brains, diagnostics);
 	walk(omitNavKeys(pageNode), manifest, '$', diagnostics, options?.skipType, undefined, [], { placement: options?.placement, providedContexts: options?.providedContexts });
 	return diagnostics;

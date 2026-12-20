@@ -1,6 +1,9 @@
 // React-free DSL key constants, shared by the runtime renderer and the Node-only build tooling
 // (src/build/unknownKeys.ts, src/build/dslCompiler.ts) so a CLI can import them without React.
 
+import { ENGINE_SOURCE_KEYS, isTypedSource } from './sourceTypes.js';
+import type { SourceTypeDescriptor } from './sourceTypes.js';
+
 // Directives the renderer understands on any node. Anything else starting with `$` is an authoring mistake.
 export const KNOWN_DSL_KEYS = new Set(['$if', '$source', '$context', '$route', '$extends', '$type', '$id', '$outputs']);
 
@@ -113,13 +116,140 @@ export function brainProblems(name: string, raw: unknown): BrainProblem[] {
 }
 
 export interface SourceProblem {
-	code: 'unknown-source-key' | 'unresolved-source-placeholder';
+	code: 'unknown-source-key' | 'unresolved-source-placeholder' | 'unknown-source-type' | 'source-types-unchecked' | 'source-type-problem';
 	severity: 'error' | 'warning';
 	message: string;
 }
 
-/** What is wrong with one `$sources.<name>` entry as written (before any normalisation). Shared by the compiler and the runner, so a page says the same thing in CI and in the console. */
-export function sourceProblems(name: string, raw: unknown): SourceProblem[] {
+/** Problems of an entry written with `$type`: the type must exist, its keys must be its own, and the type has the last word on the rest. */
+function typedSourceProblems(name: string, spec: Record<string, unknown>, types: Readonly<Record<string, SourceTypeDescriptor>> | undefined): SourceProblem[] {
+	const type = spec['$type'];
+	if (typeof type !== 'string' || type === '') {
+		return [{ code: 'unknown-source-type', severity: 'error', message: `[$sources.${name}] "$type" must name a source type of the host (a non-empty string), got ${JSON.stringify(type) ?? 'nothing'}.` }];
+	}
+	if (types === undefined) {
+		return [
+			{
+				code: 'source-types-unchecked',
+				severity: 'warning',
+				message: `[$sources.${name}] $type "${type}" could not be checked: no source types were given to the compiler, so its keys are not validated. Pass \`sourceTypes\` (the same object as the \`sourceTypes\` prop of GenericPageRunner).`,
+			},
+		];
+	}
+	const descriptor = types[type];
+	if (descriptor === undefined) {
+		const known = Object.keys(types);
+		return [
+			{
+				code: 'unknown-source-type',
+				severity: 'error',
+				message: `[$sources.${name}] unknown source type "${type}". Types of this host: ${known.length > 0 ? known.join(', ') : '(none registered)'}.`,
+			},
+		];
+	}
+	const allowed = [...ENGINE_SOURCE_KEYS, ...descriptor.specKeys];
+	const problems: SourceProblem[] = [];
+	for (const key of Object.keys(spec)) {
+		if (!allowed.includes(key)) {
+			problems.push({
+				code: 'unknown-source-key',
+				severity: 'error',
+				message: `[$sources.${name}] unknown key "${key}" for source type "${type}" - it has no effect. Keys: ${allowed.join(', ')}`,
+			});
+		}
+	}
+	if (problems.length > 0) {
+		return problems;
+	}
+	for (const problem of descriptor.validate(name, spec)) {
+		problems.push({ code: 'source-type-problem', severity: problem.severity ?? 'error', message: `[$sources.${name}] ${problem.message}` });
+	}
+	return problems;
+}
+
+export interface PageSourceProblem {
+	code: 'typed-source-dependency' | 'source-dependency-unknown' | 'source-dependency-cycle';
+	severity: 'error';
+	message: string;
+}
+
+/** Names an entry reads through `params: { x: $source.<name>.<path> }`. */
+function sourceDependencies(raw: unknown): string[] {
+	const params = raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>)['params'] : undefined;
+	const names = new Set<string>();
+	if (params !== null && typeof params === 'object') {
+		for (const value of Object.values(params)) {
+			const match = typeof value === 'string' ? /^\$source\.([^.]+)\./.exec(value) : null;
+			if (match) {
+				names.add(match[1]!);
+			}
+		}
+	}
+	return [...names];
+}
+
+/**
+ * What is wrong between the entries of a page that has at least one `$type` entry: a dependency nothing can answer would leave `$initialLoading` up
+ * for ever, so it is named. A page without typed entries is not judged here (its checks are unchanged).
+ */
+export function pageSourceProblems($sources: unknown): PageSourceProblem[] {
+	if ($sources === null || typeof $sources !== 'object') {
+		return [];
+	}
+	const entries = Object.entries($sources as Record<string, unknown>);
+	if (!entries.some(([, raw]) => isTypedSource(raw))) {
+		return [];
+	}
+	const raws = new Map(entries);
+	const problems: PageSourceProblem[] = [];
+	for (const [name, raw] of entries) {
+		for (const dependency of sourceDependencies(raw)) {
+			if (!raws.has(dependency)) {
+				if (isTypedSource(raw)) {
+					problems.push({ code: 'source-dependency-unknown', severity: 'error', message: `[$sources.${name}] \`params\` reads $source.${dependency}, which is not a source of this page: it would never start. Sources: ${[...raws.keys()].join(', ')}.` });
+				}
+			} else if (!isTypedSource(raw) && isTypedSource(raws.get(dependency))) {
+				problems.push({ code: 'typed-source-dependency', severity: 'error', message: `[$sources.${name}] reads $source.${dependency}, a source written with $type: only a $type entry can read one. Give ${name} a $type too.` });
+			}
+		}
+	}
+	const reported = new Set<string>();
+	for (const [name, raw] of entries) {
+		if (!isTypedSource(raw)) {
+			continue;
+		}
+		const walk = (current: string, path: string[]): string[] | undefined => {
+			for (const next of sourceDependencies(raws.get(current))) {
+				if (next === name) {
+					return [...path, next];
+				}
+				if (raws.has(next) && !path.includes(next)) {
+					const found = walk(next, [...path, next]);
+					if (found) {
+						return found;
+					}
+				}
+			}
+			return undefined;
+		};
+		const cycle = walk(name, [name]);
+		const signature = cycle === undefined ? '' : [...new Set(cycle)].sort().join('|');
+		if (cycle !== undefined && !reported.has(signature)) {
+			reported.add(signature);
+			problems.push({ code: 'source-dependency-cycle', severity: 'error', message: `[$sources.${name}] sources read each other (${cycle.join(' -> ')}): none of them would start.` });
+		}
+	}
+	return problems;
+}
+
+/**
+ * What is wrong with one `$sources.<name>` entry as written (before any normalisation). Shared by the compiler and the runner, so a page says the same thing in CI and in the console.
+ * `types` are the host's source types; without them a `$type` entry is reported as unchecked, never silently accepted.
+ */
+export function sourceProblems(name: string, raw: unknown, types?: Readonly<Record<string, SourceTypeDescriptor>>): SourceProblem[] {
+	if (isTypedSource(raw)) {
+		return typedSourceProblems(name, raw, types);
+	}
 	const problems: SourceProblem[] = [];
 	const spec = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : undefined;
 	const url = typeof raw === 'string' ? raw : typeof spec?.['url'] === 'string' ? spec['url'] : undefined;

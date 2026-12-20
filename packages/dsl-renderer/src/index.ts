@@ -22,3 +22,6 @@ export type { LoadFailure, LoadFailureTrigger, ShouldNotifyLoadFailure, SourceEr
 export { computeRegistryFingerprint } from './registryHash.js';
 export { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
 export type { CompiledDslArtifact, CompiledDslDiagnostic } from './compiledDslArtifact.js';
+
+// Source types: what a host registers to read a `$sources` entry written with `$type`.
+export type { SourceEmitter, SourceType, SourceTypeDescriptor, SourceTypeProblem, SourceTypes } from './sourceTypes.js';

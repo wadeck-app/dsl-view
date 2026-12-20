@@ -40,15 +40,16 @@ dsl-view says WHAT a page is; the host says HOW it runs. One owner per concern, 
 
 | Concern | Owner | Contract |
 |---|---|---|
-| Meaning of the YAML keys (`$sources`, `$actions`, `$queries`, url placeholders, optional `{key?}`, `strictParams`, `omitUrlParamsFromBody`, `concurrent`) | dsl-renderer | the runner resolves url and body itself; `substituteUrlParams` is exported for hosts and test doubles |
-| Transport: base url, auth, CSRF, PIN, elevation, error codes | host | the `fetcher` prop; a failure rejects with `message` (text to show), `status`, `code` |
-| Last-moment request adjustments (headers, base url) | host | `beforeRequest(spec, resolved request)`; it adds transport, it does not re-implement the YAML grammar |
+| Page language: nodes, `$vars`, expressions, `$route`, `$outputs`, the `params` values of a source, the order in which dependent sources start | dsl-renderer | the runner resolves `params` from route, query string, `$vars` and other sources' data |
+| What a source, an action and a query ARE: request, url grammar, storage, polling, cache, `strictParams`... (decided 2026-12-20, nothing optional in dsl: reuse goes in a library, never in dsl) | host, as a registered type | an entry names it with `$type`; the host registers `sourceTypes` (`SourceType`: `specKeys`, `validate`, `subscribe`). Stage 1 covers `$sources`; `$actions` and `$queries` follow. Entries without `$type` still go through `fetcher` until every consumer has migrated |
+| Transport: base url, auth, CSRF, PIN, elevation, error codes | host | inside its source types (or the legacy `fetcher`); a failure rejects with `message` (text to show), `status`, `code` |
+| Last-moment request adjustments (headers, base url) | host | legacy `beforeRequest`; goes away with the action types |
 | Theme, fonts, density | host sets, dsl-ui reads | custom properties on `:root` (`--font-sans/-mono`, `--text-xs/-sm/-base`, `--leading-*`), each with the Tailwind value as fallback; unset = unchanged. A module redefines none |
 | Providers (Toast, Router, UrlParam, HeaderActions, Notifier, Confirm) | host mounts, dsl-ui consumes | one dsl-ui instance per page: the contexts are plain `createContext`, so a module never bundles its own copy |
 | Component discovery and key lists | dsl-renderer build plugins | run by the host's `check`; the host bundles the dsl version the module pins |
 | What an app-module is (layout, manifest, layers) | host defines | only `dsl-renderer/violations` rules name it; runtime code never does |
 
-A host key that changes how a YAML key behaves (`hostActionKeys` for `strictParams`...) is a duplicate of the grammar: it goes away once the host stops re-implementing it.
+The type of a source is always written (`$type`), never implied by the host: no magic in a page. `$`-keys of an entry belong to dsl-renderer, bare keys to the type. A host key that changes how a YAML key behaves (`hostActionKeys` for `strictParams`...) belongs in the host's own action type: it goes away with the legacy path.
 
 ## Scope of dsl-ui
 - `dsl-ui` contains only generic UI components. A component with a product concept in its name, props, copy, endpoint or data shape is domain code: it belongs in the requesting project's own library (e.g. `dsl-ui-wdrive`), never here.
