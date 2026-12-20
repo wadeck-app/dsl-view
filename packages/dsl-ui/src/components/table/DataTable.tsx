@@ -842,6 +842,11 @@ export interface DataTableProps<T extends Record<string, unknown>> {
 	 */
 	batchActionsPosition?: 'floating' | 'bottom';
 	expansionCondition?: string;
+	/**
+	 * How many rows may be expanded at once. 'single' (default): opening a row closes the open one (accordion).
+	 * 'multiple': each row toggles independently.
+	 */
+	expansionMode?: 'single' | 'multiple';
 	/** Accessible name of a collapsed row's expansion toggle (default "Expand row"); set it to translate the table. */
 	expandLabel?: string;
 	/** Accessible name of an expanded row's expansion toggle (default "Collapse row"). */
@@ -896,6 +901,7 @@ export function DataTable<T extends Record<string, unknown>>({
 	actionPendingRows,
 	batchActionsPosition = 'floating',
 	expansionCondition,
+	expansionMode = 'single',
 	expandLabel = 'Expand row',
 	collapseLabel = 'Collapse row',
 	fontMono = false,
@@ -1017,7 +1023,7 @@ export function DataTable<T extends Record<string, unknown>>({
 	}, [filteredRows, sort]);
 
 	// Track expanded row by stable identity (id > key > fallback index)
-	const [expandedRow, setExpandedRow] = useState<unknown>(null);
+	const [expandedRows, setExpandedRows] = useState<ReadonlySet<unknown>>(() => new Set());
 
 	// --- Selection state ----------------------------------------------------------
 	const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -1111,10 +1117,10 @@ export function DataTable<T extends Record<string, unknown>>({
 	const fills = fill === true;
 	// The region joins the tab order only while it actually scrolls: that is when a keyboard user cannot reach the
 	// hidden rows otherwise; a table that fits would only get a useless tab stop.
-	const { ref: scrollRef, overflows: scrolls } = useOverflowsY<HTMLDivElement>(fills && !loading, [sortedRows.length, expandedRow, loading]);
+	const { ref: scrollRef, overflows: scrolls } = useOverflowsY<HTMLDivElement>(fills && !loading, [sortedRows.length, expandedRows, loading]);
 	const emptyBody = !loading && sortedRows.length === 0;
 	// The box that scrolls sideways is the one around the <table>, filling or not (the filters above it stay in place).
-	const edges = useScrollEdges(scrollRef, !loading, [sortedRows.length, expandedRow, normalizedColumns, minWidth]);
+	const edges = useScrollEdges(scrollRef, !loading, [sortedRows.length, expandedRows, normalizedColumns, minWidth]);
 	let minWidthRem: number | undefined;
 	if (minWidth !== undefined && minWidth !== null) {
 		if (typeof minWidth === 'number' && Number.isFinite(minWidth) && minWidth > 0) {
@@ -1326,15 +1332,20 @@ export function DataTable<T extends Record<string, unknown>>({
 															type="button"
 															variant="ghost"
 															size="icon-xs"
-															aria-label={expandedRow === stableKey ? collapseLabel : expandLabel}
-															aria-expanded={expandedRow === stableKey}
-															aria-controls={expandedRow === stableKey ? `${expansionIdBase}-${ri}` : undefined}
+															aria-label={expandedRows.has(stableKey) ? collapseLabel : expandLabel}
+															aria-expanded={expandedRows.has(stableKey)}
+															aria-controls={expandedRows.has(stableKey) ? `${expansionIdBase}-${ri}` : undefined}
 															onClick={e => {
 																e.stopPropagation();
-																setExpandedRow(expandedRow === stableKey ? null : stableKey);
+																setExpandedRows(prev => {
+										const next = new Set(expansionMode === 'multiple' ? prev : []);
+										if (prev.has(stableKey)) next.delete(stableKey);
+										else next.add(stableKey);
+										return next;
+									});
 															}}
 														>
-															{expandedRow === stableKey ? (
+															{expandedRows.has(stableKey) ? (
 																<ChevronDown className="h-3 w-3" aria-hidden="true" />
 															) : (
 																<ChevronRight className="h-3 w-3" aria-hidden="true" />
@@ -1456,7 +1467,7 @@ export function DataTable<T extends Record<string, unknown>>({
 												);
 											})}
 										</tr>
-										{expansion && expandedRow === stableKey && renderNode && (!expansionCondition || Boolean(row[expansionCondition])) && (
+										{expansion && expandedRows.has(stableKey) && renderNode && (!expansionCondition || Boolean(row[expansionCondition])) && (
 											<tr className="bg-bg-secondary">
 												{/* Spans the expansion toggle column (always present here) and the selection column when shown. */}
 												<td id={`${expansionIdBase}-${ri}`} colSpan={normalizedColumns.length + 1 + (selectable ? 1 : 0)} className="px-3 py-2">

@@ -785,6 +785,7 @@
 			"expandLabel",
 			"expansion",
 			"expansionCondition",
+			"expansionMode",
 			"fill",
 			"filters",
 			"filtersTop",
