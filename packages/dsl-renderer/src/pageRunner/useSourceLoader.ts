@@ -63,6 +63,14 @@ export function useSourceLoader(params: {
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [loadedOnce, setLoadedOnce] = useState(sourceKeys.length === 0);
 
+	// The latest fetcher and getToken, read when a request is made: a host that builds them in its render body hands over a new identity at every
+	// render, and that must not reload every source (the initial-load effect depends on loadSources). A new fetcher serves the next request.
+	const fetcherRef = useRef(fetcher);
+	const getTokenRef = useRef(getToken);
+	useEffect(() => {
+		fetcherRef.current = fetcher;
+		getTokenRef.current = getToken;
+	}, [fetcher, getToken]);
 	const onLoadErrorRef = useRef(onLoadError);
 	useEffect(() => {
 		onLoadErrorRef.current = onLoadError;
@@ -234,8 +242,8 @@ export function useSourceLoader(params: {
 								}
 							}
 
-							const authHeaders = await resolveAuthHeaders(getToken);
-							const data = await fetcher(resolvedUrl, undefined, undefined, authHeaders);
+							const authHeaders = await resolveAuthHeaders(getTokenRef.current);
+							const data = await fetcherRef.current(resolvedUrl, undefined, undefined, authHeaders);
 							// mountedRef check: abort storing results if component unmounted mid-flight
 							if (!mountedRef.current) {
 								return;
@@ -329,7 +337,7 @@ export function useSourceLoader(params: {
 				}
 			}
 		},
-		[$sources, getToken, fetcher]
+		[$sources]
 	);
 
 	// Initial load - catch errors so the rejection is handled and loading resets to false
