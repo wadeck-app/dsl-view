@@ -2,7 +2,7 @@
 
 ## Authentication and authorization
 - Renderer has no auth enforcement — it renders any YAML it receives. Auth is entirely consumer-owned.
-- `getToken` returns a token passed to the consumer's `fetcher` — if the fetcher does not validate or scope the token, data is exposed without restriction.
+- Authentication belongs to the consumer's source and action types — dsl-renderer holds no token; a type that does not scope its requests exposes data without restriction.
 - No mechanism prevents a YAML definition from referencing a `$sources` URL that bypasses the consumer's auth layer at runtime (only URL shape is validated at build time, not access control).
 
 ## Build-time integrity

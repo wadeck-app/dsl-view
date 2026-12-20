@@ -3,7 +3,7 @@
 ## YAML authoring surface
 - YAML is the authoring surface; React is an implementation detail hidden from page authors.
 - `$type` is the only required key for component resolution; all other props are optional.
-- Expression resolution: prop values starting with `$` are resolved at render time against context (`$sources`, `$vars`, `$route`, `$outputs`, `$brains`, `$ctx`).
+- Expression resolution: prop values starting with `$` are resolved at render time against context (`$sources`, `$vars`, `$route`, `$ctx`).
 
 ## Antifragile growth
 - A new need improves the existing components; it never adds a parallel one. A sort added to a column benefits every table, a copy button added to the code surface benefits every code block, a tooltip fixed in `Button` benefits every button.
@@ -24,7 +24,7 @@
 ## Consumer responsibilities
 - An app has three layers: views (pure YAML), business components (logic and calls to components, no markup or styling) and forks (`src/dsl-forks/`, or `forks/` under dsl-components, each justified by `@fork`, a candidate for upstream). The `@wadeck-app/dsl-renderer/violations` rules enforce it; see the consumer reference, "The three layers of an app".
 - Consumer wires `react-router-dom` routing; renderer does not set up routes.
-- Consumer supplies `fetcher` prop to `GenericPageRunner`; renderer has no default fetcher.
+- Consumer supplies `sourceTypes` / `actionTypes` to `GenericPageRunner`; the renderer sends no request itself (the untyped `fetcher` path and `$brains` were removed).
 - Consumer provides `getToken`; renderer does not enforce or validate tokens.
 - Consumer manages the Tailwind pipeline, but `dsl-ui` owns the palette: it ships `theme.css` (the tokens and `color-scheme`) plus `tailwind-preset.js`, and the consumer imports both. It ships no compiled utility CSS.
 - `content` must list dsl-ui's sources via the preset's named `dslUiContent` export — Tailwind reads `content` from the top-level config only, so a preset cannot contribute scan paths. Omitting it builds successfully and renders every dsl-ui component unstyled.
@@ -32,7 +32,7 @@
 - No permanent workaround. A consumer that compensates for a missing generic behaviour (dsl-view) or a missing host capability (app-core) is reporting a defect: fix it at the source, then delete the compensation. Throwaway code is allowed for a quick experiment only.
   Declare it in a comment: `// @experiment <kind> <YYYY-MM-DD start, UTC> <reason of 20+ characters>`. It becomes an error after the end of the day start+N, N being: `probe` 1 day (debug logging), `spike` 2 days (learn whether an approach works), `migration` 7 days (compat code while consumers move to a new API or CLI), `ab-variant` 7 days (UI variants the user compares). Delete it or fix it at the source; a marker is not renewed. Enforced by `dsl-renderer/experiment-expiry` (+ `experiment-active`, `experiment-undeclared`).
 - An app-module has no CSS scope: no Tailwind `important`, no wrapper class, no exported `Scope`. It follows the dsl-ui theme and style; the shell layers each module sheet. Enforced by `dsl-renderer/no-css-scope`.
-- PIN, elevation and CSRF belong to app-core (the shell fetcher and its dialogs). A module or dsl-view never interprets PIN outcomes, retries a CSRF refusal or queues prompts itself; the module shows the fetcher's `error.message`.
+- PIN, elevation and CSRF belong to app-core (the shell's fetcher and its dialogs). A module or dsl-view never interprets PIN outcomes, retries a CSRF refusal or queues prompts itself; the module shows the fetcher's `error.message`.
 - Code in dsl-view stays agnostic of the app-module concept (shell, manifest, CSRF). Only violation rules may name an app-module layout.
 
 ## Boundary with the host (app-core)
@@ -40,10 +40,9 @@ dsl-view says WHAT a page is; the host says HOW it runs. One owner per concern, 
 
 | Concern | Owner | Contract |
 |---|---|---|
-| Page language: nodes, `$vars`, expressions, `$route`, `$outputs`, the `params` values of a source, the order in which dependent sources start | dsl-renderer | the runner resolves `params` from route, query string, `$vars` and other sources' data |
-| What a source, an action and a query ARE: request, url grammar, storage, polling, cache, `strictParams`... (decided 2026-12-20, nothing optional in dsl: reuse goes in a library, never in dsl) | host, as a registered type | an entry names it with `$type`; the host registers `sourceTypes` (`specKeys`, `validate`, `subscribe`) and `actionTypes` (`specKeys`, `access`, `validate`, `execute`). `$sources` use `SourceType`, `$actions` and `$queries` use `ActionType` (a query accepts a read type only). Entries without `$type` still go through `fetcher` and `beforeRequest` until app-core has migrated |
-| Transport: base url, auth, CSRF, PIN, elevation, error codes | host | inside its source types (or the legacy `fetcher`); a failure rejects with `message` (text to show), `status`, `code` |
-| Last-moment request adjustments (headers, base url) | host | legacy `beforeRequest`; goes away with the action types |
+| Page language: nodes, `$vars`, expressions, `$route`, the `params` values of a source, the order in which dependent sources start | dsl-renderer | the runner resolves `params` from route, query string, `$vars` and other sources' data |
+| What a source, an action and a query ARE: request, url grammar, storage, polling, cache, `strictParams`... (decided 2026-12-20, nothing optional in dsl: reuse goes in a library, never in dsl) | host, as a registered type | an entry names it with `$type`; the host registers `sourceTypes` (`specKeys`, `validate`, `subscribe`) and `actionTypes` (`specKeys`, `access`, `validate`, `execute`). `$sources` use `SourceType`, `$actions` and `$queries` use `ActionType` (a query accepts a read type only). An entry without `$type` fails loud (an `$actions` entry without a url, page state, stays valid) |
+| Transport: base url, auth, CSRF, PIN, elevation, error codes | host | inside its source and action types; a failure rejects with `message` (text to show), `status`, `code` |
 | Theme, fonts, density | host sets, dsl-ui reads | custom properties on `:root` (`--font-sans/-mono`, `--text-xs/-sm/-base`, `--leading-*`), each with the Tailwind value as fallback; unset = unchanged. A module redefines none |
 | Providers (Toast, Router, UrlParam, HeaderActions, Notifier, Confirm) | host mounts, dsl-ui consumes | one dsl-ui instance per page: the contexts are plain `createContext`, so a module never bundles its own copy |
 | Component discovery and key lists | dsl-renderer build plugins | run by the host's `check`; the host bundles the dsl version the module pins |
@@ -51,7 +50,7 @@ dsl-view says WHAT a page is; the host says HOW it runs. One owner per concern, 
 
 There is no shared library of source types today: app-core is the one real consumer (capability-framework is a design test-bed), so app-core writes its own types. A library appears only when a second real consumer needs the same code, never before and never inside dsl-view.
 
-The type of a source is always written (`$type`), never implied by the host: no magic in a page. `$`-keys of an entry belong to dsl-renderer, bare keys to the type. A host key that changes how a YAML key behaves (`hostActionKeys` for `strictParams`...) belongs in the host's own action type: it goes away with the legacy path.
+The type of a source is always written (`$type`), never implied by the host: no magic in a page. `$`-keys of an entry belong to dsl-renderer, bare keys to the type.
 
 ## Scope of dsl-ui
 - `dsl-ui` contains only generic UI components. A component with a product concept in its name, props, copy, endpoint or data shape is domain code: it belongs in the requesting project's own library (e.g. `dsl-ui-wdrive`), never here.

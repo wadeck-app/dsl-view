@@ -10,7 +10,7 @@ Target use case: admin and internal tooling pages defined in YAML, eliminating h
 ## Planned / signalled directions
 - Shipped: `npm run generate-node-schemas` in `dsl-ui` generates the per-component Zod node schemas (`src/schemas/generated-node-schemas.ts`), `known-keys.json` ships the component key manifest for CLIs, and `compileDslDocument`/`compileDslPagesDir` (`dsl-renderer/build/dslCompiler`) run static DSL checks in CI. Not built: a JSON Schema export (no `toJSONSchema` or equivalent in `packages/*/src` or `scripts`) so editors and validators outside this toolchain can understand the YAML DSL.
 - `ContractAdapter` interface is pluggable (ZodContractAdapter is provided); multiple backend contract formats are a natural extension point.
-- Brain system (`$brains`) supports HTTP, var mutations, navigation, chaining, polling — already present; continued expansion of action types is expected.
+- Requests are the host's source and action types; `$brains` was removed (state: `bind:`, navigation: `$type: navigate`).
 
 ## Purpose
 The reusable component library (`dsl-ui`) and the DSL framework (`dsl-renderer`) shared by all of the owner's applications. A feature belongs here only if it is generic: no product vocabulary, no endpoint or data shape of one application (see "Scope of dsl-ui" in `guiding-principles.md`).

@@ -28,7 +28,7 @@ Build each package: `npm run build` inside its directory.
 | File | Role |
 |------|------|
 | `src/engine/DslRenderer.tsx` | Core recursive node renderer |
-| `src/engine/GenericPageRunner.tsx` | Page lifecycle: source loading, action dispatch, vars, brains |
+| `src/engine/GenericPageRunner.tsx` | Page lifecycle: typed source loading, action dispatch, vars |
 | `src/engine/useBrains.ts` | Brain execution engine ($http.*, $ctx.*, $chain, polling) |
 | `src/build/entriesGenerator.ts` | Vite plugin scanning components for `@registryCategory` JSDoc |
 | `src/build/pageTypesGenerator.ts` | Vite plugin validating YAML `$sources` against contract types |

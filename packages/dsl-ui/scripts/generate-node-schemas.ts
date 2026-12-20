@@ -263,7 +263,7 @@ function readDefault(prop: PropertySignature): string | null {
 }
 
 // Optional directives other than `$type` (required). Must equal KNOWN_DSL_KEYS minus `$type` in dsl-renderer.
-const BASE_NODE_DIRECTIVES = ['$if', '$context', '$route', '$extends', '$id', '$outputs'] as const;
+const BASE_NODE_DIRECTIVES = ['$if', '$context', '$route', '$extends', '$id'] as const;
 
 // Mirror of isReactNodeSlotType in dsl-renderer's entriesGenerator: `ReactNode`, or a union of `ReactNode` and render
 // functions (FieldWrapper). YAML cannot author a function, so for the DSL it is a plain node slot.
