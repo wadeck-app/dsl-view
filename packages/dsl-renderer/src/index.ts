@@ -15,6 +15,7 @@ export { NotifierProvider, useNotifier } from './notifier.js';
 export type { Notification, Notify, NotifierProviderProps } from './notifier.js';
 export type { GenericPageRunnerProps } from './GenericPageRunner.js';
 export type { ActionErrorInfo, ActionRequestContext, ActionRequestHook, ActionSpec, Fetcher, HostActionSpec } from './pageRunner/pageRunnerUtils.js';
+export { substituteUrlParams } from './pageRunner/pageRunnerUtils.js';
 export { useQuery } from './useQuery.js';
 export type { QueryRunner, QueryState, UseQueryOptions } from './useQuery.js';
 export type { LoadFailure, LoadFailureTrigger, ShouldNotifyLoadFailure, SourceError } from './pageRunner/loadFailureNotice.js';

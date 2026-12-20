@@ -19,17 +19,17 @@ permissions:
     contents: read
     packages: write
 
-# One run at a time per ref, never cancelling the one in progress (a cancel between the two publishes would leave dsl-renderer and dsl-ui on different builds).
-# A run waiting behind it is replaced by a newer push: a burst of commits costs the first run and the last, not one run each. A superseded sha is never published.
-concurrency:
-    group: ci-${{ github.ref }}
-    cancel-in-progress: false
-
 jobs:
     # Reactivity first (the repo is public, minutes are free): publishing and testing run side by side, and the tests are split in parallel jobs.
     # A type error fails the build before anything is published; a failing test turns the run red after the publish and the author fixes forward.
     publish:
         if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        # Publishes never overlap and a publish is never cancelled (a cancel between the two packages would leave dsl-renderer and dsl-ui on different builds).
+        # A publish waiting behind the running one is replaced by a newer push: a burst of commits publishes the first and the last. The TESTS are not in this group:
+        # every sha is tested at once, none waits for another run.
+        concurrency:
+            group: publish-${{ github.ref }}
+            cancel-in-progress: false
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v5
