@@ -72,6 +72,25 @@ describe('RouterProvider', () => {
 		expect(Object.fromEntries(new URLSearchParams(t.router.state.location.search))).toEqual({ status: 'failed', event: 'order' });
 	});
 
+	it('set with null deletes the key itself, keeps the rest and uses the replace option', () => {
+		const t = setup();
+		act(() => t.services.url.set('status', null, { replace: true }));
+		expect(t.actions).toEqual(['REPLACE']);
+		expect(Object.fromEntries(new URLSearchParams(t.router.state.location.search))).toEqual({ page: '3' });
+	});
+
+	it('set with null can also drop other keys in the same update', () => {
+		const t = setup();
+		act(() => t.services.url.set('status', null, { remove: ['page'] }));
+		expect(t.router.state.location.search).toBe('');
+	});
+
+	it('set with an empty string writes the empty value (it is not a delete)', () => {
+		const t = setup();
+		act(() => t.services.url.set('status', ''));
+		expect(new URLSearchParams(t.router.state.location.search).get('status')).toBe('');
+	});
+
 	it('an empty `remove` list changes nothing but the written key', () => {
 		const t = setup();
 		act(() => t.services.url.set('event', 'order', { remove: [] }));

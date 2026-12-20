@@ -125,7 +125,11 @@ describe('Pagination (urlParam mode)', () => {
 		const service: UrlParamService = {
 			get: key => store.get(key) ?? null,
 			set: (key, value) => {
-				store.set(key, value);
+				if (value === null) {
+					store.delete(key);
+				} else {
+					store.set(key, value);
+				}
 			},
 		};
 		return service;

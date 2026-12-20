@@ -37,9 +37,14 @@ export function RouterProvider({ children }: { children: React.ReactNode }) {
 	const urlParamService: UrlParamService = useMemo(
 		() => ({
 			get: (key: string) => searchParams.get(key),
-			set: (key: string, value: string, opts?: { replace?: boolean; remove?: string[] }) => {
+			set: (key: string, value: string | null, opts?: { replace?: boolean; remove?: string[] }) => {
 				const next = new URLSearchParams(latestRef.current);
-				next.set(key, value);
+				// null deletes the key itself (a cleared filter), a string writes it.
+				if (value === null) {
+					next.delete(key);
+				} else {
+					next.set(key, value);
+				}
 				for (const removed of opts?.remove ?? []) {
 					next.delete(removed);
 				}
