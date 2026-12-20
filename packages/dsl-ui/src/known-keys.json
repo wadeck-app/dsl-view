@@ -167,6 +167,7 @@
 			"icon",
 			"label",
 			"loading",
+			"loadingStyle",
 			"onRemove",
 			"removeLabel",
 			"size",
@@ -181,6 +182,7 @@
 		],
 		"uses": [
 			"AppLink",
+			"LoaderCircle",
 			"LoadingRing",
 			"Tooltip",
 			"X"

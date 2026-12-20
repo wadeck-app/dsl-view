@@ -221,6 +221,12 @@ describe('tailwind-preset density tokens', () => {
 		expect(css).toContain(`var(${leading})`);
 	});
 
+	it('text-2xs is one pixel under the host xs size and keeps its line height', async () => {
+		const css = await compile('text-2xs');
+		expect(css).toContain('calc(var(--text-xs, 0.75rem) - 0.0625rem)');
+		expect(css).toContain('var(--leading-xs, 1rem)');
+	});
+
 	it('compiles an icon height written on the leading token to a valid calc()', async () => {
 		const css = await compile('h-[calc(var(--leading-xs,1rem)+0.375rem)]');
 		expect(css).toContain('height: calc(var(--leading-xs,1rem) + 0.375rem)');

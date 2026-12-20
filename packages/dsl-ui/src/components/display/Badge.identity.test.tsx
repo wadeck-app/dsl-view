@@ -31,7 +31,7 @@ describe('Badge identity', () => {
 
 	it('has an xs size smaller than sm', () => {
 		const xs = render(<Badge label="1" size="xs" />).container.firstChild as HTMLElement;
-		expect(xs.className).toContain('text-[11px]');
+		expect(xs.className).toContain('text-2xs');
 		expect(xs.className).not.toContain('px-2 ');
 	});
 

@@ -65,6 +65,8 @@ const preset = {
 			},
 			// Density: the host app shell sets --text-xs/-sm/-base and --leading-xs/-sm/-base once on :root; unset, Tailwind's own values.
 			fontSize: {
+				// `2xs`: one pixel under `xs` (a compact chip), so it follows the density the shell sets on --text-xs; same line height as xs.
+				'2xs': ['calc(var(--text-xs, 0.75rem) - 0.0625rem)', { lineHeight: 'var(--leading-xs, 1rem)' }],
 				xs: ['var(--text-xs, 0.75rem)', { lineHeight: 'var(--leading-xs, 1rem)' }],
 				sm: ['var(--text-sm, 0.875rem)', { lineHeight: 'var(--leading-sm, 1.25rem)' }],
 				base: ['var(--text-base, 1rem)', { lineHeight: 'var(--leading-base, 1.5rem)' }],

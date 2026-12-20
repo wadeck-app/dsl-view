@@ -20,6 +20,8 @@ describe('dist/styles.css (the compiled classes of dsl-ui, loaded once by the sh
 		expect(css).toContain('background-color:var(--color-surface)');
 		expect(css).toContain('.text-content{');
 		expect(css).toContain('.top-shell-bar{');
+		// The compact size of Badge follows the shell density: it is xs minus a pixel, never a fixed 11px.
+		expect(css).toMatch(/\.text-2xs\{font-size:calc\(var\(--text-xs, ?\.75rem\) - \.0625rem\)/);
 	});
 
 	it('carries the responsive and state variants the components use', () => {
