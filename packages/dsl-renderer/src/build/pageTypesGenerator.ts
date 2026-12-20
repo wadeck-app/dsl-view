@@ -63,8 +63,6 @@ interface ContractEntry {
 	bodyTypeExpr?: string;
 	responseTypeExpr: string;
 	error: string | null;
-	/** Until the grace period ends, a type without typeOf is said here and the entry stays `unknown`; afterwards it is `error`. */
-	warning?: string;
 	/** Import lines the type expression needs (typed entries; contract entries use the adapter's). */
 	imports?: readonly string[];
 }
@@ -76,19 +74,11 @@ interface ActionEntry {
 	bodyTypeExpr: string;
 	responseTypeExpr: string;
 	error: string | null;
-	warning?: string;
 	imports: readonly string[];
 }
 
 /** The types the host registered for its own entries; what the build can read of them (no function of the runtime is called). */
-// TODO(2026-12-20T15:40Z, grace period for app-core to add typeOf to its types): delete this constant, the `warning` of the entries below and
-// the `now` option, make `typeOf` required in SourceTypeDescriptor and ActionTypeDescriptor (drop the `?`), and fix the tests and docs that name the grace.
-const GRACE_END = '2026-12-20T15:40:00Z';
-const TYPEOF_REQUIRED_FROM = Date.parse(GRACE_END);
-
 export interface TypedEntryTypes {
-	/** Clock of the grace period (tests). Default: the current time. */
-	now?: Date;
 	sourceTypes?: Readonly<Record<string, SourceTypeDescriptor>>;
 	actionTypes?: Readonly<Record<string, ActionTypeDescriptor>>;
 }
@@ -103,7 +93,7 @@ interface PageResult {
 
 const NO_TYPES_GIVEN = (kind: 'source' | 'action'): string => `no ${kind}Types were given to pageTypesGenerator (same object as the \`${kind}Types\` prop of GenericPageRunner)`;
 
-function typeOfTypedSource(name: string, raw: Record<string, unknown>, types: TypedEntryTypes['sourceTypes'], strict: boolean): ContractEntry {
+function typeOfTypedSource(name: string, raw: Record<string, unknown>, types: TypedEntryTypes['sourceTypes']): ContractEntry {
 	const typeName = raw.$type;
 	const fail = (error: string): ContractEntry => ({ name, contractKey: null, responseTypeExpr: 'unknown', error });
 	if (typeof typeName !== 'string') {
@@ -116,9 +106,9 @@ function typeOfTypedSource(name: string, raw: Record<string, unknown>, types: Ty
 	if (type === undefined) {
 		return fail(`unknown source type "${typeName}". Types of this host: ${Object.keys(types).join(', ') || '(none registered)'}.`);
 	}
-	if (type.typeOf === undefined) {
-		const message = `source type "${typeName}" has no typeOf, so the data of this entry cannot be typed. Add typeOf to the type (it returns the TypeScript type of its data).`;
-		return strict ? fail(message) : { name, contractKey: null, responseTypeExpr: 'unknown', error: null, warning: `$sources.${name}: ${message} This becomes a build error on ${GRACE_END}.` };
+	// Required by the type, but a host written in JavaScript can still leave it out.
+	if (typeof type.typeOf !== 'function') {
+		return fail(`source type "${typeName}" has no typeOf, so the data of this entry cannot be typed. Add typeOf to the type (it returns the TypeScript type of its data).`);
 	}
 	const spec: Record<string, unknown> = { ...raw };
 	const answer = type.typeOf(name, spec);
@@ -128,7 +118,7 @@ function typeOfTypedSource(name: string, raw: Record<string, unknown>, types: Ty
 	return { name, contractKey: null, responseTypeExpr: answer.typeExpr, error: null, imports: answer.imports ?? [] };
 }
 
-function typeOfTypedActions(pageActions: Record<string, unknown> | undefined, section: '$actions' | '$queries', types: TypedEntryTypes['actionTypes'], strict: boolean): ActionEntry[] {
+function typeOfTypedActions(pageActions: Record<string, unknown> | undefined, section: '$actions' | '$queries', types: TypedEntryTypes['actionTypes']): ActionEntry[] {
 	const out: ActionEntry[] = [];
 	for (const [name, raw] of Object.entries(pageActions ?? {})) {
 		if (!isTypedAction(raw)) continue;
@@ -147,9 +137,9 @@ function typeOfTypedActions(pageActions: Record<string, unknown> | undefined, se
 			out.push({ ...base, error: `${section}.${name}: unknown action type "${typeName}". Types of this host: ${Object.keys(types).join(', ') || '(none registered)'}.` });
 			continue;
 		}
-		if (type.typeOf === undefined) {
-			const message = `${section}.${name}: action type "${typeName}" has no typeOf, so the body and response of this entry cannot be typed. Add typeOf to the type (it returns { body?, response? }).`;
-			out.push(strict ? { ...base, error: message } : { ...base, error: null, warning: `${message} This becomes a build error on ${GRACE_END}.` });
+		// Required by the type, but a host written in JavaScript can still leave it out.
+		if (typeof type.typeOf !== 'function') {
+			out.push({ ...base, error: `${section}.${name}: action type "${typeName}" has no typeOf, so the body and response of this entry cannot be typed. Add typeOf to the type (it returns { body?, response? }).` });
 			continue;
 		}
 		const answer = type.typeOf(name, { ...(raw as Record<string, unknown>) });
@@ -175,14 +165,13 @@ function resolveEntries(
 	adapter: ContractAdapter | null,
 	pageFile: string,
 	sourceTypes?: TypedEntryTypes['sourceTypes'],
-	strict = true,
 ): ContractEntry[] {
 	const results: ContractEntry[] = [];
 
 	for (const [name, spec] of Object.entries(items)) {
 		// A typed entry (`$type`) is typed by its own type, never by the contract: its `url` means what the host says.
 		if (mode === 'source' && isTypedSource(spec)) {
-			results.push(typeOfTypedSource(name, spec, sourceTypes, strict));
+			results.push(typeOfTypedSource(name, spec, sourceTypes));
 			continue;
 		}
 		const rawUrl = extractUrl(spec as string | RawSourceSpec | RawBrainSpec | null);
@@ -341,7 +330,6 @@ function generatePageTypesFile(pages: PageResult[], adapter: ContractAdapter | n
 // ─── Core build function ──────────────────────────────────────────────────────
 
 export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapter | null, types: TypedEntryTypes = {}): Promise<void> {
-	const strict = (types.now ?? new Date()).getTime() >= TYPEOF_REQUIRED_FROM;
 	const pagesDir = path.join(appRoot, 'src', 'dsl', 'pages');
 	const outFile = path.join(appRoot, 'src', 'generated', 'page-types.ts');
 
@@ -357,7 +345,6 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 
 	const pages: PageResult[] = [];
 	const errors: string[] = [];
-	const warnings: string[] = [];
 
 	for (const filename of yamlFiles) {
 		const filePath = path.join(pagesDir, filename);
@@ -370,11 +357,11 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 		const sourceItems = raw.$sources ?? {};
 		const brainItems = raw.$brains ?? {};
 
-		const sources = resolveEntries(sourceItems, 'source', adapter, filePath, types.sourceTypes, strict);
+		const sources = resolveEntries(sourceItems, 'source', adapter, filePath, types.sourceTypes);
 		const brains = resolveEntries(brainItems, 'brain', adapter, filePath);
 		const actions = [
-			...typeOfTypedActions(raw.$actions, '$actions', types.actionTypes, strict),
-			...typeOfTypedActions(raw.$queries, '$queries', types.actionTypes, strict),
+			...typeOfTypedActions(raw.$actions, '$actions', types.actionTypes),
+			...typeOfTypedActions(raw.$queries, '$queries', types.actionTypes),
 		];
 
 		// Collect errors for console output
@@ -386,17 +373,9 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 		}
 		for (const a of actions) {
 			if (a.error) errors.push(`  ${filename} ${a.error}`);
-			if (a.warning) warnings.push(`  ${filename} ${a.warning}`);
-		}
-		for (const s of sources) {
-			if (s.warning) warnings.push(`  ${filename} ${s.warning}`);
 		}
 
 		pages.push({ slug, pascal, sources, brains, actions });
-	}
-
-	if (warnings.length > 0) {
-		console.warn(`[pageTypesGenerator] Entries left untyped (grace period):\n${warnings.join('\n')}`);
 	}
 
 	if (errors.length > 0) {
@@ -529,7 +508,7 @@ export function pageTypesGenerator(options: PageTypesGeneratorOptions = {}): Plu
 		},
 
 		async buildStart() {
-			await buildPageTypesFile(appRoot, adapter, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes, now: options.now });
+			await buildPageTypesFile(appRoot, adapter, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes });
 		},
 
 		async handleHotUpdate({ file }) {

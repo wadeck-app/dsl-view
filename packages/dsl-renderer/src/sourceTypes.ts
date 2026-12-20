@@ -19,9 +19,9 @@ export interface SourceTypeDescriptor {
 	/**
 	 * The TypeScript type of the data this entry puts in `$sources.<name>`, written into `page-types.ts` so a component bound to it, or a test
 	 * mock of it, is checked by tsc. Generalises `ContractAdapter` (which does it for the legacy `url` entries): the host reads its own contract here.
-	 * Without it the page-types generator fails for every entry of the type, naming the entry.
+	 * Required: a type without it (a host in JavaScript) fails the page-types generator for every entry of the type, naming the entry.
 	 */
-	typeOf?(name: string, spec: Readonly<Record<string, unknown>>): TypeExpression | TypeOfError;
+	typeOf(name: string, spec: Readonly<Record<string, unknown>>): TypeExpression | TypeOfError;
 }
 
 /** A TypeScript type written into the generated `page-types.ts`, with the import lines it needs (each a full statement ending with ';'). */

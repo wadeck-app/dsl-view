@@ -45,10 +45,6 @@ const actionType: ActionTypeDescriptor = {
 	}),
 };
 
-// The grace period for a type without typeOf ends on 2026-12-20T15:40Z (see TYPEOF_REQUIRED_FROM).
-const AFTER_GRACE = new Date('2026-12-20T15:40:00Z');
-const IN_GRACE = new Date('2026-12-20T15:39:59Z');
-
 function spyConsole() {
 	return { error: vi.spyOn(console, 'error').mockImplementation(() => undefined), warn: vi.spyOn(console, 'warn').mockImplementation(() => undefined) };
 }
@@ -136,26 +132,10 @@ describe('pageTypesGenerator: types of typed entries (typeOf)', () => {
 	it('fails the build, naming the entry, when its source type has no typeOf', async () => {
 		const log = spyConsole();
 		writePage('p.yaml', '$sources:\n  s:\n    $type: http\n');
-		await buildPageTypesFile(appRoot, null, { sourceTypes: { http: { specKeys: [], validate: () => [] } }, now: AFTER_GRACE });
+		await buildPageTypesFile(appRoot, null, { sourceTypes: { http: { specKeys: [], validate: () => [] } } });
 		expect(log.error.mock.calls[0]![0]).toContain('p.yaml $sources.s: source type "http" has no typeOf, so the data of this entry cannot be typed. Add typeOf to the type');
 		expect(generated()).toContain('// @ts-expect-error Contract not found');
 		expect(generated()).toContain('\ts: unknown;');
-	});
-
-	it('during the grace period, a type without typeOf is a console warning naming the date, the entries stay unknown and the build does not fail', async () => {
-		const log = spyConsole();
-		writePage('p.yaml', '$sources:\n  s:\n    $type: http\n$actions:\n  save:\n    $type: http\n');
-		await buildPageTypesFile(appRoot, null, {
-			sourceTypes: { http: { specKeys: [], validate: () => [] } },
-			actionTypes: { http: { specKeys: [], access: 'write', validate: () => [] } },
-			now: IN_GRACE,
-		});
-		expect(log.error).not.toHaveBeenCalled();
-		expect(log.warn.mock.calls[0]![0]).toContain('p.yaml $sources.s: source type "http" has no typeOf');
-		expect(log.warn.mock.calls[0]![0]).toContain('p.yaml $actions.save: action type "http" has no typeOf');
-		expect(log.warn.mock.calls[0]![0]).toContain('This becomes a build error on 2026-12-20T15:40:00Z.');
-		expect(generated()).toContain('\ts: unknown;');
-		expect(generated()).not.toContain('@ts-expect-error');
 	});
 
 	it('types typed $actions and $queries with the body and the response of their type, never for a missing body', async () => {
@@ -200,7 +180,7 @@ describe('pageTypesGenerator: types of typed entries (typeOf)', () => {
 	it('fails the build, naming the entry, when its action type has no typeOf', async () => {
 		const log = spyConsole();
 		writePage('p.yaml', '$actions:\n  save:\n    $type: http\n$queries:\n  load:\n    $type: http\n');
-		await buildPageTypesFile(appRoot, null, { actionTypes: { http: { specKeys: [], access: 'read', validate: () => [] } }, now: AFTER_GRACE });
+		await buildPageTypesFile(appRoot, null, { actionTypes: { http: { specKeys: [], access: 'read', validate: () => [] } } });
 		expect(log.error.mock.calls[0]![0]).toContain('p.yaml $actions.save: action type "http" has no typeOf, so the body and response of this entry cannot be typed.');
 		expect(log.error.mock.calls[0]![0]).toContain('p.yaml $queries.load: action type "http" has no typeOf');
 		expect(generated()).toContain('// @ts-expect-error Action type problem');
