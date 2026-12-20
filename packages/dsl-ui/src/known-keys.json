@@ -76,6 +76,40 @@
 			"icon"
 		]
 	},
+	"AlertCard": {
+		"knownKeys": [
+			"closeLabel",
+			"items",
+			"meta",
+			"onClose",
+			"progress",
+			"progressLabel",
+			"title",
+			"tone"
+		],
+		"allowedChildren": {
+			"items": [
+				"atomic",
+				"composite",
+				"disposition",
+				"button"
+			]
+		},
+		"category": "disposition",
+		"tags": [
+			"alert",
+			"card",
+			"notice",
+			"notification",
+			"progress",
+			"close"
+		],
+		"uses": [
+			"AlertCardClose",
+			"AlertCardHeader",
+			"Progress"
+		]
+	},
 	"Avatar": {
 		"knownKeys": [
 			"alt",

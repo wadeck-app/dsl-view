@@ -21,6 +21,7 @@ export * from './LogPane.js';
 export * from './HighlightedText.js';
 export * from './linkifyLine.js';
 export * from './inlineCode.js';
+export * from './AlertCard.js';
 export * from './Banner.js';
 export * from './Icon.js';
 export { ICON_NAMES, closestIconNames, type IconName } from './iconByName.js';

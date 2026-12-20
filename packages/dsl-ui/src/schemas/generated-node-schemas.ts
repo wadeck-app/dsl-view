@@ -301,6 +301,16 @@ export const AbTestNodeSchema = baseNode.extend({
 	variants: dsl(z.record(z.string(), AbVariantSpecSchema)),
 });
 
+export const AlertCardNodeSchema = baseNode.extend({
+	tone: dsl(z.enum(['info', 'success', 'warning', 'danger'])).optional(),
+	title: z.string(),
+	meta: z.string().optional(),
+	closeLabel: z.string().optional(),
+	progress: dsl(z.number()).optional(),
+	progressLabel: z.string().optional(),
+	items: dsl(z.array(z.unknown())).optional(),
+});
+
 export const AvatarNodeSchema = baseNode.extend({
 	src: z.string().optional(),
 	alt: z.string().optional(),
