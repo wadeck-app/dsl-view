@@ -46,7 +46,7 @@ export function compileDslDocument(
 		throw new Error(`[dslCompiler] ${where}: invalid YAML - ${error instanceof Error ? error.message : String(error)}`, { cause: error });
 	}
 	// The unknown-key walk lives in unknownKeys.ts (shared with CLIs that only have a JSON manifest).
-	const diagnostics: CompiledDslDiagnostic[] = findUnknownKeys(doc, registry, { placement: options?.placement, providedContexts: options?.providedContexts });
+	const diagnostics: CompiledDslDiagnostic[] = findUnknownKeys(doc, registry, { placement: options?.placement, providedContexts: options?.providedContexts, hostActionKeys: options?.hostActionKeys });
 	const unchecked = uncheckedPropsWarning(registry);
 	if (unchecked) {
 		diagnostics.push(unchecked);

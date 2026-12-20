@@ -16,7 +16,7 @@ import { useBrains } from './pageRunner/useBrains.js';
 import { useOutputs } from './pageRunner/useOutputs.js';
 import { reportLoadFailure } from './pageRunner/loadFailureNotice.js';
 import type { ShouldNotifyLoadFailure } from './pageRunner/loadFailureNotice.js';
-import type { ActionErrorInfo, Fetcher, PageSpec } from './pageRunner/pageRunnerUtils.js';
+import type { ActionErrorInfo, ActionRequestHook, Fetcher, PageSpec } from './pageRunner/pageRunnerUtils.js';
 import { computeRegistryFingerprint } from './registryHash.js';
 import { useSourceLoader } from './pageRunner/useSourceLoader.js';
 import { useVars } from './pageRunner/useVars.js';
@@ -71,6 +71,17 @@ export interface GenericPageRunnerProps {
 	 * Applied once, when the page mounts. The page is otherwise the real one. Development tooling: a production host does not pass it.
 	 */
 	scenarioState?: Record<string, unknown>;
+	/**
+	 * Shapes the request of a named handler (a `$actions` entry with a `url`, fired by a form or button) right before the fetcher: the host
+	 * resolves the URL placeholders and decides the body. When present, the runner skips its own substitution, `strictParams` and
+	 * `omitUrlParamsFromBody` and sends exactly what the hook returns. A hook that throws fails the action. Absent: the runner's own behaviour.
+	 */
+	beforeRequest?: ActionRequestHook;
+	/**
+	 * `$actions` keys the host reads itself (from the spec given to `beforeRequest`). The runner accepts and ignores them; any other
+	 * unknown key is still reported. Pass the same list as `hostActionKeys` to the compile step so it accepts them too.
+	 */
+	hostActionKeys?: readonly string[];
 }
 
 // Renders only while nothing was passed for `suspenseFallback` - warns once per mount so a
@@ -121,6 +132,8 @@ function PageRunner({
 	shouldNotifyLoadFailure,
 	suspenseFallback,
 	scenarioState,
+	beforeRequest,
+	hostActionKeys,
 }: GenericPageRunnerProps) {
 	const doc = useMemo(() => {
 		if (!compiled && !yamlText) {
@@ -203,6 +216,8 @@ function PageRunner({
 		fetcher,
 		loadSources,
 		onActionError,
+		beforeRequest,
+		hostActionKeys,
 	});
 
 	// `$refresh([source])`, defaulted into RefreshButton.onRefresh (@ctxDefault). Same loader as the poll timer: the cache entry

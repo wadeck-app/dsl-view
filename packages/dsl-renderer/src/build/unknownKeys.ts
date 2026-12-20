@@ -14,6 +14,8 @@ import { findInvalidNodeProps } from '../nodePropIssues.js';
 export interface PlacementOptions {
 	placement?: 'error' | 'warning';
 	providedContexts?: string[];
+	/** Extra `$actions.<name>` keys the host reads itself (see `hostActionKeys` of GenericPageRunner): accepted, and listed after the built-in ones in the known-keys message. */
+	hostActionKeys?: string[];
 }
 
 // Isomorphic and React-free on purpose: a CLI can validate author views against a JSON manifest of the
@@ -440,10 +442,10 @@ function findSourceProblems($sources: unknown, diagnostics: CompiledDslDiagnosti
 	}
 }
 
-function findUnknownActionKeys($actions: unknown, diagnostics: CompiledDslDiagnostic[]): void {
+function findUnknownActionKeys($actions: unknown, diagnostics: CompiledDslDiagnostic[], hostActionKeys: readonly string[] = []): void {
 	// `$actions:` with nothing under it parses to null: no actions, nothing to check.
 	if ($actions == null || typeof $actions !== 'object') return;
-	const known: string[] = [...KNOWN_ACTION_KEYS];
+	const known: string[] = [...KNOWN_ACTION_KEYS, ...hostActionKeys.filter(key => !(KNOWN_ACTION_KEYS as readonly string[]).includes(key))];
 	for (const [name, spec] of Object.entries($actions as Record<string, unknown>)) {
 		// String form is just the url shorthand.
 		if (spec == null || typeof spec !== 'object') continue;
@@ -508,7 +510,7 @@ export function findUnknownKeys(
 	}
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const { $sources, $actions, $route, $vars, $brains, ...pageNode } = doc;
-	findUnknownActionKeys($actions, diagnostics);
+	findUnknownActionKeys($actions, diagnostics, options?.hostActionKeys);
 	findSourceProblems($sources, diagnostics);
 	walk(omitNavKeys(pageNode), manifest, '$', diagnostics, options?.skipType, undefined, [], { placement: options?.placement, providedContexts: options?.providedContexts });
 	return diagnostics;

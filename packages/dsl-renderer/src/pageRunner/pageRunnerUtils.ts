@@ -42,6 +42,30 @@ export interface ActionSpec {
 
 export type RawActionSpec = string | ActionSpec;
 
+/** What a request hook reads of an action: the keys the runner knows, plus any key the host declared in `hostActionKeys` (typed unknown: validate before use). */
+export type HostActionSpec = Readonly<ActionSpec & Record<string, unknown>>;
+
+/** What a request hook is told about the call a named handler is about to make. */
+export interface ActionRequestContext {
+	/** The action's name in `$actions`. */
+	name: string;
+	/** `spec.url` unchanged: method prefix and `{key}` placeholders included. */
+	urlTemplate: string;
+	/** The route params the runner currently has. */
+	routeParams: Readonly<Record<string, string>>;
+	/** The URL search params the runner currently has, when there are some. */
+	searchParams: URLSearchParams | undefined;
+	/** The plain payload of the call (the form data); undefined when empty. */
+	body: Record<string, unknown> | undefined;
+}
+
+/**
+ * Host hook that shapes the request of a named handler (a form or button action with a `url`). It runs after the confirm and the auth
+ * headers, right before the fetcher. Its result is sent as is: the runner then skips its own placeholder substitution, `strictParams`
+ * and `omitUrlParamsFromBody`. A throw fails the action like a fetcher failure (logged, notified, the handler rejects).
+ */
+export type ActionRequestHook = (spec: HostActionSpec, context: ActionRequestContext) => { url: string; body: Record<string, unknown> | undefined };
+
 /** Object form for a $sources entry: `{ url: "GET /api/foo", poll: "10s", params: { id: "$ctx.x" } }` */
 export interface SourceSpec {
 	url: string;

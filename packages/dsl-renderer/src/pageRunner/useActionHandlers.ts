@@ -7,7 +7,7 @@ import { getErrorMessage } from '../errors.js';
 import type { Confirm } from '../confirm.js';
 import type { Notify } from '../notifier.js';
 import { collectRowUrlParams, normalizeAction, notifyFailure, notifySuccess, plainActionPayload, resolveAuthHeaders, substituteUrlParams } from './pageRunnerUtils.js';
-import type { ActionErrorInfo, ActionSpec, Fetcher, PageSpec } from './pageRunnerUtils.js';
+import type { ActionErrorInfo, ActionRequestHook, ActionSpec, Fetcher, HostActionSpec, PageSpec } from './pageRunnerUtils.js';
 
 // Row key recorded in `actionPendingRows` for a batch action: it covers every row.
 export const BATCH_ROW_KEY = '*';
@@ -21,6 +21,10 @@ export function useActionHandlers(params: {
 	initialExtras?: Record<string, unknown>;
 	/** Called when a row or batch action fails (HTTP error, missing URL placeholder...). */
 	onActionError?: (error: Error, info: ActionErrorInfo) => void;
+	/** Host hook shaping the request of a named handler; see `GenericPageRunnerProps.beforeRequest`. */
+	beforeRequest?: ActionRequestHook;
+	/** Action keys the host reads itself: not reported as unknown. */
+	hostActionKeys?: readonly string[];
 	$actions: PageSpec['$actions'];
 	invalidateSourceCache: (sourceKey: string) => void;
 	mountedRef: React.RefObject<boolean>;
@@ -50,12 +54,21 @@ export function useActionHandlers(params: {
 	actionPendingRows: Record<string, string[]>;
 } {
 	const { $actions, invalidateSourceCache, mountedRef, routeParams, searchParams, getToken, fetcher, loadSources, onActionError, notify } = params;
+	// Joined: an inline array changes identity every render, its content rarely does.
+	const hostKeysSignature = (params.hostActionKeys ?? []).join('\u0000');
+	const hostActionKeys = useMemo(() => (hostKeysSignature === '' ? [] : hostKeysSignature.split('\u0000')), [hostKeysSignature]);
 
 	// A ref: the confirmer may change identity per render (an inline callback) without rebuilding every handler.
 	const confirmRef = useRef(params.confirm);
 	useEffect(() => {
 		confirmRef.current = params.confirm;
 	}, [params.confirm]);
+
+	// A ref: a hook given inline changes identity every render and must not rebuild every handler.
+	const beforeRequestRef = useRef(params.beforeRequest);
+	useEffect(() => {
+		beforeRequestRef.current = params.beforeRequest;
+	}, [params.beforeRequest]);
 
 	const routeParamsRef = useRef(routeParams);
 	useEffect(() => {
@@ -141,12 +154,12 @@ export function useActionHandlers(params: {
 				continue;
 			}
 			for (const key of Object.keys(rawSpec)) {
-				if (!(KNOWN_ACTION_KEYS as readonly string[]).includes(key)) {
-					devError(`[GenericPageRunner] $actions.${name}: unknown action key "${key}". Known keys: ${KNOWN_ACTION_KEYS.join(', ')}`);
+				if (!(KNOWN_ACTION_KEYS as readonly string[]).includes(key) && !hostActionKeys.includes(key)) {
+					devError(`[GenericPageRunner] $actions.${name}: unknown action key "${key}". Known keys: ${[...KNOWN_ACTION_KEYS, ...hostActionKeys].join(', ')}`);
 				}
 			}
 		}
-	}, [$actions]);
+	}, [$actions, hostActionKeys]);
 
 	// Row and batch actions are fired from a click handler that does not await them, so a rejection
 	// would only surface as an unhandledrejection nobody sees. Report it instead: to the notifier, to the host hook
@@ -196,6 +209,14 @@ export function useActionHandlers(params: {
 					const body = extraBody && Object.keys(extraBody).length > 0 ? extraBody : undefined;
 					let result: unknown;
 					if (spec.url) {
+						// The host shapes the request: no placeholder substitution, strictParams or omitUrlParamsFromBody of ours.
+						const hooked = beforeRequestRef.current?.(spec as HostActionSpec, {
+							name,
+							urlTemplate: spec.url,
+							routeParams: routeParamsRef.current ?? {},
+							searchParams: searchParamsRef.current,
+							body,
+						});
 						// Resolve {param} placeholders in URL from route params, URL search params, and extraBody
 						const currentRouteParams = routeParamsRef.current ?? {};
 						const currentSearchParams = searchParamsRef.current;
@@ -214,7 +235,7 @@ export function useActionHandlers(params: {
 								}
 							}
 						}
-						const resolvedUrl = substituteUrlParams(spec.url, allParams, {
+						const resolvedUrl = hooked ? hooked.url : substituteUrlParams(spec.url, allParams, {
 								encode: spec.strictParams === true,
 								onMissing: key => {
 									if (spec.strictParams) {
@@ -236,8 +257,8 @@ export function useActionHandlers(params: {
 									return '';
 								},
 							});
-						let sentBody = body;
-						if (spec.omitUrlParamsFromBody && body) {
+						let sentBody = hooked ? hooked.body : body;
+						if (!hooked && spec.omitUrlParamsFromBody && body) {
 							// Only the fields the URL took from the form data: a route or query value of the same name was used instead and the field stays.
 							const consumed = new Set<string>();
 							for (const match of spec.url.matchAll(/\{(\w+)\}/g)) {
@@ -258,7 +279,7 @@ export function useActionHandlers(params: {
 							}));
 						}
 						if (spec.requestKey && mountedRef.current) {
-							setExtras(prev => ({ ...prev, [spec.requestKey!]: body }));
+							setExtras(prev => ({ ...prev, [spec.requestKey!]: hooked ? hooked.body : body }));
 						}
 					} else if (spec.resultKey && spec.clear) {
 						// No-URL action that closes: remove what an opening action stored under resultKey.
