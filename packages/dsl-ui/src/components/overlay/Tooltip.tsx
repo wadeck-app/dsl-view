@@ -103,6 +103,8 @@ export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 
 	const anchorRef = useRef<HTMLSpanElement>(null);
 	const id = React.useId();
 	const [open, setOpen] = useState(false);
+	// The Radix part (context, anchor, portal) mounts on the first hover or focus: a page full of tooltips pays nothing for the ones nobody reaches.
+	const [armed, setArmed] = useState(false);
 	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const closeSelf = useRef<() => void>(() => undefined);
 
@@ -127,6 +129,7 @@ export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 
 			closeOpenCard();
 		}
 		closeOpenCard = closeSelf.current;
+		setArmed(true);
 		setOpen(true);
 	};
 
@@ -171,58 +174,61 @@ export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 
 			: children;
 
 	return (
-		<RadixPopover.Root open={open && !nothingToShow}>
-			<RadixPopover.Anchor asChild>
-				<span
-					{...dataAttributes}
-					className={anchorClass}
-					onPointerEnter={event => {
-						// A touch has no hover: the card would open on every tap and stay.
-						if (event.pointerType === 'touch') {
-							return;
-						}
-						// The anchor Radix positions against takes its own ref; the wrapper is remembered from the events instead.
-						anchorRef.current = event.currentTarget;
-						clearTimer();
-						timer.current = setTimeout(show, delay);
-					}}
-					onPointerLeave={close}
-					onPointerDown={close}
-					onClick={close}
-					onFocus={event => {
-						anchorRef.current = event.currentTarget;
-						if (focusIsFromKeyboard(event.target)) {
-							show();
-						}
-					}}
-					onBlur={close}
-				>
-					{described}
-				</span>
-			</RadixPopover.Anchor>
+		<>
+			<span
+				{...dataAttributes}
+				ref={anchorRef}
+				className={anchorClass}
+				onPointerEnter={event => {
+					// A touch has no hover: the card would open on every tap and stay.
+					if (event.pointerType === 'touch') {
+						return;
+					}
+					setArmed(true);
+					clearTimer();
+					timer.current = setTimeout(show, delay);
+				}}
+				onPointerLeave={close}
+				onPointerDown={close}
+				onClick={close}
+				onFocus={event => {
+					if (focusIsFromKeyboard(event.target)) {
+						show();
+					}
+				}}
+				onBlur={close}
+			>
+				{described}
+			</span>
 			{describe && !nothingToShow && (
-				// Always in the page, for assistive technology: a disabled trigger is never hovered or focused.
+				// Always in the page, for assistive technology: an off trigger is never hovered or focused.
 				<span id={id} role="tooltip" className="sr-only">
 					<Details rows={rows} content={content} />
 				</span>
 			)}
-			<RadixPopover.Portal>
-				<RadixPopover.Content
-					aria-hidden="true"
-					side={side}
-					align={align}
-					sideOffset={6}
-					collisionPadding={8}
-					// The card describes the trigger: the focus stays where it is, before and after.
-					onOpenAutoFocus={event => event.preventDefault()}
-					onCloseAutoFocus={event => event.preventDefault()}
-					className={`${cardClass} ${MAX_WIDTH[maxWidth]}`}
-					data-testid="tooltip-card"
-				>
-					<Details rows={rows} content={content} />
-					<RadixPopover.Arrow className={arrowClass} />
-				</RadixPopover.Content>
-			</RadixPopover.Portal>
-		</RadixPopover.Root>
+			{armed && (
+				<RadixPopover.Root open={open && !nothingToShow}>
+					{/* The wrapper span stays where it is (no remount under the pointer): the card is positioned against it by reference. */}
+					<RadixPopover.Anchor virtualRef={anchorRef} />
+					<RadixPopover.Portal>
+						<RadixPopover.Content
+							aria-hidden="true"
+							side={side}
+							align={align}
+							sideOffset={6}
+							collisionPadding={8}
+							// The card describes the trigger: the focus stays where it is, before and after.
+							onOpenAutoFocus={event => event.preventDefault()}
+							onCloseAutoFocus={event => event.preventDefault()}
+							className={`${cardClass} ${MAX_WIDTH[maxWidth]}`}
+							data-testid="tooltip-card"
+						>
+							<Details rows={rows} content={content} />
+							<RadixPopover.Arrow className={arrowClass} />
+						</RadixPopover.Content>
+					</RadixPopover.Portal>
+				</RadixPopover.Root>
+			)}
+		</>
 	);
 }

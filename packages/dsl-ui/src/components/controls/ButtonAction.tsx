@@ -35,6 +35,12 @@ export interface ButtonActionProps {
 	 * because the entries generator skips `aria-*` props, so the DOM spelling would be unreachable from a DSL page.
 	 */
 	ariaLabel?: string;
+	/**
+	 * What the button does, shown by the dsl-ui tooltip on hover and keyboard focus and read as its description. Only while the button is on:
+	 * `disabledReason` takes the place while it is off. With `iconOnly` it replaces the label as the tooltip text (the label stays the accessible name).
+	 * An empty or non-text value is reported and ignored.
+	 */
+	tooltip?: string;
 	onClick?: () => void;
 	disabled?: boolean;
 	disabledReason?: string;
@@ -63,10 +69,15 @@ export interface ButtonActionProps {
  * @registryCategory atomic
  * @registryTags button action
  */
-export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, ariaExpanded, ariaControls, current, underline, autoFocus, sizeOverrideReason, 'aria-describedby': describedBy }: ButtonActionProps) {
+export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, tooltip, ariaExpanded, ariaControls, current, underline, autoFocus, sizeOverrideReason, 'aria-describedby': describedBy }: ButtonActionProps) {
 	if (form !== undefined && type !== 'submit') {
 		reportAuthoringMistake(`[ButtonAction] "${label}" has form="${form}" but type="${type}": only a submit button submits a form. Set type="submit".`);
 	}
+	const tooltipInvalid = tooltip !== undefined && tooltip !== null && (typeof tooltip !== 'string' || tooltip.trim() === '');
+	if (tooltipInvalid) {
+		reportAuthoringMistake(`[ButtonAction] "${label}": tooltip must be a non-empty text (received ${typeof tooltip === 'string' ? 'an empty string' : typeof tooltip}): ignored.`);
+	}
+	const tip = typeof tooltip === 'string' && tooltip.trim() !== '' ? tooltip : undefined;
 	const iconOnlyWithoutIcon = iconOnly && !icon;
 	React.useEffect(() => {
 		if (iconOnlyWithoutIcon) {
@@ -87,7 +98,7 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 			type={type}
 			form={form}
 			aria-label={showOnlyIcon ? (ariaLabel ?? label) : ariaLabel}
-			title={showOnlyIcon ? label : undefined}
+			title={tip ?? (showOnlyIcon ? label : undefined)}
 			aria-expanded={ariaExpanded}
 			aria-current={current === 'page' ? 'page' : current === true ? 'true' : undefined}
 			aria-controls={ariaControls}

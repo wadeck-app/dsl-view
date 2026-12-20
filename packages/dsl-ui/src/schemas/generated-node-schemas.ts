@@ -42,6 +42,7 @@ export const ButtonActionNodeSchema = baseNode.extend({
 	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	sizeOverrideReason: z.string().optional(),
 	ariaLabel: z.string().optional(),
+	tooltip: z.string().optional(),
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
 	loading: dsl(z.boolean()).optional(),

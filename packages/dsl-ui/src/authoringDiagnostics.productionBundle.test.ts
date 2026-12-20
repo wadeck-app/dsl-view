@@ -18,6 +18,7 @@ const MODULES = [
 	'components/display/PageHeader.js',
 	'components/navigation/Stepper.js',
 	'components/controls/ActionButton.js',
+	'components/controls/ButtonAction.js',
 	'components/controls/RefreshButton.js',
 	'components/controls/CompactSelect.js',
 	'components/display/FigureRow.js',
@@ -44,6 +45,7 @@ const MARKERS: Record<string, string> = {
 	'PageHeader ignored props': 'does not render',
 	'Stepper steps shape': 'to be an array of { label, items }',
 	'ActionButton without onAction': 'cannot run action',
+	'ButtonAction tooltip empty or not a text': 'tooltip must be a non-empty text',
 	// Not "Nothing to refresh": the button's own tooltip text says that in production too.
 	'RefreshButton without a source': 'it provides `$refresh`',
 	'CompactSelect defaultValue not an option': 'is not one of the option values',

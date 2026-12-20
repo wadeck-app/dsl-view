@@ -235,6 +235,40 @@ describe('Popover trigger accessibility', () => {
 		await screen.findByRole('dialog');
 		expect(trigger).toHaveAttribute('aria-expanded', 'true');
 	});
+
+	// The wrapper span carries Radix's aria-controls, which is not what assistive technology lands on: the control must point at the panel itself.
+	it('points aria-controls of the button at the panel while open, and only then', async () => {
+		const Plain = () => <button>Open</button>;
+		render(
+			<Popover trigger={<Plain />}>
+				<p>Panel content</p>
+			</Popover>
+		);
+		const trigger = screen.getByRole('button', { name: 'Open' });
+		expect(trigger).not.toHaveAttribute('aria-controls');
+		fireEvent.click(trigger);
+		const panel = await screen.findByRole('dialog');
+		expect(panel.id).not.toBe('');
+		expect(trigger).toHaveAttribute('aria-controls', panel.id);
+		fireEvent.keyDown(panel, { key: 'Escape' });
+		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+		expect(trigger).not.toHaveAttribute('aria-controls');
+	});
+
+	it('keeps an aria-controls the trigger sets itself', async () => {
+		render(
+			<Popover trigger={<button aria-controls="mine">Open</button>}>
+				<p>Panel content</p>
+			</Popover>
+		);
+		const trigger = screen.getByRole('button', { name: 'Open' });
+		fireEvent.click(trigger);
+		await screen.findByRole('dialog');
+		expect(trigger).toHaveAttribute('aria-controls', 'mine');
+		fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+		expect(trigger).toHaveAttribute('aria-controls', 'mine');
+	});
 });
 
 // With A open, clicking the trigger of B closes A and opens B. A's close handed focus back to A's trigger, which B's

@@ -177,6 +177,21 @@ describe('ContextMenu', () => {
 		expect(trigger).toHaveAttribute('aria-expanded', 'true');
 	});
 
+	it('points aria-controls of the trigger button at the menu panel while open, and only then', async () => {
+		renderMenu();
+		const trigger = screen.getByRole('button', { name: 'Menu' });
+		expect(trigger).not.toHaveAttribute('aria-controls');
+		fireEvent.click(trigger);
+		const menu = await screen.findByRole('menu');
+		const panel = screen.getByTestId('context-menu-content');
+		expect(panel.id).not.toBe('');
+		expect(panel).toContainElement(menu);
+		expect(trigger).toHaveAttribute('aria-controls', panel.id);
+		fireEvent.keyDown(menu, { key: 'Escape' });
+		await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+		expect(trigger).not.toHaveAttribute('aria-controls');
+	});
+
 	// A kebab trigger is usually a component that does not forward props: the state must still reach its button.
 	it('sets the popup state on the button even when the trigger component forwards no props', async () => {
 		const Kebab = () => <button aria-label="Open menu">...</button>;

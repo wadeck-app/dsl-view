@@ -57,3 +57,31 @@ describe('findForkMarkup: a fork that draws nothing', () => {
 		expect(kinds(`export const A = () => <div className="flex hover:bg-primary"><Text text="y" /></div>;`)).toEqual([]);
 	});
 });
+
+describe('findForkMarkup: a heading written through a variable tag', () => {
+	const wrap = (declaration: string) => `${declaration}\nexport const A = () => <div className="flex gap-2"><Tag>Title</Tag><Text text="y" /></div>;`;
+
+	it.each([
+		["const Tag = 'h2';"],
+		["const Tag = 'h1' as const;"],
+		["const Tag = level === 1 ? 'h1' : 'h2';"],
+		["const Tag = level === 1 ? 'h1' : level === 2 ? 'h2' : 'h3';"],
+	])('counts <Tag> bound to a heading literal (%s) as a drawing element', (declaration) => {
+		expect(kinds(wrap(declaration))).toEqual([]);
+	});
+
+	it('also finds the binding inside the component', () => {
+		const source = `export const A = ({ level }: { level: number }) => {\n\tconst Tag = level === 1 ? 'h1' : 'h2';\n\treturn <div className="flex"><Tag>T</Tag><Text text="y" /></div>;\n};`;
+		expect(kinds(source)).toEqual([]);
+	});
+
+	it('still counts <Tag> as a component when it is not bound to a heading literal', () => {
+		for (const declaration of ["const Tag = 'div';", "const Tag = level === 1 ? 'h1' : 'div';", "const Tag = Badge;", 'const Tag = props.tag;', "const Tag = 'h7';"]) {
+			expect(kinds(wrap(declaration)), declaration).toEqual(['layout-only']);
+		}
+	});
+
+	it('does not count an unbound <Tag> as a heading', () => {
+		expect(kinds(wrap('// no binding'))).toEqual(['layout-only']);
+	});
+});

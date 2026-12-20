@@ -51,6 +51,39 @@ function classTokens(initializer: ts.JsxAttribute['initializer']): string[] | un
 const isLayoutOnly = (tokens: string[]): boolean => tokens.every((token) => LAYOUT_UTILITY.test(token.slice(token.lastIndexOf(':') + 1)));
 const isLowercase = (name: string) => name.charAt(0) !== name.charAt(0).toUpperCase();
 
+const HEADING = /^h[1-6]$/;
+
+// True when the expression can only ever be a heading tag name: 'h2', 'h1' as const, or a condition whose branches all are.
+function isHeadingLiteral(expression: ts.Expression): boolean {
+	if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression)) {
+		return isHeadingLiteral(expression.expression);
+	}
+	if (ts.isConditionalExpression(expression)) {
+		return isHeadingLiteral(expression.whenTrue) && isHeadingLiteral(expression.whenFalse);
+	}
+	return (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) && HEADING.test(expression.text);
+}
+
+/**
+ * Names (`const Tag = level === 1 ? 'h1' : 'h2'`) that every declaration in the file binds to a heading literal only: `<Tag>` is a heading, not a
+ * component. A name declared elsewhere with anything else is left out, as the scope is not tracked.
+ */
+function headingTagNames(file: ts.SourceFile): Set<string> {
+	const heading = new Set<string>();
+	const other = new Set<string>();
+	const scan = (node: ts.Node): void => {
+		if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
+			(node.initializer !== undefined && isHeadingLiteral(node.initializer) ? heading : other).add(node.name.text);
+		} else if ((ts.isBindingElement(node) && ts.isIdentifier(node.name)) || (ts.isParameter(node) && ts.isIdentifier(node.name))) {
+			other.add(node.name.text);
+		}
+		ts.forEachChild(node, scan);
+	};
+	scan(file);
+	other.forEach((name) => heading.delete(name));
+	return heading;
+}
+
 export function findForkMarkup(fileName: string, source: string): ForkMarkupFinding[] {
 	const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 	const findings: ForkMarkupFinding[] = [];
@@ -59,11 +92,17 @@ export function findForkMarkup(fileName: string, source: string): ForkMarkupFind
 	let drawing = 0;
 	let components = 0;
 	let firstElementLine = 0;
+	const headingTags = headingTagNames(file);
 
 	const visit = (node: ts.Node): void => {
 		if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
 			const tag = node.tagName;
-			if (ts.isIdentifier(tag) && isLowercase(tag.text)) {
+			if (ts.isIdentifier(tag) && headingTags.has(tag.text)) {
+				// A heading written through a variable tag carries heading semantics: it draws, like a literal <h2>.
+				intrinsic += 1;
+				drawing += 1;
+				firstElementLine = firstElementLine === 0 ? lineOf(node) : firstElementLine;
+			} else if (ts.isIdentifier(tag) && isLowercase(tag.text)) {
 				intrinsic += 1;
 				firstElementLine = firstElementLine === 0 ? lineOf(node) : firstElementLine;
 				const replacement = NATIVE_CONTROLS[tag.text];
