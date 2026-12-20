@@ -76,7 +76,8 @@ const WIDTH_CLASS = { sm: 'w-40', md: 'w-52', lg: 'w-72', full: 'w-full' } as co
 /**
  * @registryCategory composite
  * @registryTags filter search
- * @requiresOneOf urlParam | value
+ * @registryBind formData onChange
+ * @requiresOneOf urlParam | bind
  */
 export function SearchBar({ urlParam, resetUrlParams, value: valueProp, onChange: onChangeProp, placeholder, debounceMs = 300, focusExpand = false, size = 'md', inputRef, onKeyDown, ariaControls, width = 'md', ariaLabel, ariaDescribedBy, invalid, onBlur, counter, data }: SearchBarProps) {
 	const [urlValue, setUrlValue] = useOptionalUrlParam(urlParam, { resetUrlParams });

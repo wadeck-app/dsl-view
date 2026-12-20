@@ -904,7 +904,7 @@ ${fullDecl}
 		const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData
 		const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange
 		return (
-			<${component.name}${bindAttr}${attrsText} ${boundAttr}={${valueExpr}} onChange={(v) => onChange?.(bind, v)} />
+			<${component.name}${bindAttr}${attrsText} ${boundAttr}={${valueExpr}} onChange={(v) => { if (typeof bind !== 'string' || bind === '') { console.error('[${component.name}] changed but the node has no "bind": the edit is lost. Add a bind key (bind: <name>) to the node.'); return; } onChange?.(bind, v); }} />
 		)
 }`);
 

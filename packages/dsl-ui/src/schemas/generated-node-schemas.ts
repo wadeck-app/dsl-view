@@ -1654,9 +1654,9 @@ export const PaginationNodeSchema = baseNode.extend({
 });
 
 export const SearchBarNodeSchema = baseNode.extend({
+	bind: z.string().optional(),
 	urlParam: z.string().optional(),
 	resetUrlParams: dsl(z.array(z.string())).optional(),
-	value: z.string().optional(),
 	placeholder: z.string().optional(),
 	debounceMs: dsl(z.number()).optional(),
 	focusExpand: dsl(z.boolean()).optional(),

@@ -419,7 +419,8 @@ describe('bind-pattern wrappers', () => {
 		expect(text).toContain('const pageVars = scopedData === undefined && scopedChange === undefined');
 		expect(text).toContain("const formData = pageVars ? ctx['$vars'] as Record<string, unknown> | undefined : scopedData");
 		expect(text).toContain("const onChange = pageVars ? ctx['$setVar'] as ((key: string, v: unknown) => void) | undefined : scopedChange");
-		expect(text).toContain('onChange={(v) => onChange?.(bind, v)}');
+		expect(text).toContain('onChange?.(bind, v); }}');
+		expect(text).toContain('has no "bind": the edit is lost');
 	});
 
 	it.each([

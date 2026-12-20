@@ -61,8 +61,6 @@ const BASELINE: Record<string, Record<string, unknown>> = {
  * entry must still be hit, so a stale one fails the test instead of silently widening the whitelist.
  */
 const INTENDED_ERRORS: Record<string, RegExp> = {
-	// The baseline gives it urlParam; an unusable urlParam leaves it with no way to hold its text (a configuration error).
-	'SearchBar.urlParam': /^\[SearchBar\] needs either "urlParam" or both "value" and "onChange"/,
 	'SearchBar.resetUrlParams': /^resetUrlParams must be an array of non-empty URL param names/,
 	'CompactSelect.resetUrlParams': /^resetUrlParams must be an array of non-empty URL param names/,
 	'CompactMultiSelect.resetUrlParams': /^resetUrlParams must be an array of non-empty URL param names/,
