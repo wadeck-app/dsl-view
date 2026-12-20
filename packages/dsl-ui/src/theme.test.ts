@@ -154,6 +154,12 @@ describe('theme.css solid-fill ink', () => {
 		expect(contrast(tokenValue(lightBody, token), tokenValue(lightBody, '--color-surface'))).toBeGreaterThanOrEqual(4.5);
 	});
 
+	// The neutral tone pill (tones.ts: 'bg-muted-bg text-muted') draws --color-muted text on --color-muted-bg: both themes, and on the surface too.
+	it.each([['light', lightBody], ['dark', darkBody]] as const)('keeps %s --color-muted readable (4.5:1) on --color-muted-bg and on the surface', (_name, body) => {
+		expect(contrast(tokenValue(body, '--color-muted'), tokenValue(body, '--color-muted-bg'))).toBeGreaterThanOrEqual(4.5);
+		expect(contrast(tokenValue(body, '--color-muted'), tokenValue(body, '--color-surface'))).toBeGreaterThanOrEqual(4.5);
+	});
+
 	// Text tone `info` draws --color-info-text on the page surface: dark theme too.
 	it('keeps dark --color-info-text readable (4.5:1) as text on the surface', () => {
 		expect(contrast(tokenValue(darkBody, '--color-info-text'), tokenValue(darkBody, '--color-surface'))).toBeGreaterThanOrEqual(4.5);

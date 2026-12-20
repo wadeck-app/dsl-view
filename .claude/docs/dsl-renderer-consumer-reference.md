@@ -1482,6 +1482,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | next | `Popover` and `ContextMenu`: the trigger control gets `aria-controls` pointing at the open panel (only while open; a control that sets its own keeps it). |
 | next | `Tooltip` mounts its positioning part (Radix) on the first hover or focus instead of at render; same markup, description and behaviour, cheaper on a page with many tooltips. |
 | next | `dsl-renderer/fork-draws-something`: a tag variable bound to a heading literal (`const Tag = level === 1 ? 'h1' : 'h2'`, used as `<Tag>`) counts as a drawing element, not a component. Fewer false positives; no new finding. |
+| next | Default theme: `--color-muted` is darker in the light theme (`#5f6f85`) and lighter in the dark one (`#a3b1c6`) so muted text keeps 4.5:1 on `--color-muted-bg` (the neutral tone pill) and on the surface; `theme.test.ts` guards it. A shell that overrides the tokens keeps its own values (asked by task-owner). |
 
 ## Pitfalls
 

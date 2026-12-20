@@ -83,7 +83,8 @@
 	--color-bg: #f8fafc;
 	--color-surface: #ffffff;
 	--color-content: #1e293b;
-	--color-muted: #64748b;
+	/* 4.5:1 on --color-muted-bg and on the surface (the neutral tone pill draws muted text on muted-bg); theme.test.ts keeps it. */
+	--color-muted: #5f6f85;
 	--color-muted-bg: #f1f5f9;
 	/* The unfilled track of a progress bar: a graphical object that carries information, so 3:1 against the surface (WCAG 1.4.11), which --color-muted-bg (5%) is far from. Follows the level like muted-bg: re-declared in each data-surface-level rule below. 70% is what the worst case needs (light theme, level 4, step 10%: 3.11:1). */
 	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface));
@@ -157,7 +158,8 @@
 	--color-bg: #020617;
 	--color-surface: #1e293b;
 	--color-content: #f1f5f9;
-	--color-muted: #94a3b8;
+	/* 4.5:1 on --color-muted-bg and on the surface, see the light theme. */
+	--color-muted: #a3b1c6;
 	--color-muted-bg: #334155;
 	/* The unfilled track of a progress bar: a graphical object that carries information, so 3:1 against the surface (WCAG 1.4.11), which --color-muted-bg (5%) is far from. Follows the level like muted-bg: re-declared in each data-surface-level rule below. 70% is what the worst case needs (light theme, level 4, step 10%: 3.11:1). */
 	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface));
