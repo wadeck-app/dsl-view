@@ -178,3 +178,25 @@ describe('tailwind-preset opacity modifier', () => {
 		expect(await compile('text-on-solid/50')).toContain('var(--color-on-solid, #ffffff)');
 	});
 });
+
+describe('tailwind-preset font families', () => {
+	const families = (preset as unknown as { theme: { extend: { fontFamily: Record<string, string[]> } } }).theme.extend.fontFamily;
+
+	it('reads the sans family from --font-sans, with Inter then the system stack as the fallback', () => {
+		expect(families['sans']).toEqual(['var(--font-sans, Inter)', 'ui-sans-serif', 'system-ui', 'sans-serif']);
+	});
+
+	it('reads the mono family from --font-mono, with the Tailwind monospace stack as the fallback', () => {
+		expect(families['mono']).toEqual([
+			'var(--font-mono, ui-monospace)',
+			'ui-monospace',
+			'SFMono-Regular',
+			'Menlo',
+			'Monaco',
+			'Consolas',
+			'"Liberation Mono"',
+			'"Courier New"',
+			'monospace',
+		]);
+	});
+});

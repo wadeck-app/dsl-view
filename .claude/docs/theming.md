@@ -128,3 +128,7 @@ The bar height is written frame by frame from JS (`useBarHeight`), not animated 
 ## Control heights under a density scope
 
 A host that redefines `.text-xs` (font size and line height) must not change control heights: the toolbar scale (Button xs 22px, sm 26px, SearchBar sm, ChipButton, RefreshButton, CompactSelect sm) pins `leading-4`, so only the font size follows the host. If the host's rule is more specific than `.leading-4` (a scoped selector), it still wins: pin the line height there too, and measure.
+
+## Fonts
+
+`font-sans` reads `--font-sans` and `font-mono` reads `--font-mono`; unset, sans is Inter (shipped by `theme.css`) then the system stack, mono is the Tailwind monospace stack. The host sets both once on `:root`. There is no per-module value: portals render under `document.body`, outside any module container.

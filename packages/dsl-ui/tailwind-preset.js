@@ -57,10 +57,11 @@ const preset = {
 	// the exported dslUiContent into their own content array instead.
 	theme: {
 		extend: {
-			// Inter first, falling back to the system stack if a consumer's build somehow
-			// drops theme.css's @font-face (so text never goes fully unstyled/invisible).
+			// The host picks the fonts through two custom properties, `--font-sans` and `--font-mono` (a shell registers its font faces and sets them once on :root);
+			// unset, Inter then the system stack (theme.css ships Inter). The fallbacks keep text visible if a build drops the @font-face.
 			fontFamily: {
-				sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				sans: ['var(--font-sans, Inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				mono: ['var(--font-mono, ui-monospace)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', '"Liberation Mono"', '"Courier New"', 'monospace'],
 			},
 			// `top-shell-bar` (also h-, pt-, scroll-mt-, ...): where to stick under AppShell's top bar. The 0px is for
 			// a page with no shell, where the variable is not published. Follows the bar while it animates.
