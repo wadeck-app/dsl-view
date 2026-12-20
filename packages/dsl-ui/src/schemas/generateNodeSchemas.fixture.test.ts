@@ -217,7 +217,7 @@ describe('generate-node-schemas on synthetic components', () => {
 	it('writes the shared header: baseNode with $type and every directive, the expression escape hatch', () => {
 		expect(output).toContain("import { z } from 'zod';");
 		expect(output).toContain('\t$type: z.string(),');
-		for (const key of ['$if', '$source', '$context', '$route', '$extends', '$id', '$outputs']) {
+		for (const key of ['$if', '$context', '$route', '$extends', '$id', '$outputs']) {
 			expect(output).toContain(`\t${key}: z.unknown().optional(),`);
 		}
 		// An expression starts with `$`, or is a negation (`!$x`, `!(…)`) of one; plain text starting with a bang is not.

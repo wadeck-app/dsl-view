@@ -319,7 +319,7 @@ function checkHostContexts(record: Record<string, unknown>, type: string, nodePa
 // A group holds when every prop of it is written with a non-empty value; a node that may inherit props is not blamed.
 function checkPropGroups(record: Record<string, unknown>, type: string, nodePath: string, entry: DslKeysEntry, mode: 'error' | 'warning'): CompiledDslDiagnostic[] {
 	const groups = entry.requiresOneOf;
-	if (!groups || groups.length === 0 || record['$extends'] !== undefined || record['$source'] !== undefined) {
+	if (!groups || groups.length === 0 || record['$extends'] !== undefined) {
 		return [];
 	}
 	const given = (key: string): boolean => record[key] !== undefined && record[key] !== null && record[key] !== '';
@@ -340,13 +340,13 @@ function checkPropGroups(record: Record<string, unknown>, type: string, nodePath
 
 // The literal values the component's generated schema rejects: a typo'd enum, a map where a list is expected. These
 // render something wrong with no error today, so a clear mismatch is an error. An `$expression` is never judged (the
-// resolver below knows nothing), and a node that may get props from `$extends` / `$source` is not blamed for the ones
+// resolver below knows nothing), and a node that may get props from `$extends` is not blamed for the ones
 // it does not set (those only exist at runtime), so a missing required prop is only a warning.
 function checkPropValues(record: Record<string, unknown>, type: string, nodePath: string, entry: DslKeysEntry): CompiledDslDiagnostic[] {
 	if (!entry.propSchema) {
 		return [];
 	}
-	const mayInherit = record['$extends'] !== undefined || record['$source'] !== undefined;
+	const mayInherit = record['$extends'] !== undefined;
 	const diagnostics: CompiledDslDiagnostic[] = [];
 	for (const issue of findInvalidNodeProps(record, type, entry.propSchema, {}, () => undefined)) {
 		if (issue.present) {

@@ -61,7 +61,7 @@ describe('findUnknownKeys, literal prop values against the generated prop schema
 	});
 
 	// `$extends` / `$source` can supply props at runtime: not setting one here is not a mistake we can see.
-	it.each(['$extends', '$source'])('does not blame a node for a required prop when it may inherit props through %s', (directive) => {
+	it.each(['$extends'])('does not blame a node for a required prop when it may inherit props through %s', (directive) => {
 		expect(check({ $type: 'Box', [directive]: 'base' })).toEqual([]);
 	});
 

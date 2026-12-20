@@ -7,7 +7,6 @@ import { z } from 'zod';
 const baseNode = z.object({
 	$type: z.string(),
 	$if: z.unknown().optional(),
-	$source: z.unknown().optional(),
 	$context: z.unknown().optional(),
 	$route: z.unknown().optional(),
 	$extends: z.unknown().optional(),

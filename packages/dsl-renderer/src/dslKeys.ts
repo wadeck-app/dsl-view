@@ -7,7 +7,7 @@ import { ENGINE_SOURCE_KEYS, isTypedSource } from './sourceTypes.js';
 import type { SourceTypeDescriptor } from './sourceTypes.js';
 
 // Directives the renderer understands on any node. Anything else starting with `$` is an authoring mistake.
-export const KNOWN_DSL_KEYS = new Set(['$if', '$source', '$context', '$route', '$extends', '$type', '$id', '$outputs']);
+export const KNOWN_DSL_KEYS = new Set(['$if', '$context', '$route', '$extends', '$type', '$id', '$outputs']);
 
 // Built-in directive, not a registry component: it needs resolveExpressionValue + renderChildren
 // in the same scope to splice a $sources-backed array of DSL nodes into the tree.
