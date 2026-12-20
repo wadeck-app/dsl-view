@@ -63,7 +63,7 @@ const preset = {
 				sans: ['var(--font-sans, Inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
 				mono: ['var(--font-mono, ui-monospace)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', '"Liberation Mono"', '"Courier New"', 'monospace'],
 			},
-			// Density: the host (app-core shell) sets --text-xs/-sm/-base and --leading-xs/-sm/-base once on :root; unset, Tailwind's own values.
+			// Density: the host app shell sets --text-xs/-sm/-base and --leading-xs/-sm/-base once on :root; unset, Tailwind's own values.
 			fontSize: {
 				xs: ['var(--text-xs, 0.75rem)', { lineHeight: 'var(--leading-xs, 1rem)' }],
 				sm: ['var(--text-sm, 0.875rem)', { lineHeight: 'var(--leading-sm, 1.25rem)' }],

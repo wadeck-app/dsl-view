@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { devWarn } from '../engine/devMode.js';
+import { brainProblems } from '../dslKeys.js';
 
 import { getErrorMessage } from '../errors.js';
 import type { Notify } from '../notifier.js';
@@ -249,6 +250,8 @@ export function useBrains(params: {
 	const snapshots = useRef<Record<string, Record<string, unknown>>>({});
 	// Brains already told that their retired `$notify` key is ignored (one warning per brain).
 	const warnedRetiredNotify = useRef<Set<string>>(new Set());
+	// Brains already told they are deprecated (one warning per brain).
+	const warnedDeprecated = useRef<Set<string>>(new Set());
 
 	const runBrain = useCallback(
 		async (
@@ -391,6 +394,12 @@ export function useBrains(params: {
 				devWarn(
 					`[useBrains] brain "${brainId}": the "$notify" key is no longer supported and is ignored, a failed brain is always reported to the user. Remove it.`
 				);
+			}
+			if (!warnedDeprecated.current.has(brainId)) {
+				warnedDeprecated.current.add(brainId);
+				for (const problem of brainProblems(brainId, rawSpec)) {
+					devWarn(problem.message);
+				}
 			}
 			const currentReactive = collectReactiveParams(rawSpec, ctxWithBrains);
 			const prevReactive = snapshots.current[brainId];

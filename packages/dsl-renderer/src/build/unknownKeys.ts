@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import type { CompiledDslDiagnostic } from '../compiledDslArtifact.js';
-import { EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, queryProblems, sourceProblems } from '../dslKeys.js';
+import { brainProblems, EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, queryProblems, sourceProblems } from '../dslKeys.js';
 import type { ItemKeysSpec, MapSlotSpec } from '../dslKeys.js';
 import { checkItemKeys, checkNodeKeys, suggestKey } from '../nodeKeyCheck.js';
 import { findInvalidNodeProps } from '../nodePropIssues.js';
@@ -442,6 +442,15 @@ function findSourceProblems($sources: unknown, diagnostics: CompiledDslDiagnosti
 	}
 }
 
+function findBrainProblems($brains: unknown, diagnostics: CompiledDslDiagnostic[]): void {
+	if ($brains == null || typeof $brains !== 'object') return;
+	for (const [name, raw] of Object.entries($brains as Record<string, unknown>)) {
+		for (const problem of brainProblems(name, raw)) {
+			diagnostics.push({ severity: problem.severity, type: '$brains', nodePath: `$brains.${name}`, code: problem.code, message: problem.message });
+		}
+	}
+}
+
 function findQueryProblems($queries: unknown, diagnostics: CompiledDslDiagnostic[]): void {
 	if ($queries == null || typeof $queries !== 'object') return;
 	for (const [name, raw] of Object.entries($queries as Record<string, unknown>)) {
@@ -522,6 +531,7 @@ export function findUnknownKeys(
 	findUnknownActionKeys($actions, diagnostics, options?.hostActionKeys);
 	findQueryProblems($queries, diagnostics);
 	findSourceProblems($sources, diagnostics);
+	findBrainProblems($brains, diagnostics);
 	walk(omitNavKeys(pageNode), manifest, '$', diagnostics, options?.skipType, undefined, [], { placement: options?.placement, providedContexts: options?.providedContexts });
 	return diagnostics;
 }

@@ -81,6 +81,37 @@ export function queryProblems(name: string, raw: unknown): QueryProblem[] {
 	return problems;
 }
 
+export interface BrainProblem {
+	code: 'deprecated-brain';
+	severity: 'warning';
+	message: string;
+}
+
+/**
+ * `$brains` is deprecated (decision 2026-12-20): requests move to the types of source and action the consumer registers,
+ * so a brain that builds a request has no typed home. Nothing is removed yet; the warning keeps new pages off it.
+ * Shared by the compiler and the runner, so CI and the console say the same thing.
+ */
+export function brainProblems(name: string, raw: unknown): BrainProblem[] {
+	const spec = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : undefined;
+	const ref = typeof spec?.['$brain'] === 'string' ? spec['$brain'] : spec !== undefined && '$chain' in spec ? '$chain' : undefined;
+	const replacement =
+		ref !== undefined && /^\$brains\.\$http\.get$/.test(ref)
+			? 'a read is a `$queries` (called from a component) or a `$sources` entry'
+			: ref !== undefined && /^\$brains\.\$http\./.test(ref)
+				? 'a write is a `$actions` entry'
+				: ref === '$chain'
+					? 'no replacement is planned for `$chain` (no page uses it): split it into `$actions`'
+					: 'navigation, `setVar` and event reactions have no replacement yet and stay supported until one exists';
+	return [
+		{
+			code: 'deprecated-brain',
+			severity: 'warning',
+			message: `[$brains.${name}] \`$brains\` is deprecated, do not write new ones: ${replacement}. Existing brains keep working; the removal date is announced before it happens.`,
+		},
+	];
+}
+
 export interface SourceProblem {
 	code: 'unknown-source-key' | 'unresolved-source-placeholder';
 	severity: 'error' | 'warning';

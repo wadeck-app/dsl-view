@@ -41,6 +41,8 @@ $actions:
     reloadSources: true         # reload all sources after action; or [name1, name2]
     confirm: Delete this item?  # window.confirm text before executing
 
+# DEPRECATED (2026-12-20): do not write new brains. A write is a `$actions` entry, a read a `$queries` / `$sources` entry.
+# Navigation, `setVar` and event reactions have no replacement yet and stay supported. Each brain gets a `deprecated-brain` warning (compiler and dev console); nothing is removed, the removal date is announced first.
 $brains:
   onSelect:
     $brain: $brains.$ctx.setVar       # built-in: set a $var

@@ -209,3 +209,33 @@ describe('page-level $sources', () => {
 		);
 	});
 });
+
+describe('page-level $brains (deprecated)', () => {
+	const page = (brains: unknown) => ({ $brains: brains, $type: 'Label', label: 'x' });
+
+	it('a page without brains is not reported', () => {
+		expect(findUnknownKeys(page(null), manifest)).toStrictEqual([]);
+	});
+
+	it('every brain is a warning (never an error) that names the replacement of its kind', () => {
+		const diagnostics = findUnknownKeys(
+			page({
+				save: { $brain: '$brains.$http.post', url: 'POST /x' },
+				load: { $brain: '$brains.$http.get', url: 'GET /x' },
+				go: { $brain: '$brains.$ctx.navigate', to: '/' },
+				seq: { $chain: [] },
+			}),
+			manifest
+		);
+		expect(diagnostics.map(d => [d.code, d.severity, d.nodePath])).toStrictEqual([
+			['deprecated-brain', 'warning', '$brains.save'],
+			['deprecated-brain', 'warning', '$brains.load'],
+			['deprecated-brain', 'warning', '$brains.go'],
+			['deprecated-brain', 'warning', '$brains.seq'],
+		]);
+		expect(diagnostics[0]!.message).toContain('a write is a `$actions` entry');
+		expect(diagnostics[1]!.message).toContain('`$queries`');
+		expect(diagnostics[2]!.message).toContain('no replacement yet');
+		expect(diagnostics[3]!.message).toContain('`$chain`');
+	});
+});

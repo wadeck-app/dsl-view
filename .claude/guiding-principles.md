@@ -35,6 +35,21 @@
 - PIN, elevation and CSRF belong to app-core (the shell fetcher and its dialogs). A module or dsl-view never interprets PIN outcomes, retries a CSRF refusal or queues prompts itself; the module shows the fetcher's `error.message`.
 - Code in dsl-view stays agnostic of the app-module concept (shell, manifest, CSRF). Only violation rules may name an app-module layout.
 
+## Boundary with the host (app-core)
+dsl-view says WHAT a page is; the host says HOW it runs. One owner per concern, no duplicate.
+
+| Concern | Owner | Contract |
+|---|---|---|
+| Meaning of the YAML keys (`$sources`, `$actions`, `$queries`, url placeholders, optional `{key?}`, `strictParams`, `omitUrlParamsFromBody`, `concurrent`) | dsl-renderer | the runner resolves url and body itself; `substituteUrlParams` is exported for hosts and test doubles |
+| Transport: base url, auth, CSRF, PIN, elevation, error codes | host | the `fetcher` prop; a failure rejects with `message` (text to show), `status`, `code` |
+| Last-moment request adjustments (headers, base url) | host | `beforeRequest(spec, resolved request)`; it adds transport, it does not re-implement the YAML grammar |
+| Theme, fonts, density | host sets, dsl-ui reads | custom properties on `:root` (`--font-sans/-mono`, `--text-xs/-sm/-base`, `--leading-*`), each with the Tailwind value as fallback; unset = unchanged. A module redefines none |
+| Providers (Toast, Router, UrlParam, HeaderActions, Notifier, Confirm) | host mounts, dsl-ui consumes | one dsl-ui instance per page: the contexts are plain `createContext`, so a module never bundles its own copy |
+| Component discovery and key lists | dsl-renderer build plugins | run by the host's `check`; the host bundles the dsl version the module pins |
+| What an app-module is (layout, manifest, layers) | host defines | only `dsl-renderer/violations` rules name it; runtime code never does |
+
+A host key that changes how a YAML key behaves (`hostActionKeys` for `strictParams`...) is a duplicate of the grammar: it goes away once the host stops re-implementing it.
+
 ## Scope of dsl-ui
 - `dsl-ui` contains only generic UI components. A component with a product concept in its name, props, copy, endpoint or data shape is domain code: it belongs in the requesting project's own library (e.g. `dsl-ui-wdrive`), never here.
 - A component that names a product concept is rejected or extracted. A domain-neutral component with a single consumer is accepted only while its API carries no product vocabulary, endpoint or data shape.

@@ -22,6 +22,7 @@ export interface CompiledDslDiagnostic {
 		| 'query-not-get'
 		| 'query-without-url'
 		| 'unresolved-source-placeholder'
+		| 'deprecated-brain'
 		// A literal prop value the component's generated node schema rejects (wrong type, value outside the enum), or a
 		// required prop the node does not set. Expressions ($...) are never judged: they only have a value at runtime.
 		| 'invalid-prop-value'

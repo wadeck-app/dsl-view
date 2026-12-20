@@ -69,7 +69,8 @@ describe('$http brains: empty URL placeholders', () => {
 			{ routeParams: { wid: 'W1' } }
 		);
 		await waitFor(() => expect(params.fetcher).toHaveBeenCalledWith('GET /api/w/W1/items/i1', undefined, undefined, undefined));
-		expect(warn).not.toHaveBeenCalled();
+		// The deprecation notice of every brain is not a placeholder warning.
+		expect(warn.mock.calls.filter(([message]) => !String(message).includes('is deprecated'))).toStrictEqual([]);
 	});
 
 	it('gives brain params priority over route params, and skips null params', async () => {
