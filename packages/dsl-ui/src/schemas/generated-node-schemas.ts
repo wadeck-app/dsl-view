@@ -433,6 +433,25 @@ export const IconNodeSchema = baseNode.extend({
 	spin: dsl(z.boolean()).optional(),
 });
 
+export const ImageNodeSchema = baseNode.extend({
+	src: z.string(),
+	alt: z.string(),
+	height: dsl(z.number()).optional(),
+	fit: dsl(z.enum(['cover', 'contain'])).default('contain'),
+	enlargeable: dsl(z.boolean()).default(false),
+});
+
+const ImageGalleryItemSchema = z.object({
+	src: z.string(),
+	alt: z.string(),
+});
+
+export const ImageGalleryNodeSchema = baseNode.extend({
+	label: z.string(),
+	items: dsl(z.array(ImageGalleryItemSchema)),
+	thumbnailHeight: dsl(z.number()).default(96),
+});
+
 export const JsonViewerNodeSchema = baseNode.extend({
 	row: dsl(z.record(z.string(), z.unknown())).optional(),
 	field: z.string().optional(),
@@ -843,6 +862,24 @@ export const FieldDateTimeNodeSchema = baseNode.extend({
 	required: dsl(z.boolean()).optional(),
 	error: z.string().optional(),
 	open: dsl(z.boolean()).optional(),
+});
+
+const KeyValueRowSchema = z.object({
+	key: z.string(),
+	value: z.string(),
+});
+
+export const FieldKeyValueListNodeSchema = baseNode.extend({
+	label: z.string(),
+	description: z.string().optional(),
+	rows: dsl(z.array(KeyValueRowSchema)),
+	keyLabel: z.string(),
+	valueLabel: z.string(),
+	keyPlaceholder: z.string(),
+	valuePlaceholder: z.string(),
+	keyType: dsl(z.enum(['text', 'number'])).default('text'),
+	addLabel: z.string(),
+	disabled: dsl(z.boolean()).default(false),
 });
 
 const FieldMultiSelectOptionSchema = z.object({

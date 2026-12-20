@@ -1306,6 +1306,38 @@
 			"TimePicker"
 		]
 	},
+	"FieldKeyValueList": {
+		"knownKeys": [
+			"addLabel",
+			"description",
+			"disabled",
+			"keyLabel",
+			"keyPlaceholder",
+			"keyType",
+			"label",
+			"onChange",
+			"removeLabel",
+			"rows",
+			"valueLabel",
+			"valuePlaceholder"
+		],
+		"category": "atomic",
+		"tags": [
+			"field",
+			"key",
+			"value",
+			"rows",
+			"list"
+		],
+		"uses": [
+			"ButtonAction",
+			"FieldText",
+			"HorizontalStack",
+			"IconButton",
+			"Text",
+			"VerticalStack"
+		]
+	},
 	"FieldMultiSelect": {
 		"knownKeys": [
 			"bind",
@@ -1749,6 +1781,45 @@
 		],
 		"iconProps": [
 			"icon"
+		]
+	},
+	"Image": {
+		"knownKeys": [
+			"alt",
+			"enlargeable",
+			"fit",
+			"height",
+			"src"
+		],
+		"category": "atomic",
+		"tags": [
+			"image",
+			"picture",
+			"photo",
+			"attachment"
+		],
+		"uses": [
+			"ImageFailed",
+			"ImageLightbox"
+		]
+	},
+	"ImageGallery": {
+		"knownKeys": [
+			"items",
+			"label",
+			"thumbnailHeight"
+		],
+		"category": "atomic",
+		"tags": [
+			"image",
+			"gallery",
+			"pictures",
+			"attachments",
+			"lightbox"
+		],
+		"uses": [
+			"ImageLightbox",
+			"Thumbnail"
 		]
 	},
 	"JsonViewer": {

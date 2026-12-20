@@ -14,6 +14,7 @@ export * from './FieldAutocomplete.js';
 export * from './FieldDate.js';
 export * from './FieldMultiSelect.js';
 export * from './FieldTags.js';
+export * from './FieldKeyValueList.js';
 export * from './FieldNumber.js';
 export * from './FieldReadOnly.js';
 export * from './FieldSelect.js';
