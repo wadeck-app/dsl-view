@@ -6,6 +6,7 @@ import { parseForkBlock } from './forkBlock.js';
 import { findForkMarkup, type ForkMarkupKind } from './forkMarkup.js';
 import { findGlueInComponent, type GlueKind } from './glueInComponent.js';
 import { findImportantInBuildConfig, findScopeWrapper } from './cssScope.js';
+import { EXPERIMENT_KINDS, findExperimentFindings, type ExperimentFinding } from './experimentExpiry.js';
 import { findGlueViaHelper } from './glueViaHelper.js';
 import { codeLines, findLookAssertions, isCompiledStylesheet, MAX_BUSINESS_FILE_LINES, MAX_FORK_FILE_LINES, MAX_HANDWRITTEN_CSS_LINES } from './sourceShape.js';
 import { findStylingInComponent } from './stylingInComponent.js';
@@ -523,4 +524,69 @@ export const noCssScope: DslLibRule = {
 	},
 };
 
-export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize, componentHasStory, noGlueInBusiness, noGlueViaHelper, noCssScope];
+// Throwaway code is allowed for a quick experiment only, and the exception is DATED (see experimentExpiry.ts). The runner gives a rule ONE severity (a finding has no
+// severity of its own), so the three outcomes are three rules: `experiment-expiry` (expired or malformed marker: an error, no grace), `experiment-active` (a marker not
+// yet expired: always a non blocking info) and `experiment-undeclared` (a workaround comment with no marker: a warning during a grace period, then an error).
+// FIXME(2027-01-09): once the grace period has passed and the app-modules declare or fix their workarounds, drop EXPERIMENT_UNDECLARED_GRACE_UNTIL, inExperimentUndeclaredGrace,
+// the `blocking` getter, the "warning until" suffix and the grace tests of experimentExpiry.test.ts, so experiment-undeclared is a plain blocking rule.
+/** The end of the grace period of experiment-undeclared: from this instant the rule blocks (ISO 8601, UTC). */
+export const EXPERIMENT_UNDECLARED_GRACE_UNTIL = '2027-01-09T00:00:00Z';
+const inExperimentUndeclaredGrace = (): boolean => Date.now() < Date.parse(EXPERIMENT_UNDECLARED_GRACE_UNTIL);
+const NOT_A_SOURCE = /(?:\.test\.[cm]?[jt]sx?|\.generated\.[^\\/]+|\.d\.ts)$|[\\/](?:node_modules|dist|dist-module|generated|__tests__)[\\/]/;
+const EXPERIMENT_KIND_LIST = Object.entries(EXPERIMENT_KINDS).map(([kind, { days }]) => `${kind} ${days}d`).join(', ');
+const EXPERIMENT_SYNTAX = '// @experiment <kind> <YYYY-MM-DD start, UTC> <reason of 20 characters or more>';
+const experimentFindings = (files: string[], kinds: ExperimentFinding['kind'][], message: (finding: ExperimentFinding, file: string) => string): Violation[] => {
+	const now = Date.now();
+	const violations: Violation[] = [];
+	for (const file of files) {
+		if (NOT_A_SOURCE.test(file) || !/\.[cm]?[jt]sx?$/.test(file)) {
+			continue;
+		}
+		for (const finding of findExperimentFindings(file, fs.readFileSync(file, 'utf8'), now)) {
+			if (kinds.includes(finding.kind)) {
+				violations.push({ file, line: finding.line, message: message(finding, file) });
+			}
+		}
+	}
+	return violations;
+};
+export const experimentExpiry: DslLibRule = {
+	id: 'dsl-renderer/experiment-expiry',
+	tags: 'react',
+	defaultScope: STYLING_SCOPE,
+	defaultSeverity: SEVERITY,
+	alwaysActive: true,
+	async check(files) {
+		return experimentFindings(files, ['malformed', 'expired'], (finding, file) =>
+			finding.kind === 'malformed'
+				? `Malformed experiment marker at ${file}:${finding.line}: ${finding.problem}. Write \`${EXPERIMENT_SYNTAX}\` (kinds: ${EXPERIMENT_KIND_LIST}), or delete the throwaway code.`
+				: `The ${finding.experiment} experiment at ${file}:${finding.line} expired at ${finding.expiresAt} (${finding.reason}). Delete the experiment, or implement the fix at the source (a dsl-view feature or an app-core capability, reported to dsl-owner); a marker is not renewed.`,
+		);
+	},
+};
+export const experimentActive: DslLibRule = {
+	id: 'dsl-renderer/experiment-active',
+	tags: 'react',
+	defaultScope: STYLING_SCOPE,
+	defaultSeverity: 'info',
+	blocking: false,
+	alwaysActive: true,
+	async check(files) {
+		return experimentFindings(files, ['active'], (finding, file) => `Active ${finding.experiment} experiment at ${file}:${finding.line} (${finding.reason}), an error from ${finding.expiresAt}. Before then remove the code, or fix it for real at the source.`);
+	},
+};
+export const experimentUndeclared: DslLibRule = {
+	id: 'dsl-renderer/experiment-undeclared',
+	tags: 'react',
+	defaultScope: STYLING_SCOPE,
+	defaultSeverity: SEVERITY,
+	get blocking() {
+		return inExperimentUndeclaredGrace() ? false : undefined;
+	},
+	alwaysActive: true,
+	async check(files) {
+		return experimentFindings(files, ['undeclared'], () => `This comment describes a workaround without declaring it: declare it with \`${EXPERIMENT_SYNTAX}\` (a quick experiment only, kinds: ${EXPERIMENT_KIND_LIST}), or fix it at the source (a dsl-view feature or an app-core capability).${inExperimentUndeclaredGrace() ? ` This is a warning until ${EXPERIMENT_UNDECLARED_GRACE_UNTIL}, then an error.` : ''}`);
+	},
+};
+
+export const dslLibRules = [noStylingInBusiness, forkContract, noDuplicateOfDslUi, forkBudget, forkNativeControls, forkDrawsSomething, noHandwrittenCss, noLookPinningTests, componentSize, componentHasStory, noGlueInBusiness, noGlueViaHelper, noCssScope, experimentExpiry, experimentActive, experimentUndeclared];

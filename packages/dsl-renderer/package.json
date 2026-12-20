@@ -93,6 +93,18 @@
 			"types": "./dist/violations/entries/noCssScope.d.ts",
 			"default": "./dist/violations/entries/noCssScope.js"
 		},
+		"./violations/experiment-expiry": {
+			"types": "./dist/violations/entries/experimentExpiry.d.ts",
+			"default": "./dist/violations/entries/experimentExpiry.js"
+		},
+		"./violations/experiment-active": {
+			"types": "./dist/violations/entries/experimentActive.d.ts",
+			"default": "./dist/violations/entries/experimentActive.js"
+		},
+		"./violations/experiment-undeclared": {
+			"types": "./dist/violations/entries/experimentUndeclared.d.ts",
+			"default": "./dist/violations/entries/experimentUndeclared.js"
+		},
 		"./violations/component-has-story": {
 			"types": "./dist/violations/entries/componentHasStory.d.ts",
 			"default": "./dist/violations/entries/componentHasStory.js"
