@@ -24,7 +24,7 @@ export { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
 export type { CompiledDslArtifact, CompiledDslDiagnostic } from './compiledDslArtifact.js';
 
 // Source types: what a host registers to read a `$sources` entry written with `$type`.
-export type { SourceEmitter, SourceType, SourceTypeDescriptor, SourceTypeProblem, SourceTypes } from './sourceTypes.js';
+export type { SourceEmitter, SourceType, SourceTypeDescriptor, SourceTypeProblem, SourceTypes, TypeExpression, TypeOfError } from './sourceTypes.js';
 
 // Action types: what a host registers to execute a `$actions` / `$queries` entry written with `$type`.
 export type { ActionCall, ActionType, ActionTypeDescriptor, ActionTypeProblem, ActionTypes, RunHandler } from './actionTypes.js';

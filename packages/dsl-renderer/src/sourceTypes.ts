@@ -16,6 +16,23 @@ export interface SourceTypeDescriptor {
 	specKeys: readonly string[];
 	/** Checks one entry whose keys are already known (a missing key, a wrong value, a key combination). `[]` when it is fine. */
 	validate(name: string, spec: Readonly<Record<string, unknown>>): SourceTypeProblem[];
+	/**
+	 * The TypeScript type of the data this entry puts in `$sources.<name>`, written into `page-types.ts` so a component bound to it, or a test
+	 * mock of it, is checked by tsc. Generalises `ContractAdapter` (which does it for the legacy `url` entries): the host reads its own contract here.
+	 * A type that has none leaves its entries as `unknown`, and the generator says so for each one.
+	 */
+	typeOf?(name: string, spec: Readonly<Record<string, unknown>>): TypeExpression | TypeOfError;
+}
+
+/** A TypeScript type written into the generated `page-types.ts`, with the import lines it needs (each a full statement ending with ';'). */
+export interface TypeExpression {
+	typeExpr: string;
+	imports?: readonly string[];
+}
+
+/** The type could not be worked out: the build reports it and fails, like a URL missing from a contract. */
+export interface TypeOfError {
+	error: string;
 }
 
 /** How a source type reports what happens to one subscription. All three may be called any number of times, in any order. */

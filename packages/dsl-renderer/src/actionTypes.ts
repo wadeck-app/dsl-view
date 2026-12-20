@@ -1,6 +1,6 @@
 // React-free: shared by the runtime (pageRunner/useActionHandlers.ts) and the build tooling (dslKeys.ts, build/unknownKeys.ts).
 
-import type { SourceTypeProblem } from './sourceTypes.js';
+import type { SourceTypeProblem, TypeExpression, TypeOfError } from './sourceTypes.js';
 
 /** One problem an action type finds in an entry it owns. Same shape as for a source type. */
 export type ActionTypeProblem = SourceTypeProblem;
@@ -19,6 +19,12 @@ export interface ActionTypeDescriptor {
 	access: 'read' | 'write';
 	/** Checks one entry whose keys are already known. `actionNames` are the handlers of the page (`$actions` and `$queries`), for a key that points at another one. `[]` when it is fine. */
 	validate(name: string, spec: Readonly<Record<string, unknown>>, actionNames: readonly string[]): ActionTypeProblem[];
+	/**
+	 * The types of one entry, written into `page-types.ts`: `body` is what the form or row sends, `response` what the call returns (the value
+	 * `run(name, response)` and `resultKey` carry). Either may be left out when the type has none. A type without `typeOf` leaves its entries untyped,
+	 * and the generator says so for each one.
+	 */
+	typeOf?(name: string, spec: Readonly<Record<string, unknown>>): { body?: TypeExpression; response?: TypeExpression } | TypeOfError;
 }
 
 /** What the page offers a type for one call: the raw ingredients, so the type decides which wins (route, query string, row, form data). */

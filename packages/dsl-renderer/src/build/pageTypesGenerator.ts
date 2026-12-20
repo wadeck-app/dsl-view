@@ -9,6 +9,10 @@ import { readDslConfig } from './dslConfig.js';
 import type { DslConfig } from './dslConfig.js';
 import { isPathInside } from './pathUtils.js';
 import { extractMethod, extractPath, normalizeUrlStructure } from './urlNormalizer.js';
+import { isTypedSource } from '../sourceTypes.js';
+import type { SourceTypeDescriptor, TypeExpression } from '../sourceTypes.js';
+import { isTypedAction } from '../actionTypes.js';
+import type { ActionTypeDescriptor } from '../actionTypes.js';
 
 // ─── YAML page shape (only what we need) ─────────────────────────────────────
 
@@ -21,8 +25,9 @@ type RawBrainSpec =
 	| { $brain?: string; url?: string; [key: string]: unknown };
 
 interface PageYaml {
-	$sources?: Record<string, string | RawSourceSpec>;
+	$sources?: Record<string, unknown>;
 	$actions?: Record<string, unknown>;
+	$queries?: Record<string, unknown>;
 	$brains?: Record<string, string | RawBrainSpec>;
 }
 
@@ -58,6 +63,27 @@ interface ContractEntry {
 	bodyTypeExpr?: string;
 	responseTypeExpr: string;
 	error: string | null;
+	/** Said on the console but not a build failure: the entry is typed `unknown` on purpose of its type (no typeOf). */
+	warning?: string;
+	/** Import lines the type expression needs (typed entries; contract entries use the adapter's). */
+	imports?: readonly string[];
+}
+
+/** A typed `$actions` or `$queries` entry: the types its type declares through typeOf. */
+interface ActionEntry {
+	name: string;
+	section: '$actions' | '$queries';
+	bodyTypeExpr: string;
+	responseTypeExpr: string;
+	error: string | null;
+	warning?: string;
+	imports: readonly string[];
+}
+
+/** The types the host registered for its own entries; what the build can read of them (no function of the runtime is called). */
+export interface TypedEntryTypes {
+	sourceTypes?: Readonly<Record<string, SourceTypeDescriptor>>;
+	actionTypes?: Readonly<Record<string, ActionTypeDescriptor>>;
 }
 
 interface PageResult {
@@ -65,18 +91,91 @@ interface PageResult {
 	pascal: string;
 	sources: ContractEntry[];
 	brains: ContractEntry[];
+	actions: ActionEntry[];
+}
+
+const NO_TYPES_GIVEN = (kind: 'source' | 'action'): string => `no ${kind}Types were given to pageTypesGenerator (same object as the \`${kind}Types\` prop of GenericPageRunner)`;
+
+function typeOfTypedSource(name: string, raw: Record<string, unknown>, types: TypedEntryTypes['sourceTypes']): ContractEntry {
+	const typeName = raw.$type;
+	const fail = (error: string): ContractEntry => ({ name, contractKey: null, responseTypeExpr: 'unknown', error });
+	if (typeof typeName !== 'string') {
+		return fail(`$type must be a string naming a registered source type, got ${JSON.stringify(typeName)}`);
+	}
+	if (types === undefined) {
+		return fail(`$type "${typeName}" cannot be typed: ${NO_TYPES_GIVEN('source')}`);
+	}
+	const type = types[typeName];
+	if (type === undefined) {
+		return fail(`unknown source type "${typeName}". Types of this host: ${Object.keys(types).join(', ') || '(none registered)'}.`);
+	}
+	if (type.typeOf === undefined) {
+		return { name, contractKey: null, responseTypeExpr: 'unknown', error: null, warning: `$sources.${name}: source type "${typeName}" has no typeOf, so its data is typed unknown. Add typeOf to the type to type it.` };
+	}
+	const spec: Record<string, unknown> = { ...raw };
+	const answer = type.typeOf(name, spec);
+	if ('error' in answer) {
+		return fail(`${answer.error}`);
+	}
+	return { name, contractKey: null, responseTypeExpr: answer.typeExpr, error: null, imports: answer.imports ?? [] };
+}
+
+function typeOfTypedActions(pageActions: Record<string, unknown> | undefined, section: '$actions' | '$queries', types: TypedEntryTypes['actionTypes']): ActionEntry[] {
+	const out: ActionEntry[] = [];
+	for (const [name, raw] of Object.entries(pageActions ?? {})) {
+		if (!isTypedAction(raw)) continue;
+		const base = { name, section, bodyTypeExpr: 'never', responseTypeExpr: 'unknown', imports: [] as readonly string[] };
+		const typeName = (raw as { $type: unknown }).$type;
+		if (typeof typeName !== 'string') {
+			out.push({ ...base, error: `${section}.${name}: $type must be a string naming a registered action type, got ${JSON.stringify(typeName)}` });
+			continue;
+		}
+		if (types === undefined) {
+			out.push({ ...base, error: `${section}.${name}: $type "${typeName}" cannot be typed: ${NO_TYPES_GIVEN('action')}` });
+			continue;
+		}
+		const type = types[typeName];
+		if (type === undefined) {
+			out.push({ ...base, error: `${section}.${name}: unknown action type "${typeName}". Types of this host: ${Object.keys(types).join(', ') || '(none registered)'}.` });
+			continue;
+		}
+		if (type.typeOf === undefined) {
+			out.push({ ...base, error: null, warning: `${section}.${name}: action type "${typeName}" has no typeOf, so its body and response are untyped. Add typeOf to the type to type them.` });
+			continue;
+		}
+		const answer = type.typeOf(name, { ...(raw as Record<string, unknown>) });
+		if ('error' in answer) {
+			out.push({ ...base, error: `${section}.${name}: ${answer.error}` });
+			continue;
+		}
+		const parts: (TypeExpression | undefined)[] = [answer.body, answer.response];
+		out.push({
+			...base,
+			error: null,
+			bodyTypeExpr: answer.body?.typeExpr ?? 'never',
+			responseTypeExpr: answer.response?.typeExpr ?? 'unknown',
+			imports: parts.flatMap((p) => p?.imports ?? []),
+		});
+	}
+	return out;
 }
 
 function resolveEntries(
-	items: Record<string, string | RawSourceSpec | RawBrainSpec | null>,
+	items: Record<string, unknown>,
 	mode: 'source' | 'brain',
 	adapter: ContractAdapter | null,
 	pageFile: string,
+	sourceTypes?: TypedEntryTypes['sourceTypes'],
 ): ContractEntry[] {
 	const results: ContractEntry[] = [];
 
 	for (const [name, spec] of Object.entries(items)) {
-		const rawUrl = extractUrl(spec);
+		// A typed entry (`$type`) is typed by its own type, never by the contract: its `url` means what the host says.
+		if (mode === 'source' && isTypedSource(spec)) {
+			results.push(typeOfTypedSource(name, spec, sourceTypes));
+			continue;
+		}
+		const rawUrl = extractUrl(spec as string | RawSourceSpec | RawBrainSpec | null);
 
 		if (!rawUrl) continue;
 
@@ -127,8 +226,17 @@ function generatePageTypesFile(pages: PageResult[], adapter: ContractAdapter | n
 	lines.push('// Source: src/dsl/pages/*.yaml + dsl.config.yaml');
 	lines.push('');
 
-	if (adapter) {
-		for (const imp of adapter.getImports()) {
+	// Imports of the contract adapter and of the typed entries, each line once.
+	const imports = new Set<string>(adapter ? adapter.getImports() : []);
+	for (const page of pages) {
+		for (const entry of [...page.sources, ...page.actions]) {
+			for (const imp of entry.imports ?? []) {
+				imports.add(imp);
+			}
+		}
+	}
+	if (imports.size > 0) {
+		for (const imp of imports) {
 			lines.push(imp);
 		}
 		lines.push('');
@@ -163,6 +271,24 @@ function generatePageTypesFile(pages: PageResult[], adapter: ContractAdapter | n
 			lines.push('');
 		} else {
 			lines.push(`export type ${page.pascal}PageSources = Record<string, never>;`);
+			lines.push('');
+		}
+
+		// Typed $actions and $queries: what each sends and returns, as its type declares.
+		for (const action of page.actions) {
+			if (action.error) {
+				lines.push(`// ERROR: ${action.error}`);
+				lines.push(`// @ts-expect-error Action type problem — ${action.error}`);
+				lines.push(`type _TypeOfCheck_${page.pascal}_${action.section.slice(1)}_${action.name} = never;`);
+			}
+		}
+		const typedActions = page.actions.filter((a) => !a.error);
+		if (typedActions.length > 0) {
+			lines.push(`export type ${page.pascal}PageActions = {`);
+			for (const action of typedActions) {
+				lines.push(`\t${action.name}: { body: ${action.bodyTypeExpr}; response: ${action.responseTypeExpr} };`);
+			}
+			lines.push('};');
 			lines.push('');
 		}
 
@@ -204,7 +330,7 @@ function generatePageTypesFile(pages: PageResult[], adapter: ContractAdapter | n
 
 // ─── Core build function ──────────────────────────────────────────────────────
 
-export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapter | null): Promise<void> {
+export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapter | null, types: TypedEntryTypes = {}): Promise<void> {
 	const pagesDir = path.join(appRoot, 'src', 'dsl', 'pages');
 	const outFile = path.join(appRoot, 'src', 'generated', 'page-types.ts');
 
@@ -220,6 +346,7 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 
 	const pages: PageResult[] = [];
 	const errors: string[] = [];
+	const warnings: string[] = [];
 
 	for (const filename of yamlFiles) {
 		const filePath = path.join(pagesDir, filename);
@@ -232,8 +359,12 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 		const sourceItems = raw.$sources ?? {};
 		const brainItems = raw.$brains ?? {};
 
-		const sources = resolveEntries(sourceItems, 'source', adapter, filePath);
+		const sources = resolveEntries(sourceItems, 'source', adapter, filePath, types.sourceTypes);
 		const brains = resolveEntries(brainItems, 'brain', adapter, filePath);
+		const actions = [
+			...typeOfTypedActions(raw.$actions, '$actions', types.actionTypes),
+			...typeOfTypedActions(raw.$queries, '$queries', types.actionTypes),
+		];
 
 		// Collect errors for console output
 		for (const s of sources) {
@@ -242,8 +373,19 @@ export async function buildPageTypesFile(appRoot: string, adapter: ContractAdapt
 		for (const b of brains) {
 			if (b.error) errors.push(`  ${filename} $brains.${b.name}: ${b.error}`);
 		}
+		for (const a of actions) {
+			if (a.error) errors.push(`  ${filename} ${a.error}`);
+			if (a.warning) warnings.push(`  ${filename} ${a.warning}`);
+		}
+		for (const s of sources) {
+			if (s.warning) warnings.push(`  ${filename} ${s.warning}`);
+		}
 
-		pages.push({ slug, pascal, sources, brains });
+		pages.push({ slug, pascal, sources, brains, actions });
+	}
+
+	if (warnings.length > 0) {
+		console.warn(`[pageTypesGenerator] Entries left untyped:\n${warnings.join('\n')}`);
 	}
 
 	if (errors.length > 0) {
@@ -346,7 +488,7 @@ export async function loadAdapterFromConfig(
 
 // ─── Vite plugin ─────────────────────────────────────────────────────────────
 
-export interface PageTypesGeneratorOptions {
+export interface PageTypesGeneratorOptions extends TypedEntryTypes {
 	appRoot?: string;
 	adapter?: ContractAdapter;
 }
@@ -376,13 +518,13 @@ export function pageTypesGenerator(options: PageTypesGeneratorOptions = {}): Plu
 		},
 
 		async buildStart() {
-			await buildPageTypesFile(appRoot, adapter);
+			await buildPageTypesFile(appRoot, adapter, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes });
 		},
 
 		async handleHotUpdate({ file }) {
 			const pagesDir = path.join(appRoot, 'src', 'dsl', 'pages');
 			if (file.endsWith('.yaml') && isPathInside(pagesDir, file)) {
-				await buildPageTypesFile(appRoot, adapter);
+				await buildPageTypesFile(appRoot, adapter, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes });
 			}
 		},
 	};
