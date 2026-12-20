@@ -6,9 +6,8 @@
   "exports": {
     ".": "./src/index.ts"
   },
-  "description": "Library of the showcase app module: no components yet (the views use dsl-ui only), builds the module stylesheet. Loaded in the app-core shell, same origin.",
+  "description": "Library of the showcase app module: no components yet (the views use dsl-ui only), no stylesheet (the shell owns the classes). Loaded in the app-core shell, same origin.",
   "scripts": {
-    "css": "node scripts/build-css.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
