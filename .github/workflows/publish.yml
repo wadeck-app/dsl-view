@@ -26,9 +26,10 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    # One job: install and build once (a type error fails here, before anything is published), publish on main / manual run, THEN run the tests.
-    # A failing test turns the run red after the publish: the author reads the result and fixes forward, nobody waits on the tests to consume a build.
-    ci:
+    # Reactivity first (the repo is public, minutes are free): publishing and testing run side by side, and the tests are split in parallel jobs.
+    # A type error fails the build before anything is published; a failing test turns the run red after the publish and the author fixes forward.
+    publish:
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v5
@@ -54,7 +55,6 @@ jobs:
               run: npm run build --workspace=packages/dsl-ui
 
             - name: Compute version
-              if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
               id: version
               uses: wadeck-app/ci-templates/.github/actions/compute-version@main
               with:
@@ -62,7 +62,6 @@ jobs:
                   breaking-input: ${{ github.event.inputs.breaking || 'false' }}
 
             - name: Set version in packages
-              if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
               run: |
                   npm pkg set version="${{ steps.version.outputs.version }}" --workspace=packages/dsl-renderer
                   npm pkg set version="${{ steps.version.outputs.version }}" --workspace=packages/dsl-ui
@@ -72,7 +71,6 @@ jobs:
             # Publish a package only when that exact version is not on the registry yet; any registry
             # error other than "not found" fails the step (no silent skip).
             - name: Publish packages (idempotent)
-              if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   VERSION: ${{ steps.version.outputs.version }}
@@ -94,7 +92,47 @@ jobs:
                       npm publish --workspace="$workspace" --tag "$DIST_TAG" || exit 1
                   done
 
-            # Includes packages/app-module-showcase: its views are generated from inventory.md and the node schemas, so a
-            # stale view or a component without a frame fails here, after the publish: run the affected tests before pushing and read this result afterwards.
+    # Includes packages/app-module-showcase: its views are generated from inventory.md and the node schemas, so a stale view or a component
+    # without a frame fails here. dsl-ui is the long one: three shards.
+    test:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: dsl-renderer
+                      command: npm test --workspace=packages/dsl-renderer
+                    - name: dsl-ui 1/3
+                      command: npm test --workspace=packages/dsl-ui -- --shard=1/3
+                    - name: dsl-ui 2/3
+                      command: npm test --workspace=packages/dsl-ui -- --shard=2/3
+                    - name: dsl-ui 3/3
+                      command: npm test --workspace=packages/dsl-ui -- --shard=3/3
+                    - name: app-module-showcase
+                      command: npm test --workspace=packages/app-module-showcase
+        name: test (${{ matrix.name }})
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                  fetch-depth: 0
+
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: '24'
+                  registry-url: 'https://npm.pkg.github.com'
+                  scope: '@wadeck-app'
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm install --prefer-offline
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Build dsl-renderer
+              run: npm run build --workspace=packages/dsl-renderer
+
+            - name: Build dsl-ui
+              run: npm run build --workspace=packages/dsl-ui
+
             - name: Run tests
-              run: npm test --workspaces --if-present
+              run: ${{ matrix.command }}
