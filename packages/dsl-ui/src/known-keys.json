@@ -520,6 +520,7 @@
 		"knownKeys": [
 			"ariaLabel",
 			"copyLabel",
+			"copyPlacement",
 			"copyable",
 			"maxChars",
 			"maxHeight",

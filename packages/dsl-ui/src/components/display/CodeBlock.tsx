@@ -30,6 +30,10 @@ export interface CodeBlockProps {
 	copyLabel?: string;
 	/** `danger` draws the block as an error output (danger border, tinted background and text). Unset: the neutral block. */
 	tone?: 'danger';
+	/**
+	 * Where the Copy button sits. `top` (default): its own row above the text. `end`: after the text on the same line (a one-line command reads as "text, then Copy").
+	 */
+	copyPlacement?: 'top' | 'end';
 	/** Accessible name of the text region, read when it scrolls and takes focus. @default 'Code block' */
 	ariaLabel?: string;
 }
@@ -37,6 +41,7 @@ export interface CodeBlockProps {
 const BOX_CLASS = 'rounded border border-border bg-surface-deeper text-content';
 const DANGER_BOX_CLASS = 'rounded border border-danger bg-danger-bg text-hue-red';
 const TONE_CHOICES = { danger: true } as const;
+const PLACEMENT_CHOICES = { top: true, end: true } as const;
 const TOGGLE_CLASS =
 	'm-1 inline-flex items-center gap-1 text-xs text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-solid)]';
 
@@ -109,8 +114,10 @@ function offsetAfterLines(full: string, lines: number): number | undefined {
  * @registryCategory atomic
  * @registryTags code block text
  */
-export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxChars, maxLines, copyLabel, tone, ariaLabel }: CodeBlockProps) {
+export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxChars, maxLines, copyLabel, tone, copyPlacement, ariaLabel }: CodeBlockProps) {
 	warnUnknownChoice('CodeBlock', 'tone', tone, TONE_CHOICES);
+	warnUnknownChoice('CodeBlock', 'copyPlacement', copyPlacement, PLACEMENT_CHOICES);
+	const copyAtEnd = copyPlacement === 'end';
 	const danger = tone === 'danger';
 	const [expanded, setExpanded] = useState(false);
 	const preId = useId();
@@ -126,26 +133,42 @@ export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxC
 	const hiddenText = cutByLines ? `${full.slice(shown.length).split('\n').length - (full[shown.length] === '\n' ? 1 : 0)} more lines` : `${hidden} more characters`;
 	// Only a block that can scroll is a tab stop and a named region.
 	const scrolls = !wrap || height !== undefined;
+	const showCopy = copyable !== false && full !== '';
 	const label = typeof ariaLabel === 'string' && ariaLabel !== '' ? ariaLabel : 'Code block';
+
+	const preElement = (
+		<pre
+			id={preId}
+			className={copyAtEnd ? `${preClassOf(wrap === true, height)} min-w-0 flex-1` : preClassOf(wrap === true, height)}
+			style={height ? { maxHeight: height } : undefined}
+			tabIndex={scrolls ? 0 : undefined}
+			role={scrolls ? 'region' : undefined}
+			aria-label={scrolls ? label : undefined}
+		>
+			{shown}
+		</pre>
+	);
 
 	return (
 		<div className={danger ? DANGER_BOX_CLASS : BOX_CLASS} data-tone={danger ? 'danger' : undefined}>
 			{/* Own row above the text, never an overlay: it cannot cover the first line on a narrow width. */}
-			{copyable !== false && full !== '' && (
+			{showCopy && !copyAtEnd && (
 				<div className="flex justify-end px-2 pt-2">
 					<CopyButton text={full} label={copyLabel} />
 				</div>
 			)}
-			<pre
-				id={preId}
-				className={preClassOf(wrap === true, height)}
-				style={height ? { maxHeight: height } : undefined}
-				tabIndex={scrolls ? 0 : undefined}
-				role={scrolls ? 'region' : undefined}
-				aria-label={scrolls ? label : undefined}
-			>
-				{shown}
-			</pre>
+			{copyAtEnd ? (
+				<div className="flex items-start gap-1 pr-2">
+					{preElement}
+					{showCopy && (
+						<div className="shrink-0 pt-2">
+							<CopyButton text={full} label={copyLabel} />
+						</div>
+					)}
+				</div>
+			) : (
+				preElement
+			)}
 			{overflows && (
 				<button type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-controls={preId} className={TOGGLE_CLASS}>
 					{expanded ? <ChevronDown className="h-3 w-3" aria-hidden /> : <ChevronRight className="h-3 w-3" aria-hidden />}

@@ -378,6 +378,7 @@ export const CodeBlockNodeSchema = baseNode.extend({
 	maxLines: dsl(z.number()).optional(),
 	copyLabel: z.string().default('Copy'),
 	tone: dsl(z.literal('danger')).optional(),
+	copyPlacement: dsl(z.enum(['top', 'end'])).optional(),
 	ariaLabel: z.string().default('Code block'),
 });
 

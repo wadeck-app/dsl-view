@@ -35,6 +35,7 @@ $vars:
   CodeBlock__text: "CodeBlock"
   CodeBlock__wrap: false
   CodeBlock__copyable: false
+  CodeBlock__copyPlacement: "top"
   HighlightedText__text: "HighlightedText"
   HighlightedText__caseSensitive: false
   Markdown__collapsed: false
@@ -449,7 +450,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Monospace preformatted text for logs, commands and payloads: kept verbatim (line breaks and indentation), horizontal scroll or `wrap`, a Copy button (copies the full text), `maxHeight` scroll, `maxChars` (\"Show more (N more characters)\"), `maxLines` (\"Show more (N more lines)\", for an output long in lines; with `maxChars` the shorter cut wins). Pick it over `JsonViewer` when the text is not a row field to pretty-print as JSON, over `Markdown` when nothing should be interpreted as markdown, and over `FieldReadOnly` when the value is multi-line or long rather than a single labelled value."
+        text: "Monospace preformatted text for logs, commands and payloads: kept verbatim (line breaks and indentation), horizontal scroll or `wrap`, a Copy button (copies the full text), `maxHeight` scroll, `maxChars` (\"Show more (N more characters)\"), `maxLines` (\"Show more (N more lines)\", for an output long in lines; with `maxChars` the shorter cut wins). Pick it over `JsonViewer` when the text is not a row field to pretty-print as JSON, over `Markdown` when nothing should be interpreted as markdown, and over `FieldReadOnly` when the value is multi-line or long rather than a single labelled value. `copyPlacement: end` puts the Copy button after the text on the same line (a one-line command), default `top` is its own row above."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -462,12 +463,21 @@ items:
           - $type: "Switch"
             label: "copyable"
             bind: "CodeBlock__copyable"
+          - $type: "FieldSelect"
+            label: "copyPlacement"
+            bind: "CodeBlock__copyPlacement"
+            options:
+              - value: "top"
+                label: "top"
+              - value: "end"
+                label: "end"
       - $type: "CodeBlock"
         text: "$vars.CodeBlock__text"
         wrap: "$vars.CodeBlock__wrap"
         copyable: "$vars.CodeBlock__copyable"
+        copyPlacement: "$vars.CodeBlock__copyPlacement"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `wrap` | boolean | no |\n| `copyable` | boolean | no |\n| `maxHeight` | string | no |\n| `maxChars` | number | no |\n| `maxLines` | number | no |\n| `copyLabel` | string | no |\n| `tone` | literal | no |\n| `ariaLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `text` | string | yes |\n| `wrap` | boolean | no |\n| `copyable` | boolean | no |\n| `maxHeight` | string | no |\n| `maxChars` | number | no |\n| `maxLines` | number | no |\n| `copyLabel` | string | no |\n| `tone` | literal | no |\n| `copyPlacement` | top / end | no |\n| `ariaLabel` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
