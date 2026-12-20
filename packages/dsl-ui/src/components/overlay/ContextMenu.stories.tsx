@@ -90,6 +90,24 @@ export const WithSeparators: Story = {
 	},
 };
 
+export const WithGroupHeadings: Story = {
+	render: () => (
+		<ContextMenu
+			trigger={<KebabTrigger />}
+			items={[
+				{ label: 'Todo', heading: true },
+				{ label: 'Move to Todo', onClick: () => alert('Todo'), disabled: true },
+				{ label: 'In progress', heading: true },
+				{ label: 'Move to In progress', onClick: () => alert('In progress') },
+				{ label: 'Done', heading: true },
+				{ label: 'Move to Done', onClick: () => alert('Done') },
+				{ label: 'sep', separator: true },
+				{ label: 'Delete', icon: <Trash2 className="h-4 w-4" />, onClick: () => alert('Delete'), danger: true },
+			]}
+		/>
+	),
+};
+
 export const DisabledItems: Story = {
 	render: () => (
 		<ContextMenu

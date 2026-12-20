@@ -96,7 +96,7 @@ items:
         label: "overlay"
     items:
       - $type: "Markdown"
-        text: "Popover menu of clickable items (icon, danger, separator) opened by a trigger element; pick it for a kebab or row action menu."
+        text: "Popover menu of clickable items (icon, danger, separator, `heading`: a non-focusable group name, the items under it form a labelled `role=\"group\"`) opened by a trigger element; pick it for a kebab or row action menu."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: items)._"
       - $type: "Markdown"

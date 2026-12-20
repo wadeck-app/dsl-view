@@ -34,6 +34,7 @@ const MODULES = [
 	'components/layout/ScrollArea.js',
 	'components/display/Badge.js',
 	'components/table/SearchBar.js',
+	'components/overlay/ContextMenu.js',
 ];
 
 const MARKERS: Record<string, string> = {
@@ -78,6 +79,8 @@ const MARKERS: Record<string, string> = {
 	'Badge dashed without a numeric hue': 'the dashed border belongs to a hue',
 	'Badge href with onRemove': 'a link badge is not removable',
 	// Badge `loadingStyle` goes through warnUnknownChoice, whose text is the 'no style is known for it' marker above.
+	'ContextMenu heading without a usable label': 'is a heading without a usable label',
+	'ContextMenu heading with props it ignores': 'a heading is only a group name',
 	'HorizontalStack reserveControlHeight with a grid': 'the grid row has no minimum height',
 	'HorizontalStack reserveControlHeight with oneLine': 'so the row shows part of the second line',
 };

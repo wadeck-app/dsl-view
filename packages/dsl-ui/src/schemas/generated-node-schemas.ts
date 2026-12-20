@@ -1429,6 +1429,7 @@ const ContextMenuItemSchema = z.object({
 	disabled: z.boolean().optional(),
 	danger: z.boolean().optional(),
 	separator: z.boolean().optional(),
+	heading: z.boolean().optional(),
 });
 
 export const ContextMenuNodeSchema = baseNode.extend({
