@@ -298,6 +298,21 @@ fields: [...]
 - The same wiring closes a `Dialog` or `ConfirmDialog` (`open: $itemDialog`, `onOpenChange: $closeItem`, called when the user closes it) and a `Drawer` (`open: $itemDialog`, `onClose: $closeItem`). Only `DialogForm` warns when it has no close handler.
 - A failed save keeps the dialog open with the typed values: `onClose` runs only after `onSubmit` resolved.
 
+### Reads a component drives: `$queries` and `useQuery`
+
+A read a component asks for (typing, selection, a detail pane, a state-paced poll) is a `$queries` entry, not an action and not a `$sources` entry. A query is a GET url and nothing else; a write, a confirmation, a message or a reload is an `$actions` entry.
+
+```yaml
+$queries:
+  readRun: "GET /api/runs/{runId}"      # or { url: "GET /api/runs/{runId}" }
+$type: RunPane
+readRun: $ctx.readRun
+```
+
+- The runner puts `ctx.readRun` on the page like an action's handler (the payload fills the placeholders, the answer is the body, a failure rejects) with the read defaults: no notification of its own, calls may overlap, a missing placeholder fails before the request, the url fields are not repeated in the body. The host `beforeRequest` hook sees it like any handler.
+- A name used in both `$actions` and `$queries` is an error; any key other than `url`, and any verb other than GET, is reported by the compiler (`unknown-query-key`, `query-not-get`, `query-without-url`).
+- In the component, `useQuery(runner, params, { paceMs })` (exported by `@wadeck-app/dsl-renderer`) returns `{ data, error, loading, refresh }`: the last good answer is kept when a later read fails, the data is cleared when the parameters change (the answer of the previous parameters is dropped), `params: null` asks nothing, equal parameters are one read. `paceMs(data, error)` gives the delay before the next read (`null` stops); the next read starts when the previous answer arrived, a hidden tab asks nothing and reads once when shown. No timer in the component.
+
 ### Editable payload: edit, validate, then push
 
 A bound field (`bind: payload`) with no `Form` and no table row around it edits the page variable `$vars.payload`. A `$vars` entry written as an expression is seeded once, when the expression first resolves (a source arrives after the first render); it is never re-seeded or overwritten once the page, a brain or the user has set the variable, so a poll cannot erase an edit. `requestKey` echoes the body the server accepted, which lets the page tell that the text changed since the last successful validation. `ctx.$setVar(key, value)` is what bound fields call to write a variable.
@@ -1357,6 +1372,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | next | dsl-ui `usePollTick({ active, intervalMs })`: a counter that goes up every interval while active (hidden tab skipped, catch-up once on return); a business component re-reads from a `$actions` GET handler on each tick, since a timer in a business component is flagged by `no-glue-in-business`. |
 | next | `GenericPageRunner` `beforeRequest(spec, { name, urlTemplate, routeParams, searchParams, body }) => { url, body }` (type `ActionRequestHook`): a host shapes the request of a named handler right before the fetcher, and the runner then skips its own placeholder substitution, `strictParams` and `omitUrlParamsFromBody`; a throw fails the action. `hostActionKeys: string[]`: `$actions` keys the host reads from `spec` in that hook, accepted by the runtime unknown-key check and by the `hostActionKeys` option of `findUnknownKeys` / `compileDslDocument` / `compileDslPagesDir` (listed after the built-in keys); other typos are still reported. Both optional: absent, nothing changes. |
 | next | Density is a host token set: `text-xs/sm/base` read `--text-xs/-sm/-base` and `--leading-xs/-sm/-base` (unset = Tailwind's values), and the icon button heights are `calc()` on the leading tokens. An app shell sets them on `:root`; a module must not redefine `.text-xs`. See `theming.md`. |
+| next | `$queries` (named GET reads, `ctx.<name>` with the read defaults, compiler checks `query-not-get`/`unknown-query-key`) and `useQuery(runner, params, { paceMs })` in `@wadeck-app/dsl-renderer`: loading, last good data, error, latest-wins on the parameters, pace, hidden tab. See "Reads a component drives". |
 | next | `CodeBlock` takes `copyPlacement: top | end` (default `top`, the Copy button in its own row above the text): `end` puts it after the text on the same line, for a one-line command. |
 | next | `DataTable` takes `expansionMode: single | multiple` (default `single`, today's accordion): `multiple` keeps every opened row open, each toggle closes only its own row; `expansionCondition` and the stable row key apply in both modes. |
 | next | dsl-ui fonts are host tokens: `font-sans` reads `--font-sans` (fallback Inter, then the system stack) and `font-mono` reads `--font-mono` (fallback the Tailwind monospace stack). A shell registers its font faces and sets the two variables once on `:root`; a module registers extra families through the shell, not by embedding base64. Nothing changes for an app that sets neither. |

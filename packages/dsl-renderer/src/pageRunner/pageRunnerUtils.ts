@@ -91,8 +91,32 @@ export interface PageSpec {
 	$route?: string;
 	$sources?: Record<string, RawSourceSpec>;
 	$actions?: Record<string, RawActionSpec>;
+	/** Named reads: a GET url (string, or `{ url }`), called from a component through `ctx.<name>` like an action but with the read defaults. */
+	$queries?: Record<string, string | { url: string }>;
 	$vars?: Record<string, unknown>;
 	$brains?: Record<string, import('./brainsTypes.js').RawBrainSpec>;
+}
+
+/**
+ * The page's `$queries` as action entries, merged with its `$actions`: a query is a handler with the read defaults (no notification of its own, calls may
+ * overlap, a missing placeholder fails before the request, the url fields are not repeated in the body). A name used by both is an authoring error.
+ */
+export function mergeQueriesIntoActions($actions: PageSpec['$actions'], $queries: PageSpec['$queries']): PageSpec['$actions'] {
+	if ($queries == null) {
+		return $actions;
+	}
+	const merged: Record<string, RawActionSpec> = { ...($actions ?? {}) };
+	for (const [name, raw] of Object.entries($queries)) {
+		if ($actions != null && name in $actions) {
+			throw new Error(`[GenericPageRunner] "${name}" is declared in both $actions and $queries: a handler is one or the other. Rename one (a read is a query, a write an action).`);
+		}
+		const url = typeof raw === 'string' ? raw : raw?.url;
+		if (typeof url !== 'string') {
+			throw new Error(`[GenericPageRunner] $queries.${name} has no url: write \`${name}: "GET /api/..."\`.`);
+		}
+		merged[name] = { url, notify: false, notifyFailure: false, concurrent: true, strictParams: true, omitUrlParamsFromBody: true };
+	}
+	return merged;
 }
 
 export function normalizeAction(raw: RawActionSpec): ActionSpec {

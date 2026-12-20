@@ -47,6 +47,40 @@ export const KNOWN_ACTION_KEYS = ['url', 'resultKey', 'requestKey', 'reloadSourc
 // only when a `params` value reads `$urlParam.<k>` / `$route.<k>` and that URL value changes.
 export const KNOWN_SOURCE_KEYS = ['url', 'poll', 'pollWhen', 'pollAlone', 'params', 'cache'] as const;
 
+// A `$queries.<name>` entry is a read: a GET url and nothing else. Every behaviour of a write (confirm, messages, reload, notification) is absent on purpose; the runner
+// gives a query the safe read defaults (no notification, calls may overlap, a missing placeholder fails before the request, the body never repeats the url fields).
+export const KNOWN_QUERY_KEYS = ['url'] as const;
+
+export interface QueryProblem {
+	code: 'unknown-query-key' | 'query-not-get' | 'query-without-url';
+	severity: 'error';
+	message: string;
+}
+
+/** What is wrong with one `$queries.<name>` entry as written. Shared by the compiler and the runner, so CI and the console say the same thing. */
+export function queryProblems(name: string, raw: unknown): QueryProblem[] {
+	const problems: QueryProblem[] = [];
+	const spec = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : undefined;
+	const url = typeof raw === 'string' ? raw : typeof spec?.['url'] === 'string' ? spec['url'] : undefined;
+	if (spec !== undefined) {
+		for (const key of Object.keys(spec)) {
+			if (!(KNOWN_QUERY_KEYS as readonly string[]).includes(key)) {
+				problems.push({
+					code: 'unknown-query-key',
+					severity: 'error',
+					message: `[$queries.${name}] "${key}" is not a query key: a query is a read, only \`url\` applies. A write, a confirmation, a message or a reload belongs in \`$actions\`.`,
+				});
+			}
+		}
+	}
+	if (url === undefined) {
+		problems.push({ code: 'query-without-url', severity: 'error', message: `[$queries.${name}] has no url: write \`${name}: "GET /api/..."\` or \`${name}: { url: "GET /api/..." }\`.` });
+	} else if (!/^GET\s/.test(url)) {
+		problems.push({ code: 'query-not-get', severity: 'error', message: `[$queries.${name}] url "${url}" is not a GET: a query only reads. A write belongs in \`$actions\`.` });
+	}
+	return problems;
+}
+
 export interface SourceProblem {
 	code: 'unknown-source-key' | 'unresolved-source-placeholder';
 	severity: 'error' | 'warning';

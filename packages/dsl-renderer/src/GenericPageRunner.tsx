@@ -17,6 +17,7 @@ import { useOutputs } from './pageRunner/useOutputs.js';
 import { reportLoadFailure } from './pageRunner/loadFailureNotice.js';
 import type { ShouldNotifyLoadFailure } from './pageRunner/loadFailureNotice.js';
 import type { ActionErrorInfo, ActionRequestHook, Fetcher, PageSpec } from './pageRunner/pageRunnerUtils.js';
+import { mergeQueriesIntoActions } from './pageRunner/pageRunnerUtils.js';
 import { computeRegistryFingerprint } from './registryHash.js';
 import { useSourceLoader } from './pageRunner/useSourceLoader.js';
 import { useVars } from './pageRunner/useVars.js';
@@ -169,9 +170,9 @@ function PageRunner({
 	}, [yamlText, compiled, registry]);
 
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars -- $route stripped from spread so it doesn't reach the render tree
-	const { $sources, $actions, $route, $vars: varsDecl, $brains: brainsDecl, ...pageNode } = doc;
+	const { $sources, $actions: declaredActions, $queries, $route, $vars: varsDecl, $brains: brainsDecl, ...pageNode } = doc;
 	const node = omitNavKeys(pageNode);
-
+	const $actions = useMemo(() => mergeQueriesIntoActions(declaredActions, $queries), [declaredActions, $queries]);
 	const [searchParams] = useSearchParams();
 	const routeParams = useParams() as Record<string, string>;
 

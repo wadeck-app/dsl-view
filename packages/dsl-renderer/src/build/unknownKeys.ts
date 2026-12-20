@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import type { CompiledDslDiagnostic } from '../compiledDslArtifact.js';
-import { EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, sourceProblems } from '../dslKeys.js';
+import { EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, queryProblems, sourceProblems } from '../dslKeys.js';
 import type { ItemKeysSpec, MapSlotSpec } from '../dslKeys.js';
 import { checkItemKeys, checkNodeKeys, suggestKey } from '../nodeKeyCheck.js';
 import { findInvalidNodeProps } from '../nodePropIssues.js';
@@ -442,6 +442,15 @@ function findSourceProblems($sources: unknown, diagnostics: CompiledDslDiagnosti
 	}
 }
 
+function findQueryProblems($queries: unknown, diagnostics: CompiledDslDiagnostic[]): void {
+	if ($queries == null || typeof $queries !== 'object') return;
+	for (const [name, raw] of Object.entries($queries as Record<string, unknown>)) {
+		for (const problem of queryProblems(name, raw)) {
+			diagnostics.push({ severity: problem.severity, type: '$queries', nodePath: `$queries.${name}`, code: problem.code, message: problem.message });
+		}
+	}
+}
+
 function findUnknownActionKeys($actions: unknown, diagnostics: CompiledDslDiagnostic[], hostActionKeys: readonly string[] = []): void {
 	// `$actions:` with nothing under it parses to null: no actions, nothing to check.
 	if ($actions == null || typeof $actions !== 'object') return;
@@ -509,8 +518,9 @@ export function findUnknownKeys(
 		return diagnostics;
 	}
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const { $sources, $actions, $route, $vars, $brains, ...pageNode } = doc;
+	const { $sources, $actions, $queries, $route, $vars, $brains, ...pageNode } = doc;
 	findUnknownActionKeys($actions, diagnostics, options?.hostActionKeys);
+	findQueryProblems($queries, diagnostics);
 	findSourceProblems($sources, diagnostics);
 	walk(omitNavKeys(pageNode), manifest, '$', diagnostics, options?.skipType, undefined, [], { placement: options?.placement, providedContexts: options?.providedContexts });
 	return diagnostics;
