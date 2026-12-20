@@ -19,6 +19,7 @@ export { UrlParamContext, useUrlParam, useOptionalUrlParam } from './context/Url
 export type { UrlParamService } from './context/UrlParamContext.js';
 export { opticalOffset, useOpticalCenter } from './hooks/useOpticalCenter.js';
 export { useTickingClock } from './hooks/useTickingClock.js';
+export { usePollTick } from './hooks/usePollTick.js';
 export { useFillContentArea } from './hooks/useFillContentArea.js';
 export { useElementWidth } from './hooks/useElementWidth.js';
 export type { UseElementWidthOptions } from './hooks/useElementWidth.js';
@@ -26,6 +27,7 @@ export { useDocumentTitle } from './hooks/useDocumentTitle.js';
 export { isStuck, useIsStuck } from './hooks/useIsStuck.js';
 export type { SentinelEntry } from './hooks/useIsStuck.js';
 export type { UseTickingClockOptions } from './hooks/useTickingClock.js';
+export type { UsePollTickOptions } from './hooks/usePollTick.js';
 export { formatDurationText, formatOverrunText, formatRemainingText, UNKNOWN_TEXT } from './utils/etaText.js';
 export { stripAnsi } from './utils/stripAnsi.js';
 export { describeOffset, formatCompactDuration, formatElapsed, formatPreciseDuration } from './utils/durationText.js';
