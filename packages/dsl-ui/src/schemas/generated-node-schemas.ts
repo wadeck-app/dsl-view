@@ -1157,6 +1157,7 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	fill: dsl(z.boolean()).default(false),
 	wrap: dsl(z.boolean()).default(false),
 	oneLine: dsl(z.boolean()).default(false),
+	reserveControlHeight: dsl(z.boolean()).default(false),
 	columns: z.unknown().optional(),
 	minColumn: dsl(z.number()).optional(),
 	as: z.unknown().optional(),
@@ -1203,6 +1204,7 @@ export const ScrollAreaNodeSchema = baseNode.extend({
 	fill: dsl(z.boolean()).default(false),
 	ariaLabel: z.string().optional(),
 	focusable: dsl(z.boolean()).default(false),
+	maxHeight: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
 	padding: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
 	className: z.string().optional(),
 });

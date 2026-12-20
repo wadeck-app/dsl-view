@@ -23,6 +23,7 @@ $vars:
   HorizontalStack__fill: false
   HorizontalStack__wrap: false
   HorizontalStack__oneLine: false
+  HorizontalStack__reserveControlHeight: false
   HorizontalStack__ariaSelected: false
   HorizontalStack__group: false
   HorizontalStack__reveal: false
@@ -33,6 +34,7 @@ $vars:
   ScrollArea__axis: "vertical"
   ScrollArea__fill: false
   ScrollArea__focusable: false
+  ScrollArea__maxHeight: "sm"
   ScrollArea__padding: "sm"
   Section__fill: false
   Section__boxed: false
@@ -271,7 +273,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Flex row with configurable gap, alignment and justification, and an optional behaviour per child through `itemSizes` (`fixed` 20rem, `flex` takes the free space and shrinks, `auto` natural width and never shrinks, `shrink` natural width but may shrink, `end` pushes itself and the next children to the end of the row); pick it over VerticalStack to lay children side by side. Same `as`, `role`, `ariaLabel`, `id` and `elementRef` as VerticalStack (`as: ul` with `li` children for a list, `role: toolbar` for a group of buttons). `as: header` draws the top band of a page or section; `as: span` makes it an inline row (a stack inside a button or a sentence, where a `div` is invalid); `elementRef` (code only) gives the root element. `padding`, `paddingX`, `paddingY`, `paddingTop`, `paddingBottom` (sm, md, lg: 0.5, 0.75, 1rem) pad the stack itself, so a padded row needs no wrapper class; a single side wins over `paddingY` and `padding` for that side. `gapX`/`gapY` set the gap of one axis (the values of `gap`); `breakWords` lets a long word wrap inside the stack (`overflow-wrap: anywhere`); `role: note` is allowed. `sticky` sticks the stack under the app shell bar (no background of its own: put it in a Card if content scrolls behind it)."
+        text: "Flex row with configurable gap, alignment and justification, and an optional behaviour per child through `itemSizes` (`fixed` 20rem, `flex` takes the free space and shrinks, `auto` natural width and never shrinks, `shrink` natural width but may shrink, `end` pushes itself and the next children to the end of the row); pick it over VerticalStack to lay children side by side. Same `as`, `role`, `ariaLabel`, `id` and `elementRef` as VerticalStack (`as: ul` with `li` children for a list, `role: toolbar` for a group of buttons). `as: header` draws the top band of a page or section; `as: span` makes it an inline row (a stack inside a button or a sentence, where a `div` is invalid); `elementRef` (code only) gives the root element. `padding`, `paddingX`, `paddingY`, `paddingTop`, `paddingBottom` (sm, md, lg: 0.5, 0.75, 1rem) pad the stack itself, so a padded row needs no wrapper class; a single side wins over `paddingY` and `padding` for that side. `gapX`/`gapY` set the gap of one axis (the values of `gap`); `breakWords` lets a long word wrap inside the stack (`overflow-wrap: anywhere`); `role: note` is allowed. `sticky` sticks the stack under the app shell bar (no background of its own: put it in a Card if content scrolls behind it). `reserveControlHeight` keeps the row at least as tall as a small control (26px) so a row that sometimes holds a button does not change height when it appears."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -426,6 +428,9 @@ items:
             label: "oneLine"
             bind: "HorizontalStack__oneLine"
           - $type: "Switch"
+            label: "reserveControlHeight"
+            bind: "HorizontalStack__reserveControlHeight"
+          - $type: "Switch"
             label: "ariaSelected"
             bind: "HorizontalStack__ariaSelected"
           - $type: "Switch"
@@ -447,12 +452,13 @@ items:
         fill: "$vars.HorizontalStack__fill"
         wrap: "$vars.HorizontalStack__wrap"
         oneLine: "$vars.HorizontalStack__oneLine"
+        reserveControlHeight: "$vars.HorizontalStack__reserveControlHeight"
         ariaSelected: "$vars.HorizontalStack__ariaSelected"
         group: "$vars.HorizontalStack__group"
         reveal: "$vars.HorizontalStack__reveal"
         dimmed: "$vars.HorizontalStack__dimmed"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `hiddenBelow` | unknown | no |\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `breakWords` | boolean | no |\n| `gapX` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `gapY` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `align` | items-start / items-center / items-end / items-stretch / items-baseline | no |\n| `justify` | justify-start / justify-center / justify-end / justify-between / justify-around / justify-evenly | no |\n| `fill` | boolean | no |\n| `wrap` | boolean | no |\n| `oneLine` | boolean | no |\n| `columns` | unknown | no |\n| `minColumn` | number | no |\n| `as` | unknown | no |\n| `role` | unknown | no |\n| `ariaLabel` | string | no |\n| `ariaLevel` | number | no |\n| `ariaSelected` | boolean | no |\n| `id` | string | no |\n| `padding` | unknown | no |\n| `paddingX` | unknown | no |\n| `paddingY` | unknown | no |\n| `paddingTop` | unknown | no |\n| `paddingBottom` | unknown | no |\n| `elementRef` | unknown | no |\n| `group` | boolean | no |\n| `reveal` | boolean | no |\n| `dimmed` | boolean | no |\n| `aria-describedby` | string | no |\n| `items` | array | no |\n| `itemSizes` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `hiddenBelow` | unknown | no |\n| `gap` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `breakWords` | boolean | no |\n| `gapX` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `gapY` | gap-0 / gap-0.5 / gap-1 / gap-1.5 / gap-2 / gap-2.5 / gap-3 / gap-4 / gap-5 / gap-6 / gap-7 / gap-8 / gap-9 / gap-10 / gap-12 / gap-16 | no |\n| `align` | items-start / items-center / items-end / items-stretch / items-baseline | no |\n| `justify` | justify-start / justify-center / justify-end / justify-between / justify-around / justify-evenly | no |\n| `fill` | boolean | no |\n| `wrap` | boolean | no |\n| `oneLine` | boolean | no |\n| `reserveControlHeight` | boolean | no |\n| `columns` | unknown | no |\n| `minColumn` | number | no |\n| `as` | unknown | no |\n| `role` | unknown | no |\n| `ariaLabel` | string | no |\n| `ariaLevel` | number | no |\n| `ariaSelected` | boolean | no |\n| `id` | string | no |\n| `padding` | unknown | no |\n| `paddingX` | unknown | no |\n| `paddingY` | unknown | no |\n| `paddingTop` | unknown | no |\n| `paddingBottom` | unknown | no |\n| `elementRef` | unknown | no |\n| `group` | boolean | no |\n| `reveal` | boolean | no |\n| `dimmed` | boolean | no |\n| `aria-describedby` | string | no |\n| `items` | array | no |\n| `itemSizes` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -532,7 +538,7 @@ items:
         label: "layout"
     items:
       - $type: "Markdown"
-        text: "Scrolling region (vertical, horizontal or both) whose scrollbar can be forced dark or light to match its own surface; pick it for log or console panes. `focusable` with `ariaLabel` lets the keyboard scroll it; `ariaLabel` alone names a group."
+        text: "Scrolling region (vertical, horizontal or both) whose scrollbar can be forced dark or light to match its own surface; pick it for log or console panes. `focusable` with `ariaLabel` lets the keyboard scroll it; `ariaLabel` alone names a group. `maxHeight` caps the pane and scrolls beyond it (a log or stderr tail); not with `fill`."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -563,6 +569,16 @@ items:
             label: "focusable"
             bind: "ScrollArea__focusable"
           - $type: "FieldSelect"
+            label: "maxHeight"
+            bind: "ScrollArea__maxHeight"
+            options:
+              - value: "sm"
+                label: "sm"
+              - value: "md"
+                label: "md"
+              - value: "lg"
+                label: "lg"
+          - $type: "FieldSelect"
             label: "padding"
             bind: "ScrollArea__padding"
             options:
@@ -577,9 +593,10 @@ items:
         axis: "$vars.ScrollArea__axis"
         fill: "$vars.ScrollArea__fill"
         focusable: "$vars.ScrollArea__focusable"
+        maxHeight: "$vars.ScrollArea__maxHeight"
         padding: "$vars.ScrollArea__padding"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `scheme` | auto / dark / light | no |\n| `axis` | vertical / horizontal / both | no |\n| `fill` | boolean | no |\n| `ariaLabel` | string | no |\n| `focusable` | boolean | no |\n| `padding` | sm / md / lg | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `scheme` | auto / dark / light | no |\n| `axis` | vertical / horizontal / both | no |\n| `fill` | boolean | no |\n| `ariaLabel` | string | no |\n| `focusable` | boolean | no |\n| `maxHeight` | sm / md / lg | no |\n| `padding` | sm / md / lg | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
