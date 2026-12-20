@@ -85,6 +85,7 @@ $vars:
   Text__block: false
   Tag__label: "Tag"
   Tag__color: "default"
+  Tag__dashed: false
   TimeBrush__valueKey: "sample"
   TimeBrush__kind: "line"
   TimeSeriesChart__yFormat: "number"
@@ -935,7 +936,7 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Small rounded label with a colour palette and optional remove button; use for free-form labels, Badge for statuses."
+        text: "Small rounded label with a colour palette and optional remove button; use for free-form labels, Badge for statuses. `hue` as a number 0 to 360 colours the tag from data (tint, 1px border, ink, same drawing as Badge), wins over `color` (reported); `dashed` makes that border dashed (needs a numeric `hue`)."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -958,11 +959,15 @@ items:
                 label: "yellow"
               - value: "purple"
                 label: "purple"
+          - $type: "Switch"
+            label: "dashed"
+            bind: "Tag__dashed"
       - $type: "Tag"
         label: "$vars.Tag__label"
         color: "$vars.Tag__color"
+        dashed: "$vars.Tag__dashed"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `color` | default / blue / green / red / yellow / purple | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `color` | default / blue / green / red / yellow / purple | no |\n| `hue` | number | no |\n| `dashed` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
