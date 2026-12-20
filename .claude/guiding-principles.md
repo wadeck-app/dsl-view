@@ -29,6 +29,11 @@
 - Consumer manages the Tailwind pipeline, but `dsl-ui` owns the palette: it ships `theme.css` (the tokens and `color-scheme`) plus `tailwind-preset.js`, and the consumer imports both. It ships no compiled utility CSS.
 - `content` must list dsl-ui's sources via the preset's named `dslUiContent` export — Tailwind reads `content` from the top-level config only, so a preset cannot contribute scan paths. Omitting it builds successfully and renders every dsl-ui component unstyled.
 
+- No permanent workaround. A consumer that compensates for a missing generic behaviour (dsl-view) or a missing host capability (app-core) is reporting a defect: fix it at the source, then delete the compensation. Throwaway code is allowed for a quick experiment only.
+- An app-module has no CSS scope: no Tailwind `important`, no wrapper class, no exported `Scope`. It follows the dsl-ui theme and style; the shell layers each module sheet. Enforced by `dsl-renderer/no-css-scope`.
+- PIN, elevation and CSRF belong to app-core (the shell fetcher and its dialogs). A module or dsl-view never interprets PIN outcomes, retries a CSRF refusal or queues prompts itself; the module shows the fetcher's `error.message`.
+- Code in dsl-view stays agnostic of the app-module concept (shell, manifest, CSRF). Only violation rules may name an app-module layout.
+
 ## Scope of dsl-ui
 - `dsl-ui` contains only generic UI components. A component with a product concept in its name, props, copy, endpoint or data shape is domain code: it belongs in the requesting project's own library (e.g. `dsl-ui-wdrive`), never here.
 - A component that names a product concept is rejected or extracted. A domain-neutral component with a single consumer is accepted only while its API carries no product vocabulary, endpoint or data shape.

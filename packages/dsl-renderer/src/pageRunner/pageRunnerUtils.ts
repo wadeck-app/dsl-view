@@ -36,6 +36,8 @@ export interface ActionSpec {
 	 * existing pages pass already-encoded values (substituting them again would double-encode) and may rely on an empty one.
 	 */
 	strictParams?: boolean;
+	/** true = a form field the URL consumed through a `{key}` placeholder is not repeated in the request body (a route that refuses unknown fields then accepts the call); a body left empty is not sent. Default false: the whole form data is the body. */
+	omitUrlParamsFromBody?: boolean;
 }
 
 export type RawActionSpec = string | ActionSpec;

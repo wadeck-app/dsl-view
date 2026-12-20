@@ -206,6 +206,36 @@ body: ${body}
 	});
 });
 
+describe('named handler: omitUrlParamsFromBody', () => {
+	const PAGE = (spec: string) => `
+$actions:
+  save:
+    url: "PUT /api/groups/{id}"
+${spec}
+$type: Probe
+handler: save
+body: {id: "g1", name: "n"}
+`;
+
+	it('sends the whole form data by default (the id is in the URL and in the body)', async () => {
+		const { fetcher } = renderPage(PAGE(''));
+		fireEvent.click(screen.getByText('form'));
+		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('PUT /api/groups/g1', undefined, { id: 'g1', name: 'n' }, undefined));
+	});
+
+	it('leaves the fields the URL consumed out of the body when the action says so, and sends no body when nothing else is left', async () => {
+		const { fetcher } = renderPage(PAGE('    omitUrlParamsFromBody: true'));
+		fireEvent.click(screen.getByText('form'));
+		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('PUT /api/groups/g1', undefined, { name: 'n' }, undefined));
+	});
+
+	it('sends no body at all when the URL consumed every field', async () => {
+		const { fetcher } = renderPage(PAGE('    omitUrlParamsFromBody: true').replace('{id: "g1", name: "n"}', '{id: "g1"}'));
+		fireEvent.click(screen.getByText('form'));
+		await waitFor(() => expect(fetcher).toHaveBeenCalledWith('PUT /api/groups/g1', undefined, undefined, undefined));
+	});
+});
+
 describe('named handler: resultKey and local actions', () => {
 	const PAGE = (spec: string, body = '') => `
 $actions:

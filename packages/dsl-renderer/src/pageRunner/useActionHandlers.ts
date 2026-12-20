@@ -236,7 +236,20 @@ export function useActionHandlers(params: {
 									return '';
 								},
 							});
-						result = await fetcher(resolvedUrl, undefined, body, authHeaders);
+						let sentBody = body;
+						if (spec.omitUrlParamsFromBody && body) {
+							// Only the fields the URL took from the form data: a route or query value of the same name was used instead and the field stays.
+							const consumed = new Set<string>();
+							for (const match of spec.url.matchAll(/\{(\w+)\}/g)) {
+								const key = match[1]!;
+								if (!(key in currentRouteParams) && !(currentSearchParams?.has(key) ?? false) && key in body) {
+									consumed.add(key);
+								}
+							}
+							const rest = Object.fromEntries(Object.entries(body).filter(([k]) => !consumed.has(k)));
+							sentBody = Object.keys(rest).length > 0 ? rest : undefined;
+						}
+						result = await fetcher(resolvedUrl, undefined, sentBody, authHeaders);
 						notifySuccess(notifyRef.current, name, spec, result);
 						if (spec.resultKey && mountedRef.current) {
 							setExtras(prev => ({
