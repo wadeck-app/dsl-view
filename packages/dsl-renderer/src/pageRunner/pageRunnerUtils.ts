@@ -293,8 +293,32 @@ export interface SubstituteUrlOptions {
 	onMissing?: (key: string) => string;
 }
 
+/**
+ * `{key?}` marks an optional QUERY value: `?day={day?}` loses the whole `day=...` pair when the value is absent or empty, and the `?` when no pair is left.
+ * In the path it is an error (a path segment cannot be left out). A plain `{key}` stays required.
+ */
+function dropAbsentOptionalPairs(url: string, params: Record<string, string>): string {
+	if (!/\{[^}]+\?\}/.test(url)) {
+		return url;
+	}
+	const at = url.search(/\?(?!\})/);
+	const path = at === -1 ? url : url.slice(0, at);
+	const optionalInPath = /\{([^}]+)\?\}/.exec(path);
+	if (optionalInPath) {
+		throw new Error(`Optional placeholder {${optionalInPath[1]}?} in the path of "${url}": only a query value (\`?name={${optionalInPath[1]}?}\`) can be optional, a path segment cannot be left out.`);
+	}
+	const kept = (at === -1 ? '' : url.slice(at + 1))
+		.split('&')
+		.filter(pair => {
+			const optional = /\{([^}]+)\?\}/.exec(pair);
+			return optional === null || (params[optional[1]!] ?? '') !== '';
+		})
+		.map(pair => pair.replace(/\{([^}]+)\?\}/g, '{$1}'));
+	return kept.length === 0 ? path : `${path}?${kept.join('&')}`;
+}
+
 export function substituteUrlParams(url: string, params: Record<string, string>, options?: SubstituteUrlOptions): string {
-	return url.replace(/\{([^}]+)\}/g, (_, key: string) => {
+	return dropAbsentOptionalPairs(url, params).replace(/\{([^}]+)\}/g, (_, key: string) => {
 		const value = params[key];
 		if (value === undefined || value === '') {
 			if (options?.onMissing) {

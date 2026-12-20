@@ -17,6 +17,7 @@ function Probe({ ctx }: RegistryRenderProps) {
 	return (
 		<div>
 			<button onClick={() => void read?.({ runId: 'r 1' }).then(r => setResult(JSON.stringify(r)), (e: unknown) => setResult(`rejected: ${getErrorMessage(e)}`))}>read</button>
+			<button onClick={() => void read?.({ runId: 'r1', probe: 'all' }).then(r => setResult(JSON.stringify(r)), (e: unknown) => setResult(`rejected: ${getErrorMessage(e)}`))}>read-probe</button>
 			<button onClick={() => void read?.({}).then(r => setResult(JSON.stringify(r)), (e: unknown) => setResult(`rejected: ${getErrorMessage(e)}`))}>read-empty</button>
 			<span data-testid="result">{result}</span>
 		</div>
@@ -53,6 +54,17 @@ describe('$queries', () => {
 		const [url, , body] = fetcher.mock.calls[0] as unknown as [string, unknown, unknown];
 		expect(url).toBe('GET /api/runs/r%201');
 		expect(body).toBeUndefined();
+	});
+
+	it('an optional query value is sent when given and dropped when absent, and never repeated in the body', async () => {
+		const fetcher = vi.fn(async () => ({ ok: true }));
+		renderPage(PAGE('$queries:\n  readRun:\n    url: "GET /api/runs/{runId}?probe={probe?}"\n'), fetcher);
+		fireEvent.click(screen.getByText('read-probe'));
+		fireEvent.click(screen.getByText('read'));
+		await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+		const calls = fetcher.mock.calls as unknown as Array<[string, unknown, unknown]>;
+		expect(calls.map(call => call[0]).sort()).toEqual(['GET /api/runs/r%201', 'GET /api/runs/r1?probe=all']);
+		expect(calls.map(call => call[2])).toEqual([undefined, undefined]);
 	});
 
 	it('a query is also written as the bare url string', async () => {

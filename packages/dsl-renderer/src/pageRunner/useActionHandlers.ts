@@ -261,7 +261,7 @@ export function useActionHandlers(params: {
 						if (!hooked && spec.omitUrlParamsFromBody && body) {
 							// Only the fields the URL took from the form data: a route or query value of the same name was used instead and the field stays.
 							const consumed = new Set<string>();
-							for (const match of spec.url.matchAll(/\{(\w+)\}/g)) {
+							for (const match of spec.url.matchAll(/\{(\w+)\??\}/g)) {
 								const key = match[1]!;
 								if (!(key in currentRouteParams) && !(currentSearchParams?.has(key) ?? false) && key in body) {
 									consumed.add(key);

@@ -109,6 +109,33 @@ describe('substituteUrlParams', () => {
 	});
 });
 
+describe('substituteUrlParams: optional query values {key?}', () => {
+	const sub = (url: string, params: Record<string, string>) => substituteUrlParams(url, params, { encode: true, onMissing: key => { throw new Error(`missing ${key}`); } });
+
+	it('keeps the pair when the value is there, encoded', () => {
+		expect(sub('GET /d?day={day?}', { day: '2026 12' })).toBe('GET /d?day=2026%2012');
+	});
+
+	it('drops the pair when the value is absent or empty, and the ? when no pair is left', () => {
+		expect(sub('GET /d?day={day?}', {})).toBe('GET /d');
+		expect(sub('GET /d?day={day?}', { day: '' })).toBe('GET /d');
+	});
+
+	it('keeps the other pairs and moves the ? to the first one left', () => {
+		expect(sub('GET /d?a={a?}&b={b?}&c={c}', { b: '2', c: '3' })).toBe('GET /d?b=2&c=3');
+		expect(sub('GET /d?a={a?}&b={b?}', { a: '1' })).toBe('GET /d?a=1');
+		expect(sub('GET /d?x=1&a={a?}', {})).toBe('GET /d?x=1');
+	});
+
+	it('a required query placeholder is still required', () => {
+		expect(() => sub('GET /d?day={day}', {})).toThrow('missing day');
+	});
+
+	it('an optional placeholder in the path is an error naming it', () => {
+		expect(() => sub('GET /d/{id?}', { id: '1' })).toThrow(/\{id\?\}.*path|path.*\{id\?\}/);
+	});
+});
+
 describe('collectRowUrlParams', () => {
 	it('row values win over route params, which win over search params; non-primitives are skipped', () => {
 		const result = collectRowUrlParams(
