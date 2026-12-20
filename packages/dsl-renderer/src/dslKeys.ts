@@ -1,6 +1,8 @@
 // React-free DSL key constants, shared by the runtime renderer and the Node-only build tooling
 // (src/build/unknownKeys.ts, src/build/dslCompiler.ts) so a CLI can import them without React.
 
+import { ENGINE_ACTION_KEYS, isTypedAction } from './actionTypes.js';
+import type { ActionTypeDescriptor } from './actionTypes.js';
 import { ENGINE_SOURCE_KEYS, isTypedSource } from './sourceTypes.js';
 import type { SourceTypeDescriptor } from './sourceTypes.js';
 
@@ -54,14 +56,83 @@ export const KNOWN_SOURCE_KEYS = ['url', 'poll', 'pollWhen', 'pollAlone', 'param
 // gives a query the safe read defaults (no notification, calls may overlap, a missing placeholder fails before the request, the body never repeats the url fields).
 export const KNOWN_QUERY_KEYS = ['url'] as const;
 
+export interface ActionProblem {
+	code: 'unknown-action-key' | 'unknown-query-key' | 'unknown-action-type' | 'action-types-unchecked' | 'action-type-problem' | 'query-type-not-read';
+	severity: 'error' | 'warning';
+	message: string;
+}
+
+/**
+ * Problems of a `$actions` / `$queries` entry written with `$type`: the type must exist, a query needs a read type, its keys must be
+ * the lifecycle keys (actions only) or its own, and the type has the last word on the rest.
+ */
+export function typedActionProblems(
+	section: '$actions' | '$queries',
+	name: string,
+	spec: Record<string, unknown>,
+	types: Readonly<Record<string, ActionTypeDescriptor>> | undefined,
+	actionNames: readonly string[]
+): ActionProblem[] {
+	const where = `[${section}.${name}]`;
+	const type = spec['$type'];
+	if (typeof type !== 'string' || type === '') {
+		return [{ code: 'unknown-action-type', severity: 'error', message: `${where} "$type" must name an action type of the host (a non-empty string), got ${JSON.stringify(type) ?? 'nothing'}.` }];
+	}
+	if (types === undefined) {
+		return [
+			{
+				code: 'action-types-unchecked',
+				severity: 'warning',
+				message: `${where} $type "${type}" could not be checked: no action types were given to the compiler, so its keys are not validated. Pass \`actionTypes\` (the same object as the \`actionTypes\` prop of GenericPageRunner).`,
+			},
+		];
+	}
+	const descriptor = types[type];
+	if (descriptor === undefined) {
+		const known = Object.keys(types);
+		return [{ code: 'unknown-action-type', severity: 'error', message: `${where} unknown action type "${type}". Types of this host: ${known.length > 0 ? known.join(', ') : '(none registered)'}.` }];
+	}
+	if (section === '$queries' && descriptor.access !== 'read') {
+		const readers = Object.keys(types).filter(key => types[key]!.access === 'read');
+		return [
+			{
+				code: 'query-type-not-read',
+				severity: 'error',
+				message: `${where} type "${type}" writes: a query only reads. Use a read type (${readers.length > 0 ? readers.join(', ') : 'none registered'}) or move it to $actions.`,
+			},
+		];
+	}
+	const allowed = section === '$actions' ? [...ENGINE_ACTION_KEYS, ...descriptor.specKeys] : ['$type', ...descriptor.specKeys];
+	const problems: ActionProblem[] = [];
+	for (const key of Object.keys(spec)) {
+		if (!allowed.includes(key)) {
+			problems.push({
+				code: section === '$actions' ? 'unknown-action-key' : 'unknown-query-key',
+				severity: 'error',
+				message: `${where} unknown key "${key}" for ${section === '$actions' ? 'action' : 'query'} type "${type}" - it has no effect. Keys: ${allowed.join(', ')}`,
+			});
+		}
+	}
+	if (problems.length > 0) {
+		return problems;
+	}
+	for (const problem of descriptor.validate(name, spec, actionNames)) {
+		problems.push({ code: 'action-type-problem', severity: problem.severity ?? 'error', message: `${where} ${problem.message}` });
+	}
+	return problems;
+}
+
 export interface QueryProblem {
-	code: 'unknown-query-key' | 'query-not-get' | 'query-without-url';
-	severity: 'error';
+	code: 'unknown-query-key' | 'query-not-get' | 'query-without-url' | ActionProblem['code'];
+	severity: 'error' | 'warning';
 	message: string;
 }
 
 /** What is wrong with one `$queries.<name>` entry as written. Shared by the compiler and the runner, so CI and the console say the same thing. */
-export function queryProblems(name: string, raw: unknown): QueryProblem[] {
+export function queryProblems(name: string, raw: unknown, types?: Readonly<Record<string, ActionTypeDescriptor>>, actionNames: readonly string[] = []): QueryProblem[] {
+	if (isTypedAction(raw)) {
+		return typedActionProblems('$queries', name, raw, types, actionNames);
+	}
 	const problems: QueryProblem[] = [];
 	const spec = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : undefined;
 	const url = typeof raw === 'string' ? raw : typeof spec?.['url'] === 'string' ? spec['url'] : undefined;

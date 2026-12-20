@@ -321,7 +321,38 @@ $sources:
 - The host registers the types: `<GenericPageRunner sourceTypes={{ http, storage }} />`, and passes the same object as `sourceTypes` to `compileDslDocument` / `findUnknownKeys` (without it a `$type` entry is reported as `source-types-unchecked`, a warning). Contract: `SourceType` in `@wadeck-app/dsl-renderer` (`specKeys`, `validate(name, spec)`, `subscribe(spec, params, emit)` returning the cancel function; `emit.loading()`, `emit.data(value)`, `emit.error(error)`).
 - The type owns timing: polling, cache and ordering of its own answers. The page sees the usual `$sources.<name>`, `$ctx.$initialLoading` (until the entry answers once), `$ctx.$refreshing` and `$ctx.$sourceErrors`; `$refresh('<name>')` / `RefreshButton` cancel and restart the subscription.
 - Checked at build: unknown type (lists the host's), key the type does not declare, problems the type's `validate` finds, a dependency that is not a source, a loop, and an entry read through the fetcher that reads a typed one (`typed-source-dependency`).
-- Entries without `$type` keep going through `fetcher` and keep their keys (`url`, `poll`, `cache`...). Mixed pages work. Not yet typed: `$actions`, `$queries` and the `$brains` requests (deprecated); not yet provided: a result type of the source (`typeOf`) and a shared library with a ready-made `http` type.
+- Entries without `$type` keep going through `fetcher` and keep their keys (`url`, `poll`, `cache`...). Mixed pages work. The `$brains` requests (deprecated) are not typed; not yet provided: a result type of the source (`typeOf`). dsl-renderer ships no `http` or `storage` type: each host writes its own. Code is shared through a library only when a second real consumer needs the same code.
+
+### Action and query types: `$type` on `$actions` / `$queries`
+
+Same rule as for sources: the host decides what an action is (the request, the url grammar, CSRF, what is sent), a page says which with `$type`. dsl-renderer keeps the lifecycle around the call; every other key belongs to the type.
+
+```yaml
+$actions:
+  createJob:
+    $type: http
+    # keys of the host's type
+    url: POST /api/jobs
+    onSuccess: $goHome
+    # lifecycle, owned by dsl-renderer
+    confirm: Create this job?
+    successMessage: Job created
+    reloadSources: [jobs]
+  goHome:
+    $type: navigate
+    to: /jobs/{id}
+$queries:
+  search:
+    $type: http
+    url: GET /api/jobs?q={q?}
+```
+
+- Lifecycle keys of a typed `$actions` entry: `confirm`, `successMessage`, `errorPrefix`, `notify`, `notifyFailure`, `concurrent`, `resultKey`, `requestKey`, `reloadSources`, `clear`. A typed `$queries` entry takes the keys of its type only; it always gets the read defaults (no feedback, calls may overlap).
+- The host registers `actionTypes={{ http, navigate }}` and passes the same object as `actionTypes` to `compileDslDocument` / `findUnknownKeys`. Contract `ActionType`: `specKeys`, `access` (`'read'` or `'write'`: a query accepts `'read'` only), `validate(name, spec, actionNames)` (`actionNames` lets a key point at another handler), `execute(spec, call, run)`.
+- `call` carries the raw ingredients: `kind` (`named`: a form or button handler, `row`, `batch`), `name`, `routeParams`, `searchParams`, `row` or `rows` and `option` (the choice made in the batch bar), and the plain `body`. The type decides which value wins for a placeholder, so a row action and a form action can differ without dsl-renderer knowing.
+- `execute` resolves with the answer (a `message` string in it is the success feedback, `resultKey` stores it) or rejects to fail the action. `run(name, payload)` calls another handler of the page with its own confirm, feedback and reload: it is how a type implements a "then" (`onSuccess`) with the answer as payload. An unknown name rejects, listing the handlers.
+- The page reads `$ctx.$actionPending.<name>` while a call runs and `$ctx.$actionError.<name>` (the message of the last failure, until the next call of that action starts) for every action, typed or not.
+- Entries without `$type` keep going through `fetcher` and `beforeRequest`. dsl-renderer ships no `http` or `navigate` type.
 
 ### Reads a component drives: `$queries` and `useQuery`
 
@@ -1377,6 +1408,8 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.12.19-594` | `HorizontalStack` takes `hiddenBelow` (`sm`, `md` or `lg`): the stack is hidden below that breakpoint with CSS only (`max-<bp>:hidden`), it stays in the DOM and keeps its children mounted, so a search box inside keeps its focus and text when the width crosses the breakpoint. |
 | `2026.12.19-596` | New rule `dsl-renderer/component-has-story` in `dslLibRules` (subpath `@wadeck-app/dsl-renderer/violations/component-has-story`): every component of an app-module, business or fork, has a story file next to it. It blocks in `app-core-cli check` like the other rules, so a module needs stories (and a Storybook that renders them) before it adopts a CLI that bundles this version. |
 | `2026.12.19-597` | `IconButton` `badge` is anchored to the corner of the icon, not to the corner of the button: it overlaps the 16px icon by the same 6x7 px on `icon-xs` (22px), `icon-sm`, `icon` and `icon-field`. Before, the same fixed offset covered 52% of the icon on a 22px button and 13.5% on a 36px one (measured on the real page). The badge sticks out about 8px right and 6px above a 22px button: leave that room. |
+| next | `$actions` and `$queries` entries may be written with `$type` and are then executed by an action type the host registers (`actionTypes` prop and compile option); see "Action and query types". New context key `$ctx.$actionError.<name>` (message of the last failure, for typed and untyped actions). Entries without `$type` are unchanged. |
+| next | A brain param that looks like an expression but does not resolve (`id: $route.id`: only `$outputs`, `$sources`, `$vars`, `$brains` do) now warns once in development; it still reaches the brain as text. |
 | next | `$sources` entries may be written with `$type` and are then read by a source type the host registers (`sourceTypes` prop and compile option); see "Source types". Entries without `$type` are unchanged. |
 | next | `$brains` is deprecated: each brain gets a `deprecated-brain` warning (compiler and development console); nothing is removed. |
 | next | `dsl-renderer/component-has-story` is a WARNING until 2026-12-19T20:20Z (`blocking` is false before, undefined after: time based, read when the check runs), then an ERROR in `app-core-cli check` for every module whose CLI bundles this version, including CLIs published before that time. The message is ONE finding per package (count + first three missing stories), not one line per file. A module with components and no stories fails from the deadline: write the stories (and a Storybook that renders them) before then. |

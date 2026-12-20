@@ -41,6 +41,21 @@ function walkPath(start: unknown, keys: string[]): unknown {
 	return current;
 }
 
+/**
+ * Params of a brain that look like an expression but are not resolved: only `$outputs`, `$sources`, `$vars` and `$brains` are. Written as
+ * `id: $route.id` they reach the brain as the literal text "$route.id" (the route params are already merged into the url of `$http` and `navigate`).
+ */
+function unresolvedExpressionParams(spec: Record<string, unknown>): Array<[string, string]> {
+	const found: Array<[string, string]> = [];
+	for (const [key, value] of Object.entries(spec)) {
+		if (key.startsWith('$') || BRAIN_OPTION_KEYS.has(key) || typeof value !== 'string') continue;
+		if (value.startsWith('$') && !isReactiveRef(value) && !value.startsWith('$chain.')) {
+			found.push([key, value]);
+		}
+	}
+	return found;
+}
+
 function resolveParamFromCtx(value: string, ctx: Record<string, unknown>): unknown {
 	const [root, ...rest] = value.slice(1).split('.');
 	if (root === 'outputs') {
@@ -252,6 +267,8 @@ export function useBrains(params: {
 	const warnedRetiredNotify = useRef<Set<string>>(new Set());
 	// Brains already told they are deprecated (one warning per brain).
 	const warnedDeprecated = useRef<Set<string>>(new Set());
+	// Brain params that look like an expression and are passed as text (one warning per brain and key).
+	const warnedLiteral = useRef<Set<string>>(new Set());
 
 	const runBrain = useCallback(
 		async (
@@ -399,6 +416,18 @@ export function useBrains(params: {
 				warnedDeprecated.current.add(brainId);
 				for (const problem of brainProblems(brainId, rawSpec)) {
 					devWarn(problem.message);
+				}
+			}
+			const steps = '$chain' in rawSpec && Array.isArray(rawSpec['$chain']) ? (rawSpec['$chain'] as Record<string, unknown>[]) : [rawSpec];
+			for (const step of steps) {
+				for (const [key, value] of unresolvedExpressionParams(step)) {
+					if (!warnedLiteral.current.has(`${brainId}.${key}`)) {
+						warnedLiteral.current.add(`${brainId}.${key}`);
+						devWarn(
+							`[useBrains] brain "${brainId}": "${key}: ${value}" is passed as the literal text: only $outputs, $sources, $vars and $brains resolve in a brain param. ` +
+								'Route params are already merged into the url of $http and navigate brains, so drop it; otherwise use $vars or $sources.'
+						);
+					}
 				}
 			}
 			const currentReactive = collectReactiveParams(rawSpec, ctxWithBrains);

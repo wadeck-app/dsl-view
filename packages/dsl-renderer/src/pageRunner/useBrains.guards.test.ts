@@ -144,3 +144,49 @@ describe('unknown brains and reactive refs through the shared path walker', () =
 		expect(received[0]!['bare']).toBeUndefined();
 	});
 });
+
+describe('brain params that look like an expression but are not resolved', () => {
+	const literalWarnings = (warn: ReturnType<typeof vi.spyOn>) => warn.mock.calls.map(([message]) => String(message)).filter(message => message.includes('literal text'));
+
+	it('warns once per brain and key, naming what resolves, and the text still reaches the brain', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		const { params, rerender } = setup({ pick: { $brain: '$brains.$ctx.setVar', varName: 'x', value: '$route.id' } });
+		await waitFor(() => expect(params.setVar).toHaveBeenCalledWith('x', '$route.id'));
+		rerender();
+		expect(literalWarnings(warn)).toStrictEqual([
+			'[useBrains] brain "pick": "value: $route.id" is passed as the literal text: only $outputs, $sources, $vars and $brains resolve in a brain param. ' +
+				'Route params are already merged into the url of $http and navigate brains, so drop it; otherwise use $vars or $sources.',
+		]);
+	});
+
+	it('does not warn for what resolves, nor for plain text', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		const { params } = setup(
+			{
+				a: { $brain: '$brains.$ctx.setVar', varName: 'x', value: '$vars.y' },
+				b: { $brain: '$brains.$ctx.setVar', varName: 'x2', value: '$sources.s.field' },
+				c: { $brain: '$brains.$ctx.setVar', varName: 'x3', value: '$outputs.o.e' },
+				d: { $brain: '$brains.$ctx.setVar', varName: 'x4', value: '$brains.a.v' },
+				e: { $brain: '$brains.$ctx.setVar', varName: 'x5', value: 'plain' },
+			},
+			{ ctx: { $vars: { y: 1 }, $outputs: { o: { e: 2 } }, $brains: {}, s: { field: 3 } } }
+		);
+		await waitFor(() => expect(params.setVar).toHaveBeenCalledWith('x5', 'plain'));
+		expect(literalWarnings(warn)).toStrictEqual([]);
+	});
+
+	it('looks inside the steps of a chain, and a $chain reference is not a mistake', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		const { params } = setup({
+			seq: {
+				$chain: [
+					{ id: 'a', $brain: '$brains.$ctx.setVar', varName: 'x', value: '$urlParam.q' },
+					{ id: 'b', $brain: '$brains.$ctx.setVar', varName: 'y', value: '$chain.a.nothing' },
+				],
+			},
+		});
+		await waitFor(() => expect(params.setVar).toHaveBeenCalledTimes(2));
+		expect(literalWarnings(warn)).toHaveLength(1);
+		expect(literalWarnings(warn)[0]).toContain('brain "seq": "value: $urlParam.q"');
+	});
+});

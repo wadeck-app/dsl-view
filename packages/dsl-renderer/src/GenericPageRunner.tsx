@@ -6,7 +6,7 @@ import type { CompiledDslArtifact } from './compiledDslArtifact.js';
 import { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
 import type { ComponentRegistry } from './ComponentRegistry.js';
 import { DslRenderer, omitNavKeys, resolveExpressionValue } from './engine/DslRenderer.js';
-import { devWarn } from './engine/devMode.js';
+import { devError, devWarn } from './engine/devMode.js';
 import { ActionBanner } from './ActionBanner.js';
 import { useConfirm } from './confirm.js';
 import { NotifierContext, useBannerNotifier } from './notifier.js';
@@ -23,7 +23,13 @@ import { useSourceLoader } from './pageRunner/useSourceLoader.js';
 import { useTypedSources } from './pageRunner/useTypedSources.js';
 import { isTypedSource } from './sourceTypes.js';
 import type { SourceTypes } from './sourceTypes.js';
+import type { ActionTypes } from './actionTypes.js';
+import { isTypedAction } from './actionTypes.js';
+import { queryProblems } from './dslKeys.js';
 import { useVars } from './pageRunner/useVars.js';
+
+// Read as the exact expression bundlers replace (see engine/devMode.ts).
+declare const process: { env: { NODE_ENV?: string } };
 
 export interface GenericPageRunnerProps {
 	/** Raw YAML source. Required unless `compiled` is passed instead. */
@@ -91,6 +97,11 @@ export interface GenericPageRunnerProps {
 	 * all the type's business); an entry without `$type` still goes through `fetcher`. Pass the same object to the compile step so the entries are checked.
 	 */
 	sourceTypes?: SourceTypes;
+	/**
+	 * The host's action types, by the name a `$actions` or `$queries` entry writes as `$type`. A typed entry is executed by its type (request, url grammar,
+	 * what is sent); an entry without `$type` still goes through `fetcher` and `beforeRequest`. Pass the same object to the compile step so the entries are checked.
+	 */
+	actionTypes?: ActionTypes;
 }
 
 // Renders only while nothing was passed for `suspenseFallback` - warns once per mount so a
@@ -144,6 +155,7 @@ function PageRunner({
 	beforeRequest,
 	hostActionKeys,
 	sourceTypes,
+	actionTypes,
 }: GenericPageRunnerProps) {
 	const doc = useMemo(() => {
 		if (!compiled && !yamlText) {
@@ -182,6 +194,23 @@ function PageRunner({
 	const { $sources, $actions: declaredActions, $queries, $route, $vars: varsDecl, $brains: brainsDecl, ...pageNode } = doc;
 	const node = omitNavKeys(pageNode);
 	const $actions = useMemo(() => mergeQueriesIntoActions(declaredActions, $queries), [declaredActions, $queries]);
+	// A typed query is judged as a query (a read type, no lifecycle keys): the actions check below only sees it merged in as an action.
+	useEffect(() => {
+		// Authoring aid only: a production bundle neither runs it nor carries its messages.
+		if (process.env.NODE_ENV !== 'production') {
+			const handlerNames = [...Object.keys(declaredActions ?? {}), ...Object.keys($queries ?? {})];
+			for (const [name, raw] of Object.entries($queries ?? {})) {
+				if (!isTypedAction(raw)) {
+					continue;
+				}
+				for (const problem of queryProblems(name, raw, actionTypes, handlerNames)) {
+					if (problem.code !== 'action-types-unchecked') {
+						devError(`[GenericPageRunner] ${problem.message}`);
+					}
+				}
+			}
+		}
+	}, [declaredActions, $queries, actionTypes]);
 	const [searchParams] = useSearchParams();
 	const routeParams = useParams() as Record<string, string>;
 
@@ -242,7 +271,7 @@ function PageRunner({
 	const isRefreshing = legacyRefreshing || typed.refreshing;
 
 	const confirm = useConfirm();
-	const { namedHandlers, onAction, onBatchAction, extras, actionPending, actionPendingRows } = useActionHandlers({
+	const { namedHandlers, onAction, onBatchAction, extras, actionPending, actionPendingRows, actionError } = useActionHandlers({
 		confirm,
 		initialExtras: scenarioExtras,
 		notify,
@@ -257,6 +286,7 @@ function PageRunner({
 		onActionError,
 		beforeRequest,
 		hostActionKeys,
+		actionTypes,
 	});
 
 	// `$refresh([source])`, defaulted into RefreshButton.onRefresh (@ctxDefault). Same loader as the poll timer: the cache entry
@@ -313,6 +343,8 @@ function PageRunner({
 		...namedHandlers,
 		$actionPending: actionPending,
 		$actionPendingRows: actionPendingRows,
+		// Message of the last failure of each action until its next call starts: `$ctx.$actionError.<name>`.
+		$actionError: actionError,
 		$vars: vars,
 		// Writes a page variable: bound fields placed outside a Form edit $vars through it (see the generated bind wrapper).
 		$setVar: setVar,

@@ -7,6 +7,9 @@ import { toSourceError } from './loadFailureNotice.js';
 import type { LoadFailureTrigger, SourceError } from './loadFailureNotice.js';
 import { resolveParamValue } from './pageRunnerUtils.js';
 
+// Read as the exact expression bundlers replace (see engine/devMode.ts).
+declare const process: { env: { NODE_ENV?: string } };
+
 /** What the page knows about one typed source. */
 interface TypedState {
 	data: unknown;
@@ -98,15 +101,18 @@ export function useTypedSources(args: {
 
 	// Authoring mistakes (unknown type, key the type does not know), said once per page version.
 	useEffect(() => {
-		for (const [name, raw] of Object.entries(sources)) {
-			for (const problem of sourceProblems(name, raw, sourceTypes)) {
-				if (problem.code !== 'source-types-unchecked') {
-					devError(`[GenericPageRunner] ${problem.message}`);
+		// Authoring aid only: a production bundle neither runs it nor carries its messages.
+		if (process.env.NODE_ENV !== 'production') {
+			for (const [name, raw] of Object.entries(sources)) {
+				for (const problem of sourceProblems(name, raw, sourceTypes)) {
+					if (problem.code !== 'source-types-unchecked') {
+						devError(`[GenericPageRunner] ${problem.message}`);
+					}
 				}
 			}
-		}
-		for (const problem of pageSourceProblems(allSources)) {
-			devError(`[GenericPageRunner] ${problem.message}`);
+			for (const problem of pageSourceProblems(allSources)) {
+				devError(`[GenericPageRunner] ${problem.message}`);
+			}
 		}
 	}, [sources, sourceTypes, allSources]);
 

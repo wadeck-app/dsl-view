@@ -2,12 +2,17 @@ import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { devError, devWarn } from '../engine/devMode.js';
 
-import { KNOWN_ACTION_KEYS } from '../dslKeys.js';
+import { isTypedAction } from '../actionTypes.js';
+import type { ActionCall, ActionTypes, RunHandler } from '../actionTypes.js';
+import { KNOWN_ACTION_KEYS, typedActionProblems } from '../dslKeys.js';
 import { getErrorMessage } from '../errors.js';
 import type { Confirm } from '../confirm.js';
 import type { Notify } from '../notifier.js';
 import { collectRowUrlParams, normalizeAction, notifyFailure, notifySuccess, plainActionPayload, resolveAuthHeaders, substituteUrlParams } from './pageRunnerUtils.js';
 import type { ActionErrorInfo, ActionRequestHook, ActionSpec, Fetcher, HostActionSpec, PageSpec } from './pageRunnerUtils.js';
+
+// Read as the exact expression bundlers replace (see engine/devMode.ts).
+declare const process: { env: { NODE_ENV?: string } };
 
 // Row key recorded in `actionPendingRows` for a batch action: it covers every row.
 export const BATCH_ROW_KEY = '*';
@@ -25,6 +30,8 @@ export function useActionHandlers(params: {
 	beforeRequest?: ActionRequestHook;
 	/** Action keys the host reads itself: not reported as unknown. */
 	hostActionKeys?: readonly string[];
+	/** The host's action types, by the name an entry writes as `$type`. */
+	actionTypes?: ActionTypes;
 	$actions: PageSpec['$actions'];
 	invalidateSourceCache: (sourceKey: string) => void;
 	mountedRef: React.RefObject<boolean>;
@@ -52,8 +59,10 @@ export function useActionHandlers(params: {
 	 * Exposed to YAML as `$ctx.$actionPendingRows.<name>`; an action with no call in flight has no entry.
 	 */
 	actionPendingRows: Record<string, string[]>;
+		/** Message of the last failure of each action, until its next call starts. Exposed to YAML as `$ctx.$actionError.<name>`; an action that did not fail has no entry. */
+	actionError: Record<string, string>;
 } {
-	const { $actions, invalidateSourceCache, mountedRef, routeParams, searchParams, getToken, fetcher, loadSources, onActionError, notify } = params;
+	const { $actions, invalidateSourceCache, mountedRef, routeParams, searchParams, getToken, fetcher, loadSources, onActionError, notify, actionTypes } = params;
 	// Joined: an inline array changes identity every render, its content rarely does.
 	const hostKeysSignature = (params.hostActionKeys ?? []).join('\u0000');
 	const hostActionKeys = useMemo(() => (hostKeysSignature === '' ? [] : hostKeysSignature.split('\u0000')), [hostKeysSignature]);
@@ -69,6 +78,13 @@ export function useActionHandlers(params: {
 	useEffect(() => {
 		beforeRequestRef.current = params.beforeRequest;
 	}, [params.beforeRequest]);
+
+	const actionTypesRef = useRef(params.actionTypes);
+	useEffect(() => {
+		actionTypesRef.current = params.actionTypes;
+	}, [params.actionTypes]);
+	// The named handlers, for `run` of an action type (a type calls another handler of the page by name).
+	const namedHandlersRef = useRef<Record<string, (payload?: unknown) => Promise<unknown>>>({});
 
 	const routeParamsRef = useRef(routeParams);
 	useEffect(() => {
@@ -99,6 +115,26 @@ export function useActionHandlers(params: {
 	const inFlightRef = useRef(new Set<string>());
 	const [pendingCounts, setPendingCounts] = useState<Record<string, number>>({});
 	const [pendingRows, setPendingRows] = useState<Record<string, string[]>>({});
+	const [actionErrors, setActionErrors] = useState<Record<string, string>>({});
+	const setActionError = useCallback(
+		(actionName: string, message: string | undefined) => {
+			if (!mountedRef.current) {
+				return;
+			}
+			setActionErrors(prev => {
+				if (message === undefined) {
+					if (!(actionName in prev)) {
+						return prev;
+					}
+					const rest = { ...prev };
+					delete rest[actionName];
+					return rest;
+				}
+				return { ...prev, [actionName]: message };
+			});
+		},
+		[mountedRef]
+	);
 	const begin = useCallback(
 		(actionName: string, flightKey: string, rowKey?: string, allowOverlap = false): boolean => {
 			if (!allowOverlap && inFlightRef.current.has(flightKey)) {
@@ -106,6 +142,8 @@ export function useActionHandlers(params: {
 				return false;
 			}
 			inFlightRef.current.add(flightKey);
+			// A new call starts: the failure of the previous one is no longer current.
+			setActionError(actionName, undefined);
 			if (mountedRef.current) {
 				setPendingCounts(prev => ({ ...prev, [actionName]: (prev[actionName] ?? 0) + 1 }));
 				if (rowKey !== undefined) {
@@ -114,7 +152,7 @@ export function useActionHandlers(params: {
 			}
 			return true;
 		},
-		[mountedRef]
+		[mountedRef, setActionError]
 	);
 	const end = useCallback(
 		(actionName: string, flightKey: string, rowKey?: string) => {
@@ -149,17 +187,29 @@ export function useActionHandlers(params: {
 	// A typo in an action key (e.g. sucessMessage) would silently fall back to the default behaviour. The same
 	// check runs at compile time (findUnknownKeys); this covers pages run from raw YAML.
 	useEffect(() => {
-		for (const [name, rawSpec] of Object.entries($actions ?? {})) {
-			if (typeof rawSpec !== 'object' || rawSpec === null) {
-				continue;
-			}
-			for (const key of Object.keys(rawSpec)) {
-				if (!(KNOWN_ACTION_KEYS as readonly string[]).includes(key) && !hostActionKeys.includes(key)) {
-					devError(`[GenericPageRunner] $actions.${name}: unknown action key "${key}". Known keys: ${[...KNOWN_ACTION_KEYS, ...hostActionKeys].join(', ')}`);
+		// Authoring aid only: a production bundle neither runs it nor carries its messages.
+		if (process.env.NODE_ENV !== 'production') {
+			for (const [name, rawSpec] of Object.entries($actions ?? {})) {
+				if (typeof rawSpec !== 'object' || rawSpec === null) {
+					continue;
+				}
+				if (isTypedAction(rawSpec)) {
+					// Judged by its type; `$queries` entries are merged in here and are judged by queryProblems in the runner.
+					for (const problem of typedActionProblems('$actions', name, rawSpec, actionTypes, Object.keys($actions ?? {}))) {
+						if (problem.code !== 'action-types-unchecked') {
+							devError(`[GenericPageRunner] ${problem.message}`);
+						}
+					}
+					continue;
+				}
+				for (const key of Object.keys(rawSpec)) {
+					if (!(KNOWN_ACTION_KEYS as readonly string[]).includes(key) && !hostActionKeys.includes(key)) {
+						devError(`[GenericPageRunner] $actions.${name}: unknown action key "${key}". Known keys: ${[...KNOWN_ACTION_KEYS, ...hostActionKeys].join(', ')}`);
+					}
 				}
 			}
 		}
-	}, [$actions, hostActionKeys]);
+	}, [$actions, hostActionKeys, actionTypes]);
 
 	// Row and batch actions are fired from a click handler that does not await them, so a rejection
 	// would only surface as an unhandledrejection nobody sees. Report it instead: to the notifier, to the host hook
@@ -167,8 +217,27 @@ export function useActionHandlers(params: {
 	const reportActionError = useCallback((actionName: string, kind: ActionErrorInfo['kind'], error: unknown, spec?: ActionSpec) => {
 		const err = error instanceof Error ? error : new Error(String(error));
 		console.error(`[GenericPageRunner] ${kind} action "${actionName}" failed: ${getErrorMessage(err)}`);
+		setActionError(actionName, getErrorMessage(err));
 		notifyFailure(notifyRef.current, actionName, spec, err);
 		onActionErrorRef.current?.(err, { action: actionName, kind });
+	}, [setActionError]);
+
+	// Does the call of a typed entry: the host's type builds and sends the request, the engine keeps everything around it.
+	const typedExecute = useCallback(async (name: string, spec: Record<string, unknown>, call: ActionCall): Promise<unknown> => {
+		const typeName = spec['$type'];
+		const type = typeof typeName === 'string' ? actionTypesRef.current?.[typeName] : undefined;
+		if (type === undefined) {
+			const known = Object.keys(actionTypesRef.current ?? {});
+			throw new Error(`[$actions.${name}] unknown action type ${JSON.stringify(typeName) ?? 'nothing'}: this host registers ${known.length > 0 ? known.join(', ') : 'none (no actionTypes prop)'}.`);
+		}
+		const run: RunHandler = (target, payload) => {
+			const handler = namedHandlersRef.current[target];
+			if (handler === undefined) {
+				throw new Error(`[$actions.${name}] cannot run "${target}": no such handler on this page (handlers: ${Object.keys(namedHandlersRef.current).join(', ') || 'none'}).`);
+			}
+			return handler(payload);
+		};
+		return type.execute(spec, call, run);
 	}, []);
 
 	// Refetch after an action. The cache is bypassed on purpose: the action just changed server data, so serving a
@@ -191,6 +260,41 @@ export function useActionHandlers(params: {
 		[invalidateSourceCache, loadSources]
 	);
 
+	// What follows an answer of a named handler: the success message, then `resultKey` and `requestKey` (the body that produced this answer).
+	const recordAnswer = useCallback(
+		(name: string, spec: ActionSpec, result: unknown, requestBody: unknown) => {
+			notifySuccess(notifyRef.current, name, spec, result);
+			if (spec.resultKey && mountedRef.current) {
+				setExtras(prev => ({
+					...prev,
+					[spec.resultKey!]: (result as Record<string, unknown>)?.[spec.resultKey!] ?? result,
+				}));
+			}
+			if (spec.requestKey && mountedRef.current) {
+				setExtras(prev => ({ ...prev, [spec.requestKey!]: requestBody }));
+			}
+		},
+		[mountedRef]
+	);
+
+	// What follows the answer of a row action: `resultKey`, `requestKey` (the body that produced this SUCCESSFUL answer), the success message, the reload.
+	const finishRowAnswer = useCallback(
+		async (actionName: string, spec: ActionSpec, result: unknown, requestBody: unknown) => {
+			// `resultKey` also works for a url action: the response becomes readable as `$<resultKey>` (like a form action's).
+			if (spec.resultKey && mountedRef.current) {
+				setExtras(prev => ({ ...prev, [spec.resultKey!]: (result as Record<string, unknown> | undefined)?.[spec.resultKey!] ?? result }));
+			}
+			// `requestKey`: the body that produced this SUCCESSFUL answer, so a page can tell whether the data it holds
+			// now is still the data the server accepted (compare it with the current value).
+			if (spec.requestKey && mountedRef.current) {
+				setExtras(prev => ({ ...prev, [spec.requestKey!]: requestBody }));
+			}
+			notifySuccess(notifyRef.current, actionName, spec, result);
+			await reloadAfterAction(spec.reloadSources, true);
+		},
+		[mountedRef, reloadAfterAction]
+	);
+
 	const namedHandlers = useMemo(() => {
 		const handlers: Record<string, (payload?: unknown) => Promise<unknown>> = {};
 		for (const [name, rawSpec] of Object.entries($actions ?? {})) {
@@ -208,7 +312,11 @@ export function useActionHandlers(params: {
 					const authHeaders = await resolveAuthHeaders(getToken);
 					const body = extraBody && Object.keys(extraBody).length > 0 ? extraBody : undefined;
 					let result: unknown;
-					if (spec.url) {
+					if (isTypedAction(spec)) {
+						// The host's type builds and sends the request; `body` is what the page handed over (the form data).
+						result = await typedExecute(name, spec, { kind: 'named', name, routeParams: routeParamsRef.current ?? {}, searchParams: searchParamsRef.current, body });
+						recordAnswer(name, spec, result, body);
+					} else if (spec.url) {
 						// The host shapes the request: no placeholder substitution, strictParams or omitUrlParamsFromBody of ours.
 						const hooked = beforeRequestRef.current?.(spec as HostActionSpec, {
 							name,
@@ -271,16 +379,7 @@ export function useActionHandlers(params: {
 							sentBody = Object.keys(rest).length > 0 ? rest : undefined;
 						}
 						result = await fetcher(resolvedUrl, undefined, sentBody, authHeaders);
-						notifySuccess(notifyRef.current, name, spec, result);
-						if (spec.resultKey && mountedRef.current) {
-							setExtras(prev => ({
-								...prev,
-								[spec.resultKey!]: (result as Record<string, unknown>)?.[spec.resultKey!] ?? result,
-							}));
-						}
-						if (spec.requestKey && mountedRef.current) {
-							setExtras(prev => ({ ...prev, [spec.requestKey!]: hooked ? hooked.body : body }));
-						}
+						recordAnswer(name, spec, result, hooked ? hooked.body : body);
 					} else if (spec.resultKey && spec.clear) {
 						// No-URL action that closes: remove what an opening action stored under resultKey.
 						result = undefined;
@@ -303,6 +402,7 @@ export function useActionHandlers(params: {
 					// Rethrown: a form keeps its values and a caller can still react to the rejection.
 					// Always in the console, whoever shows the failure (`notifyFailure: false` leaves that to the caller): a failed write must leave a trace.
 					console.error(`[GenericPageRunner] action "${name}" failed: ${getErrorMessage(error)}`);
+					setActionError(name, getErrorMessage(error));
 					notifyFailure(notifyRef.current, name, spec, error);
 					throw error;
 				} finally {
@@ -311,7 +411,10 @@ export function useActionHandlers(params: {
 			};
 		}
 		return handlers;
-	}, [$actions, fetcher, getToken, reloadAfterAction, mountedRef, begin, end]);
+	}, [$actions, fetcher, getToken, reloadAfterAction, mountedRef, begin, end, typedExecute, recordAnswer, setActionError]);
+	useEffect(() => {
+		namedHandlersRef.current = namedHandlers;
+	}, [namedHandlers]);
 
 	const onAction = useCallback(
 		// Resolves true when the action ran to its end, false when it failed (already reported), was declined or was already running.
@@ -327,7 +430,7 @@ export function useActionHandlers(params: {
 					);
 				}
 				spec = normalizeAction(rawSpec);
-				if (!spec.url) {
+				if (!spec.url && !isTypedAction(spec)) {
 					// No-URL row action: store the row under resultKey (e.g. openEdit stores the selected row)
 					if (spec.resultKey && spec.clear && mountedRef.current) {
 						setExtras(prev => ({ ...prev, [spec!.resultKey!]: undefined }));
@@ -356,10 +459,16 @@ export function useActionHandlers(params: {
 				if (spec.confirm && !(await confirmRef.current(spec.confirm))) {
 					return false;
 				}
+				if (isTypedAction(spec)) {
+					const rowBody = plainActionPayload(options?.body);
+					const typedResult = await typedExecute(actionName, spec, { kind: 'row', name: actionName, routeParams: routeParamsRef.current ?? {}, searchParams: searchParamsRef.current, row, body: rowBody });
+					await finishRowAnswer(actionName, spec, typedResult, options?.body);
+					return true;
+				}
 				// {key} placeholders come from the clicked row first, then route params, then URL search params.
 				// Resolved here (not left to the host fetcher) so every host gets the same behaviour.
 				const urlParams = collectRowUrlParams(row, routeParamsRef.current, searchParamsRef.current);
-				const resolvedUrl = substituteUrlParams(spec.url, urlParams, {
+				const resolvedUrl = substituteUrlParams(spec.url!, urlParams, {
 					encode: true,
 					onMissing: key => {
 						throw new Error(
@@ -371,17 +480,7 @@ export function useActionHandlers(params: {
 				});
 				const authHeaders = await resolveAuthHeaders(getToken);
 				const result = await fetcher(resolvedUrl, { id }, options?.body, authHeaders);
-				// `resultKey` also works for a url action: the response becomes readable as `$<resultKey>` (like a form action's).
-				if (spec.resultKey && mountedRef.current) {
-					setExtras(prev => ({ ...prev, [spec!.resultKey!]: (result as Record<string, unknown> | undefined)?.[spec!.resultKey!] ?? result }));
-				}
-				// `requestKey`: the body that produced this SUCCESSFUL answer, so a page can tell whether the data it holds
-				// now is still the data the server accepted (compare it with the current value).
-				if (spec.requestKey && mountedRef.current) {
-					setExtras(prev => ({ ...prev, [spec!.requestKey!]: options?.body }));
-				}
-				notifySuccess(notifyRef.current, actionName, spec, result);
-				await reloadAfterAction(spec.reloadSources, true);
+				await finishRowAnswer(actionName, spec, result, options?.body);
 				return true;
 			} catch (error) {
 				// A failed call must not leave the previous result readable (a stale `valid: true` next to an error):
@@ -402,7 +501,7 @@ export function useActionHandlers(params: {
 				}
 			}
 		},
-		[$actions, fetcher, getToken, reloadAfterAction, mountedRef, reportActionError, begin, end]
+		[$actions, fetcher, getToken, mountedRef, reportActionError, begin, end, typedExecute, finishRowAnswer]
 	);
 
 	const onBatchAction = useCallback(
@@ -416,7 +515,7 @@ export function useActionHandlers(params: {
 					return;
 				}
 				spec = normalizeAction(rawSpec);
-				if (!spec.url) {
+				if (!spec.url && !isTypedAction(spec)) {
 					devWarn(`[GenericPageRunner] Batch action "${actionName}" has no url - skipping fetcher`);
 					return;
 				}
@@ -428,8 +527,22 @@ export function useActionHandlers(params: {
 				if (spec.confirm && !(await confirmRef.current(spec.confirm))) {
 					return;
 				}
+				if (isTypedAction(spec)) {
+					const typedResult = await typedExecute(actionName, spec, {
+						kind: 'batch',
+						name: actionName,
+						routeParams: routeParamsRef.current ?? {},
+						searchParams: searchParamsRef.current,
+						rows: rows as Record<string, unknown>[],
+						option: info?.optionId,
+						body: undefined,
+					});
+					notifySuccess(notifyRef.current, actionName, spec, typedResult);
+					await reloadAfterAction(spec.reloadSources, true);
+					return;
+				}
 				// Strip {id} placeholder from batch URL (batch sends ids in body)
-				const batchUrl = spec.url.replace(/\{[^}]+\}/g, '').replace(/\/+$/, '');
+				const batchUrl = spec.url!.replace(/\{[^}]+\}/g, '').replace(/\/+$/, '');
 				const ids = rows.map(r => (r as Record<string, unknown>)['id']);
 				const authHeaders = await resolveAuthHeaders(getToken);
 				// An option chosen in the bar (a duration, a scope) travels next to the ids; without one the body is exactly what it was.
@@ -445,8 +558,8 @@ export function useActionHandlers(params: {
 				}
 			}
 		},
-		[$actions, fetcher, getToken, reloadAfterAction, reportActionError, begin, end]
+		[$actions, fetcher, getToken, reloadAfterAction, reportActionError, begin, end, typedExecute]
 	);
 
-	return { namedHandlers, onAction, onBatchAction, extras, actionPending, actionPendingRows: pendingRows };
+	return { namedHandlers, onAction, onBatchAction, extras, actionPending, actionPendingRows: pendingRows, actionError: actionErrors };
 }

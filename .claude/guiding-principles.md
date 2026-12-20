@@ -41,13 +41,15 @@ dsl-view says WHAT a page is; the host says HOW it runs. One owner per concern, 
 | Concern | Owner | Contract |
 |---|---|---|
 | Page language: nodes, `$vars`, expressions, `$route`, `$outputs`, the `params` values of a source, the order in which dependent sources start | dsl-renderer | the runner resolves `params` from route, query string, `$vars` and other sources' data |
-| What a source, an action and a query ARE: request, url grammar, storage, polling, cache, `strictParams`... (decided 2026-12-20, nothing optional in dsl: reuse goes in a library, never in dsl) | host, as a registered type | an entry names it with `$type`; the host registers `sourceTypes` (`SourceType`: `specKeys`, `validate`, `subscribe`). Stage 1 covers `$sources`; `$actions` and `$queries` follow. Entries without `$type` still go through `fetcher` until every consumer has migrated |
+| What a source, an action and a query ARE: request, url grammar, storage, polling, cache, `strictParams`... (decided 2026-12-20, nothing optional in dsl: reuse goes in a library, never in dsl) | host, as a registered type | an entry names it with `$type`; the host registers `sourceTypes` (`specKeys`, `validate`, `subscribe`) and `actionTypes` (`specKeys`, `access`, `validate`, `execute`). `$sources` use `SourceType`, `$actions` and `$queries` use `ActionType` (a query accepts a read type only). Entries without `$type` still go through `fetcher` and `beforeRequest` until app-core has migrated |
 | Transport: base url, auth, CSRF, PIN, elevation, error codes | host | inside its source types (or the legacy `fetcher`); a failure rejects with `message` (text to show), `status`, `code` |
 | Last-moment request adjustments (headers, base url) | host | legacy `beforeRequest`; goes away with the action types |
 | Theme, fonts, density | host sets, dsl-ui reads | custom properties on `:root` (`--font-sans/-mono`, `--text-xs/-sm/-base`, `--leading-*`), each with the Tailwind value as fallback; unset = unchanged. A module redefines none |
 | Providers (Toast, Router, UrlParam, HeaderActions, Notifier, Confirm) | host mounts, dsl-ui consumes | one dsl-ui instance per page: the contexts are plain `createContext`, so a module never bundles its own copy |
 | Component discovery and key lists | dsl-renderer build plugins | run by the host's `check`; the host bundles the dsl version the module pins |
 | What an app-module is (layout, manifest, layers) | host defines | only `dsl-renderer/violations` rules name it; runtime code never does |
+
+There is no shared library of source types today: app-core is the one real consumer (capability-framework is a design test-bed), so app-core writes its own types. A library appears only when a second real consumer needs the same code, never before and never inside dsl-view.
 
 The type of a source is always written (`$type`), never implied by the host: no magic in a page. `$`-keys of an entry belong to dsl-renderer, bare keys to the type. A host key that changes how a YAML key behaves (`hostActionKeys` for `strictParams`...) belongs in the host's own action type: it goes away with the legacy path.
 

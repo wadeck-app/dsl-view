@@ -1,3 +1,4 @@
+import { isTypedAction } from '../actionTypes.js';
 import { getErrorMessage } from '../errors.js';
 import type { Notify } from '../notifier.js';
 
@@ -92,7 +93,7 @@ export interface PageSpec {
 	$sources?: Record<string, RawSourceSpec>;
 	$actions?: Record<string, RawActionSpec>;
 	/** Named reads: a GET url (string, or `{ url }`), called from a component through `ctx.<name>` like an action but with the read defaults. */
-	$queries?: Record<string, string | { url: string }>;
+	$queries?: Record<string, string | { url: string } | ({ $type: string } & Record<string, unknown>)>;
 	$vars?: Record<string, unknown>;
 	$brains?: Record<string, import('./brainsTypes.js').RawBrainSpec>;
 }
@@ -109,6 +110,11 @@ export function mergeQueriesIntoActions($actions: PageSpec['$actions'], $queries
 	for (const [name, raw] of Object.entries($queries)) {
 		if ($actions != null && name in $actions) {
 			throw new Error(`[GenericPageRunner] "${name}" is declared in both $actions and $queries: a handler is one or the other. Rename one (a read is a query, a write an action).`);
+		}
+		// Written with `$type`: the host's action type owns the request. The engine only gives it the read defaults (no feedback, calls may overlap).
+		if (isTypedAction(raw)) {
+			merged[name] = { ...raw, notify: false, notifyFailure: false, concurrent: true } as ActionSpec;
+			continue;
 		}
 		const url = typeof raw === 'string' ? raw : raw?.url;
 		if (typeof url !== 'string') {

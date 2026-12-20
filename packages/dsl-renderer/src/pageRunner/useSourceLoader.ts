@@ -19,6 +19,9 @@ import type { Fetcher, PageSpec, SourceSpec } from './pageRunnerUtils.js';
 import { toSourceError } from './loadFailureNotice.js';
 import type { LoadFailureTrigger, SourceError } from './loadFailureNotice.js';
 
+// Read as the exact expression bundlers replace (see engine/devMode.ts).
+declare const process: { env: { NODE_ENV?: string } };
+
 export function useSourceLoader(params: {
 	$sources: PageSpec['$sources'];
 	searchParams: URLSearchParams;
@@ -434,9 +437,12 @@ export function useSourceLoader(params: {
 
 	// Authoring mistakes in the entries (a key that does nothing, a {placeholder} no param fills), said once per page version.
 	useEffect(() => {
-		for (const [name, raw] of Object.entries($sources ?? {})) {
-			for (const problem of sourceProblems(name, raw)) {
-				devError(`[GenericPageRunner] ${problem.message}`);
+		// Authoring aid only: a production bundle neither runs it nor carries its messages.
+		if (process.env.NODE_ENV !== 'production') {
+			for (const [name, raw] of Object.entries($sources ?? {})) {
+				for (const problem of sourceProblems(name, raw)) {
+					devError(`[GenericPageRunner] ${problem.message}`);
+				}
 			}
 		}
 	}, [$sources]);

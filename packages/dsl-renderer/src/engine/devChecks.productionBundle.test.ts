@@ -23,6 +23,9 @@ const MARKERS: Record<string, string> = {
 	'shouldNotifyLoadFailure: callback threw': 'callback threw while deciding',
 	'shouldNotifyLoadFailure: callback not boolean': 'callback must return a boolean',
 	'shouldNotifyLoadFailure: suppressed failure named': 'was not announced',
+	'brain param literal expression (useBrains)': 'is passed as the literal text',
+	'typed source problems (useTypedSources)': 'unknown source type "',
+	'typed action problems (useActionHandlers)': 'Types of this host:',
 };
 
 async function bundleOf(nodeEnv: 'production' | 'development'): Promise<string> {
