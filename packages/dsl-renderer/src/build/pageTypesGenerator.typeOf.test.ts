@@ -101,8 +101,9 @@ describe('pageTypesGenerator: types of typed entries (typeOf)', () => {
 	])('fails the build with an actionable message when %s', async (_label, sourceTypes, message) => {
 		const log = spyConsole();
 		writePage('p.yaml', '$sources:\n  s:\n    $type: http\n    contract: books\n');
-		await buildPageTypesFile(appRoot, { sourceTypes });
-		expect(log.error.mock.calls[0]![0]).toMatch(message);
+		const { problems } = await buildPageTypesFile(appRoot, { sourceTypes });
+		expect(problems.join('\n')).toMatch(message);
+		expect(log.error).not.toHaveBeenCalled();
 		expect(generated()).toContain('// @ts-expect-error Source type problem');
 		expect(generated()).toContain('\ts: unknown;');
 	});
@@ -110,16 +111,16 @@ describe('pageTypesGenerator: types of typed entries (typeOf)', () => {
 	it('fails the build with the message of the type when typeOf cannot work the type out', async () => {
 		const log = spyConsole();
 		writePage('p.yaml', '$sources:\n  s:\n    $type: http\n    contract: bad\n');
-		await buildPageTypesFile(appRoot, { sourceTypes: { http: sourceType } });
-		expect(log.error.mock.calls[0]![0]).toContain('p.yaml $sources.s: no contract named "bad" (known: books, users)');
+		const { problems } = await buildPageTypesFile(appRoot, { sourceTypes: { http: sourceType } });
+		expect(problems.join('\n')).toContain('p.yaml $sources.s: no contract named "bad" (known: books, users)');
 		expect(generated()).toContain('// @ts-expect-error Source type problem');
 	});
 
 	it('fails the build, naming the entry, when its source type has no typeOf', async () => {
 		const log = spyConsole();
 		writePage('p.yaml', '$sources:\n  s:\n    $type: http\n');
-		await buildPageTypesFile(appRoot, { sourceTypes: { http: { specKeys: [], validate: () => [] } } });
-		expect(log.error.mock.calls[0]![0]).toContain('p.yaml $sources.s: source type "http" has no typeOf, so the data of this entry cannot be typed. Add typeOf to the type');
+		const { problems } = await buildPageTypesFile(appRoot, { sourceTypes: { http: { specKeys: [], validate: () => [] } } });
+		expect(problems.join('\n')).toContain('p.yaml $sources.s: source type "http" has no typeOf, so the data of this entry cannot be typed. Add typeOf to the type');
 		expect(generated()).toContain('// @ts-expect-error Source type problem');
 		expect(generated()).toContain('\ts: unknown;');
 	});
@@ -130,7 +131,7 @@ describe('pageTypesGenerator: types of typed entries (typeOf)', () => {
 			'p.yaml',
 			['$actions:', '  save:', '    $type: http', '    contract: books', '  ping:', '    $type: http', '    contract: nobody', '  legacy:', '    url: POST /api/x/', '$queries:', '  load:', '    $type: http', '    contract: users', ''].join('\n'),
 		);
-		await buildPageTypesFile(appRoot, { actionTypes: { http: actionType } });
+		const { problems } = await buildPageTypesFile(appRoot, { actionTypes: { http: actionType } });
 		const out = generated();
 		expect(out).toContain("import type { Body } from 'host-contracts';\nimport type { Reply } from 'host-contracts';\n");
 		expect(out).toContain(
@@ -143,15 +144,16 @@ describe('pageTypesGenerator: types of typed entries (typeOf)', () => {
 			].join('\n'),
 		);
 		expect(out).not.toContain('legacy');
+		expect(problems).toStrictEqual([]);
 		expect(log.error).not.toHaveBeenCalled();
 	});
 
 	it('fails the build for a typed action whose type is unknown or cannot be typed, naming the section', async () => {
 		const log = spyConsole();
 		writePage('p.yaml', '$actions:\n  save:\n    $type: ftp\n$queries:\n  load:\n    $type: ftp\n');
-		await buildPageTypesFile(appRoot, { actionTypes: { http: actionType } });
-		expect(log.error.mock.calls[0]![0]).toContain('p.yaml $actions.save: unknown action type "ftp". Types of this host: http.');
-		expect(log.error.mock.calls[0]![0]).toContain('p.yaml $queries.load: unknown action type "ftp"');
+		const { problems } = await buildPageTypesFile(appRoot, { actionTypes: { http: actionType } });
+		expect(problems.join('\n')).toContain('p.yaml $actions.save: unknown action type "ftp". Types of this host: http.');
+		expect(problems.join('\n')).toContain('p.yaml $queries.load: unknown action type "ftp"');
 		expect(generated()).toContain('// @ts-expect-error Action type problem');
 		expect(generated()).not.toContain('PPageActions');
 	});
@@ -159,16 +161,16 @@ describe('pageTypesGenerator: types of typed entries (typeOf)', () => {
 	it('names the missing option when typed actions exist and no action types were given', async () => {
 		const log = spyConsole();
 		writePage('p.yaml', '$actions:\n  save:\n    $type: http\n');
-		await buildPageTypesFile(appRoot);
-		expect(log.error.mock.calls[0]![0]).toContain('no actionTypes were given to pageTypesGenerator');
+		const { problems } = await buildPageTypesFile(appRoot);
+		expect(problems.join('\n')).toContain('no actionTypes were given to pageTypesGenerator');
 	});
 
 	it('fails the build, naming the entry, when its action type has no typeOf', async () => {
 		const log = spyConsole();
 		writePage('p.yaml', '$actions:\n  save:\n    $type: http\n$queries:\n  load:\n    $type: http\n');
-		await buildPageTypesFile(appRoot, { actionTypes: { http: { specKeys: [], access: 'read', validate: () => [] } } });
-		expect(log.error.mock.calls[0]![0]).toContain('p.yaml $actions.save: action type "http" has no typeOf, so the body and response of this entry cannot be typed.');
-		expect(log.error.mock.calls[0]![0]).toContain('p.yaml $queries.load: action type "http" has no typeOf');
+		const { problems } = await buildPageTypesFile(appRoot, { actionTypes: { http: { specKeys: [], access: 'read', validate: () => [] } } });
+		expect(problems.join('\n')).toContain('p.yaml $actions.save: action type "http" has no typeOf, so the body and response of this entry cannot be typed.');
+		expect(problems.join('\n')).toContain('p.yaml $queries.load: action type "http" has no typeOf');
 		expect(generated()).toContain('// @ts-expect-error Action type problem');
 	});
 

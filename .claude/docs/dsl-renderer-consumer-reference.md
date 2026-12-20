@@ -166,170 +166,30 @@ export default defineConfig({
 
 `pageTypesGenerator` also checks the props bound to a source. The host supplies `componentTypes(name) => { typeExpr, imports? } | { error }`: the TypeScript type of the PROPS of a registered component (`import('@wadeck-app/dsl-ui').DataTableProps`, or any expression the host builds; `imports` are full statements, same shape as the `typeOf` of a source or action type). dsl-view ships no default.
 
-- Each prop whose WHOLE value is `$sources.<name>` or `$sources.<name>.<path>` (keys, `.0` or `[0]` for array elements) gets `type _Bind_<Page>_<n> = Assert<...>` in `src/generated/page-types.ts`, above it a comment `// src/dsl/pages/<file>.yaml <node path>.<prop> <- <value>` (node path `$.children[2].items[0]`). The module's own `tsc` rejects it when the source value (null/undefined dropped at each step) is not assignable to the prop type, or when the component has no such prop.
-- Nodes are found under any non-`# @wadeck-app/dsl-renderer — Consumer Reference
-
-Complete reference for building apps with `@wadeck-app/dsl-renderer`. For framework internals, see the root `CLAUDE.md`. To choose a component, see `inventory.md`.
-
-## Core concepts
-
-- **DSL page** — a YAML file declaring `$route`, `$sources`, `$actions`, `$queries`, `$vars` and a node tree.
-- **Node** — any YAML object with a `$type` key; maps to a registered React component.
-- **Contract** — TypeScript module using `defineRoutes()` + Zod that declares API route shapes.
-
----
-
-## Page YAML spec
-
-```yaml
-$route: /path/:id               # react-router-dom pattern; omit if page has no route
-$navLabel: My Page              # optional nav label
-$navOrder: 1                    # optional nav ordering
-
-$vars:
-  myVar: defaultValue           # local reactive state, written by a `bind:` field or an action's resultKey
-  draft: $sources.item.text     # an expression seeds the var once, when the source value first arrives (see "Editable payload")
-
-# Every entry below is written with `$type`: the HOST registers the types (`sourceTypes` / `actionTypes` props), the keys other than
-# `$type` and `params` (sources) or the lifecycle keys (actions) belong to the type. `http` below is what app-core registers.
-$sources:
-  items:
-    $type: http
-    url: /api/items/
-  item:
-    $type: http
-    url: /api/items/{id}
-    params:
-      id: $route.id             # resolved by dsl-renderer from ctx ($vars, $route, $urlParam, $source.*)
-    poll: 10s                   # `poll`, `cache`, `strictParams`: keys of the host's type, not of dsl-renderer
-
-$actions:
-  update:
-    $type: http
-    url: PATCH /api/items/{id}
-    resultKey: updatedItem      # store response in ctx under this key
-    requestKey: sentItem        # store the body of the last SUCCESSFUL call under this key (cleared after a failure)
-    reloadSources: true         # refetch all sources after the action; or [name1, name2]
-    confirm: Delete this item?  # window.confirm text before executing
-  openDialog:                   # no $type, no url: page state, stays valid
-    resultKey: dialog
-  closeDialog:
-    resultKey: dialog
-    clear: true
-
-$queries:
-  detail:
-    $type: get                  # a read type; calls may overlap, no notification
-
-# Node tree starts here — all keys below are component props
-$type: PageContent
-sections:
-  - $type: DataTable
-    rows: $sources.items
-    # ...
-```
-
----
-
-## Node special keys
-
-| Key | Effect |
-|-----|--------|
-| `$type` | Required — maps to registry component name |
-| `$id: myId` | Identifies the node |
-| `$if: $vars.show` | Skip rendering when expression is falsy |
-| `$context.expose: { newKey: ctxKey }` | Re-expose ctx keys under different names for children |
-
----
-
-## Expression syntax (prop values)
-
-Any string starting with `$` in a node prop is resolved at render time.
-
-| Expression | Resolves to |
-|------------|-------------|
-| `$sources.name` | Full source response object |
-| `$sources.name.field` | Field from source response |
-| `$vars.key` | Page var |
-| `$route.param` | URL route param |
-| `$urlParam.name` | URLSearchParams value, first value of a repeated key; `undefined` when absent. Readable in any node prop (and so in nodes contributed to an `ExtensionSlot`) and in `$sources.params` |
-| `$ctx.key` | Raw value from ctx |
-| `$props.key` | From `ctx['$props']` |
-
-Inside `$sources.params`, `$source.name.field.sub[0]` (singular, dot-path + array index) resolves a nested field from another source's response.
-
-**Operators.** An expression may combine `$paths` and literals (`'text'`, `"text"`, numbers, `true`, `false`, `null`) with `!`, `==`, `!=`, `&&`, `||` and parentheses; a negation may start the string (`!$validation.valid`).
-
-| Rule | Detail |
-|---|---|
-| Precedence, loosest first | `\|\|`, `&&`, `==` / `!=`, `!` |
-| Equality | strict: `'1'` is not `1`; two unresolved paths are equal (both `undefined`) |
-| `&&` / `\|\|` | return the operand that decided, like JavaScript (`$a \|\| 'none'` is a fallback) and skip the right side when the left decides |
-| Not an expression | a string that does not parse (`!important`, `$a ==`, an unclosed quote) keeps its old meaning: a plain path, or the literal text |
-
-```yaml
-disabled: "!$validation.valid || $vars.payload != $validated.payload"   # quote it: YAML reads a leading ! as a tag
-```
-
-**Building a string: `$concat(a, b, ...)`.** Joins its arguments as text; arguments are `$paths`, quoted strings, numbers, booleans or any operator expression, and `$concat` nests. The whole value must start with `$concat(` (a prefix before it makes it a literal), and it is quoted in YAML because of the `'`:
-
-```yaml
-$type: Link
-to: "$concat('/modules/project/p/', $route.project)"
-```
-
-| Rule | Detail |
-|---|---|
-| Missing piece | if any argument is `undefined`, `null`, an object or a list, the result is `undefined`, never the text "undefined". A link whose target is still loading renders as if `to` were absent |
-| Numbers, booleans | written as text (`0` and `false` included); an empty string is a value |
-| Malformed | an unparseable `$concat(` resolves to `undefined` and logs one console error per distinct string; it does not throw |
-| Where it works | node props (the generated entries resolve each prop with `resolveExpressionValue`), `$if` and `$vars` seeds; no regeneration of `entries.tsx`. Not in `$sources.<key>.params` or `url`: those use their own resolver (paths and `$urlParam.*` only) |
-
----
-
-## Contract definition
-
-```ts
-import { z } from 'zod';
-import { defineRoutes } from '@wadeck-app/dsl-renderer';
-
-export const MY_ROUTES = defineRoutes({
-  '/api/items/': {
-    GET:  { response: ItemListSchema },
-    POST: { body: CreateItemSchema, response: ItemSchema },
-  },
-  '/api/items/:id': {
-    PATCH:  { params: IdParamSchema, body: UpdateItemSchema, response: ItemSchema },
-    DELETE: { params: IdParamSchema, response: z.object({ success: z.boolean() }) },
-  },
-});
-
-// Merging multiple defineRoutes results — strip __baseUrl first or TypeScript errors result:
-const { __baseUrl: _, ...myRoutes } = MY_ROUTES;
-const { __baseUrl: __, ...otherRoutes } = OTHER_ROUTES;
-export const ALL_ROUTES = { ...myRoutes, ...otherRoutes };
-```
-
----
-
-## Build setup
-
-### `vite.config.ts`
-
-```ts
-import { entriesGenerator } from '@wadeck-app/dsl-renderer/build/entriesGenerator';
-import { pageTypesGenerator } from '@wadeck-app/dsl-renderer/build/pageTypesGenerator';
-import { actionTypes, sourceTypes } from './src/hostTypes'; // the objects passed to GenericPageRunner
-
-export default defineConfig({
-  plugins: [
-    react(),
-    entriesGenerator(),
-    // Types come from each type's typeOf; the removed `adapter` option throws.
- key whose value is a node (map with `$type`) or a list of nodes. Not walked: nodes inside a plain map or list of maps (`columns[].render`, map slots).
-- Reported, not failed: a prop bound by an expression (`$sources.a || x`, `!$sources.a`, `$vars.x`, `$concat(...)`) is logged with `console.warn` as `binding-unchecked` (file, node path, prop). Nothing is emitted for it.
-- Fails the build (console error "Type errors found" and a `@ts-expect-error` line, so `tsc` fails too): a node with a bound prop whose component `componentTypes` answers `{ error }` (or throws, or is not given at all), and a `$sources.x` where `x` is not a source of the page. A component with no bound prop is never asked.
+- Each prop whose WHOLE value is `$sources.<name>` or `$sources.<name>.<path>` (keys, `.0` or `[0]` for array elements) gets `type _Bind_<Page>_<n> = Assert<...>` in the generated file (`src/generated/page-types.ts` by default), above it a comment `// src/dsl/pages/<file>.yaml <node path>.<prop> <- <value>` (node path `$.children[2].items[0]`). The module's own `tsc` rejects it when the source value (null/undefined dropped at each step) is not assignable to the prop type, or when the component has no such prop.
+- Nodes are found under any non-`$` key whose value is a node (map with `$type`) or a list of nodes. Not walked: nodes inside a plain map or list of maps (`columns[].render`, map slots).
+- Reported, not failed: a prop bound by an expression (`$sources.a || x`, `!$sources.a`, `$vars.x`, `$concat(...)`) is a `binding-unchecked` note (file, node path, prop), returned in `result.unchecked` and printed by the Vite plugin with `console.warn`. Nothing is emitted for it and it never fails.
+- A problem (listed in `result.problems`, a `@ts-expect-error` line in the generated file so `tsc` fails too): a node with a bound prop whose component `componentTypes` answers `{ error }` (or throws, or is not given at all), and a `$sources.x` where `x` is not a source of the page. A component with no bound prop is never asked.
 - Not covered: `$actions` / `$queries` bindings, `$vars`, `$ctx`, `params` values, props written as expressions.
+
+#### Which views, where, and the problems
+
+```ts
+import { buildPageTypesFile } from '@wadeck-app/dsl-renderer/build/pageTypesGenerator';
+
+const { file, problems, unchecked } = await buildPageTypesFile(appRoot, {
+  sourceTypes, actionTypes, componentTypes,
+  pages: ['/abs/mod/src/dsl-views/home.yaml'], // default: <appRoot>/src/dsl/pages/*.yaml
+  outFile: '/abs/mod/src/generated/page-types.ts', // default: <appRoot>/src/generated/page-types.ts
+});
+if (problems.length > 0) { /* print them, exit non-zero */ }
+```
+
+- `pages`: absolute paths, used INSTEAD of the `src/dsl/pages` convention (an app-core module declares its views in its manifest, in any folder). A path that does not exist, is not valid YAML or not a mapping is a problem naming it; two views with the same file name are a problem (the type names come from it). In problems and comments a view is named by its path from `appRoot`.
+- `outFile`: absolute path of the generated file; its folder is created.
+- Result `{ file: string | null, problems: string[], unchecked: string[] }`. `buildPageTypesFile` never prints and never throws for an authoring mistake. The file is written even with problems (it carries the `@ts-expect-error` markers); `file` is `null` only when there was no view to check. Fail on `problems.length > 0`; `unchecked` is for warnings.
+- No view is never a silent skip: with neither `pages` nor a `src/dsl/pages` folder (or `pages: []`) `problems` is `no views to check: <appRoot>/src/dsl/pages does not exist; pass \`pages: [...]\``, nothing is written.
+- The Vite plugin takes the same `pages` / `outFile`. `buildStart` throws an Error listing every problem (the build fails); a hot update of a view only prints them with `console.error` (the dev server survives). An app that legitimately has no views sets `allowNoPages: true`: one warning, nothing written.
 
 ### Routes: `routesGenerator`
 
@@ -1654,6 +1514,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | next | `Tooltip` mounts its positioning part (Radix) on the first hover or focus instead of at render; same markup, description and behaviour, cheaper on a page with many tooltips. |
 | next | `dsl-renderer/fork-draws-something`: a tag variable bound to a heading literal (`const Tag = level === 1 ? 'h1' : 'h2'`, used as `<Tag>`) counts as a drawing element, not a component. Fewer false positives; no new finding. |
 | next | Default theme: `--color-muted` is darker in the light theme (`#5f6f85`) and lighter in the dark one (`#a3b1c6`) so muted text keeps 4.5:1 on `--color-muted-bg` (the neutral tone pill) and on the surface; `theme.test.ts` guards it. A shell that overrides the tokens keeps its own values (asked by task-owner). |
+| next | `buildPageTypesFile` returns `{ file, problems, unchecked }` and no longer prints (it was `void` and only `console.error`ed); `pageTypesGenerator` / `buildPageTypesFile` take `pages` (absolute view paths, instead of `src/dsl/pages`) and `outFile`. The Vite plugin now FAILS the build on a problem (it only logged and wrote the file; a hot update still only logs) and a missing `src/dsl/pages` without `pages` is a problem, not a skip: set `allowNoPages: true` for an app with no views. |
 
 ## Pitfalls
 

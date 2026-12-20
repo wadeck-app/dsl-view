@@ -189,7 +189,7 @@ describe('pageTypesGenerator: typed bindings (componentTypes)', () => {
 		expect(errors[0]!.message).toContain('txet');
 	});
 
-	it('reports an expression as binding-unchecked (one console.warn per page, node path and prop), emits nothing for it, fails nothing', async () => {
+	it('reports an expression as binding-unchecked (one note each, node path and prop), emits nothing for it, fails nothing', async () => {
 		const log = spyConsole();
 		writePage(
 			'books.yaml',
@@ -210,8 +210,10 @@ describe('pageTypesGenerator: typed bindings (componentTypes)', () => {
 				'',
 			].join('\n'),
 		);
-		await buildPageTypesFile(appRoot, types);
-		const lines = log.warn.mock.calls.map((c) => String(c[0]));
+		const result = await buildPageTypesFile(appRoot, types);
+		const lines = result.unchecked;
+		expect(result.problems).toStrictEqual([]);
+		expect(log.warn).not.toHaveBeenCalled();
 		expect(lines).toHaveLength(4);
 		expect(lines[0]).toContain('binding-unchecked');
 		expect(lines[0]).toContain('books.yaml');
@@ -229,9 +231,9 @@ describe('pageTypesGenerator: typed bindings (componentTypes)', () => {
 	it('an unknown component (host answers { error }) fails the build, naming file, node path and type', async () => {
 		const log = spyConsole();
 		writePage('books.yaml', [SOURCES, '$type: Page', 'children:', '  - $type: Mystery', '    text: $sources.label', ''].join('\n'));
-		await buildPageTypesFile(appRoot, types);
-		const message = log.error.mock.calls.map((c) => String(c[0])).join('\n');
-		expect(message).toContain('Type errors found');
+		const result = await buildPageTypesFile(appRoot, types);
+		const message = result.problems.join('\n');
+		expect(log.error).not.toHaveBeenCalled();
 		expect(message).toContain('books.yaml');
 		expect(message).toContain('$.children[0]');
 		expect(message).toContain('Mystery');
@@ -243,8 +245,9 @@ describe('pageTypesGenerator: typed bindings (componentTypes)', () => {
 	it('a $sources.x that is not a source of the page fails the build, naming file, node path and prop', async () => {
 		const log = spyConsole();
 		writePage('books.yaml', [SOURCES, '$type: Page', 'children:', '  - $type: Text', '    text: $sources.missing.name', ''].join('\n'));
-		await buildPageTypesFile(appRoot, types);
-		const message = log.error.mock.calls.map((c) => String(c[0])).join('\n');
+		const result = await buildPageTypesFile(appRoot, types);
+		const message = result.problems.join('\n');
+		expect(log.error).not.toHaveBeenCalled();
 		expect(message).toContain('books.yaml');
 		expect(message).toContain('$.children[0].text');
 		expect(message).toContain('$sources.missing');
@@ -255,8 +258,9 @@ describe('pageTypesGenerator: typed bindings (componentTypes)', () => {
 	it('a bound prop with no componentTypes option fails the build instead of being skipped', async () => {
 		const log = spyConsole();
 		writePage('books.yaml', [SOURCES, '$type: Page', 'children:', '  - $type: Text', '    text: $sources.label', ''].join('\n'));
-		await buildPageTypesFile(appRoot, { sourceTypes: { http: sourceType } });
-		const message = log.error.mock.calls.map((c) => String(c[0])).join('\n');
+		const result = await buildPageTypesFile(appRoot, { sourceTypes: { http: sourceType } });
+		const message = result.problems.join('\n');
+		expect(log.error).not.toHaveBeenCalled();
 		expect(message).toContain('componentTypes');
 		expect(message).toContain('books.yaml $.children[0] (Text)');
 		expect(tscErrors(generated()).length).toBeGreaterThan(0);

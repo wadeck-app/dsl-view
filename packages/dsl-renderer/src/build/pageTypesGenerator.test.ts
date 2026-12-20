@@ -61,22 +61,19 @@ describe('buildPageTypesFile', () => {
 		);
 	});
 
-	it('reports every type error once on the console, with page and entry', async () => {
+	it('returns every type error as a problem, with page and entry, and prints nothing', async () => {
 		writePage('a.yaml', '$sources:\n  s:\n    $type: nope\n');
 		const log = silentConsole();
-		await buildPageTypesFile(appRoot, types);
-		expect(log.error).toHaveBeenCalledTimes(1);
-		expect(log.error).toHaveBeenCalledWith(
-			'[pageTypesGenerator] Type errors found:\n  a.yaml $sources.s: unknown source type "nope". Types of this host: http.'
-		);
+		const { problems } = await buildPageTypesFile(appRoot, types);
+		expect(problems).toStrictEqual(['a.yaml $sources.s: unknown source type "nope". Types of this host: http.']);
+		expect(log.error).not.toHaveBeenCalled();
 		expect(generated()).toContain('// @ts-expect-error Source type problem — $sources.s: unknown source type "nope"');
 	});
 
-	it('does not log when every source resolves', async () => {
+	it('has no problem when every source resolves', async () => {
 		writePage('a.yaml', '$sources:\n  list:\n    $type: http\n    of: books\n');
-		const log = silentConsole();
-		await buildPageTypesFile(appRoot, types);
-		expect(log.error).not.toHaveBeenCalled();
+		const { problems } = await buildPageTypesFile(appRoot, types);
+		expect(problems).toStrictEqual([]);
 	});
 
 	it('gives a page with no sources an empty record type and lists several pages sorted', async () => {
@@ -117,11 +114,11 @@ describe('buildPageTypesFile', () => {
 		expect(out.indexOf("'a': APageSources;")).toBeLessThan(out.indexOf("'b': BPageSources;"));
 	});
 
-	it('warns and writes nothing when src/dsl/pages is missing', async () => {
+	it('reports a problem and writes nothing when src/dsl/pages is missing (never a silent skip)', async () => {
 		fs.rmSync(path.join(appRoot, 'src'), { recursive: true, force: true });
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		await buildPageTypesFile(appRoot);
-		expect(warn).toHaveBeenCalledWith('[pageTypesGenerator] No src/dsl/pages directory found, skipping.');
+		const { problems, file } = await buildPageTypesFile(appRoot);
+		expect(problems).toStrictEqual([`no views to check: ${pagesDir()} does not exist; pass \`pages: [...]\``]);
+		expect(file).toBeNull();
 		expect(fs.existsSync(outFile())).toBe(false);
 	});
 });
@@ -129,23 +126,21 @@ describe('buildPageTypesFile', () => {
 describe('an untyped $sources entry (no $type)', () => {
 	it('is reported with the untyped-source message, never as a missing contract', async () => {
 		writePage('a.yaml', '$sources:\n  s: GET /api/books/\n  t:\n    url: GET /api/x/\n');
-		const log = silentConsole();
-		await buildPageTypesFile(appRoot);
+		const { problems } = await buildPageTypesFile(appRoot);
 		const out = generated();
 		expect(out).toContain('// ERROR: [$sources.s] untyped source (url "GET /api/books/"): the untyped url form was removed.');
 		expect(out).toContain('// ERROR: [$sources.t] untyped source (url "GET /api/x/"): the untyped url form was removed.');
 		expect(out).not.toContain('contracts:');
 		expect(out).toContain('\ts: unknown;');
-		expect(log.error).toHaveBeenCalledWith(expect.stringContaining('Write `$type: http`'));
+		expect(problems.join('\n')).toContain('Write `$type: http`');
 	});
 
 	it('is an error too when it has no url or no value, like at run time', async () => {
 		writePage('a.yaml', '$sources:\n  empty:\n  noUrl:\n    poll: 5s\n');
-		const log = silentConsole();
-		await buildPageTypesFile(appRoot);
+		const { problems } = await buildPageTypesFile(appRoot);
 		expect(generated()).toContain('// ERROR: [$sources.empty] untyped source: the untyped url form was removed.');
 		expect(generated()).toContain('// ERROR: [$sources.noUrl] untyped source: the untyped url form was removed.');
-		expect(log.error).toHaveBeenCalledTimes(1);
+		expect(problems).toHaveLength(2);
 	});
 });
 
