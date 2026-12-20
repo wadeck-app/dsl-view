@@ -440,6 +440,17 @@ items:
   dsl-ui's `ToastProvider` fits this mapping: `toast.error` stays until dismissed and is `role="alert"`; success and info auto-dismiss after 4 s and are `role="status"`. The stack follows the same rules as the inline banner (newest first, identical toasts fold into `×N` and restart the timer, five shown, the rest behind "+N more").
 
   Types: `Notify = (n: Notification) => void`, `Notification = { kind: 'success' | 'error'; message: string; status?: number; action?: string; transient?: boolean }`. A provider replaces the banner. Widgets use `useNotifier()`, which throws outside a runner or provider. `onActionError` still fires for row and batch failures, in addition to the notifier.
+
+**Unknown component type** (a node whose `$type` is not in the registry): without setup the renderer draws `<div role="alert">Unknown component type: <type></div>`. A host that knows WHY the type is missing (a library still loading, failed to load, not listed) wraps the page once and draws the real reason:
+
+```tsx
+<UnknownComponentProvider render={(type, node) => (type.includes(":") ? <LibraryState type={type} /> : undefined)}>
+  <GenericPageRunner ... />
+</UnknownComponentProvider>
+```
+
+  `render` returns an element (drawn inside the node's error boundary), `null` (nothing drawn) or `undefined` (not handled: the default alert). It runs while the page renders, so keep it pure; an element that reads the host's own state re-renders by itself, and the renderer asks again at every render of the node, so the real component replaces the placeholder as soon as the registry holds the type. A throw inside `render` itself is not caught here.
+
 - No feedback for an action that sent no request (no `url`, or `confirm` declined).
 - Per-action keys in `$actions.<name>` (unknown keys are a compile-time error and a `console.error` at runtime):
 
@@ -1430,6 +1441,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | next | `Badge` `loadingStyle` (`orbit` default, `spinner`): with `spinner` a loader icon turns in place of the badge `icon` (before the label when it has none), same size and layout, `aria-busy`, still icon for reduced motion, no ring; `data-loading` says which. Asked by machine-owner (the user wanted a turning icon on the machine chip, not the ring). |
 | next | `ScrollArea` `maxHeight` (`sm` 10rem, `md` 16rem, `lg` 24rem): caps the pane and scrolls the content beyond it; with `fill` it is reported and ignored. `HorizontalStack` `reserveControlHeight`: the row keeps at least the height of a small control (26px). Asked by agent-manager-owner (to retire the StderrTailDisplay and SendHeaderLine forks). |
 | next | `Badge` `size: xs` now follows the shell density: its text is the new preset size `text-2xs` (`--text-xs` minus 1px, same line height as `xs`) instead of a fixed 11px. Needs the updated `tailwind-preset` (or `styles.css`, which carries the class). Asked by agent-manager-owner. |
+| next | dsl-renderer: `UnknownComponentProvider` (`render(type, node)`) lets the host draw a node whose `$type` is not registered (element, `null`, or `undefined` for the default alert); the default is unchanged. Asked by app-core-owner (the real state of a module library instead of a fixed sentence). |
 | next | New `@wadeck-app/dsl-ui/styles.css`: the compiled Tailwind classes of dsl-ui (no preflight, no tokens, no layer, no important). The SHELL imports it once after `theme.css` (and layers it by tier as it does for its own sheet); an app-module no longer compiles dsl-ui classes (drop the preset and the dsl-ui content globs from its Tailwind step, or the whole `style.css` step when its components carry no `className`). A module with its own classes keeps compiling only those. Decided by the user: the shell owns the theme, dsl-ui the classes, modules no style. |
 | next | New `AlertCard` (`tone`, `title`, `meta`, `onClose`, `closeLabel`, `progress` 0 to 1, `progressLabel`, children): ONE notice as a card, no placement and no live-region role (the shell owns the corner, order and aria of the stack). Asked by app-core-owner and orch-owner; replaces the orch fork FloatingNoticeStack once app-core ships its alert stack. |
 | next | New `Image` (`src`, `alt`, `height`, `fit`, `enlargeable`) and `ImageGallery` (`label`, `items: [{ src, alt }]`, `thumbnailHeight` default 96): lazy loaded images from a plain URL (it cannot carry a header), a click enlarges to 90vw x 90vh (contain) in a modal with previous / next, counter, arrow keys, Escape; a failed image shows its alt text; an empty `alt` / `src` / `label` is reported. Asked by task-owner (images attached to a task). |

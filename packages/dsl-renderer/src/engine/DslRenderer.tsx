@@ -3,6 +3,7 @@ import React from 'react';
 import type { ComponentRegistry } from '../ComponentRegistry.js';
 import { EXTENSION_SLOT_TYPE, KNOWN_DSL_KEYS, omitNavKeys } from '../dslKeys.js';
 import { evaluateOperatorExpression } from '../expression.js';
+import { UnknownComponentContext } from '../unknownComponent.js';
 import { NodeErrorBoundary } from './NodeErrorBoundary.js';
 import { warnMissingCtxPrefix } from './warnCtxPrefix.js';
 import { warnInvalidNodeProps } from './warnInvalidNodeProps.js';
@@ -49,6 +50,8 @@ function IssueList({ issues }: { issues: ReadonlyArray<{ path: ReadonlyArray<Pro
 }
 
 export function DslRenderer({ node, registry, ctx = {} }: RendererProps): React.ReactElement | null {
+	// The host's drawing of an unregistered type, when it gave one (see UnknownComponentProvider).
+	const renderUnknown = React.useContext(UnknownComponentContext);
 	const type = node['$type'] as string | undefined;
 	if (!type) {
 		return null;
@@ -60,6 +63,10 @@ export function DslRenderer({ node, registry, ctx = {} }: RendererProps): React.
 
 	const entry = registry[type];
 	if (!entry) {
+		const custom = renderUnknown?.(type, node);
+		if (custom !== undefined) {
+			return <NodeErrorBoundary type={type} node={node}>{custom}</NodeErrorBoundary>;
+		}
 		return (
 			<div role="alert">
 				Unknown component type: <strong>{type}</strong>
