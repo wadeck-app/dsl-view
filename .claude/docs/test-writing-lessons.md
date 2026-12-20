@@ -33,6 +33,7 @@ What the 2026-10-24 mutation campaigns showed to be weak in our tests. Check eac
 
 Do not write tests for them; classify with a one-line reason in the PR or report:
 
+- A change to a dsl-ui component prop also regenerates the showcase views (`node .scripts/generate-views.mjs` in `packages/app-module-showcase`) and runs `npm test` there: CI has a fourth job (`test (app-module-showcase)`) that fails on a stale `components-display.yaml` (2026-12-20, Tag `hue`).
 - cosmetic constants (icon size, `sideOffset`, a pulse duration);
 - unreachable guards (a ref that is never null, `error instanceof Error` when the library always throws one);
 - `return undefined` vs `return;`, `??` vs `||` on strings where `''` and `undefined` behave the same;
