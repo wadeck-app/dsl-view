@@ -19,8 +19,15 @@ permissions:
     contents: read
     packages: write
 
+# One run at a time per ref, never cancelling the one in progress (a cancel between the two publishes would leave dsl-renderer and dsl-ui on different builds).
+# A run waiting behind it is replaced by a newer push: a burst of commits costs the first run and the last, not one run each. A superseded sha is never published.
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: false
+
 jobs:
-    # One job: install and build once, test, then (main / manual run only) publish the very build that passed.
+    # One job: install and build once (a type error fails here, before anything is published), publish on main / manual run, THEN run the tests.
+    # A failing test turns the run red after the publish: the author reads the result and fixes forward, nobody waits on the tests to consume a build.
     ci:
         runs-on: ubuntu-latest
         steps:
@@ -45,11 +52,6 @@ jobs:
 
             - name: Build dsl-ui
               run: npm run build --workspace=packages/dsl-ui
-
-            # Includes packages/app-module-showcase: its views are generated from inventory.md and the node schemas, so a
-            # stale view or a component without a frame fails here, before anything is published.
-            - name: Run tests
-              run: npm test --workspaces --if-present
 
             - name: Compute version
               if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
@@ -91,3 +93,8 @@ jobs:
                       fi
                       npm publish --workspace="$workspace" --tag "$DIST_TAG" || exit 1
                   done
+
+            # Includes packages/app-module-showcase: its views are generated from inventory.md and the node schemas, so a
+            # stale view or a component without a frame fails here, after the publish: run the affected tests before pushing and read this result afterwards.
+            - name: Run tests
+              run: npm test --workspaces --if-present
