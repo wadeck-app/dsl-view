@@ -313,6 +313,7 @@ export const BadgeNodeSchema = baseNode.extend({
 	variant: dsl(z.enum(['default', 'primary', 'success', 'warning', 'danger', 'info'])).optional(),
 	hue: dsl(z.union([z.unknown(), z.number()])).optional(),
 	dashed: dsl(z.boolean()).optional(),
+	loading: dsl(z.boolean()).optional(),
 	icon: z.string().optional(),
 	ariaLabel: z.string().optional(),
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),

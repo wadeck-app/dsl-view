@@ -132,6 +132,7 @@
 			"hue",
 			"icon",
 			"label",
+			"loading",
 			"onRemove",
 			"removeLabel",
 			"size",
@@ -146,6 +147,7 @@
 		],
 		"uses": [
 			"AppLink",
+			"LoadingRing",
 			"Tooltip",
 			"X"
 		],

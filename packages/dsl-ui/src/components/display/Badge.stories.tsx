@@ -15,6 +15,7 @@ export default meta;
 type Story = StoryObj<typeof Badge>;
 
 export const Default: Story = { args: { label: 'Default', variant: 'default' } };
+export const Loading: Story = { args: { label: 'host-1', loading: true } };
 export const Primary: Story = { args: { label: 'Primary', variant: 'primary' } };
 export const Success: Story = { args: { label: 'Active', variant: 'success' } };
 export const Warning: Story = { args: { label: 'Pending', variant: 'warning' } };

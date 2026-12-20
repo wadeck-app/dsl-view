@@ -11,6 +11,7 @@ import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
 import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
+import { LoadingRing, LOADING_BUTTON_CLASS, useVisualLoading } from '../controls/buttonLoading.js';
 
 /**
  * The one list of variant names, as a literal union (the schema generator reads this form, a derived type becomes `unknown` and loses the check).
@@ -37,6 +38,12 @@ export interface BadgeProps {
      * `hue`: without one it is reported and ignored. Default false.
      */
     dashed?: boolean;
+    /**
+     * A wait is in progress (a machine being checked): a lit ring turns just outside the border, the same orbit as a loading Button. The badge keeps its size,
+     * its label and its place (the ring is drawn over the margin, it takes no room). Carries `aria-busy` and `data-loading="orbit"`. The ring shows on the
+     * render that sets `loading` and stays at least 500 ms, so an instant answer does not flash it; reduced motion gets a calm still ring. Default false.
+     */
+    loading?: boolean;
     /** An icon name drawn before the label (see the icon list of `Button`); an unknown name is reported. @iconProp */
     icon?: string;
     /** The accessible name when it must say more than the visible text (a bare count: "3 unread notices"). Named `ariaLabel` because the entries generator skips `aria-*` props. */
@@ -152,8 +159,9 @@ const LINK_CLASSES =
  * @registryCategory atomic
  * @registryTags badge status
  */
-export function Badge({ label: rawLabel, variant: variantProp, hue: hueProp, dashed = false, icon, ariaLabel, data, tone = 'solid', size = 'sm', href, external = false, onRemove, removeLabel, title, focusable = false }: BadgeProps) {
+export function Badge({ label: rawLabel, variant: variantProp, hue: hueProp, dashed = false, loading = false, icon, ariaLabel, data, tone = 'solid', size = 'sm', href, external = false, onRemove, removeLabel, title, focusable = false }: BadgeProps) {
     const label = String(rawLabel);
+    const ringed = useVisualLoading(loading);
     const variant = variantProp ?? 'default';
     // A number is a computed hue angle (inline colours); a string is one of the named hues.
     const numericHue = typeof hueProp === 'string' ? undefined : usableHue('Badge', hueProp);
@@ -181,7 +189,7 @@ export function Badge({ label: rawLabel, variant: variantProp, hue: hueProp, das
         : baseClasses;
     const removeToneClasses = numericHue !== undefined ? REMOVE_NUMERIC_HUE_CLASSES : tone === 'subtle' ? classFor('Badge', 'variant', variant, REMOVE_SUBTLE_CLASSES, 'default') : REMOVE_SOLID_CLASSES;
     // What the badge says, readable without a class (an app test asserts on it): the variant it is drawn with (an unknown one is drawn as default) and its tone. A key of `data` wins.
-    const dataAttrs = { 'data-variant': BADGE_VARIANTS.includes(variant) ? variant : 'default', 'data-tone': tone, ...dataAttributes(data) };
+    const dataAttrs = { 'data-variant': BADGE_VARIANTS.includes(variant) ? variant : 'default', 'data-tone': tone, ...(loading ? { 'aria-busy': true } : {}), ...(ringed ? { 'data-loading': 'orbit' } : {}), ...dataAttributes(data) };
     if (focusable === true && !title) {
         reportAuthoringError(`[Badge] "${label}" is focusable but has no title: there is no tooltip for the keyboard to open. Add a title, or drop focusable.`);
     }
@@ -190,10 +198,11 @@ export function Badge({ label: rawLabel, variant: variantProp, hue: hueProp, das
         <>
             {icon !== undefined && iconByName(icon, `Badge "${label}"`, 'h-3 w-3 shrink-0')}
             {label}
+            {ringed && <LoadingRing />}
         </>
     );
     const hueStyle = numericHue === undefined ? undefined : hueVariables(numericHue);
-    const classes = `inline-flex items-center ${icon === undefined ? '' : 'gap-1'} rounded-full font-medium ${variantClasses} ${classFor('Badge', 'size', size, SIZE_CLASSES, 'sm')}`;
+    const classes = `inline-flex items-center ${icon === undefined ? '' : 'gap-1'} ${ringed ? `${LOADING_BUTTON_CLASS} ` : ''}rounded-full font-medium ${variantClasses} ${classFor('Badge', 'size', size, SIZE_CLASSES, 'sm')}`;
     // The tooltip is the dsl-ui one, never the native title attribute.
     const withTooltip = (badge: React.ReactElement) => (title ? <Tooltip content={title}>{badge}</Tooltip> : badge);
     if (target) {
