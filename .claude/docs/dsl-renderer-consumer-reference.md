@@ -157,10 +157,179 @@ export default defineConfig({
     react(),
     entriesGenerator(),
     // Types come from each type's typeOf; the removed `adapter` option throws.
-    pageTypesGenerator({ sourceTypes, actionTypes }),
+    pageTypesGenerator({ sourceTypes, actionTypes, componentTypes }),
   ],
 });
 ```
+
+#### Typed bindings: `componentTypes`
+
+`pageTypesGenerator` also checks the props bound to a source. The host supplies `componentTypes(name) => { typeExpr, imports? } | { error }`: the TypeScript type of the PROPS of a registered component (`import('@wadeck-app/dsl-ui').DataTableProps`, or any expression the host builds; `imports` are full statements, same shape as the `typeOf` of a source or action type). dsl-view ships no default.
+
+- Each prop whose WHOLE value is `$sources.<name>` or `$sources.<name>.<path>` (keys, `.0` or `[0]` for array elements) gets `type _Bind_<Page>_<n> = Assert<...>` in `src/generated/page-types.ts`, above it a comment `// src/dsl/pages/<file>.yaml <node path>.<prop> <- <value>` (node path `$.children[2].items[0]`). The module's own `tsc` rejects it when the source value (null/undefined dropped at each step) is not assignable to the prop type, or when the component has no such prop.
+- Nodes are found under any non-`# @wadeck-app/dsl-renderer — Consumer Reference
+
+Complete reference for building apps with `@wadeck-app/dsl-renderer`. For framework internals, see the root `CLAUDE.md`. To choose a component, see `inventory.md`.
+
+## Core concepts
+
+- **DSL page** — a YAML file declaring `$route`, `$sources`, `$actions`, `$queries`, `$vars` and a node tree.
+- **Node** — any YAML object with a `$type` key; maps to a registered React component.
+- **Contract** — TypeScript module using `defineRoutes()` + Zod that declares API route shapes.
+
+---
+
+## Page YAML spec
+
+```yaml
+$route: /path/:id               # react-router-dom pattern; omit if page has no route
+$navLabel: My Page              # optional nav label
+$navOrder: 1                    # optional nav ordering
+
+$vars:
+  myVar: defaultValue           # local reactive state, written by a `bind:` field or an action's resultKey
+  draft: $sources.item.text     # an expression seeds the var once, when the source value first arrives (see "Editable payload")
+
+# Every entry below is written with `$type`: the HOST registers the types (`sourceTypes` / `actionTypes` props), the keys other than
+# `$type` and `params` (sources) or the lifecycle keys (actions) belong to the type. `http` below is what app-core registers.
+$sources:
+  items:
+    $type: http
+    url: /api/items/
+  item:
+    $type: http
+    url: /api/items/{id}
+    params:
+      id: $route.id             # resolved by dsl-renderer from ctx ($vars, $route, $urlParam, $source.*)
+    poll: 10s                   # `poll`, `cache`, `strictParams`: keys of the host's type, not of dsl-renderer
+
+$actions:
+  update:
+    $type: http
+    url: PATCH /api/items/{id}
+    resultKey: updatedItem      # store response in ctx under this key
+    requestKey: sentItem        # store the body of the last SUCCESSFUL call under this key (cleared after a failure)
+    reloadSources: true         # refetch all sources after the action; or [name1, name2]
+    confirm: Delete this item?  # window.confirm text before executing
+  openDialog:                   # no $type, no url: page state, stays valid
+    resultKey: dialog
+  closeDialog:
+    resultKey: dialog
+    clear: true
+
+$queries:
+  detail:
+    $type: get                  # a read type; calls may overlap, no notification
+
+# Node tree starts here — all keys below are component props
+$type: PageContent
+sections:
+  - $type: DataTable
+    rows: $sources.items
+    # ...
+```
+
+---
+
+## Node special keys
+
+| Key | Effect |
+|-----|--------|
+| `$type` | Required — maps to registry component name |
+| `$id: myId` | Identifies the node |
+| `$if: $vars.show` | Skip rendering when expression is falsy |
+| `$context.expose: { newKey: ctxKey }` | Re-expose ctx keys under different names for children |
+
+---
+
+## Expression syntax (prop values)
+
+Any string starting with `$` in a node prop is resolved at render time.
+
+| Expression | Resolves to |
+|------------|-------------|
+| `$sources.name` | Full source response object |
+| `$sources.name.field` | Field from source response |
+| `$vars.key` | Page var |
+| `$route.param` | URL route param |
+| `$urlParam.name` | URLSearchParams value, first value of a repeated key; `undefined` when absent. Readable in any node prop (and so in nodes contributed to an `ExtensionSlot`) and in `$sources.params` |
+| `$ctx.key` | Raw value from ctx |
+| `$props.key` | From `ctx['$props']` |
+
+Inside `$sources.params`, `$source.name.field.sub[0]` (singular, dot-path + array index) resolves a nested field from another source's response.
+
+**Operators.** An expression may combine `$paths` and literals (`'text'`, `"text"`, numbers, `true`, `false`, `null`) with `!`, `==`, `!=`, `&&`, `||` and parentheses; a negation may start the string (`!$validation.valid`).
+
+| Rule | Detail |
+|---|---|
+| Precedence, loosest first | `\|\|`, `&&`, `==` / `!=`, `!` |
+| Equality | strict: `'1'` is not `1`; two unresolved paths are equal (both `undefined`) |
+| `&&` / `\|\|` | return the operand that decided, like JavaScript (`$a \|\| 'none'` is a fallback) and skip the right side when the left decides |
+| Not an expression | a string that does not parse (`!important`, `$a ==`, an unclosed quote) keeps its old meaning: a plain path, or the literal text |
+
+```yaml
+disabled: "!$validation.valid || $vars.payload != $validated.payload"   # quote it: YAML reads a leading ! as a tag
+```
+
+**Building a string: `$concat(a, b, ...)`.** Joins its arguments as text; arguments are `$paths`, quoted strings, numbers, booleans or any operator expression, and `$concat` nests. The whole value must start with `$concat(` (a prefix before it makes it a literal), and it is quoted in YAML because of the `'`:
+
+```yaml
+$type: Link
+to: "$concat('/modules/project/p/', $route.project)"
+```
+
+| Rule | Detail |
+|---|---|
+| Missing piece | if any argument is `undefined`, `null`, an object or a list, the result is `undefined`, never the text "undefined". A link whose target is still loading renders as if `to` were absent |
+| Numbers, booleans | written as text (`0` and `false` included); an empty string is a value |
+| Malformed | an unparseable `$concat(` resolves to `undefined` and logs one console error per distinct string; it does not throw |
+| Where it works | node props (the generated entries resolve each prop with `resolveExpressionValue`), `$if` and `$vars` seeds; no regeneration of `entries.tsx`. Not in `$sources.<key>.params` or `url`: those use their own resolver (paths and `$urlParam.*` only) |
+
+---
+
+## Contract definition
+
+```ts
+import { z } from 'zod';
+import { defineRoutes } from '@wadeck-app/dsl-renderer';
+
+export const MY_ROUTES = defineRoutes({
+  '/api/items/': {
+    GET:  { response: ItemListSchema },
+    POST: { body: CreateItemSchema, response: ItemSchema },
+  },
+  '/api/items/:id': {
+    PATCH:  { params: IdParamSchema, body: UpdateItemSchema, response: ItemSchema },
+    DELETE: { params: IdParamSchema, response: z.object({ success: z.boolean() }) },
+  },
+});
+
+// Merging multiple defineRoutes results — strip __baseUrl first or TypeScript errors result:
+const { __baseUrl: _, ...myRoutes } = MY_ROUTES;
+const { __baseUrl: __, ...otherRoutes } = OTHER_ROUTES;
+export const ALL_ROUTES = { ...myRoutes, ...otherRoutes };
+```
+
+---
+
+## Build setup
+
+### `vite.config.ts`
+
+```ts
+import { entriesGenerator } from '@wadeck-app/dsl-renderer/build/entriesGenerator';
+import { pageTypesGenerator } from '@wadeck-app/dsl-renderer/build/pageTypesGenerator';
+import { actionTypes, sourceTypes } from './src/hostTypes'; // the objects passed to GenericPageRunner
+
+export default defineConfig({
+  plugins: [
+    react(),
+    entriesGenerator(),
+    // Types come from each type's typeOf; the removed `adapter` option throws.
+ key whose value is a node (map with `$type`) or a list of nodes. Not walked: nodes inside a plain map or list of maps (`columns[].render`, map slots).
+- Reported, not failed: a prop bound by an expression (`$sources.a || x`, `!$sources.a`, `$vars.x`, `$concat(...)`) is logged with `console.warn` as `binding-unchecked` (file, node path, prop). Nothing is emitted for it.
+- Fails the build (console error "Type errors found" and a `@ts-expect-error` line, so `tsc` fails too): a node with a bound prop whose component `componentTypes` answers `{ error }` (or throws, or is not given at all), and a `$sources.x` where `x` is not a source of the page. A component with no bound prop is never asked.
+- Not covered: `$actions` / `$queries` bindings, `$vars`, `$ctx`, `params` values, props written as expressions.
 
 ### Routes: `routesGenerator`
 
@@ -1388,6 +1557,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | `2026.12.19-594` | `HorizontalStack` takes `hiddenBelow` (`sm`, `md` or `lg`): the stack is hidden below that breakpoint with CSS only (`max-<bp>:hidden`), it stays in the DOM and keeps its children mounted, so a search box inside keeps its focus and text when the width crosses the breakpoint. |
 | `2026.12.19-596` | New rule `dsl-renderer/component-has-story` in `dslLibRules` (subpath `@wadeck-app/dsl-renderer/violations/component-has-story`): every component of an app-module, business or fork, has a story file next to it. It blocks in `app-core-cli check` like the other rules, so a module needs stories (and a Storybook that renders them) before it adopts a CLI that bundles this version. |
 | `2026.12.19-597` | `IconButton` `badge` is anchored to the corner of the icon, not to the corner of the button: it overlaps the 16px icon by the same 6x7 px on `icon-xs` (22px), `icon-sm`, `icon` and `icon-field`. Before, the same fixed offset covered 52% of the icon on a 22px button and 13.5% on a 36px one (measured on the real page). The badge sticks out about 8px right and 6px above a 22px button: leave that room. |
+| next | `pageTypesGenerator` takes `componentTypes(name) => { typeExpr, imports? } | { error }` and emits `type _Bind_<Page>_<n> = Assert<...>` for every prop bound to `$sources.x[.path]`, so the module's `tsc` rejects a wrong binding; expressions are logged as `binding-unchecked`. A page that binds such a prop now FAILS the build when `componentTypes` is not given (or has no answer for the node's `$type`), and when the source is not declared on the page. See "Typed bindings". |
 | next | `$actions` and `$queries` entries may be written with `$type` and are then executed by an action type the host registers (`actionTypes` prop and compile option); see "Action and query types". New context key `$ctx.$actionError.<name>` (message of the last failure, for typed and untyped actions). Entries without `$type` are unchanged. |
 | next | A brain param that looks like an expression but does not resolve (`id: $route.id`: only `$outputs`, `$sources`, `$vars`, `$brains` do) now warns once in development; it still reaches the brain as text. |
 | next | `$sources` entries may be written with `$type` and are then read by a source type the host registers (`sourceTypes` prop and compile option); see "Source types". Entries without `$type` are unchanged. |

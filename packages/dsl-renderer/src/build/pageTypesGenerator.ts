@@ -9,6 +9,8 @@ import { isTypedSource } from '../sourceTypes.js';
 import type { SourceTypeDescriptor, TypeExpression } from '../sourceTypes.js';
 import { isTypedAction } from '../actionTypes.js';
 import type { ActionTypeDescriptor } from '../actionTypes.js';
+import { collectBindings } from './pageBindings.js';
+import type { CheckedBinding } from './pageBindings.js';
 
 // ─── YAML page shape (only what we need) ─────────────────────────────────────
 
@@ -52,10 +54,30 @@ interface ActionEntry {
 	imports: readonly string[];
 }
 
+/**
+ * The TypeScript type of the PROPS of a registered component, as the host knows it (e.g. `{ typeExpr: "import('@wadeck-app/dsl-ui').DataTableProps" }`),
+ * or why it cannot say. Same `{ typeExpr, imports? }` shape as the `typeOf` of a source or action type.
+ */
+export type ComponentTypesFn = (name: string) => TypeExpression | { error: string };
+
 /** The types the host registered for its own entries; what the build can read of them (no function of the runtime is called). */
 export interface TypedEntryTypes {
 	sourceTypes?: Readonly<Record<string, SourceTypeDescriptor>>;
 	actionTypes?: Readonly<Record<string, ActionTypeDescriptor>>;
+	/**
+	 * Props type of a component: every prop bound to `$sources.<name>[.path]` is asserted against it in the generated file, so the module's own tsc
+	 * rejects a wrong binding. Needed as soon as a page binds such a prop (no default: a missing answer fails the build, it is never skipped).
+	 */
+	componentTypes?: ComponentTypesFn;
+}
+
+/** A bound prop in the generated file: an assertion, or a build failure naming the node. */
+interface BindingEntry {
+	/** Comment above it: YAML file, node path, prop, authored value. */
+	comment: string;
+	assertion: string | null;
+	error: string | null;
+	imports: readonly string[];
 }
 
 interface PageResult {
@@ -63,6 +85,7 @@ interface PageResult {
 	pascal: string;
 	sources: SourceEntry[];
 	actions: ActionEntry[];
+	bindings: BindingEntry[];
 }
 
 const NO_TYPES_GIVEN = (kind: 'source' | 'action'): string => `no ${kind}Types were given to pageTypesGenerator (same object as the \`${kind}Types\` prop of GenericPageRunner)`;
@@ -142,6 +165,101 @@ function resolveEntries(items: Record<string, unknown>, sourceTypes?: TypedEntry
 	);
 }
 
+const tsString = (value: string): string => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+
+// `<Page>PageSources['x']`, then one step per path segment, dropping null/undefined at each (a source is undefined while it loads: handled at run time).
+function sourceReadType(pascal: string, binding: CheckedBinding): string {
+	let type = `NonNullable<${pascal}PageSources[${tsString(binding.source)}]>`;
+	for (const segment of binding.segments) {
+		type = `NonNullable<${type}[${segment.kind === 'key' ? tsString(segment.name) : 'number'}]>`;
+	}
+	return type;
+}
+
+const NO_COMPONENT_TYPES =
+	'no componentTypes were given to pageTypesGenerator (a function (componentName) => { typeExpr, imports? } | { error }: the host knows the props type of the components it registers)';
+
+type ComponentAnswer = TypeExpression | { error: string };
+
+/**
+ * The assertion of each prop bound to `$sources.x[.path]` on a page, and a console line for each other bound prop ("binding-unchecked").
+ * A failure (component without answer, source not declared on the page) is an entry with an error: same mechanism as a source type problem.
+ */
+function typeBindings(
+	filename: string,
+	pascal: string,
+	page: Record<string, unknown>,
+	sources: SourceEntry[],
+	componentTypes: ComponentTypesFn | undefined,
+	answers: Map<string, ComponentAnswer>,
+): BindingEntry[] {
+	const file = `src/dsl/pages/${filename}`;
+	const out: BindingEntry[] = [];
+	const answerFor = (type: string): ComponentAnswer => {
+		let answer = answers.get(type);
+		if (answer === undefined) {
+			try {
+				answer = componentTypes === undefined ? { error: NO_COMPONENT_TYPES } : componentTypes(type);
+			} catch (e) {
+				answer = { error: `componentTypes("${type}") threw: ${e instanceof Error ? e.message : String(e)}` };
+			}
+			// A host written in JavaScript can return anything.
+			if (typeof answer !== 'object' || answer === null || !('typeExpr' in answer || 'error' in answer)) {
+				answer = { error: `componentTypes("${type}") must return { typeExpr, imports? } or { error }, got ${JSON.stringify(answer)}` };
+			}
+			answers.set(type, answer);
+		}
+		return answer;
+	};
+	let assertions = 0;
+	// A node whose component has no answer fails once, not once per prop.
+	const failedNodes = new Set<string>();
+	for (const binding of collectBindings(page)) {
+		const where = `${filename} ${binding.nodePath}.${binding.prop} (${binding.type})`;
+		if (binding.kind === 'unchecked') {
+			console.warn(`[pageTypesGenerator] binding-unchecked: ${where} = ${JSON.stringify(binding.raw)} is an expression, not checked against the prop type of ${binding.type}.`);
+			continue;
+		}
+		const comment = `${file} ${binding.nodePath}.${binding.prop} <- ${binding.raw}`;
+		const source = sources.find((s) => s.name === binding.source);
+		if (!source) {
+			out.push({
+				comment,
+				assertion: null,
+				error: `${where}: \`$sources.${binding.source}\` is not a source of this page (declared: ${sources.map((s) => s.name).join(', ') || '(none)'}).`,
+				imports: [],
+			});
+			continue;
+		}
+		// Its own problem is already reported; asserting against `unknown` would only add noise.
+		if (source.error) {
+			continue;
+		}
+		const answer = answerFor(binding.type);
+		if ('error' in answer) {
+			const nodeKey = `${binding.nodePath}|${binding.type}`;
+			if (!failedNodes.has(nodeKey)) {
+				failedNodes.add(nodeKey);
+				out.push({
+					comment: `${file} ${binding.nodePath} (${binding.type})`,
+					assertion: null,
+					error: `${filename} ${binding.nodePath} (${binding.type}): the props type of this component is unknown, so its bound props cannot be checked: ${answer.error}`,
+					imports: [],
+				});
+			}
+			continue;
+		}
+		assertions += 1;
+		out.push({
+			comment,
+			assertion: `type _Bind_${pascal}_${assertions} = Assert<${sourceReadType(pascal, binding)}, NonNullable<(${answer.typeExpr})[${tsString(binding.prop)}]>>;`,
+			error: null,
+			imports: answer.imports ?? [],
+		});
+	}
+	return out;
+}
+
 function generatePageTypesFile(pages: PageResult[]): string {
 	const lines: string[] = [];
 
@@ -152,7 +270,7 @@ function generatePageTypesFile(pages: PageResult[]): string {
 	// Imports of the typed entries, each line once.
 	const imports = new Set<string>();
 	for (const page of pages) {
-		for (const entry of [...page.sources, ...page.actions]) {
+		for (const entry of [...page.sources, ...page.actions, ...page.bindings]) {
 			for (const imp of entry.imports ?? []) {
 				imports.add(imp);
 			}
@@ -162,6 +280,12 @@ function generatePageTypesFile(pages: PageResult[]): string {
 		for (const imp of imports) {
 			lines.push(imp);
 		}
+		lines.push('');
+	}
+
+	if (pages.some((p) => p.bindings.some((b) => b.assertion !== null))) {
+		lines.push('// The value of a source must be assignable to the type of the prop it is bound to.');
+		lines.push('type Assert<Actual extends Expected, Expected> = [Actual] extends [Expected] ? true : never;');
 		lines.push('');
 	}
 
@@ -215,6 +339,24 @@ function generatePageTypesFile(pages: PageResult[]): string {
 			lines.push('');
 		}
 
+		// Bound props: one assertion each; tsc points at it when a source value does not fit the prop.
+		let failures = 0;
+		for (const binding of page.bindings) {
+			lines.push(`// ${binding.comment.replace(/\s+/g, ' ')}`);
+			if (binding.error !== null) {
+				failures += 1;
+				const oneLine = binding.error.replace(/\s+/g, ' ');
+				lines.push(`// ERROR: ${oneLine}`);
+				lines.push(`// @ts-expect-error Binding problem — ${oneLine}`);
+				lines.push(`type _BindError_${page.pascal}_${failures} = never;`);
+			} else {
+				lines.push(binding.assertion!);
+			}
+		}
+		if (page.bindings.length > 0) {
+			lines.push('');
+		}
+
 		pageSlugMap.push(`\t'${page.slug}': ${page.pascal}PageSources;`);
 	}
 
@@ -248,6 +390,8 @@ export async function buildPageTypesFile(appRoot: string, types: TypedEntryTypes
 
 	const pages: PageResult[] = [];
 	const errors: string[] = [];
+	// One question per component name for the whole build.
+	const componentAnswers = new Map<string, ComponentAnswer>();
 
 	for (const filename of yamlFiles) {
 		const filePath = path.join(pagesDir, filename);
@@ -273,7 +417,12 @@ export async function buildPageTypesFile(appRoot: string, types: TypedEntryTypes
 			if (a.error) errors.push(`  ${filename} ${a.error}`);
 		}
 
-		pages.push({ slug, pascal, sources, actions });
+		const bindings = typeBindings(filename, pascal, raw as Record<string, unknown>, sources, types.componentTypes, componentAnswers);
+		for (const b of bindings) {
+			if (b.error) errors.push(`  ${b.error}`);
+		}
+
+		pages.push({ slug, pascal, sources, actions, bindings });
 	}
 
 	if (errors.length > 0) {
@@ -317,13 +466,13 @@ export function pageTypesGenerator(options: PageTypesGeneratorOptions = {}): Plu
 		},
 
 		async buildStart() {
-			await buildPageTypesFile(appRoot, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes });
+			await buildPageTypesFile(appRoot, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes, componentTypes: options.componentTypes });
 		},
 
 		async handleHotUpdate({ file }) {
 			const pagesDir = path.join(appRoot, 'src', 'dsl', 'pages');
 			if (file.endsWith('.yaml') && isPathInside(pagesDir, file)) {
-				await buildPageTypesFile(appRoot, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes });
+				await buildPageTypesFile(appRoot, { sourceTypes: options.sourceTypes, actionTypes: options.actionTypes, componentTypes: options.componentTypes });
 			}
 		},
 	};

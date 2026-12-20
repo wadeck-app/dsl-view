@@ -91,7 +91,8 @@ Everything a page binds is typed by the tools dsl-view ships, so a consumer vali
 - A source or action type declares what it returns or sends (`typeOf`); `pageTypesGenerator` writes `<Page>PageSources` and `<Page>PageActions`. A type without `typeOf`, an unknown type or a missing `sourceTypes`/`actionTypes` option fails the build, naming the entry.
 - Components only receive inputs, wherever they come from: test mocks use the generated types, so a component is tested without its source.
 - Same rule for any new binding mechanism: it ships its typing in the same change, or it is reported as a partial implementation.
-- Known gap (task `typing gap`): nothing yet ties the generated types to the props bound in YAML (`$source.x.y`) nor to test mocks. `params` values and `$ctx.<handler>` are not typed either.
+- Props bound to `$sources.x[.path]` are asserted against the component's props type (`componentTypes`, supplied by the host) in `page-types.ts`; expressions are logged as `binding-unchecked`.
+- Known gap: nothing yet ties the generated types to test mocks. `params` values, `$vars`, `$ctx.<handler>`, `$actions` bindings and props written as expressions are not typed either.
 
 ## Build-time safety
 - `pageTypesGenerator` Vite plugin types each `$sources` / `$actions` / `$queries` entry through its type's `typeOf` (see Strong typing); a problem fails the TypeScript build, naming the entry.
