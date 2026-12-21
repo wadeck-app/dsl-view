@@ -1,0 +1,59 @@
+{
+  "ChecklistProgress": {
+    "knownKeys": [
+      "items",
+      "title"
+    ],
+    "category": "composite",
+    "tags": [
+      "checklist",
+      "progress"
+    ],
+    "uses": [
+      "Badge",
+      "HorizontalStack",
+      "Progress",
+      "Text",
+      "VerticalStack"
+    ]
+  },
+  "GroupedBadges": {
+    "knownKeys": [
+      "items",
+      "maxPerGroup"
+    ],
+    "category": "composite",
+    "tags": [
+      "badges",
+      "group"
+    ],
+    "uses": [
+      "Badge",
+      "HorizontalStack",
+      "Section",
+      "Text",
+      "VerticalStack"
+    ]
+  },
+  "UsageBoard": {
+    "knownKeys": [
+      "emptyMessage",
+      "rows",
+      "unit"
+    ],
+    "category": "composite",
+    "tags": [
+      "usage",
+      "meter",
+      "board"
+    ],
+    "uses": [
+      "Badge",
+      "HorizontalStack",
+      "Section",
+      "TargetMeter",
+      "Text",
+      "VerticalStack"
+    ]
+  }
+}

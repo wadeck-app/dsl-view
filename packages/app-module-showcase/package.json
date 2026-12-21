@@ -6,7 +6,9 @@
   "scripts": {
     "bundle": "app-core-cli package .",
     "generate-views": "node .scripts/generate-views.mjs",
-    "test": "node --test --test-concurrency=4 .scripts/generate-views.test.mjs"
+    "generate-known-keys": "node .scripts/generate-known-keys.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test --test-concurrency=4 .scripts/generate-views.test.mjs .scripts/generate-known-keys.test.mjs src/dsl-components/*.test.ts src/dsl-forks/*.test.ts"
   },
   "dependencies": {
     "@wadeck-app/dsl-lib-showcase": "*"

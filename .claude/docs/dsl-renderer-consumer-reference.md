@@ -529,6 +529,8 @@ Components without `@registryCategory` are silently skipped — no warning.
 
 Dependency direction: business components import forks; a fork never imports business components (it receives data through props). New forks go in `src/dsl-forks/`, a sibling of `src/dsl-components/`, not inside the business folder. Both locations count in the same package for `fork-budget`.
 
+Worked example (running, in the showcase module): `packages/app-module-showcase/src/dsl-components/` (three business components, logic only) and `src/dsl-forks/TargetMeter.tsx` (a fork with its `@fork` block, model and stories), used by the page `src/dsl-views/business-components.yaml`.
+
 A fork exists because no dsl-ui component does the job; it is a candidate for upstream. It starts with:
 
 ```tsx

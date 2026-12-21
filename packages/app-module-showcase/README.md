@@ -8,6 +8,8 @@ An app-module (`app-module-showcase`, id `showcase`) that shows every dsl-ui reg
 | `.scripts/generate-views.mjs` | Writes the generated views from `.claude/docs/inventory.md` and dsl-ui's shipped node schemas. |
 | `scripts/samples.json` | Per-component overrides: `defaults`, `controls` (optional free props to expose), `props` (literal props for required non-scalar props), `skip`. |
 
+**Worked example for module authors**: the page "Business components" (`src/dsl-views/business-components.yaml`) uses three business components (`src/dsl-components/`: logic only, composed from dsl-ui) and one fork (`src/dsl-forks/TargetMeter.tsx`, with its `@fork` block and stories). The comments in those files say why each choice is made and which rule enforces it; copy the shape.
+
 Outside the module folder on purpose: `app-core-cli check` rejects any extra folder at the module root.
 
 ## Commands
