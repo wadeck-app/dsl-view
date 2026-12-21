@@ -19,7 +19,9 @@ const packagesDir = path.resolve(here, '../..');
 const generatorPath = path.resolve(packagesDir, 'dsl-renderer/dist/build/entriesGenerator.js');
 // The generated entries file imports ../../../dsl-ui/src relative to its own location (see generatedEntries.bind.test.tsx).
 const appRoot = path.join(packagesDir, '__entries-showcase-smoke-app');
-const viewsDir = path.resolve(packagesDir, './app-module-showcase/src/dsl-views/catalog');
+const viewsDir = path.resolve(packagesDir, './app-module-showcase/src/dsl-views');
+// The generated component pages (components-*.yaml) live apart from the hand-written views.
+const catalogDir = path.join(viewsDir, 'catalog');
 const COMPONENT_GROUPS = ['controls', 'dev', 'display', 'form', 'layout', 'navigation', 'overlay', 'table'];
 
 type Renderer = typeof import('../../dsl-renderer/dist/index.js');
@@ -35,10 +37,10 @@ interface Frame {
 
 // Read at collection time so each component gets its own test name.
 const frames: Frame[] = fs
-	.readdirSync(viewsDir)
+	.readdirSync(catalogDir)
 	.filter(file => /^components-.*\.yaml$/.test(file))
 	.flatMap(file => {
-		const doc = yaml.load(fs.readFileSync(path.join(viewsDir, file), 'utf8')) as { $vars?: Record<string, unknown>; items?: Array<Record<string, unknown>> };
+		const doc = yaml.load(fs.readFileSync(path.join(catalogDir, file), 'utf8')) as { $vars?: Record<string, unknown>; items?: Array<Record<string, unknown>> };
 		return (doc.items ?? [])
 			.filter(item => item['$type'] === 'Card')
 			.map(item => {
