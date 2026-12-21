@@ -9,7 +9,8 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 // palette colors which had no dark-mode variant. Arbitrary hex values keep
 // exact visual parity without introducing a new semantic token.
 // The ring gives the card an edge on a dark page, where the dark surface alone disappears.
-const cardClass = 'pointer-events-none z-50 w-max rounded bg-[#111827] px-2 py-1 text-xs text-white ring-1 ring-white/15 whitespace-normal';
+// z-[10000]: above the A/B dock (z-[9999], and its fold chevron that sticks out above it): a hover card is the topmost layer, see Tooltip.stacking.test.tsx.
+const cardClass = 'pointer-events-none z-[10000] w-max rounded bg-[#111827] px-2 py-1 text-xs text-white ring-1 ring-white/15 whitespace-normal';
 // Full class names: Tailwind reads the source text.
 const MAX_WIDTH = { xs: 'max-w-xs', sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg' } as const;
 const CLAMP = { 1: 'line-clamp-1', 2: 'line-clamp-2', 3: 'line-clamp-3', 4: 'line-clamp-4' } as const;

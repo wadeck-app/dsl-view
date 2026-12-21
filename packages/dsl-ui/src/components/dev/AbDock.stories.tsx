@@ -45,6 +45,27 @@ function Demo() {
 
 export const TwoTests: Story = { render: () => <Demo /> };
 
+// A hint longer than about 60 characters wraps on two lines: hover Variant one, the bubble must sit above the fold chevron (top edge of the dock), never under it.
+function LongHintDemo() {
+	const test = useAbTest({
+		id: 'story-long-hint',
+		label: 'Dock check',
+		initial: 'one',
+		options: {
+			one: { label: 'Variant one', hint: 'Hint of the first variant, to compare its bubble with the name bubble.' },
+			two: { label: 'Variant two', hint: 'Short hint.' },
+		},
+	});
+	return (
+		<div className="min-h-screen bg-bg p-8 text-content">
+			<p>Applied: {test.value}</p>
+			<AbDock tests={[test]} enabled />
+		</div>
+	);
+}
+
+export const LongHint: Story = { render: () => <LongHintDemo /> };
+
 const ROW_NAMES = ['Dashboard width', 'Columns', 'Gap', 'Cell height', 'Bar', 'Filter chips'] as const;
 
 // Six rows: the dock covers a good part of the page. Fold it with the chevron on its top edge, or Escape inside it.
