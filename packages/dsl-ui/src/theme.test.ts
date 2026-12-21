@@ -221,3 +221,21 @@ describe('theme.css ink of the --color-primary fill', () => {
 		expect(contrast(tokenValue(body(), '--color-on-primary'), tokenValue(body(), '--color-primary'))).toBeGreaterThanOrEqual(4.5);
 	});
 });
+
+describe('theme.css scrollbars', () => {
+	it('draws a thumb that is always visible (never transparent while idle)', () => {
+		const thumb = /\*::-webkit-scrollbar-thumb\s*\{([^}]*)\}/.exec(cssOnly);
+		expect(thumb, 'no *::-webkit-scrollbar-thumb rule in theme.css').not.toBeNull();
+		expect(thumb![1]).toMatch(/background-color:\s*var\(--scrollbar-thumb\)/);
+		expect(cssOnly).not.toMatch(/scrollbar-thumb[^{]*\{[^}]*background-color:\s*transparent/);
+	});
+
+	it('insets the track from the ends so it never covers a rounded corner', () => {
+		expect(cssOnly).toMatch(/-webkit-scrollbar-track:vertical\s*\{[^}]*margin-block:\s*var\(--scrollbar-inset\)/);
+		expect(cssOnly).toMatch(/-webkit-scrollbar-track:horizontal\s*\{[^}]*margin-inline:\s*var\(--scrollbar-inset\)/);
+	});
+
+	it('takes its colour from --color-content, no hard-coded colour', () => {
+		expect(cssOnly).toMatch(/--scrollbar-thumb:\s*color-mix\(in srgb, var\(--color-content\)/);
+	});
+});

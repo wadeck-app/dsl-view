@@ -262,3 +262,52 @@
 	--color-progress-track: color-mix(in srgb, var(--color-content) 70%, var(--color-surface-4));
 	--color-bg-secondary: color-mix(in srgb, black var(--surface-secondary-depth), var(--color-surface-4));
 }
+
+/*
+ * Scrollbars (user pick "Fade" look, 2026-12-21, but always visible: a thumb that hides while idle hides that the area scrolls).
+ * Thin rounded translucent thumb, transparent track, no arrow buttons. The vertical/horizontal track stops --scrollbar-inset
+ * short of the ends so it never paints over a rounded corner of a popup. Colours come from --color-content, so it follows every theme scope.
+ * Engines with ::-webkit-scrollbar get the full look; the others (Firefox) get the standard properties, where the track cannot be inset.
+ */
+* {
+	--scrollbar-inset: 0.75rem;
+	--scrollbar-thumb: color-mix(in srgb, var(--color-content) 42%, transparent);
+	--scrollbar-thumb-hover: color-mix(in srgb, var(--color-content) 68%, transparent);
+}
+@supports selector(::-webkit-scrollbar) {
+	*::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+		background: transparent;
+	}
+	*::-webkit-scrollbar-button {
+		display: none;
+	}
+	*::-webkit-scrollbar-corner {
+		background: transparent;
+	}
+	*::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	*::-webkit-scrollbar-track:vertical {
+		margin-block: var(--scrollbar-inset);
+	}
+	*::-webkit-scrollbar-track:horizontal {
+		margin-inline: var(--scrollbar-inset);
+	}
+	*::-webkit-scrollbar-thumb {
+		background-color: var(--scrollbar-thumb);
+		background-clip: padding-box;
+		border: 2px solid transparent;
+		border-radius: 999px;
+	}
+	*::-webkit-scrollbar-thumb:hover {
+		background-color: var(--scrollbar-thumb-hover);
+	}
+}
+@supports not selector(::-webkit-scrollbar) {
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: var(--scrollbar-thumb) transparent;
+	}
+}
