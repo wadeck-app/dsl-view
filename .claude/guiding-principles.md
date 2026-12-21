@@ -86,6 +86,17 @@ The type of a source is always written (`$type`), never implied by the host: no 
 
 - No UPPERCASE text: table headers, captions, separators and labels keep their written case (`uppercase` / `text-transform: uppercase` / `font-variant: small-caps` are banned; it reduces readability). Stated explicitly by the user for table headers; applies to every text. Known offenders to fix: `ShellSideMenu` caption, `AbRow`, `Avatar`, `CronBuilder`, `DateRangePicker`. A global violation rule enforces it in every repo (violations-owner).
 
+### Rules the user keeps repeating (2026-12-21)
+Each rule says what enforces it today; "review only" means no test or violations rule can judge it, so a change that touches it is checked by reading.
+- **Every element earns its place.** A badge, icon or label that adds nothing to a decision is removed; one that stays has a tooltip saying what it changes; the same information is never shown twice (two info icons, a tooltip repeating its badge). Review only.
+- **No wall of text.** The user is on the page and knows what he clicked: a dialog, popup, banner or extension popup shows the minimum for the decision (one line of purpose, the one risk, the action); detail sits behind an explicit fold. Review only.
+- **An overlay the user opens has URL state.** A dialog, popup or viewer reopens on reload, back button and a shared link, so its open state is a URL parameter (`useUrlParam`), never component state alone. Not enforced yet: no rule knows which overlay a user opens; it is checked per page.
+- **Hover, active and selected tints derive from the current surface** (`bg-muted-bg`, `bg-bg-secondary`: the tokens follow the surface level), never a fixed colour, so they stay visible on any row, surface and theme. Density is text size and control height, not colour. Not enforced: Theming forbids raw palette classes but no rule catches them (only `dsl-ui/no-dark-variant` exists), nor a fixed hex in a hover rule.
+- **An icon matches its action.** A wrong icon is a bug, not a taste. Review only.
+- **One meaning per checkbox.** Two kinds of ticks on one row are visibly different and labelled. Review only.
+- **A configuration or state the UI expects but finds missing is shown with a warning or error and an action**, never silently. Enforced for the component props (a bad value is reported once, tested per component), not for what a host forgets to give.
+- **A file or attachment shows its real name with its extension.** Review only.
+
 ## Strong typing
 Everything a page binds is typed by the tools dsl-view ships, so a consumer validates it with `tsc`; "unknown" is never a silent outcome.
 - A source or action type declares what it returns or sends (`typeOf`); `pageTypesGenerator` writes `<Page>PageSources` and `<Page>PageActions`. A type without `typeOf`, an unknown type or a missing `sourceTypes`/`actionTypes` option fails the build, naming the entry.
