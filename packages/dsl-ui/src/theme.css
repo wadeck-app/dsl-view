@@ -270,7 +270,7 @@
  * Engines with ::-webkit-scrollbar get the full look; the others (Firefox) get the standard properties, where the track cannot be inset.
  */
 * {
-	--scrollbar-inset: 0.75rem;
+	--scrollbar-inset: 0.375rem;
 	--scrollbar-thumb: color-mix(in srgb, var(--color-content) 42%, transparent);
 	--scrollbar-thumb-hover: color-mix(in srgb, var(--color-content) 68%, transparent);
 }
