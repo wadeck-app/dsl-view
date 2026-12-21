@@ -294,3 +294,70 @@ describe('pageTypesGenerator: typed bindings (componentTypes)', () => {
 		expect(generated()).toContain('_Bind_Books_1');
 	});
 });
+
+describe('pageTypesGenerator: bindings in places the walk used to skip', () => {
+	it('judges the bindings of every AbTest variant view, with the path through the variant', async () => {
+		spyConsole();
+		writePage(
+			'books.yaml',
+			[
+				SOURCES,
+				'$type: AbTest',
+				'id: t',
+				'label: T',
+				'initial: a',
+				'variants:',
+				'  a:',
+				'    label: A',
+				'    hint: h',
+				'    view:',
+				'      $type: Text',
+				'      text: $sources.label',
+				'  b:',
+				'    label: B',
+				'    hint: h',
+				'    view:',
+				'      $type: Text',
+				'      text: $sources.list.total',
+				'',
+			].join('\n'),
+		);
+		await buildPageTypesFile(appRoot, { ...types, componentTypes: (name) => (name === 'AbTest' ? { typeExpr: '{ id: string }' } : componentTypes(name)) });
+		const out = generated();
+		expect(out).toContain('// src/dsl/pages/books.yaml $.variants.a.view.text <- $sources.label');
+		expect(out).toContain('// src/dsl/pages/books.yaml $.variants.b.view.text <- $sources.list.total');
+		// `total` is a number, `text` a string: the mismatch is now caught instead of passing silently.
+		const errors = tscErrors(out);
+		expect(errors).toHaveLength(1);
+		expect(errors[0]!.line).toBe(lineOf(out, 'books.yaml $.variants.b.view.text') + 1);
+	});
+
+	it('reports a node inside a plain map or list it does not walk, instead of skipping it silently', async () => {
+		spyConsole();
+		writePage(
+			'books.yaml',
+			[
+				SOURCES,
+				'$type: Page',
+				'columns:',
+				'  - key: a',
+				'    render:',
+				'      $type: Text',
+				'      text: $sources.label',
+				'slots:',
+				'  extra:',
+				'    $type: Text',
+				'    text: $sources.label',
+				'',
+			].join('\n'),
+		);
+		const result = await buildPageTypesFile(appRoot, types);
+		expect(result.problems).toStrictEqual([]);
+		expect(result.unchecked).toHaveLength(2);
+		expect(result.unchecked[0]).toContain('binding-unchecked');
+		expect(result.unchecked[0]).toContain('$.columns[0].render (Text)');
+		expect(result.unchecked[0]).toContain('plain map');
+		expect(result.unchecked[1]).toContain('$.slots.extra (Text)');
+		expect(generated()).not.toContain('_Bind_');
+	});
+});

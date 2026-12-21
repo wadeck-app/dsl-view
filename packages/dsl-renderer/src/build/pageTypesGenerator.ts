@@ -216,6 +216,10 @@ function typeBindings(
 	// A node whose component has no answer fails once, not once per prop.
 	const failedNodes = new Set<string>();
 	for (const binding of collectBindings(page)) {
+		if (binding.kind === 'unwalked') {
+			unchecked.push(`[pageTypesGenerator] binding-unchecked: ${filename} ${binding.nodePath} (${binding.type}): this node sits inside a plain map or a list of maps the check does not walk, so none of its bound props is checked against the prop type.`);
+			continue;
+		}
 		const where = `${filename} ${binding.nodePath}.${binding.prop} (${binding.type})`;
 		if (binding.kind === 'unchecked') {
 			unchecked.push(`[pageTypesGenerator] binding-unchecked: ${where} = ${JSON.stringify(binding.raw)} is an expression, not checked against the prop type of ${binding.type}.`);

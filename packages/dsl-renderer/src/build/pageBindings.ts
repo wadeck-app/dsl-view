@@ -29,7 +29,14 @@ export interface UncheckedBinding {
 	raw: string;
 }
 
-export type Binding = CheckedBinding | UncheckedBinding;
+/** A node the walk cannot reach (it sits inside a plain map or a list of maps): none of its bound props is checked, and the host is told. */
+export interface UnwalkedNode {
+	kind: 'unwalked';
+	nodePath: string;
+	type: string;
+}
+
+export type Binding = CheckedBinding | UncheckedBinding | UnwalkedNode;
 
 // Source name, then keys (`.items`), numeric segments (`.0`) and brackets (`[0]`).
 const SOURCE_READ = /^\$sources\.([A-Za-z_][A-Za-z0-9_]*)((?:\.[A-Za-z_][A-Za-z0-9_]*|\.[0-9]+|\[[0-9]+\])*)$/;
@@ -54,24 +61,51 @@ function parseBinding(value: string): { source: string; segments: PathSegment[] 
 /**
  * Every bound prop of the nodes of a page, in document order. A node is a map with a string `$type`; its children are the values of its
  * non-`$` keys that are a node or a list of nodes, whatever the key (`children`, `items`, `footer`). `$`-keys (`$sources`, `$actions`,
- * `$queries`, `$vars`...) are not nodes. Not walked: nodes inside a plain map or list of maps (`columns[].render`, a `mapSlot`).
+ * `$queries`, `$vars`...) are not nodes. One map of nodes is known: the `variants` of an `AbTest` (`variants.<name>.view`).
+ * Any other node inside a plain map or list of maps (`columns[].render`, a `mapSlot`) is not walked and comes back as an `unwalked`
+ * binding, so the silence never hides a page that was not judged.
  */
 export function collectBindings(page: Record<string, unknown>): Binding[] {
 	const out: Binding[] = [];
+	// The nodes found anywhere under a value the walk does not enter: reported, not visited.
+	const reportUnwalked = (value: unknown, path: string): void => {
+		if (isNode(value)) {
+			out.push({ kind: 'unwalked', nodePath: path, type: value['$type'] as string });
+		} else if (Array.isArray(value)) {
+			value.forEach((item, i) => reportUnwalked(item, `${path}[${i}]`));
+		} else if (typeof value === 'object' && value !== null) {
+			for (const [k, v] of Object.entries(value)) {
+				if (!k.startsWith('$')) {
+					reportUnwalked(v, `${path}.${k}`);
+				}
+			}
+		}
+	};
 	const visit = (node: Record<string, unknown>, nodePath: string): void => {
 		const type = node['$type'];
 		for (const [key, value] of Object.entries(node)) {
 			if (key.startsWith('$')) {
 				continue;
 			}
-			if (isNode(value)) {
+			if (type === 'AbTest' && key === 'variants' && typeof value === 'object' && value !== null && !Array.isArray(value)) {
+				for (const [name, variant] of Object.entries(value)) {
+					const view = typeof variant === 'object' && variant !== null ? (variant as Record<string, unknown>)['view'] : undefined;
+					if (isNode(view)) {
+						visit(view, `${nodePath}.variants.${name}.view`);
+					}
+				}
+			} else if (isNode(value)) {
 				visit(value, `${nodePath}.${key}`);
 			} else if (Array.isArray(value)) {
 				value.forEach((item, i) => {
 					if (isNode(item)) {
 						visit(item, `${nodePath}.${key}[${i}]`);
+					} else {
+						reportUnwalked(item, `${nodePath}.${key}[${i}]`);
 					}
 				});
+			} else if (typeof value === 'object' && value !== null) {
+				reportUnwalked(value, `${nodePath}.${key}`);
 			} else if (typeof value === 'string' && typeof type === 'string' && isExpressionString(value)) {
 				const parsed = parseBinding(value);
 				out.push(parsed ? { kind: 'checked', nodePath, type, prop: key, raw: value, ...parsed } : { kind: 'unchecked', nodePath, type, prop: key, raw: value });
