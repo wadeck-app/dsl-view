@@ -17,6 +17,7 @@ describe('icon vocabulary', () => {
 			'arrow-left',
 			'arrow-right',
 			'arrow-up',
+			'arrow-up-down',
 			'ban',
 			'bot',
 			'calendar-clock',

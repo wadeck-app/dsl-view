@@ -42,6 +42,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	 * (`w-full`, a list row) must size that span too: it is `inline-flex`, so it shrinks around the button otherwise.
 	 */
 	tooltipClassName?: string;
+	/** The button element, for a host that focuses or measures it (a ref object or a callback). */
+	ref?: React.Ref<HTMLButtonElement>;
 }
 
 // @formatter:off

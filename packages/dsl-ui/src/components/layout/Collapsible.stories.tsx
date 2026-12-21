@@ -31,3 +31,13 @@ export const WithContent: Story = {
         ),
     },
 };
+
+export const PanelLook: Story = {
+    args: {
+        title: 'Recent runs',
+        look: 'panel',
+        defaultOpen: true,
+        trailing: <span style={{ fontSize: 12 }}>12:00</span>,
+        children: <p style={{ margin: 0, fontSize: 14 }}>The toggle and the time sit in one muted strip.</p>,
+    },
+};

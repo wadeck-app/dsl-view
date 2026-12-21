@@ -2,16 +2,19 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { dataAttributesOf, usableRef } from '@dsl-ui/utils/stackSemantics.js';
+import { FIELD_LOOK_CLASS, FIELD_LOOK_INVALID_CLASS, resolveFieldLook } from './fieldLook.js';
+import type { FieldLook } from './fieldLook.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
-const textareaClass =
-	'mt-1 block w-full rounded border border-border bg-surface text-content px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary resize-none disabled:opacity-50 disabled:cursor-not-allowed';
-// Inside a surface the page draws (a chat composer row): no border, no fill, no ring, the text a little larger.
-const bareClass =
-	'block w-full min-w-0 bg-transparent text-content px-1 py-1.5 text-base placeholder:text-muted focus:outline-none resize-none disabled:opacity-60 disabled:cursor-not-allowed';
+// What the textarea adds to the look it shares with FieldText (fieldLook.ts). Full class names: Tailwind reads source text.
+const TEXTAREA_LOOK = {
+	field: 'mt-1 block w-full py-2 text-sm resize-none disabled:opacity-50 disabled:cursor-not-allowed',
+	bare: 'block w-full py-1.5 text-base resize-none disabled:opacity-60 disabled:cursor-not-allowed',
+	inherit: 'block w-full resize-none disabled:opacity-60 disabled:cursor-not-allowed',
+} as const satisfies Record<FieldLook, string>;
 const DEFAULT_MAX_ROWS = 8;
 // Text size line-height of the two looks, in rem, to add the padding of the box to the cap on its lines.
-const PADDING_REM = { field: 1, bare: 0.75 } as const;
+const PADDING_REM = { field: 1, bare: 0.75, inherit: 0 } as const;
 
 export interface FieldTextareaProps {
 	label: string;
@@ -33,8 +36,20 @@ export interface FieldTextareaProps {
 	error?: string;
 	/** Hides the label visually; it stays the accessible name (a field in a row, a chat composer). @default false */
 	hideLabel?: boolean;
-	/** No border, no fill and no focus ring: the field sits inside a surface the page draws (a chat composer row). @default false */
+	/** The older spelling of `look: bare`: no border, no fill and no focus ring, the field sits inside a surface the page draws (a chat composer row). With a `look` that says something else the two disagree: it is reported and `look` wins. @default false */
 	bare?: boolean;
+	/**
+	 * `field` (default): the bordered, filled control. `bare`: no border, no fill and no ring, for a surface the page draws (a chat composer row). `inherit`: no border, fill or ring and no text
+	 * style of its own: it takes the size, weight and colour of its parent and shows a focus-visible ring only, so it reads as its text; use it with `hideLabel` (the label stays the accessible name)
+	 * to edit a text in place. Same vocabulary as FieldText. An unknown value is reported and drawn as `field`. @default 'field'
+	 */
+	look?: 'field' | 'bare' | 'inherit';
+	/** The most characters the field accepts (a whole number, 1 or more): the browser stops further typing and pasting. An invalid value is reported and no limit is written. */
+	maxLength?: number;
+	/** Marks the control invalid (`aria-invalid`) and draws the danger border (in the `field` look; the other looks have no border), without drawing any message: for a state the page explains elsewhere. `error` still draws its message and marks it invalid. Same meaning as on FieldText. @default false */
+	invalid?: boolean;
+	/** A wait is in progress on this field (saving, checking): writes `aria-busy`. The text stays editable; use `disabled` or `readOnly` to stop edits. @default false */
+	busy?: boolean;
 	/** The field is as tall as its text (one line when empty), up to `maxRows` lines, then it scrolls. `rows` is then ignored. @default false */
 	autoGrow?: boolean;
 	/** With `autoGrow`: the number of lines after which the field scrolls instead of growing (a whole number, 1 or more). @default 8 */
@@ -69,6 +84,10 @@ export function FieldTextarea({
 	error,
 	hideLabel = false,
 	bare = false,
+	look,
+	maxLength,
+	invalid,
+	busy,
 	autoGrow = false,
 	maxRows,
 	onKeyDown,
@@ -80,7 +99,20 @@ export function FieldTextarea({
 	if (autoGrow && maxRows !== undefined && usableMaxRows !== maxRows) {
 		reportAuthoringMistake(`[FieldTextarea] maxRows ${String(maxRows)}: a whole number of lines, 1 or more, is expected. ${DEFAULT_MAX_ROWS} is used.`);
 	}
-	const padding = bare ? PADDING_REM.bare : PADDING_REM.field;
+	const resolvedLook = resolveFieldLook('FieldTextarea', look, bare);
+	const padding = PADDING_REM[resolvedLook];
+	const usableMaxLength = typeof maxLength === 'number' && Number.isInteger(maxLength) && maxLength >= 1 ? maxLength : undefined;
+	if (maxLength !== undefined && maxLength !== null && usableMaxLength === undefined) {
+		reportAuthoringMistake(`[FieldTextarea] maxLength must be a whole number, 1 or more (received ${typeof maxLength === 'number' ? String(maxLength) : typeof maxLength}): no limit is written.`);
+	}
+	const flagged = (name: 'invalid' | 'busy', flag: unknown): boolean => {
+		if (flag !== undefined && flag !== null && typeof flag !== 'boolean') {
+			reportAuthoringMistake(`[FieldTextarea] ${name} expects true or false (received ${typeof flag}): it is ignored.`);
+		}
+		return flag === true;
+	};
+	const isInvalid = flagged('invalid', invalid);
+	const isBusy = flagged('busy', busy);
 	return (
 		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel}>
 			<textarea
@@ -92,9 +124,13 @@ export function FieldTextarea({
 				placeholder={placeholder}
 				readOnly={readOnly}
 				disabled={disabled}
+				maxLength={usableMaxLength}
+				// FieldWrapper adds aria-invalid for an error and leaves this one alone otherwise.
+				aria-invalid={isInvalid ? true : undefined}
+				aria-busy={isBusy ? true : undefined}
 				onKeyDown={onKeyDown}
 				onPaste={onPaste}
-				className={[bare ? bareClass : textareaClass, mono && 'font-mono', autoGrow && '[field-sizing:content] overflow-y-auto'].filter(Boolean).join(' ')}
+				className={[(isInvalid ? FIELD_LOOK_INVALID_CLASS : FIELD_LOOK_CLASS)[resolvedLook], TEXTAREA_LOOK[resolvedLook], mono && 'font-mono', autoGrow && '[field-sizing:content] overflow-y-auto'].filter(Boolean).join(' ')}
 				style={autoGrow ? { maxHeight: `calc(${usableMaxRows}lh + ${padding}rem)` } : undefined}
 				{...dataAttributesOf(rest)}
 			/>

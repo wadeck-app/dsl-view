@@ -54,6 +54,11 @@ export const ButtonActionNodeSchema = baseNode.extend({
 	underline: dsl(z.enum(['hover', 'always'])).optional(),
 	autoFocus: dsl(z.boolean()).optional(),
 	'aria-describedby': z.string().optional(),
+	elementRef: z.unknown().optional(),
+	popup: dsl(z.enum(['menu', 'dialog', 'listbox', 'tree', 'grid'])).optional(),
+	trailingIcon: dsl(z.enum(['chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'arrow-up-down'])).optional(),
+	count: dsl(z.number()).optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
 const CheckboxChangeEventSchema = z.object({
@@ -102,6 +107,13 @@ export const ChipButtonNodeSchema = baseNode.extend({
 	className: z.string().optional(),
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
+	elementRef: z.unknown().optional(),
+	popup: dsl(z.enum(['menu', 'dialog', 'listbox', 'tree', 'grid'])).optional(),
+	ariaExpanded: dsl(z.boolean()).optional(),
+	ariaControls: z.string().optional(),
+	trailingIcon: dsl(z.enum(['chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'arrow-up-down'])).optional(),
+	count: dsl(z.number()).optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
 const ColorOptionSchema = z.object({
@@ -984,6 +996,7 @@ export const FieldTextNodeSchema = baseNode.extend({
 	hideLabel: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['md', 'sm'])).optional(),
 	width: dsl(z.enum(['sm', 'md', 'lg', 'full'])).optional(),
+	look: dsl(z.enum(['field', 'bare', 'inherit'])).default('field'),
 	mono: dsl(z.boolean()).optional(),
 	description: z.string().optional(),
 	helpText: z.string().optional(),
@@ -1023,6 +1036,10 @@ export const FieldTextareaNodeSchema = baseNode.extend({
 	error: z.string().optional(),
 	hideLabel: dsl(z.boolean()).default(false),
 	bare: dsl(z.boolean()).default(false),
+	look: dsl(z.enum(['field', 'bare', 'inherit'])).default('field'),
+	maxLength: dsl(z.number()).optional(),
+	invalid: dsl(z.boolean()).default(false),
+	busy: dsl(z.boolean()).default(false),
 	autoGrow: dsl(z.boolean()).default(false),
 	maxRows: dsl(z.number()).default(8),
 	onKeyDown: z.unknown().optional(),
@@ -1127,6 +1144,7 @@ export const CollapsibleNodeSchema = baseNode.extend({
 	wrap: dsl(z.boolean()).default(false),
 	trailing: dsl(z.array(z.unknown())).optional(),
 	tooltip: dsl(z.array(z.unknown())).optional(),
+	look: dsl(z.enum(['plain', 'panel'])).default('plain'),
 	items: dsl(z.array(z.unknown())).optional(),
 });
 
@@ -1393,6 +1411,7 @@ export const TabsNodeSchema = baseNode.extend({
 	wrap: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['md', 'sm'])).default('md'),
 	padding: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
+	panelId: z.string().optional(),
 });
 
 const TreeNodeSchema = z.object({

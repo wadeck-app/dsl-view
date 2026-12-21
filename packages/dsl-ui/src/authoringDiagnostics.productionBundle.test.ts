@@ -35,6 +35,11 @@ const MODULES = [
 	'components/display/Badge.js',
 	'components/table/SearchBar.js',
 	'components/overlay/ContextMenu.js',
+	'components/controls/ChipButton.js',
+	'components/layout/Collapsible.js',
+	'components/navigation/Tabs.js',
+	'components/form/FieldTextarea.js',
+	'components/form/FieldText.js',
 ];
 
 const MARKERS: Record<string, string> = {
@@ -83,6 +88,19 @@ const MARKERS: Record<string, string> = {
 	'ContextMenu heading with props it ignores': 'a heading is only a group name',
 	'HorizontalStack reserveControlHeight with a grid': 'the grid row has no minimum height',
 	'HorizontalStack reserveControlHeight with oneLine': 'so the row shows part of the second line',
+	'ButtonAction / ChipButton unknown popup': 'aria-haspopup is not written',
+	'ButtonAction / ChipButton unknown trailingIcon': 'is not a trailing icon: none is drawn',
+	'ButtonAction / ChipButton count not a whole number': 'count must be a whole number, 0 or more',
+	'ButtonAction trailingIcon or count on an icon-only button': 'is not drawn in an icon-only button',
+	'ButtonAction / ChipButton elementRef not a ref': 'elementRef expects a callback or a ref object',
+	'ButtonAction / ChipButton data entry unusable': 'cannot be an attribute name',
+	'ChipButton ariaExpanded not a boolean': 'ariaExpanded expects true or false',
+	'Tabs mixing tabs with and without children': 'some tabs have children and some do not',
+	'Tabs panelId with children': 'panelId is ignored while the tabs have children',
+	'FieldTextarea maxLength not usable': 'maxLength must be a whole number, 1 or more',
+	'FieldTextarea invalid / busy not a boolean': 'expects true or false (received',
+	'FieldText / FieldTextarea bare and look disagree': 'disagree: bare is the older spelling',
+	// Collapsible `look`, FieldText `look` and FieldTextarea `look` go through classFor: the 'instead. Allowed values:' marker above.
 };
 
 // Problems that come from the data or the environment at run time keep reporting in production: dropping them would

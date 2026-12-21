@@ -7,10 +7,10 @@ import manifest from './known-keys.json' with { type: 'json' };
 const ICON_NAME_PROPS: Record<string, string[]> = {
 	ActionButton: ['icon'],
 	Badge: ['icon'],
-	ButtonAction: ['icon'],
+	ButtonAction: ['icon', 'trailingIcon'],
 	ButtonLink: ['icon'],
 	Card: ['ribbonIcon'],
-	ChipButton: ['icon'],
+	ChipButton: ['icon', 'trailingIcon'],
 	Icon: ['name'],
 	IconButton: ['icon'],
 	PageHeader: ['icon'],

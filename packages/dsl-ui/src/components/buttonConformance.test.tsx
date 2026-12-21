@@ -64,6 +64,34 @@ describe('button conformance: outside its scope', () => {
 	});
 });
 
+// The extras of ButtonAction and ChipButton (popup, trailing icon, count, data, elementRef) must not change what an unavailable or bare button does.
+describe('button conformance: with the extras', () => {
+	const EXTRAS: Row[] = [
+		{
+			name: 'ButtonAction',
+			off: () => <ButtonAction label="Go" disabled disabledReason={REASON} popup="menu" trailingIcon="chevron-down" count={2} data={{ kind: 'x' }} elementRef={React.createRef<HTMLButtonElement>()} />,
+			bare: () => <ButtonAction label="Go" popup="menu" trailingIcon="arrow-up-down" count={2} data={{ kind: 'x' }} elementRef={React.createRef<HTMLButtonElement>()} />,
+		},
+		{
+			name: 'ChipButton',
+			off: () => <ChipButton onClick={noop} disabled disabledReason={REASON} popup="menu" trailingIcon="chevron-down" count={2} data={{ kind: 'x' }} elementRef={React.createRef<HTMLButtonElement>()}>Go</ChipButton>,
+			bare: () => <ChipButton onClick={noop} popup="menu" trailingIcon="arrow-up-down" count={2} data={{ kind: 'x' }} elementRef={React.createRef<HTMLButtonElement>()}>Go</ChipButton>,
+		},
+	];
+
+	it.each(EXTRAS)('$name renders without a provider', ({ bare }) => {
+		const { container } = render(bare());
+		expect(container.querySelector('button')).not.toBeNull();
+	});
+
+	it.each(EXTRAS)('$name that is off still has a described reason', ({ off }) => {
+		const { container } = render(off());
+		const control = container.querySelector('button') as HTMLElement;
+		expect(control).toBeDisabled();
+		expect(control).toHaveAccessibleDescription(REASON);
+	});
+});
+
 describe('button conformance: an unavailable button says why', () => {
 	it.each(ROWS)('$name that is off has a described reason', ({ name, off }) => {
 		const { container } = render(off());

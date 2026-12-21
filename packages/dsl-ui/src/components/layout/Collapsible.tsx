@@ -52,6 +52,12 @@ export interface CollapsibleProps {
     trailing?: React.ReactNode;
     /** A tooltip on the whole toggle (the marker and the header), also read as its description. Reported and not drawn on a row with nothing to open (`expandable` false). */
     tooltip?: React.ReactNode;
+    /**
+     * `plain` (default): the toggle row is drawn on the page. `panel`: the toggle row and `trailing` sit in ONE muted strip (muted fill, bottom border) that heads the body,
+     * for a section that reads as a panel (a card header with an action at its end). The body is unchanged. An unknown value is reported and drawn as `plain`.
+     * @default 'plain'
+     */
+    look?: 'plain' | 'panel';
     /** Data attributes (`data-step`...) are passed to the root element. */
     [dataAttribute: `data-${string}`]: string | undefined;
     /**
@@ -70,6 +76,10 @@ const BARE_STATIC_ROW_CLASS = 'flex items-center gap-1.5 w-full text-inherit';
 // The toggle row without the hover and the pointer: nothing to press.
 const STATIC_ROW_CLASS = 'flex items-center gap-2 w-full py-2 px-3 text-sm font-medium text-content';
 
+// The strip of the `panel` look, in full class names (Tailwind reads the source text). A plain row has none. The hover of the toggle moves to `bg-bg-secondary`: on the strip's own muted fill `hover:bg-muted-bg` would show nothing.
+const LOOK_STRIP = { plain: '', panel: 'bg-muted-bg border-b border-border' } as const;
+const PANEL_TRIGGER_CLASS = 'flex items-center gap-2 w-full py-2 px-3 text-sm font-medium text-content hover:bg-bg-secondary rounded cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-solid)] focus:ring-inset';
+
 // Full class names: Tailwind reads the source text.
 const BODY_PADDING = { none: '', sm: 'px-2 py-1', md: 'px-3 py-2' } as const;
 
@@ -80,10 +90,12 @@ const CHEVRON_CLASS =
  * @registryCategory disposition
  * @registryTags collapsible accordion expandable
  */
-export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, id, padding = 'md', bare = false, marker, wrap = false, trailing, tooltip, children, ...rest }: CollapsibleProps) {
+export function Collapsible({ title, header, defaultOpen = false, open, onOpenChange, expandable = true, id, padding = 'md', bare = false, marker, wrap = false, trailing, tooltip, look, children, ...rest }: CollapsibleProps) {
     if (title === undefined && (header === undefined || header === null)) {
         reportAuthoringMistake('[Collapsible] needs a `title` or a `header`: the toggle row would be empty.');
     }
+    const strip = classFor('Collapsible', 'look', look, LOOK_STRIP, 'plain');
+    const panel = strip !== '';
     const bodyPadding = classFor('Collapsible', 'padding', padding, BODY_PADDING, 'md');
     const rowId = textOf('Collapsible', 'id', id);
     const anchor = rowId === undefined ? '' : ' scroll-mt-shell-stack';
@@ -101,7 +113,7 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
     if (expandable === false) {
         return (
             <div id={rowId} className={`group w-full${anchor}`} {...dataAttributes}>
-                <div className={rowClass}>
+                <div className={panel ? `${rowClass} ${strip}` : rowClass} data-collapsible-strip={panel ? '' : undefined}>
                     {staticMarker}
                     {header !== undefined && header !== null ? <span className={headerClass}>{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
                     {hasTrailing ? <span className="ml-auto shrink-0">{trailing}</span> : null}
@@ -110,7 +122,7 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
         );
     }
     const trigger = (
-        <RadixCollapsible.Trigger className={bare ? BARE_TRIGGER_CLASS : TRIGGER_CLASS}>
+        <RadixCollapsible.Trigger className={bare ? BARE_TRIGGER_CLASS : panel ? PANEL_TRIGGER_CLASS : TRIGGER_CLASS}>
             {openMarker}
             {header !== undefined && header !== null ? <span className={headerClass}>{header}</span> : <span className="min-w-0 flex-1 text-left">{title}</span>}
         </RadixCollapsible.Trigger>
@@ -118,10 +130,12 @@ export function Collapsible({ title, header, defaultOpen = false, open, onOpenCh
     const toggle = hasTooltip ? <Tooltip fill content={tooltip}>{trigger}</Tooltip> : trigger;
     // The trailing node sits beside the toggle, not in it: pressing it does not open the body.
     const toggleRow = hasTrailing ? (
-        <div className="flex w-full items-center gap-2">
+        <div className={`flex w-full items-center gap-2${panel ? ` ${strip}` : ''}`} data-collapsible-strip={panel ? '' : undefined}>
             <div className="flex min-w-0 flex-1">{toggle}</div>
-            <span className="shrink-0">{trailing}</span>
+            <span className={panel ? 'shrink-0 pr-3' : 'shrink-0'}>{trailing}</span>
         </div>
+    ) : panel ? (
+        <div className={`flex w-full items-center ${strip}`} data-collapsible-strip="">{toggle}</div>
     ) : toggle;
     return (
         <RadixCollapsible.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange} id={rowId} className={`group w-full${anchor}`} {...dataAttributes}>

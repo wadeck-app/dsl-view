@@ -1,9 +1,11 @@
 import React from 'react';
 
+import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';
+import { buttonRef, countBadgeNode, countToDraw, popupAttribute, reportIconOnlyExtra, trailingIconNode } from './buttonExtras.js';
 
 export interface ButtonActionProps {
 	label: string;
@@ -63,13 +65,28 @@ export interface ButtonActionProps {
 	autoFocus?: boolean;
 	/** Id of the element that describes the button. A `Tooltip` around the button sets it itself; set it only to point at your own description. */
 	'aria-describedby'?: string;
+	/** The button element, for a host that focuses it or anchors something to it (a menu). A ref object or a callback, code only: anything else is reported and ignored. */
+	elementRef?: React.Ref<HTMLButtonElement>;
+	/** What the button opens: writes `aria-haspopup` (`menu`, `dialog`, `listbox`, `tree` or `grid`). Pair it with `ariaExpanded`. An unknown value is reported and nothing is written. */
+	popup?: 'menu' | 'dialog' | 'listbox' | 'tree' | 'grid';
+	/**
+	 * A small icon after the label, hidden from assistive technology: a disclosure chevron or a sort direction (`arrow-up-down` unsorted, `arrow-up` / `arrow-down` sorted).
+	 * Purely visual: it writes no `aria-sort` (the column header that holds the button owns it). Not drawn with `iconOnly` (reported). An unknown name is reported.
+	 *
+	 * @iconProp
+	 */
+	trailingIcon?: 'chevron-down' | 'chevron-up' | 'arrow-up' | 'arrow-down' | 'arrow-up-down';
+	/** A whole number after the label, drawn as a small badge and appended to the accessible name ("<label>, <count>"). Nothing is drawn for 0; not drawn with `iconOnly` (reported); anything but a whole number, 0 or more, is reported. */
+	count?: number;
+	/** `data-*` attributes written on the button (`{ kind: 'sort' }` gives `data-kind="sort"`), for a host that finds it again. Keys are lowercase words joined by dashes; values are text, numbers or booleans; others are reported and dropped. */
+	data?: Record<string, string | number | boolean>;
 }
 
 /**
  * @registryCategory atomic
  * @registryTags button action
  */
-export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, tooltip, ariaExpanded, ariaControls, current, underline, autoFocus, sizeOverrideReason, 'aria-describedby': describedBy }: ButtonActionProps) {
+export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, tooltip, ariaExpanded, ariaControls, current, underline, autoFocus, sizeOverrideReason, 'aria-describedby': describedBy, elementRef, popup, trailingIcon, count, data }: ButtonActionProps) {
 	if (form !== undefined && type !== 'submit') {
 		reportAuthoringMistake(`[ButtonAction] "${label}" has form="${form}" but type="${type}": only a submit button submits a form. Set type="submit".`);
 	}
@@ -85,6 +102,16 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 		}
 	}, [iconOnlyWithoutIcon, label]);
 	const showOnlyIcon = iconOnly && Boolean(icon);
+	const popupValue = popupAttribute('ButtonAction', popup);
+	const hasTrailing = trailingIcon !== undefined && trailingIcon !== null;
+	const counted = countToDraw('ButtonAction', count);
+	React.useEffect(() => {
+		if (showOnlyIcon && hasTrailing) reportIconOnlyExtra('ButtonAction', label, 'trailingIcon');
+		if (showOnlyIcon && counted !== undefined) reportIconOnlyExtra('ButtonAction', label, 'count');
+	}, [showOnlyIcon, hasTrailing, counted, label]);
+	const trailing = showOnlyIcon ? undefined : trailingIconNode('ButtonAction', trailingIcon, 'h-4 w-4');
+	const drawnCount = showOnlyIcon ? undefined : counted;
+	const name = drawnCount !== undefined ? `${ariaLabel ?? label}, ${drawnCount}` : undefined;
 	const resolvedSize = showOnlyIcon ? (size === 'xs' ? 'icon-xs' : size === 'sm' ? 'icon-sm' : 'icon') : size;
 	return (
 		<Button
@@ -97,11 +124,14 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 			loading={loading}
 			type={type}
 			form={form}
-			aria-label={showOnlyIcon ? (ariaLabel ?? label) : ariaLabel}
+			aria-label={name ?? (showOnlyIcon ? (ariaLabel ?? label) : ariaLabel)}
 			title={tip ?? (showOnlyIcon ? label : undefined)}
 			aria-expanded={ariaExpanded}
 			aria-current={current === 'page' ? 'page' : current === true ? 'true' : undefined}
 			aria-controls={ariaControls}
+			aria-haspopup={popupValue}
+			ref={buttonRef('ButtonAction', elementRef)}
+			{...validatedDataAttributes('ButtonAction', data)}
 			aria-describedby={describedBy}
 			underline={underline}
 			// Read by the focus handling of Dialog and Drawer (focusInitialIn), not React autoFocus: the dialog mounts before it can move focus.
@@ -109,6 +139,8 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 		>
 			{icon && renderIconProp(icon, `ButtonAction "${label}"`)}
 			{showOnlyIcon ? null : label}
+			{trailing}
+			{drawnCount !== undefined && countBadgeNode(drawnCount)}
 		</Button>
 	);
 }

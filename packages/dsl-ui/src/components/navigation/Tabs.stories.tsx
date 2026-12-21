@@ -41,3 +41,18 @@ export const PageTabsKeyboard: Story = {
 		);
 	},
 };
+
+// A strip that only selects: no `children`, the page draws one shared panel that `panelId` names (role=tabpanel, aria-labelledby the selected tab).
+export const SharedPanel: Story = {
+	render: () => {
+		const [active, setActive] = useState('overview');
+		return (
+			<div>
+				<Tabs tabs={TABS.map(({ key, label }) => ({ key, label }))} value={active} onChange={setActive} panelId="shared-panel" ariaLabel="Sections" />
+				<div id="shared-panel" role="tabpanel" aria-labelledby={`tab-${active}`} className="text-sm text-content">
+					Shared panel for {active}
+				</div>
+			</div>
+		);
+	},
+};

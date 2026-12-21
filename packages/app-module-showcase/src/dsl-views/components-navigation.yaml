@@ -249,7 +249,7 @@ items:
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: tabs)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `defaultTab` | string | no |\n| `value` | string | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `wrap` | boolean | no |\n| `size` | md / sm | no |\n| `padding` | sm / md / lg | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `defaultTab` | string | no |\n| `value` | string | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `wrap` | boolean | no |\n| `size` | md / sm | no |\n| `padding` | sm / md / lg | no |\n| `panelId` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

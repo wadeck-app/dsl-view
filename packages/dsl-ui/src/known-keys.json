@@ -278,18 +278,23 @@
 			"ariaExpanded",
 			"ariaLabel",
 			"autoFocus",
+			"count",
 			"current",
+			"data",
 			"disabled",
 			"disabledReason",
+			"elementRef",
 			"form",
 			"icon",
 			"iconOnly",
 			"label",
 			"loading",
 			"onClick",
+			"popup",
 			"size",
 			"sizeOverrideReason",
 			"tooltip",
+			"trailingIcon",
 			"type",
 			"underline",
 			"variant"
@@ -303,7 +308,8 @@
 			"Button"
 		],
 		"iconProps": [
-			"icon"
+			"icon",
+			"trailingIcon"
 		]
 	},
 	"ButtonCancel": {
@@ -527,16 +533,23 @@
 			"active",
 			"aria-label",
 			"aria-pressed",
+			"ariaControls",
+			"ariaExpanded",
 			"color",
+			"count",
+			"data",
 			"disabled",
 			"disabledReason",
+			"elementRef",
 			"emphasis",
 			"icon",
 			"items",
 			"onClick",
+			"popup",
 			"shape",
 			"title",
-			"tone"
+			"tone",
+			"trailingIcon"
 		],
 		"allowedChildren": {
 			"items": [
@@ -553,7 +566,8 @@
 			"Button"
 		],
 		"iconProps": [
-			"icon"
+			"icon",
+			"trailingIcon"
 		]
 	},
 	"CodeBlock": {
@@ -589,6 +603,7 @@
 			"header",
 			"id",
 			"items",
+			"look",
 			"marker",
 			"onOpenChange",
 			"open",
@@ -1522,6 +1537,7 @@
 			"icon",
 			"invalid",
 			"label",
+			"look",
 			"mono",
 			"onBlur",
 			"onKeyDown",
@@ -1546,13 +1562,17 @@
 			"autoGrow",
 			"bare",
 			"bind",
+			"busy",
 			"description",
 			"disabled",
 			"elementRef",
 			"error",
 			"helpText",
 			"hideLabel",
+			"invalid",
 			"label",
+			"look",
+			"maxLength",
 			"maxRows",
 			"mono",
 			"onKeyDown",
@@ -2735,6 +2755,7 @@
 			"fill",
 			"onChange",
 			"padding",
+			"panelId",
 			"size",
 			"tabs",
 			"value",

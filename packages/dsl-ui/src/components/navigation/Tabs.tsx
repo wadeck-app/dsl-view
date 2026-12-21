@@ -3,6 +3,8 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 
 import { Button } from '../controls/_Button.js';
 import { Badge } from '../display/Badge.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { textOf } from '@dsl-ui/utils/stackSemantics.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 export interface TabDef {
@@ -12,7 +14,11 @@ export interface TabDef {
 	count?: number;
 	/** With `count`: the badge is solid red (something needs the reader) instead of subtle. @default false */
 	attention?: boolean;
-	children: React.ReactNode;
+	/**
+	 * What the tab shows. Leave it out of EVERY tab for a strip that only selects (the page draws one shared panel itself, see `panelId`): no panel is rendered.
+	 * Giving it to some tabs only is reported.
+	 */
+	children?: React.ReactNode;
 }
 
 export interface TabsProps {
@@ -33,6 +39,11 @@ export interface TabsProps {
 	size?: 'md' | 'sm';
 	/** Inner space of the panel: `sm` 8px, `md` 12px, `lg` 16px (the scale of `ScrollArea`). With `fill` the strip stays pinned and only the padded panel scrolls. Unset: no padding. */
 	padding?: 'sm' | 'md' | 'lg';
+	/**
+	 * For tabs without `children`: the id of the shared panel the page draws, written as `aria-controls` on every tab. That panel carries `role="tabpanel"` and
+	 * `aria-labelledby` (the id of the selected tab) itself. Ignored, and reported, when the tabs have children: the panel Tabs renders owns the link.
+	 */
+	panelId?: string;
 }
 
 // Full class names: Tailwind reads the source text.
@@ -63,7 +74,7 @@ function revealTab(strip: HTMLElement, tab: HTMLElement): void {
  * @registryCategory disposition
  * @registryTags tabs layout
  */
-export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false, wrap = false, size = 'md', padding }: TabsProps) {
+export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false, wrap = false, size = 'md', padding, panelId }: TabsProps) {
 	warnUnknownChoice('Tabs', 'padding', padding, PANEL_PADDING);
 	const look = {
 		tab: classFor('Tabs', 'size', size, TAB_SIZES, 'md'),
@@ -71,6 +82,16 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 		strip: STRIP_SIZES[size === 'sm' ? 'sm' : 'md'],
 		panel: `${PANEL_SIZES[size === 'sm' ? 'sm' : 'md']}${padding !== undefined && Object.prototype.hasOwnProperty.call(PANEL_PADDING, padding) ? ` ${PANEL_PADDING[padding]}` : ''}`,
 	};
+	// Tabs without children only select: no panel is rendered and the page's own panel is named by panelId.
+	const withContent = tabs.filter(tab => tab.children !== undefined && tab.children !== null);
+	const panelless = tabs.length > 0 && withContent.length === 0;
+	if (withContent.length > 0 && withContent.length < tabs.length) {
+		reportAuthoringMistake(`[Tabs] some tabs have children and some do not (without: ${tabs.filter(tab => !withContent.includes(tab)).map(tab => `"${tab.key}"`).join(', ')}): give children to every tab, or to none for a strip that only selects.`);
+	}
+	const sharedPanel = textOf('Tabs', 'panelId', panelId);
+	if (sharedPanel !== undefined && !panelless) {
+		reportAuthoringMistake('[Tabs] panelId is ignored while the tabs have children: the panel Tabs renders is the one the tabs control.');
+	}
 	const [internalActive, setInternalActive] = useState(defaultTab ?? tabs[0]?.key ?? '');
 	const active = controlledValue ?? internalActive;
 	const stripRef = useRef<HTMLDivElement>(null);
@@ -112,6 +133,8 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 				{tabs.map(({ key, label, count, attention }) => (
 					<TabsPrimitive.Trigger key={key} value={key} asChild>
 						<Button
+							// The shared panel of a panel-less strip; with children Radix links each tab to its own panel, and with neither no id is written (it would point at nothing).
+							{...(panelless ? { 'aria-controls': sharedPanel } : {})}
 							variant="chip"
 							size="none"
 							tabIndex={activeKey === key ? 0 : -1}
@@ -136,13 +159,15 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 				))}
 			</TabsPrimitive.List>
 			{/* Radix makes the panel a tab stop by default; only a scrolling (fill) panel must stay one. */}
-			<TabsPrimitive.Content
-				value={activeKey}
-				tabIndex={fill ? 0 : undefined}
-				className={fill ? `min-h-0 flex-1 ${look.panel} overflow-auto` : look.panel}
-			>
-				{activeTab?.children}
-			</TabsPrimitive.Content>
+			{!panelless && (
+				<TabsPrimitive.Content
+					value={activeKey}
+					tabIndex={fill ? 0 : undefined}
+					className={fill ? `min-h-0 flex-1 ${look.panel} overflow-auto` : look.panel}
+				>
+					{activeTab?.children}
+				</TabsPrimitive.Content>
+			)}
 		</TabsPrimitive.Root>
 	);
 }

@@ -5,13 +5,9 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 import { Tooltip } from '../overlay/Tooltip.js';
+import { FIELD_LOOK_CLASS, FIELD_LOOK_INVALID_CLASS, resolveFieldLook } from './fieldLook.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
-const inputBase =
-	'block w-full rounded border border-border bg-surface text-content px-3 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary';
-// `invalid`: the danger border replaces the normal one, also while the field has the focus. Full class names: Tailwind reads source text.
-const inputInvalidBase =
-	'block w-full rounded border border-danger bg-surface text-content px-3 focus:border-danger focus:outline-none focus:ring-1 focus:ring-danger';
 // sm matches ButtonAction sm (26px): py-1 text-xs.
 const SIZE_CLASS = { md: 'py-2 text-sm', sm: 'py-1 text-xs' } as const;
 // The closed width vocabulary of SearchBar (10rem, 13rem, 18rem), as a maximum: the field still shrinks in a narrow container. Full class names: Tailwind reads source text.
@@ -28,6 +24,12 @@ export interface FieldTextProps
 	size?: 'md' | 'sm';
 	/** Limits how wide the field grows: `sm` 10rem, `md` 13rem, `lg` 18rem, `full` the whole container. Without it the field fills its container. */
 	width?: 'sm' | 'md' | 'lg' | 'full';
+	/**
+	 * `field` (default): the bordered, filled control. `bare`: no border, no fill and no ring, for a surface the page draws. `inherit`: no border, fill or ring and no text style of its own:
+	 * it takes the size, weight and colour of its parent and shows a focus-visible ring only, so it reads as its text; use it with `hideLabel` (the label stays the accessible name) to edit a
+	 * text in place. `size` has no effect in `inherit`. Same vocabulary as FieldTextarea. An unknown value is reported and drawn as `field`. @default 'field'
+	 */
+	look?: 'field' | 'bare' | 'inherit';
 	/** Monospace text in the input: identifiers, hashes, paths, commands. Default false. */
 	mono?: boolean;
 	description?: string;
@@ -99,11 +101,14 @@ function comboboxAttributes(combobox: FieldTextProps['combobox']): Record<string
  * @registryTags field
  * @registryBind formData onChange
  */
-export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size = 'md', width, mono = false, icon, counter, title, ariaDescribedBy, invalid, data, combobox, ...rest }: FieldTextProps) {
+export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size = 'md', width, mono = false, icon, counter, title, ariaDescribedBy, invalid, data, combobox, look, ...rest }: FieldTextProps) {
 	const counterId = React.useId();
 	warnUnknownChoice('FieldText', 'width', width, WIDTH_CLASS);
 	const widthClass = typeof width === 'string' && Object.prototype.hasOwnProperty.call(WIDTH_CLASS, width) ? WIDTH_CLASS[width] : undefined;
-	const inputClass = `${hideLabel ? '' : 'mt-1 '}${invalid === true ? inputInvalidBase : inputBase} ${SIZE_CLASS[size] ?? SIZE_CLASS.md}${mono ? ' font-mono' : ''}${icon ? ' pl-9' : ''}${counter === undefined ? '' : ' pr-14'}`;
+	const resolvedLook = resolveFieldLook('FieldText', look);
+	// `inherit` has no text style of its own: the size of the parent is the size.
+	const sizeClass = resolvedLook === 'inherit' ? '' : ` ${SIZE_CLASS[size] ?? SIZE_CLASS.md}`;
+	const inputClass = `${hideLabel ? '' : 'mt-1 '}block w-full ${(invalid === true ? FIELD_LOOK_INVALID_CLASS : FIELD_LOOK_CLASS)[resolvedLook]}${sizeClass}${mono ? ' font-mono' : ''}${icon ? ' pl-9' : ''}${counter === undefined ? '' : ' pr-14'}`;
 	// The limit sits on the outermost element of the control: the tooltip wrapper, else the icon/counter box, else the input.
 	const wrapped = icon || counter !== undefined || title !== undefined;
 	const classes = `${inputClass}${className ? ` ${className}` : ''}${widthClass && !wrapped ? ` ${widthClass}` : ''}`;
