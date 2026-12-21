@@ -31,8 +31,6 @@ const FRAME_BOTTOM_OFFSET = '1.5rem';
 // Published on the document root: the height of the dock (or folded pill) plus a gap, for a floating bar that must sit above it.
 export const FLOATING_OFFSET_VARIABLE = '--floating-bottom-offset';
 const FLOATING_OFFSET_GAP = 8;
-// Hint of the hovered or keyboard-focused option, above the dock (absolute: it never moves a row).
-const HINT_CLASS = 'pointer-events-none absolute bottom-full left-1/2 mb-4 w-max max-w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-content shadow-lg';
 /**
  * Left edge of the area the dock may use. `--ab-dock-inset-left` (the `insetLeft` prop or a host stylesheet) wins, then
  * `--app-shell-menu-width` (published by `AppShell`), then 0px: no shell, the whole window.
@@ -82,7 +80,7 @@ const COLLAPSE_OPTIONS = ['open', 'collapsed'] as const;
  * its tooltip) and the label column has no minimum width. The width left to the dock is the strip (window minus the side
  * menu inset) minus the paddings and the copy button.
  * Nested tests (an AbTest inside a variant) are listed ABOVE their parent: the dock grows upwards, so the row just clicked stays under the pointer.
- * The hint of the hovered or keyboard-focused option shows above the dock (it is also the option's accessible description).
+ * The hint of an option or action is the dsl-ui Tooltip of its button (hover, keyboard focus), like the test name's; it is also the accessible description.
  * The host page gets a spacer of the dock's height (folded: the pill's) at the end of its flow, so the dock never hides the last content.
  * That works when the document scrolls; an app with its own inner scroll container must leave the room itself.
  *
@@ -99,7 +97,6 @@ export function AbDock({ tests, enabled = isDev(), insetLeft, align = 'center' }
 	const collapseRef = useRef<HTMLButtonElement>(null);
 	const pillRef = useRef<HTMLButtonElement>(null);
 	const frameRef = useRef<HTMLDivElement>(null);
-	const [hint, setHint] = useState<string | null>(null);
 	// Height of the fixed frame (dock or folded pill), reserved at the end of the page flow.
 	const [reservedHeight, setReservedHeight] = useState(0);
 	const active = enabled && tests.length > 0;
@@ -146,7 +143,6 @@ export function AbDock({ tests, enabled = isDev(), insetLeft, align = 'center' }
 	}
 	const collapse = (): void => {
 		focusAfterToggle.current = 'pill';
-		setHint(null);
 		setDockState('collapsed');
 	};
 	const expand = (): void => {
@@ -164,11 +160,6 @@ export function AbDock({ tests, enabled = isDev(), insetLeft, align = 'center' }
 			style={{ left: DOCK_INSET_LEFT, right: 0, ...(insetLeft === undefined ? {} : ({ '--ab-dock-inset-left': insetLeft } as React.CSSProperties)) }}
 		>
 			<div className={DOCK_BOX_CLASS} style={{ maxWidth: DOCK_BOX_MAX_WIDTH }}>
-			{hint !== null && !collapsed ? (
-				<div data-testid="ab-dock-hint" aria-hidden="true" className={HINT_CLASS}>
-					{hint}
-				</div>
-			) : null}
 			{collapsed ? (
 				<Tooltip content="Show the A/B tests. Every choice stays applied while the dock is folded." className="align-top">
 					{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; the pill owns its geometry */}
@@ -237,11 +228,7 @@ export function AbDock({ tests, enabled = isDev(), insetLeft, align = 'center' }
 							key={t.id}
 							test={t}
 							folded={collapsed}
-							onHint={setHint}
-							onHide={() => {
-								setHint(null);
-								toggleHidden(t.id);
-							}}
+							onHide={() => toggleHidden(t.id)}
 						/>
 				))}
 			</div>

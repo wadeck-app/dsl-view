@@ -10,42 +10,36 @@ const ROW_CLASS = 'grid gap-x-0 items-stretch overflow-hidden rounded-[1.25rem] 
 const LABEL_CLASS = 'flex min-w-0 max-w-24 sm:max-w-[min(20rem,40vw)] items-center justify-between gap-1 border-r border-border bg-bg pl-4 pr-2 text-xs font-medium text-muted';
 const HIDE_CLASS = 'shrink-0 cursor-pointer rounded-full p-1 text-muted hover:bg-surface hover:text-content';
 // py-1.5 + text-sm: at least 32px tall, a comfortable target to compare many variants.
-// shrink-0 + min-w-14: a cell keeps its natural width, so the row scrolls sideways instead of wrapping or cutting a cell.
-const CELL_BASE = 'shrink-0 min-w-14 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-sm font-semibold transition-colors cursor-pointer';
-// From 4 options the cells share the spare width of the row; Off / On keep their own width, left-aligned.
+// The Tooltip anchor (an inline-flex span) is the flex child of the row, so it carries the sizing; the button fills it (flex-1).
+// shrink-0 + min-w-14 (anchor): a cell keeps its natural width, so the row scrolls sideways instead of wrapping or cutting a cell.
+const CELL_ANCHOR = 'shrink-0 min-w-14';
+const CELL_BASE = 'flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-sm font-semibold transition-colors cursor-pointer';
+// From 4 options the cells share the spare width of the row (on the anchor); Off / On keep their own width, left-aligned.
 const CELL_GROW = 'grow';
+// The action button keeps its own look; its anchor carries the left margin and the no-shrink.
+const ACTION_ANCHOR = 'ml-1 shrink-0';
 const CELL_ON = 'bg-primary-solid text-primary-ink';
 const CELL_OFF = 'text-muted hover:bg-bg hover:text-content';
-
-// Keyboard focus only (a click also focuses a button, and its hint would then stay on screen). Where the engine does not
-// know the selector, the hint is shown rather than lost.
-function isKeyboardFocus(el: HTMLElement): boolean {
-	try {
-		return el.matches(':focus-visible');
-	} catch {
-		return true;
-	}
-}
 
 /**
  * Rows share the label column of the dock (subgrid), so the labels line up. A label wider than the column is cut; its tooltip has it whole.
  *
- * `onHint` receives the hint of the option under the pointer or holding the keyboard focus, and null when it leaves.
+ * The hint of each option and action is the dsl-ui Tooltip of its button (hover, keyboard focus), like the label's; the sr-only
+ * description stays the accessible one (`describe={false}`).
  * `folded`: the dock is folded (hidden); the chosen option is brought back into view when it unfolds.
  */
 export function AbRow({
 	test,
 	onHide,
-	onHint,
 	folded = false,
 }: {
 	test: AbTest;
 	onHide: () => void;
-	onHint?: (hint: string | null) => void;
 	folded?: boolean;
 }): React.ReactElement {
 	const grows = test.options.length > 3;
-	const cell = (id: string): string => `${CELL_BASE} ${grows ? `${CELL_GROW} ` : ''}${id === test.value ? CELL_ON : CELL_OFF}`;
+	const anchor = `${CELL_ANCHOR}${grows ? ` ${CELL_GROW}` : ''}`;
+	const cell = (id: string): string => `${CELL_BASE} ${id === test.value ? CELL_ON : CELL_OFF}`;
 	const hintIdBase = useId();
 	const selectedRef = useRef<HTMLButtonElement | null>(null);
 	const groupRef = useRef<HTMLDivElement | null>(null);
@@ -108,55 +102,43 @@ export function AbRow({
 					const hintId = `${hintIdBase}-${index}`;
 					return (
 						<React.Fragment key={o.id}>
-							{/* The hint as the accessible description (the name stays the label). The dock shows the same hint above itself on hover and keyboard focus. */}
+							{/* The hint as the accessible description (the name stays the label). The Tooltip shows the same text on hover and keyboard focus. */}
 							<span id={hintId} className="sr-only">
 								{o.title}
 							</span>
-							{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; its row buttons own their geometry */}
-							<button
-								ref={selected ? selectedRef : undefined}
-								type="button"
-								onClick={() => test.onSelect(o.id)}
-								onFocus={(e) => {
-									if (isKeyboardFocus(e.currentTarget)) {
-										onHint?.(o.title);
-									}
-								}}
-								onBlur={() => onHint?.(null)}
-								onMouseEnter={() => onHint?.(o.title)}
-								onMouseLeave={() => onHint?.(null)}
-								aria-pressed={selected}
-								aria-describedby={hintId}
-								className={cell(o.id)}
-							>
-								{o.label}
-							</button>
+							<Tooltip content={o.title} describe={false} className={anchor}>
+								{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; its row buttons own their geometry */}
+								<button
+									ref={selected ? selectedRef : undefined}
+									type="button"
+									onClick={() => test.onSelect(o.id)}
+									aria-pressed={selected}
+									aria-describedby={hintId}
+									className={cell(o.id)}
+								>
+									{o.label}
+								</button>
+							</Tooltip>
 						</React.Fragment>
 					);
 				})}
 				{test.actions?.map((action, index) => (
-						<React.Fragment key={action.id}>
+					<React.Fragment key={action.id}>
 						<span id={`${hintIdBase}-action-${index}`} className="sr-only">
 							{action.title}
 						</span>
-						{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; its row buttons own their geometry */}
-						<button
-							type="button"
-							onClick={action.onClick}
-							onFocus={(e) => {
-								if (isKeyboardFocus(e.currentTarget)) {
-									onHint?.(action.title);
-								}
-							}}
-							onBlur={() => onHint?.(null)}
-							aria-describedby={`${hintIdBase}-action-${index}`}
-							onMouseEnter={() => onHint?.(action.title)}
-							onMouseLeave={() => onHint?.(null)}
-							className="ml-1 shrink-0 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted hover:bg-muted-bg hover:text-content"
-						>
-							{action.label}
-						</button>
-				</React.Fragment>
+						<Tooltip content={action.title} describe={false} className={ACTION_ANCHOR}>
+							{/* violations-suppress: react/no-raw-button AbDock IS the atomic wrapper for the A/B option picker; its row buttons own their geometry */}
+							<button
+								type="button"
+								onClick={action.onClick}
+								aria-describedby={`${hintIdBase}-action-${index}`}
+								className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted hover:bg-muted-bg hover:text-content"
+							>
+								{action.label}
+							</button>
+						</Tooltip>
+					</React.Fragment>
 				))}
 			</div>
 		</div>

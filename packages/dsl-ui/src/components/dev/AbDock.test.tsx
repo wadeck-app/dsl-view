@@ -79,14 +79,15 @@ describe('AbDock rows', () => {
 		expect(group.style.gridTemplateColumns).toBe('');
 		for (const b of within(group).getAllByRole('button')) {
 			expect(b.className).toContain('whitespace-nowrap');
-			expect(b.className).toContain('shrink-0');
+			// The Tooltip anchor, the flex child of the scroller, keeps the natural width.
+			expect(b.parentElement!.className.split(' ')).toContain('shrink-0');
 		}
 	});
 
 	it('keeps few options (Off / On) at a normal cell width instead of stretching them', () => {
 		render(<AbDock tests={[manyOptionsTest(2, 'two', 'Two')]} enabled />);
 		for (const b of within(screen.getByRole('group', { name: 'Two' })).getAllByRole('button')) {
-			expect(b.className.split(' ')).not.toContain('grow');
+			expect(b.parentElement!.className.split(' ')).not.toContain('grow');
 		}
 	});
 

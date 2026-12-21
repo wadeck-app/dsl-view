@@ -20,6 +20,7 @@ const spacer = () => screen.getByTestId('ab-dock-spacer');
 const optionButton = (name: string) => screen.getByRole('button', { name });
 
 beforeEach(() => {
+	vi.useFakeTimers();
 	localStorage.clear();
 	window.history.pushState({}, '', '/');
 });
@@ -158,23 +159,38 @@ describe('AbDock row order', () => {
 });
 
 describe('AbDock option hint', () => {
-	const hintLine = () => screen.queryByTestId('ab-dock-hint');
+	const card = () => screen.queryByTestId('tooltip-card');
 
-	it('shows the hint of the option under the pointer, and removes it when the pointer leaves', () => {
+	it('has no separate hint bubble any more: the hint is the dsl-ui Tooltip, like the test name', () => {
 		render(<AbDock tests={[testWith('a')]} enabled />);
-		expect(hintLine()).not.toBeInTheDocument();
-		fireEvent.mouseEnter(optionButton('a option 1'));
-		expect(hintLine()).toHaveTextContent('a hint 1');
-		fireEvent.mouseLeave(optionButton('a option 1'));
-		expect(hintLine()).not.toBeInTheDocument();
+		fireEvent.pointerEnter(optionButton('a option 1').parentElement!, { pointerType: 'mouse' });
+		act(() => {
+			vi.advanceTimersByTime(300);
+		});
+		expect(screen.queryByTestId('ab-dock-hint')).not.toBeInTheDocument();
+		expect(card()).toHaveTextContent('a hint 1');
 	});
 
-	it('shows the hint of the option holding the keyboard focus, and removes it on blur', () => {
+	it('shows the hint of the option under the pointer after the Tooltip delay, and removes it when the pointer leaves', () => {
+		render(<AbDock tests={[testWith('a')]} enabled />);
+		expect(card()).not.toBeInTheDocument();
+		const anchor = optionButton('a option 1').parentElement!;
+		fireEvent.pointerEnter(anchor, { pointerType: 'mouse' });
+		expect(card()).not.toBeInTheDocument();
+		act(() => {
+			vi.advanceTimersByTime(300);
+		});
+		expect(card()).toHaveTextContent('a hint 1');
+		fireEvent.pointerLeave(anchor);
+		expect(card()).not.toBeInTheDocument();
+	});
+
+	it('shows the hint of the option holding the keyboard focus at once, and removes it on blur', () => {
 		render(<AbDock tests={[testWith('a')]} enabled />);
 		act(() => optionButton('a option 2').focus());
-		expect(hintLine()).toHaveTextContent('a hint 2');
+		expect(card()).toHaveTextContent('a hint 2');
 		act(() => optionButton('a option 2').blur());
-		expect(hintLine()).not.toBeInTheDocument();
+		expect(card()).not.toBeInTheDocument();
 	});
 
 	it('does not show it for a focus that is not from the keyboard (a click focuses the button)', () => {
@@ -184,33 +200,23 @@ describe('AbDock option hint', () => {
 		});
 		render(<AbDock tests={[testWith('a')]} enabled />);
 		act(() => optionButton('a option 2').focus());
-		expect(hintLine()).not.toBeInTheDocument();
+		expect(card()).not.toBeInTheDocument();
 	});
 
-	it('does not move any row: it is drawn over the page, not in the dock grid, and hidden from assistive tech (the description carries it)', () => {
-		render(<AbDock tests={[testWith('a')]} enabled />);
-		fireEvent.mouseEnter(optionButton('a option 0'));
-		const hint = hintLine()!;
-		expect(hint).toHaveAttribute('aria-hidden', 'true');
-		expect(hint.className).toContain('absolute');
-		expect(screen.getByTestId('ab-dock').contains(hint)).toBe(false);
-	});
-
-	it('is gone once the dock is folded by Escape, and does not come back on unfolding', () => {
+	it('is gone once the dock is folded by Escape', () => {
 		render(<AbDock tests={[testWith('a')]} enabled />);
 		act(() => optionButton('a option 1').focus());
-		expect(hintLine()).toBeInTheDocument();
+		expect(card()).toBeInTheDocument();
 		fireEvent.keyDown(optionButton('a option 1'), { key: 'Escape' });
-		expect(hintLine()).not.toBeInTheDocument();
-		fireEvent.click(screen.getByRole('button', { name: /Show the A\/B tests/ }));
-		expect(hintLine()).not.toBeInTheDocument();
+		expect(card()).not.toBeInTheDocument();
 	});
 
-	it('is gone when the row of the hovered option is hidden', () => {
-		render(<AbDock tests={[testWith('a'), testWith('b')]} enabled />);
-		fireEvent.mouseEnter(optionButton('a option 1'));
-		fireEvent.click(screen.getByRole('button', { name: 'Hide Test a' }));
-		expect(hintLine()).not.toBeInTheDocument();
+	it('shows the hint of an action button like the one of an option', () => {
+		const withAction: AbTest = { ...testWith('a'), actions: [{ id: 'reset', label: 'Reset', title: 'Reset the scenario', onClick: () => {} }] };
+		render(<AbDock tests={[withAction]} enabled />);
+		act(() => screen.getByRole('button', { name: 'Reset' }).focus());
+		expect(card()).toHaveTextContent('Reset the scenario');
+		expect(screen.queryByTestId('ab-dock-hint')).not.toBeInTheDocument();
 	});
 
 	it('gives each option its hint as accessible description, without changing its name, and has no native title', () => {

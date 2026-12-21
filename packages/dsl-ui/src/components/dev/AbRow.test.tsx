@@ -58,10 +58,15 @@ describe('AbRow', () => {
 		const buttons = within(group()).getAllByRole('button');
 		expect(buttons).toHaveLength(options);
 		for (const b of buttons) {
+			// The Tooltip anchor is the flex child of the scroller: it carries the sizing; the button fills it.
+			expect(b.parentElement!.parentElement).toBe(group());
+			const anchor = b.parentElement!.className.split(' ');
+			expect(anchor).toContain('shrink-0');
+			expect(anchor).toContain('min-w-14');
 			const classes = b.className.split(' ');
-			expect(classes).toContain('shrink-0');
 			expect(classes).toContain('whitespace-nowrap');
-			expect(classes).toContain('min-w-14');
+			expect(classes).toContain('flex-1');
+			expect(classes).not.toContain('shrink-0');
 		}
 	});
 
@@ -73,7 +78,7 @@ describe('AbRow', () => {
 	])('with %i options the cells %s fill the spare width of the row', (options, grows) => {
 		render(<AbRow test={testWith(options)} onHide={() => {}} />);
 		for (const b of within(group()).getAllByRole('button')) {
-			expect(b.className.split(' ').includes('grow')).toBe(grows);
+			expect(b.parentElement!.className.split(' ').includes('grow')).toBe(grows);
 		}
 	});
 
@@ -101,44 +106,45 @@ describe('AbRow', () => {
 		expect(screen.getByRole('button', { name: 'Option 0' })).toHaveAccessibleDescription('Hint 0');
 	});
 
-	describe('hint reporting', () => {
-		it('reports the hint on hover and null on leave', () => {
-			const onHint = vi.fn();
-			render(<AbRow test={testWith(3)} onHide={() => {}} onHint={onHint} />);
-			fireEvent.mouseEnter(screen.getByRole('button', { name: 'Option 2' }));
-			expect(onHint).toHaveBeenLastCalledWith('Hint 2');
-			fireEvent.mouseLeave(screen.getByRole('button', { name: 'Option 2' }));
-			expect(onHint).toHaveBeenLastCalledWith(null);
+	describe('hint tooltip', () => {
+		it('has no onHint prop any more: hovering an option opens the Tooltip card, not a callback', () => {
+			vi.useFakeTimers();
+			render(<AbRow test={testWith(3)} onHide={() => {}} />);
+			const anchor = screen.getByRole('button', { name: 'Option 2' }).parentElement!;
+			fireEvent.pointerEnter(anchor, { pointerType: 'mouse' });
+			act(() => {
+				vi.advanceTimersByTime(300);
+			});
+			expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Hint 2');
+			fireEvent.pointerLeave(anchor);
+			expect(screen.queryByTestId('tooltip-card')).not.toBeInTheDocument();
 		});
 
-		it('reports the hint on keyboard focus and null on blur', () => {
-			const onHint = vi.fn();
-			render(<AbRow test={testWith(3)} onHide={() => {}} onHint={onHint} />);
+		it('opens the card on keyboard focus and closes it on blur', () => {
+			render(<AbRow test={testWith(3)} onHide={() => {}} />);
 			const button = screen.getByRole('button', { name: 'Option 1' });
 			act(() => button.focus());
-			expect(onHint).toHaveBeenLastCalledWith('Hint 1');
+			expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Hint 1');
 			act(() => button.blur());
-			expect(onHint).toHaveBeenLastCalledWith(null);
+			expect(screen.queryByTestId('tooltip-card')).not.toBeInTheDocument();
 		});
 
-		it('shows the hint anyway where the engine does not know :focus-visible', () => {
-			const real = Element.prototype.matches;
-			vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) {
-				if (selector === ':focus-visible') {
-					throw new SyntaxError('unknown selector');
-				}
-				return real.call(this, selector);
-			});
-			const onHint = vi.fn();
-			render(<AbRow test={testWith(3)} onHide={() => {}} onHint={onHint} />);
-			act(() => screen.getByRole('button', { name: 'Option 1' }).focus());
-			expect(onHint).toHaveBeenLastCalledWith('Hint 1');
+		it('keeps the sr-only description as the only accessible description (the Tooltip adds none)', () => {
+			render(<AbRow test={testWith(2)} onHide={() => {}} />);
+			const option = screen.getByRole('button', { name: 'Option 1' });
+			expect(option.getAttribute('aria-describedby')!.split(' ')).toHaveLength(1);
+			expect(option).toHaveAccessibleDescription('Hint 1');
+			// Only the label and hide tooltips describe their triggers; none repeats the option hint.
+			expect(screen.getAllByRole('tooltip').map((t) => t.textContent)).not.toContain('Hint 1');
 		});
 
-		it('works without a listener', () => {
-			render(<AbRow test={testWith(3)} onHide={() => {}} />);
-			fireEvent.mouseEnter(screen.getByRole('button', { name: 'Option 1' }));
-			expect(screen.getByRole('button', { name: 'Option 1' })).toBeInTheDocument();
+		it('wraps an action button in a Tooltip with its title, and keeps its description single', () => {
+			const test: AbTest = { ...testWith(2), actions: [{ id: 'reset', label: 'Reset', title: 'Reset the scenario', onClick: () => {} }] };
+			render(<AbRow test={test} onHide={() => {}} />);
+			const action = screen.getByRole('button', { name: 'Reset' });
+			expect(action).toHaveAccessibleDescription('Reset the scenario');
+			act(() => action.focus());
+			expect(screen.getByTestId('tooltip-card')).toHaveTextContent('Reset the scenario');
 		});
 	});
 
