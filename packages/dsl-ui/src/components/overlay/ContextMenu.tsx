@@ -148,7 +148,7 @@ export function ContextMenu({ trigger, anchorPoint, items, side = 'bottom', alig
 					].join(' ')}
 				>
 					{item.icon !== undefined && (
-						<span className="flex-shrink-0" aria-hidden="true">
+						<span className="inline-flex flex-shrink-0" aria-hidden="true">
 							{item.icon}
 						</span>
 					)}

@@ -27,6 +27,7 @@ describe('icon vocabulary', () => {
 			'chevron-down',
 			'chevron-right',
 			'chevron-up',
+			'circle',
 			'circle-alert',
 			'circle-check',
 			'circle-dot',
