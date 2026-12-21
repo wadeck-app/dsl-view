@@ -12,8 +12,9 @@ import { buttonRef, countBadgeNode, countToDraw, expandedAttribute, fullWidthOpt
 export interface ChipButtonProps {
 	/** Whether the chip is on. Leave it out for a chip that is not a toggle (a label that acts): it then has no pressed state and the resting look. */
 	active?: boolean;
+	/** The palette of the chip. An unknown name is reported and draws the default palette; an empty text means none. Ignored, and reported, with `look: row`. */
 	color?: ChipColor;
-	/** Tints the RESTING chip: `neutral` (grey fill), `info`, `success`, `warning`, `danger` or `primary` (a state shown as a chip, not a filter). An active chip keeps its active look. Unset: the plain chip. Ignored, and reported, with `look: row`. */
+	/** Tints the RESTING chip: `neutral` (grey fill), `info`, `success`, `warning`, `danger` or `primary` (a state shown as a chip, not a filter). An active chip keeps its active look. Unset or an empty text: the plain chip. Ignored, and reported, with `look: row`. */
 	tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'primary';
 	/**
 	 * `chip` (default) is the bordered pill. `row` is a list-row look: no border at rest, one on hover, text on the left and a `trailingIcon` at the far end,
@@ -104,8 +105,8 @@ const STRONG_ACTIVE = 'border-transparent bg-[var(--color-primary-solid)] text-p
  */
 export function ChipButton({
 	active,
-	color,
-	tone,
+	color: colorGiven,
+	tone: toneGiven,
 	look,
 	fullWidth,
 	onClick,
@@ -123,6 +124,9 @@ export function ChipButton({
 	data,
 	...rest
 }: ChipButtonProps) {
+	// An empty text means "none" (a YAML select that was cleared), as for `textOf`: neither is reported as unknown.
+	const color = colorGiven === ('' as typeof colorGiven) ? undefined : colorGiven;
+	const tone = toneGiven === ('' as typeof toneGiven) ? undefined : toneGiven;
 	const iconNode = renderIconProp(icon, 'ChipButton', 'h-3.5 w-3.5 shrink-0');
 	const trailingNode = trailingIconNode('ChipButton', trailingIcon, 'h-3.5 w-3.5 shrink-0');
 	const counted = countToDraw('ChipButton', count);
@@ -139,9 +143,10 @@ export function ChipButton({
 	// The count is appended to the name: to the caller's aria-label, else to the text content. Content that is not plain text (elements) keeps naming the chip and a visually hidden ", <count>" follows it.
 	const givenName = textOf('ChipButton', 'aria-label', rest['aria-label']) ?? (typeof children === 'string' || typeof children === 'number' ? String(children) : undefined);
 	const countedName = counted !== undefined && givenName !== undefined ? `${givenName}, ${counted}` : undefined;
-	// Guard: unknown color keys (e.g. 'gray') fall back to default palette
+	// An unknown color (e.g. 'gray') is reported and draws the default palette: the lookup answers only for a name of the list, never for an inherited key.
+	warnUnknownChoice('ChipButton', 'color', color, CHIP_COLOR_CLASSES);
 	// A row has no palette: its active look is the default one.
-	const colors = (color && !isRow && CHIP_COLOR_CLASSES[color]) ? CHIP_COLOR_CLASSES[color] : DEFAULT_CHIP_COLORS;
+	const colors = !isRow && typeof color === 'string' && Object.prototype.hasOwnProperty.call(CHIP_COLOR_CLASSES, color) ? CHIP_COLOR_CLASSES[color] : DEFAULT_CHIP_COLORS;
 	const shapeClass = shape === 'pill' && !isRow ? 'rounded-full' : 'rounded';
 	// An explicit `color` still wins when strong is asked for: a caller that named a palette meant
 	// that palette. Strong only replaces the default tint.

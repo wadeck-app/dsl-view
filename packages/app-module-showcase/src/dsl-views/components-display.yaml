@@ -62,6 +62,8 @@ $vars:
   PageHeader__title: "PageHeader"
   PageHeader__size: "default"
   PageHeader__placement: "page"
+  Progress__value: 40
+  Progress__max: 100
   Progress__variant: "default"
   Progress__showValue: false
   Progress__size: "sm"
@@ -85,7 +87,7 @@ $vars:
   Text__italic: false
   Text__inlineCode: false
   Text__truncate: false
-  Text__maxWidth: "4xs"
+  Text__maxWidth: null
   Text__live: false
   Text__visuallyHidden: false
   Text__tabular: false
@@ -738,6 +740,12 @@ items:
       - $type: "HorizontalStack"
         wrap: true
         items:
+          - $type: "FieldNumber"
+            label: "value"
+            bind: "Progress__value"
+          - $type: "FieldNumber"
+            label: "max"
+            bind: "Progress__max"
           - $type: "FieldSelect"
             label: "variant"
             bind: "Progress__variant"
@@ -775,6 +783,8 @@ items:
             label: "valueLabel"
             bind: "Progress__valueLabel"
       - $type: "Progress"
+        value: "$vars.Progress__value"
+        max: "$vars.Progress__max"
         variant: "$vars.Progress__variant"
         showValue: "$vars.Progress__showValue"
         size: "$vars.Progress__size"
@@ -972,6 +982,7 @@ items:
           - $type: "FieldSelect"
             label: "maxWidth"
             bind: "Text__maxWidth"
+            placeholder: "(none)"
             options:
               - value: "4xs"
                 label: "4xs"

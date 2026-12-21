@@ -10,12 +10,16 @@ import { buttonRef, expandedAttribute, fullWidthOption, popupAttribute } from '.
 
 export interface TextButtonProps {
 	/**
-	 * What the button shows: text that looks like the text around it (a title to edit, a value that opens a menu). It wraps over several lines.
-	 * Content that is not plain text needs `ariaLabel`.
+	 * The text of the button, for a DSL page (`items` become elements there, never plain text): it is the visible text and the accessible name. The text looks like
+	 * the text around it (a title to edit, a value that opens a menu) and wraps over several lines. With `children` as well, both are reported and the label wins.
+	 */
+	label?: string;
+	/**
+	 * Rich content, for React: plain text, or anything with `ariaLabel`. Content that is not plain text needs `ariaLabel`. A DSL page writes `label` instead.
 	 *
 	 * @slot tag:atomic
 	 */
-	children: React.ReactNode;
+	children?: React.ReactNode;
 	onClick?: () => void;
 	/** The accessible name, when it must say more than the text, and required when `children` is not plain text (reported otherwise). */
 	ariaLabel?: string;
@@ -70,11 +74,21 @@ function isPlainText(children: React.ReactNode): boolean {
  * @registryCategory atomic
  * @registryTags text inline
  */
-export function TextButton({ children, onClick, ariaLabel, fullWidth, disabled, disabledReason, hoverIcon, ariaExpanded, ariaControls, popup, elementRef, data }: TextButtonProps) {
+export function TextButton({ label, children: childrenGiven, onClick, ariaLabel, fullWidth, disabled, disabledReason, hoverIcon, ariaExpanded, ariaControls, popup, elementRef, data }: TextButtonProps) {
 	const wide = fullWidthOption('TextButton', fullWidth);
 	const name = textOf('TextButton', 'ariaLabel', ariaLabel);
-	const plain = isPlainText(children);
-	if (!plain && ariaLabel === undefined) {
+	const labelText = textOf('TextButton', 'label', label);
+	// A list with nothing in it (`items: []`) is no content.
+	const hasChildren = childrenGiven !== undefined && childrenGiven !== null && !(Array.isArray(childrenGiven) && childrenGiven.length === 0);
+	if (labelText !== undefined && hasChildren) {
+		reportAuthoringMistake('[TextButton] label and children are both given: the label is drawn, the children are ignored.');
+	}
+	// The label wins over the children.
+	const children = labelText !== undefined ? labelText : hasChildren ? childrenGiven : undefined;
+	const plain = labelText !== undefined || isPlainText(children);
+	if (children === undefined) {
+		reportAuthoringMistake('[TextButton] has no label and no children: the button is empty.');
+	} else if (!plain && ariaLabel === undefined) {
 		reportAuthoringMistake('[TextButton] content that is not plain text needs an ariaLabel: the button has no accessible name.');
 	}
 	const reason = typeof disabledReason === 'string' && disabledReason !== '' ? disabledReason : undefined;

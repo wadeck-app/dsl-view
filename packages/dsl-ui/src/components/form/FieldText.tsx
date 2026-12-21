@@ -2,6 +2,7 @@ import React from 'react';
 
 import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { booleanOf } from '@dsl-ui/utils/stackSemantics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 import { Tooltip } from '../overlay/Tooltip.js';
@@ -101,14 +102,18 @@ function comboboxAttributes(combobox: FieldTextProps['combobox']): Record<string
  * @registryTags field
  * @registryBind formData onChange
  */
-export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size = 'md', width, mono = false, icon, counter, title, ariaDescribedBy, invalid, data, combobox, look, ...rest }: FieldTextProps) {
+export function FieldText({ label, description, helpText, value, onChange, readOnly, required, error, className, hideLabel, size, width, mono = false, icon, counter, title, ariaDescribedBy, invalid: invalidGiven, data, combobox, look, ...rest }: FieldTextProps) {
 	const counterId = React.useId();
 	warnUnknownChoice('FieldText', 'width', width, WIDTH_CLASS);
 	const widthClass = typeof width === 'string' && Object.prototype.hasOwnProperty.call(WIDTH_CLASS, width) ? WIDTH_CLASS[width] : undefined;
 	const resolvedLook = resolveFieldLook('FieldText', look);
+	if (resolvedLook === 'inherit' && size !== undefined && size !== null) {
+		reportAuthoringMistake('[FieldText] look "inherit" has no text size of its own: size is ignored.');
+	}
+	const invalid = booleanOf('FieldText', 'invalid', invalidGiven, 'it is ignored.') === true;
 	// `inherit` has no text style of its own: the size of the parent is the size.
-	const sizeClass = resolvedLook === 'inherit' ? '' : ` ${SIZE_CLASS[size] ?? SIZE_CLASS.md}`;
-	const inputClass = `${hideLabel ? '' : 'mt-1 '}block w-full ${(invalid === true ? FIELD_LOOK_INVALID_CLASS : FIELD_LOOK_CLASS)[resolvedLook]}${sizeClass}${mono ? ' font-mono' : ''}${icon ? ' pl-9' : ''}${counter === undefined ? '' : ' pr-14'}`;
+	const sizeClass = resolvedLook === 'inherit' ? '' : ` ${SIZE_CLASS[size ?? 'md'] ?? SIZE_CLASS.md}`;
+	const inputClass = `${hideLabel ? '' : 'mt-1 '}block w-full ${(invalid ? FIELD_LOOK_INVALID_CLASS : FIELD_LOOK_CLASS)[resolvedLook]}${sizeClass}${mono ? ' font-mono' : ''}${icon ? ' pl-9' : ''}${counter === undefined ? '' : ' pr-14'}`;
 	// The limit sits on the outermost element of the control: the tooltip wrapper, else the icon/counter box, else the input.
 	const wrapped = icon || counter !== undefined || title !== undefined;
 	const classes = `${inputClass}${className ? ` ${className}` : ''}${widthClass && !wrapped ? ` ${widthClass}` : ''}`;
@@ -123,7 +128,7 @@ export function FieldText({ label, description, helpText, value, onChange, readO
 					...validatedDataAttributes('FieldText', data),
 					...comboboxAttributes(combobox),
 					// `invalid` only adds: a message-less invalid state, while `error` keeps its own aria-invalid.
-					...(invalid === true ? { 'aria-invalid': true } : {}),
+					...(invalid ? { 'aria-invalid': true } : {}),
 					'aria-describedby': [rest['aria-describedby'], ariaDescribedBy, control['aria-describedby'], counter === undefined ? undefined : counterId].filter(Boolean).join(' ') || undefined,
 				};
 				const input = readOnly ? (

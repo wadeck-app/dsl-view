@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { dataAttributesOf, usableRef } from '@dsl-ui/utils/stackSemantics.js';
+import { booleanOf, dataAttributesOf, usableRef } from '@dsl-ui/utils/stackSemantics.js';
 import { FIELD_LOOK_CLASS, FIELD_LOOK_INVALID_CLASS, resolveFieldLook } from './fieldLook.js';
 import type { FieldLook } from './fieldLook.js';
 import { FieldWrapper } from './FieldWrapper.js';
@@ -36,7 +36,7 @@ export interface FieldTextareaProps {
 	error?: string;
 	/** Hides the label visually; it stays the accessible name (a field in a row, a chat composer). @default false */
 	hideLabel?: boolean;
-	/** The older spelling of `look: bare`: no border, no fill and no focus ring, the field sits inside a surface the page draws (a chat composer row). With a `look` that says something else the two disagree: it is reported and `look` wins. @default false */
+	/** @deprecated Write `look: bare` (reported in development, removed after 2027-01-19). The older spelling of `look: bare`: no border, no fill and no focus ring, the field sits inside a surface the page draws (a chat composer row). With a `look` that says something else the two disagree: it is reported and `look` wins. @default false */
 	bare?: boolean;
 	/**
 	 * `field` (default): the bordered, filled control. `bare`: no border, no fill and no ring, for a surface the page draws (a chat composer row). `inherit`: no border, fill or ring and no text
@@ -105,14 +105,8 @@ export function FieldTextarea({
 	if (maxLength !== undefined && maxLength !== null && usableMaxLength === undefined) {
 		reportAuthoringMistake(`[FieldTextarea] maxLength must be a whole number, 1 or more (received ${typeof maxLength === 'number' ? String(maxLength) : typeof maxLength}): no limit is written.`);
 	}
-	const flagged = (name: 'invalid' | 'busy', flag: unknown): boolean => {
-		if (flag !== undefined && flag !== null && typeof flag !== 'boolean') {
-			reportAuthoringMistake(`[FieldTextarea] ${name} expects true or false (received ${typeof flag}): it is ignored.`);
-		}
-		return flag === true;
-	};
-	const isInvalid = flagged('invalid', invalid);
-	const isBusy = flagged('busy', busy);
+	const isInvalid = booleanOf('FieldTextarea', 'invalid', invalid, 'it is ignored.') === true;
+	const isBusy = booleanOf('FieldTextarea', 'busy', busy, 'it is ignored.') === true;
 	return (
 		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel}>
 			<textarea

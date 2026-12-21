@@ -3,10 +3,12 @@ $vars:
   Card__padding: "none"
   Card__shadow: false
   Card__border: false
+  Card__ribbonLabel: "New"
   Card__ribbonVariant: "default"
   Card__fill: false
   Card__sticky: false
   Card__maxHeight: "viewport"
+  Collapsible__title: "Collapsible"
   Collapsible__defaultOpen: false
   Collapsible__open: false
   Collapsible__expandable: false
@@ -25,7 +27,6 @@ $vars:
   HorizontalStack__wrap: false
   HorizontalStack__oneLine: false
   HorizontalStack__reserveControlHeight: false
-  HorizontalStack__ariaSelected: false
   HorizontalStack__group: false
   HorizontalStack__reveal: false
   HorizontalStack__dimmed: false
@@ -63,7 +64,6 @@ $vars:
   VerticalStack__dimmed: false
   VerticalStack__fill: false
   VerticalStack__sticky: false
-  VerticalStack__ariaSelected: false
   VerticalStack__group: false
   VerticalStack__reveal: false
   SplitPane__detailOpen: false
@@ -120,6 +120,9 @@ items:
           - $type: "Switch"
             label: "border"
             bind: "Card__border"
+          - $type: "FieldText"
+            label: "ribbonLabel"
+            bind: "Card__ribbonLabel"
           - $type: "FieldSelect"
             label: "ribbonVariant"
             bind: "Card__ribbonVariant"
@@ -156,6 +159,7 @@ items:
         padding: "$vars.Card__padding"
         shadow: "$vars.Card__shadow"
         border: "$vars.Card__border"
+        ribbonLabel: "$vars.Card__ribbonLabel"
         ribbonVariant: "$vars.Card__ribbonVariant"
         fill: "$vars.Card__fill"
         sticky: "$vars.Card__sticky"
@@ -190,6 +194,9 @@ items:
       - $type: "HorizontalStack"
         wrap: true
         items:
+          - $type: "FieldText"
+            label: "title"
+            bind: "Collapsible__title"
           - $type: "Switch"
             label: "defaultOpen"
             bind: "Collapsible__defaultOpen"
@@ -224,6 +231,7 @@ items:
               - value: "panel"
                 label: "panel"
       - $type: "Collapsible"
+        title: "$vars.Collapsible__title"
         defaultOpen: "$vars.Collapsible__defaultOpen"
         open: "$vars.Collapsible__open"
         expandable: "$vars.Collapsible__expandable"
@@ -441,9 +449,6 @@ items:
             label: "reserveControlHeight"
             bind: "HorizontalStack__reserveControlHeight"
           - $type: "Switch"
-            label: "ariaSelected"
-            bind: "HorizontalStack__ariaSelected"
-          - $type: "Switch"
             label: "group"
             bind: "HorizontalStack__group"
           - $type: "Switch"
@@ -463,7 +468,6 @@ items:
         wrap: "$vars.HorizontalStack__wrap"
         oneLine: "$vars.HorizontalStack__oneLine"
         reserveControlHeight: "$vars.HorizontalStack__reserveControlHeight"
-        ariaSelected: "$vars.HorizontalStack__ariaSelected"
         group: "$vars.HorizontalStack__group"
         reveal: "$vars.HorizontalStack__reveal"
         dimmed: "$vars.HorizontalStack__dimmed"
@@ -946,9 +950,6 @@ items:
             label: "sticky"
             bind: "VerticalStack__sticky"
           - $type: "Switch"
-            label: "ariaSelected"
-            bind: "VerticalStack__ariaSelected"
-          - $type: "Switch"
             label: "group"
             bind: "VerticalStack__group"
           - $type: "Switch"
@@ -965,7 +966,6 @@ items:
         dimmed: "$vars.VerticalStack__dimmed"
         fill: "$vars.VerticalStack__fill"
         sticky: "$vars.VerticalStack__sticky"
-        ariaSelected: "$vars.VerticalStack__ariaSelected"
         group: "$vars.VerticalStack__group"
         reveal: "$vars.VerticalStack__reveal"
       - $type: "Markdown"

@@ -39,6 +39,17 @@ export function textOf(component: string, prop: string, value: unknown): string 
 	return undefined;
 }
 
+/**
+ * A true-or-false prop that may be absent: the boolean, or `undefined` for no value (`null` counts as none). Anything else is reported under `component`
+ * with `outcome` saying what happens instead ("it is ignored."), and gives `undefined`. One message shape for every boolean option.
+ */
+export function booleanOf(component: string, prop: string, value: unknown, outcome: string): boolean | undefined {
+	if (value === undefined || value === null) return undefined;
+	if (typeof value === 'boolean') return value;
+	reportAuthoringMistake(`[${component}] ${prop} expects true or false (received ${typeof value}): ${outcome}`);
+	return undefined;
+}
+
 /** A ref a stack can hand to its element: a callback or a ref object. Anything else (a page cannot make one) is reported and left out, so React never warns. */
 export function usableRef(component: string, value: unknown): React.Ref<HTMLElement> | undefined {
 	if (value === undefined || value === null) return undefined;

@@ -8,7 +8,7 @@ $vars:
   ButtonLink__size: "sm"
   ButtonLink__underline: "hover"
   ButtonLink__disabled: false
-  Link__href: "sample"
+  Link__href: "/"
   Link__label: "Link"
   Link__external: false
   Link__externalIcon: false

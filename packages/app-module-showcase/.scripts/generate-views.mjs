@@ -137,13 +137,15 @@ function defaultFor(component, prop, kind, values, samples) {
 	return ['label', 'title', 'text', 'name', 'placeholder'].includes(prop) ? component : 'sample';
 }
 
-function controlFor(component, prop, info) {
+function controlFor(component, prop, info, empty = false) {
 	const bind = varName(component, prop);
 	if (info.kind === 'boolean') {
 		return { $type: 'Switch', label: prop, bind };
 	}
 	if (info.kind === 'enum') {
-		return { $type: 'FieldSelect', label: prop, bind, options: info.values.map(v => ({ value: v, label: v })) };
+		const options = info.values.map(v => ({ value: v, label: v }));
+		// FieldSelect draws a placeholder as an option with the empty value: the choice "none" of an optional prop.
+		return empty ? { $type: 'FieldSelect', label: prop, bind, placeholder: '(none)', options } : { $type: 'FieldSelect', label: prop, bind, options };
 	}
 	if (info.kind === 'number') {
 		return { $type: 'FieldNumber', label: prop, bind };
@@ -167,23 +169,45 @@ export function buildFrame(row, schemaShape, samples) {
 		.map(([key, schema]) => [key, describeProp(schema)]);
 	const sample = samples[row.name] ?? {};
 	const literal = sample.props ?? {};
+	// `omit` lists props that get neither a control nor a node key (still in the props table): one that reports as soon as it is set, whatever its value.
+	const omitted = sample.omit ?? [];
+	for (const key of omitted) {
+		if (!props.some(([name]) => name === key)) {
+			fail(`samples.json: ${row.name}.omit lists "${key}", which is not a prop of its node schema`);
+		}
+	}
 	// An optional free string or number has no safe starting value (a made-up `href` turns a Badge into a link), so it is
 	// left unset unless samples.json lists it under `controls`. Enums and booleans start at their first value.
 	const controlled = props.filter(
 		([key, info]) =>
 			info.kind !== 'other' &&
 			!(key in literal) &&
+			!omitted.includes(key) &&
 			(!info.optional || info.kind === 'enum' || info.kind === 'boolean' || (sample.controls ?? []).includes(key))
 	);
 	const missing = props.filter(([key, info]) => info.kind === 'other' && !info.optional && !(key in literal));
 	const vars = {};
 	const node = { $type: row.name, ...literal };
+	// A bound component (it has a `bind` key) without one stores nothing and says so: give it a variable of its own, so an edit in the frame is kept.
+	if (props.some(([key]) => key === 'bind') && !('bind' in literal) && !omitted.includes('bind')) {
+		node.bind = varName(row.name, 'bound');
+	}
 	const controls = [];
+	// `emptyChoice` lists optional enum props that start with no value (an empty option in their select): a seeded first value would hide the plain look
+	// of the component and make other props report that they are ignored.
+	const emptyChoice = sample.emptyChoice ?? [];
+	for (const key of emptyChoice) {
+		const found = props.find(([name]) => name === key);
+		if (!found || found[1].kind !== 'enum' || !found[1].optional) {
+			fail(`samples.json: ${row.name}.emptyChoice lists "${key}", which is not an optional enum prop of its node schema`);
+		}
+	}
 	for (const [key, info] of controlled) {
 		const name = varName(row.name, key);
-		vars[name] = defaultFor(row.name, key, info.kind, info.values, samples);
+		const empty = emptyChoice.includes(key);
+		vars[name] = empty ? null : defaultFor(row.name, key, info.kind, info.values, samples);
 		node[key] = `$vars.${name}`;
-		controls.push(controlFor(row.name, key, info));
+		controls.push(controlFor(row.name, key, info, empty));
 	}
 	const playable = missing.length === 0 && sample.skip !== true;
 	const body = [{ $type: 'Markdown', text: row.description }];

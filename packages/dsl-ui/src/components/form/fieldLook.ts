@@ -32,7 +32,9 @@ export function resolveFieldLook(component: string, look: unknown, bare?: unknow
 		classFor(component, 'look', look, FIELD_LOOK_CLASS, 'field');
 		picked = typeof look === 'string' && Object.prototype.hasOwnProperty.call(FIELD_LOOK_CLASS, look) ? (look as FieldLook) : 'field';
 	}
+	// TODO(2027-01-19): remove `bare` (FieldTextarea prop, this parameter, the two messages, its tests and the inventory and consumer-reference mentions) once every page writes `look: bare`.
 	if (bare === true) {
+		reportAuthoringMistake(`[${component}] bare is deprecated, use look: bare. The prop is removed after 2027-01-19.`);
 		if (picked !== undefined && picked !== 'bare') {
 			reportAuthoringMistake(`[${component}] bare and look="${picked}" disagree: bare is the older spelling of look="bare". look wins; drop bare.`);
 			return picked;

@@ -27,16 +27,16 @@ $vars:
   Checkbox__isolate: false
   CheckboxGroup__orientation: "vertical"
   ChipButton__active: false
-  ChipButton__tone: "neutral"
+  ChipButton__tone: null
   ChipButton__look: "chip"
   ChipButton__fullWidth: false
   ChipButton__shape: "pill"
   ChipButton__emphasis: "subtle"
   ChipButton__aria-pressed: false
   ChipButton__disabled: false
-  ChipButton__popup: "menu"
+  ChipButton__popup: null
   ChipButton__ariaExpanded: false
-  ChipButton__trailingIcon: "chevron-down"
+  ChipButton__trailingIcon: null
   CopyButton__text: "CopyButton"
   CopyButton__iconOnly: false
   CopyButton__size: "xs"
@@ -53,7 +53,7 @@ $vars:
   CompactSelect__ariaLabel: "sample"
   CompactSelect__disabled: false
   CompactSelect__size: "md"
-  Icon__name: "Icon"
+  Icon__name: "check"
   Icon__size: "xs"
   Icon__invisible: false
   Icon__spin: false
@@ -355,6 +355,7 @@ items:
           - $type: "FieldSelect"
             label: "tone"
             bind: "ChipButton__tone"
+            placeholder: "(none)"
             options:
               - value: "neutral"
                 label: "neutral"
@@ -404,6 +405,7 @@ items:
           - $type: "FieldSelect"
             label: "popup"
             bind: "ChipButton__popup"
+            placeholder: "(none)"
             options:
               - value: "menu"
                 label: "menu"
@@ -421,6 +423,7 @@ items:
           - $type: "FieldSelect"
             label: "trailingIcon"
             bind: "ChipButton__trailingIcon"
+            placeholder: "(none)"
             options:
               - value: "chevron-down"
                 label: "chevron-down"
@@ -433,6 +436,9 @@ items:
               - value: "arrow-up-down"
                 label: "arrow-up-down"
       - $type: "ChipButton"
+        items:
+          - $type: "Text"
+            text: "Filter"
         active: "$vars.ChipButton__active"
         tone: "$vars.ChipButton__tone"
         look: "$vars.ChipButton__look"
@@ -729,6 +735,7 @@ items:
             label: "showValue"
             bind: "Slider__showValue"
       - $type: "Slider"
+        bind: "Slider__bound"
         disabled: "$vars.Slider__disabled"
         showValue: "$vars.Slider__showValue"
       - $type: "Markdown"
@@ -759,6 +766,7 @@ items:
               - value: "md"
                 label: "md"
       - $type: "Switch"
+        bind: "Switch__bound"
         disabled: "$vars.Switch__disabled"
         size: "$vars.Switch__size"
       - $type: "Markdown"
@@ -801,12 +809,13 @@ items:
               - value: "grid"
                 label: "grid"
       - $type: "TextButton"
+        label: "Edit the title"
         fullWidth: "$vars.TextButton__fullWidth"
         disabled: "$vars.TextButton__disabled"
         ariaExpanded: "$vars.TextButton__ariaExpanded"
         popup: "$vars.TextButton__popup"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `ariaLabel` | string | no |\n| `fullWidth` | boolean | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `hoverIcon` | string | no |\n| `ariaExpanded` | boolean | no |\n| `ariaControls` | string | no |\n| `popup` | menu / dialog / listbox / tree / grid | no |\n| `elementRef` | unknown | no |\n| `data` | record | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | no |\n| `items` | array | no |\n| `ariaLabel` | string | no |\n| `fullWidth` | boolean | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `hoverIcon` | string | no |\n| `ariaExpanded` | boolean | no |\n| `ariaControls` | string | no |\n| `popup` | menu / dialog / listbox / tree / grid | no |\n| `elementRef` | unknown | no |\n| `data` | record | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -838,6 +847,7 @@ items:
             label: "disabled"
             bind: "ToggleButton__disabled"
       - $type: "ToggleButton"
+        bind: "ToggleButton__bound"
         label: "$vars.ToggleButton__label"
         size: "$vars.ToggleButton__size"
         disabled: "$vars.ToggleButton__disabled"

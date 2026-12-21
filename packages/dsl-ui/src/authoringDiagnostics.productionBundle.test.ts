@@ -95,16 +95,24 @@ const MARKERS: Record<string, string> = {
 	'ButtonAction trailingIcon or count on an icon-only button': 'is not drawn in an icon-only button',
 	'ButtonAction / ChipButton elementRef not a ref': 'elementRef expects a callback or a ref object',
 	'ButtonAction / ChipButton data entry unusable': 'cannot be an attribute name',
-	'ChipButton ariaExpanded not a boolean': 'ariaExpanded expects true or false',
+	'ChipButton ariaExpanded not a boolean': // The message is built from the prop name (booleanOf), so the marker is the shared part.
+	'expects true or false (received',
 	'Tabs mixing tabs with and without children': 'some tabs have children and some do not',
 	'Tabs panelId with children': 'panelId is ignored while the tabs have children',
 	'FieldTextarea maxLength not usable': 'maxLength must be a whole number, 1 or more',
 	'FieldTextarea invalid / busy not a boolean': 'expects true or false (received',
 	'FieldText / FieldTextarea bare and look disagree': 'disagree: bare is the older spelling',
-	'ButtonAction / ChipButton / TextButton fullWidth not a boolean': 'fullWidth expects true or false',
+	'ButtonAction / ChipButton / TextButton fullWidth not a boolean': 'expects true or false (received',
 	'ChipButton look row with tone or color': 'has no tint: ',
 	'TextButton content without ariaLabel': 'content that is not plain text needs an ariaLabel',
 	'TextButton disabled without a reason': 'is off without a disabledReason: the user cannot tell why',
+	'TextButton label and children both given': 'the label is drawn, the children are ignored',
+	'TextButton without label or children': 'has no label and no children',
+	'ButtonAction / TextButton ariaControls or label not a text (textOf)': 'expects a text but received',
+	'FieldTextarea bare is deprecated': 'bare is deprecated, use look: bare',
+	'FieldText look inherit with a size': 'has no text size of its own',
+	'icon-only trailingIcon advice': 'Drop iconOnly or trailingIcon',
+	// ChipButton `color` goes through warnUnknownChoice: the 'no style is known for it' marker above.
 	// ChipButton `look` goes through classFor: the 'instead. Allowed values:' marker above.
 	// Collapsible `look`, FieldText `look` and FieldTextarea `look` go through classFor: the 'instead. Allowed values:' marker above.
 };

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { usableRef } from '@dsl-ui/utils/stackSemantics.js';
+import { booleanOf, usableRef } from '@dsl-ui/utils/stackSemantics.js';
 
 import { Badge } from '../display/Badge.js';
 import { iconByName } from '../display/iconByName.js';
@@ -57,26 +57,12 @@ export function countBadgeNode(count: number): React.ReactElement {
 
 /** The `fullWidth` option: true widens the button (and its tooltip wrapper); anything but a boolean is reported and counts as false. */
 export function fullWidthOption(component: string, fullWidth: unknown): boolean {
-	if (fullWidth === undefined || fullWidth === null) {
-		return false;
-	}
-	if (typeof fullWidth === 'boolean') {
-		return fullWidth;
-	}
-	reportAuthoringMistake(`[${component}] fullWidth expects true or false (received ${typeof fullWidth}): the button keeps its natural width.`);
-	return false;
+	return booleanOf(component, 'fullWidth', fullWidth, 'the button keeps its natural width.') === true;
 }
 
 /** The `aria-expanded` value: true or false is written; anything else is reported and nothing is written. */
 export function expandedAttribute(component: string, ariaExpanded: unknown): boolean | undefined {
-	if (ariaExpanded === undefined || ariaExpanded === null) {
-		return undefined;
-	}
-	if (typeof ariaExpanded === 'boolean') {
-		return ariaExpanded;
-	}
-	reportAuthoringMistake(`[${component}] ariaExpanded expects true or false (received ${typeof ariaExpanded}): aria-expanded is not written.`);
-	return undefined;
+	return booleanOf(component, 'ariaExpanded', ariaExpanded, 'aria-expanded is not written.');
 }
 
 /** A ref a button can hand to its element (callback or ref object); anything else is reported and left out. */
@@ -86,5 +72,7 @@ export function buttonRef(component: string, elementRef: unknown): React.Ref<HTM
 
 /** Said once when an icon-only button is asked for something that needs room beside the icon. */
 export function reportIconOnlyExtra(component: string, label: string, prop: 'trailingIcon' | 'count'): void {
-	reportAuthoringMistake(`[${component}] "${label}": ${prop} is not drawn in an icon-only button (the square has no room). Drop iconOnly, or use IconButton for a count.`);
+	// A count has a button of its own for this (IconButton count); a trailing icon has none, so only dropping one of the two helps.
+	const advice = prop === 'count' ? 'Drop iconOnly, or use IconButton for a count.' : 'Drop iconOnly or trailingIcon.';
+	reportAuthoringMistake(`[${component}] "${label}": ${prop} is not drawn in an icon-only button (the square has no room). ${advice}`);
 }

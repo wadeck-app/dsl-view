@@ -283,6 +283,7 @@ export const SwitchNodeSchema = baseNode.extend({
 });
 
 export const TextButtonNodeSchema = baseNode.extend({
+	label: z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	ariaLabel: z.string().optional(),
 	fullWidth: dsl(z.boolean()).optional(),

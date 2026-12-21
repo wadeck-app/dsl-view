@@ -179,17 +179,7 @@ items:
     items:
       - $type: "Markdown"
         text: "Table header cell (th) with a sort button and direction icon plus aria-sort; pick it to build a sortable column header by hand."
-      - $type: "HorizontalStack"
-        wrap: true
-        items:
-          - $type: "FieldText"
-            label: "label"
-            bind: "SortableColumn__label"
-          - $type: "FieldText"
-            label: "sortKey"
-            bind: "SortableColumn__sortKey"
-      - $type: "SortableColumn"
-        label: "$vars.SortableColumn__label"
-        sortKey: "$vars.SortableColumn__sortKey"
+      - $type: "Markdown"
+        text: "_Not playable yet (marked not playable in samples.json)._"
       - $type: "Markdown"
         text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `sortKey` | string | yes |\n| `currentSort` | object | no |"

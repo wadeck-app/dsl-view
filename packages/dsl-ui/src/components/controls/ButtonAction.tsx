@@ -2,10 +2,11 @@ import React from 'react';
 
 import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { textOf } from '@dsl-ui/utils/stackSemantics.js';
 
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';
-import { buttonRef, countBadgeNode, countToDraw, fullWidthOption, popupAttribute, reportIconOnlyExtra, trailingIconNode } from './buttonExtras.js';
+import { buttonRef, countBadgeNode, countToDraw, expandedAttribute, fullWidthOption, popupAttribute, reportIconOnlyExtra, trailingIconNode } from './buttonExtras.js';
 
 export interface ButtonActionProps {
 	label: string;
@@ -129,9 +130,9 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 			form={form}
 			aria-label={name ?? (showOnlyIcon ? (ariaLabel ?? label) : ariaLabel)}
 			title={tip ?? (showOnlyIcon ? label : undefined)}
-			aria-expanded={ariaExpanded}
+			aria-expanded={expandedAttribute('ButtonAction', ariaExpanded)}
 			aria-current={current === 'page' ? 'page' : current === true ? 'true' : undefined}
-			aria-controls={ariaControls}
+			aria-controls={textOf('ButtonAction', 'ariaControls', ariaControls)}
 			aria-haspopup={popupValue}
 			ref={buttonRef('ButtonAction', elementRef)}
 			{...validatedDataAttributes('ButtonAction', data)}

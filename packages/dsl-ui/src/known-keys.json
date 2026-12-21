@@ -2850,6 +2850,7 @@
 			"fullWidth",
 			"hoverIcon",
 			"items",
+			"label",
 			"onClick",
 			"popup"
 		],

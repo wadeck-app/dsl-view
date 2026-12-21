@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+// @ts-expect-error - plain JS preset, no type declarations
+import preset from '../../../tailwind-preset.js';
 import { Collapsible } from './Collapsible.js';
 
 // The strip is the contract of `panel`: the toggle row and `trailing` share ONE element carrying these tokens.
@@ -14,14 +16,33 @@ function strip(): HTMLElement {
 const hasClass = (el: Element, name: string) => el.className.split(/\s+/).includes(name);
 
 describe('Collapsible look', () => {
-	it('is plain by default: no strip around the toggle', () => {
+	it('regression guard: the default draws no strip and keeps the muted hover of the plain row', () => {
 		render(<Collapsible title="Section">Body</Collapsible>);
-		expect(screen.getByRole('button', { name: 'Section' }).closest('[data-collapsible-strip]')).toBeNull();
+		const toggle = screen.getByRole('button', { name: 'Section' });
+		expect(toggle.closest('[data-collapsible-strip]')).toBeNull();
+		expect(hasClass(toggle, 'hover:bg-muted-bg')).toBe(true);
+		expect(hasClass(toggle, 'hover:bg-bg-secondary')).toBe(false);
 	});
 
-	it('plain written out is the same as the default', () => {
+	it('look="plain" written out draws the same toggle as the default, and reports nothing', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		const { unmount } = render(<Collapsible title="Section">Body</Collapsible>);
+		const byDefault = screen.getByRole('button', { name: 'Section' }).className;
+		unmount();
 		render(<Collapsible title="Section" look="plain">Body</Collapsible>);
-		expect(screen.getByRole('button', { name: 'Section' }).closest('[data-collapsible-strip]')).toBeNull();
+		const written = screen.getByRole('button', { name: 'Section' });
+		expect(written.className).toBe(byDefault);
+		expect(written.closest('[data-collapsible-strip]')).toBeNull();
+		expect(warn).not.toHaveBeenCalled();
+	});
+
+	// The strip is already bg-muted-bg: a muted hover on the toggle would show nothing, so the panel moves it to bg-secondary (a token the preset must define).
+	it('panel moves the toggle hover to bg-bg-secondary', () => {
+		render(<Collapsible title="Section" look="panel">Body</Collapsible>);
+		const toggle = screen.getByRole('button', { name: 'Section' });
+		expect(hasClass(toggle, 'hover:bg-bg-secondary')).toBe(true);
+		expect(hasClass(toggle, 'hover:bg-muted-bg')).toBe(false);
+		expect(Object.keys(preset.theme.extend.colors)).toContain('bg-secondary');
 	});
 
 	it('panel draws the toggle in a muted strip with a bottom border', () => {

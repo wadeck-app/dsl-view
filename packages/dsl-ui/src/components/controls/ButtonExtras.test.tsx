@@ -184,6 +184,19 @@ describe('ButtonAction extras: details of its own', () => {
 	});
 });
 
+describe('icon-only advice matches the prop', () => {
+	it('suggests IconButton for a count, not for a trailingIcon', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+		render(<ButtonAction label="Go" icon="check" iconOnly trailingIcon="chevron-down" count={2} />);
+		const messages = warn.mock.calls.map(call => String(call[0]));
+		const trailing = messages.find(message => message.includes('trailingIcon is not drawn'));
+		const counted = messages.find(message => message.includes('count is not drawn'));
+		expect(trailing).toContain('Drop iconOnly or trailingIcon.');
+		expect(trailing).not.toContain('IconButton');
+		expect(counted).toContain('use IconButton for a count');
+	});
+});
+
 describe('ChipButton extras: details of its own', () => {
 	it('appends the count to an explicit aria-label', () => {
 		render(<ChipButton onClick={noop} aria-label="Errors" count={4}>Err</ChipButton>);

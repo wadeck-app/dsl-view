@@ -77,11 +77,11 @@ describe('FieldTextarea bare (the older spelling of look="bare")', () => {
 		expect(classes(control())).not.toContain('border');
 	});
 
-	it('bare and look="bare" together are the same meaning: nothing reported', () => {
+	it('bare and look="bare" together are the same meaning: only the deprecation is reported, no conflict', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		render(<FieldTextarea label="Name" value="" onChange={noop} bare look="bare" />);
 		expect(classes(control())).not.toContain('border');
-		expect(warn).not.toHaveBeenCalled();
+		expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('bare is deprecated, use look: bare'));
 	});
 
 	it('bare with a different look is reported as a conflict, and look wins', () => {

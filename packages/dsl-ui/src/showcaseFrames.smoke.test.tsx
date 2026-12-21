@@ -72,20 +72,27 @@ describe('the generated showcase frames render', () => {
 	});
 
 	it.each(frames.map(frame => [`${frame.file} / ${frame.component}`, frame] as const))('%s', (_name, frame) => {
-		vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-		// The host (the app shell) provides the router, the URL params and the toasts; a frame may rely on all three.
+		// Everything the page says at its starting state: an authoring report here is a sample (or a component) to fix, not noise to hide.
+		const reports: string[] = [];
+		vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => void reports.push(args.map(String).join(' ')));
+		vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => void reports.push(args.map(String).join(' ')));
+		// The host (the app shell) provides the router, the URL params and the toasts; a frame may rely on all three. GenericPageRunner provides `onAction` and `$refresh`
+		// (ActionButton and RefreshButton report when nothing wires them): stand-ins here, a frame has no page to run.
 		render(
 			<MemoryRouter>
 				<RouterProvider>
 					<ToastProvider>
-						<DslRenderer node={frame.node} registry={registry} ctx={{ $vars: frame.vars, $setVar: () => undefined }} />
+						<DslRenderer node={frame.node} registry={registry} ctx={{ $vars: frame.vars, $setVar: () => undefined, onAction: () => undefined, $refresh: () => undefined }} />
 					</ToastProvider>
 				</RouterProvider>
 			</MemoryRouter>
 		);
 		// The renderer contains a node that throws in a box naming it: that box is the failure, not an exception.
 		expect(screen.queryByText(/failed to render/)).toBeNull();
+		// The frame name is in the test name; the messages say what to fix (a sample in samples.json, or the component).
+		// The one message that is the host's, not the page's: a lazy component says once that its chunk is loading (Markdown is lazy).
+		const authoring = reports.filter(report => !report.startsWith('[LazyBoundary]'));
+		expect(authoring, `${frame.file} / ${frame.component} reports at its default state:\n${authoring.join('\n')}`).toEqual([]);
 	});
 });
 
