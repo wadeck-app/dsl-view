@@ -89,7 +89,7 @@ describe('Text without truncate', () => {
 describe('Text truncate', () => {
 	it('cuts to one line with an ellipsis and may shrink in its container', () => {
 		const { container } = render(<Text text={LONG} truncate />);
-		const span = container.querySelector('span') as HTMLElement;
+		const span = container.querySelector('.truncate') as HTMLElement;
 		expect(span.classList.contains('truncate')).toBe(true);
 		expect(span.classList.contains('min-w-0')).toBe(true);
 		expect(span.className).not.toMatch(/max-w-(xs|sm|md|lg|xl)/);
@@ -97,7 +97,7 @@ describe('Text truncate', () => {
 
 	it.each(['xs', 'sm', 'md', 'lg', 'xl'] as const)('maxWidth %s uses the matching Tailwind class', size => {
 		const { container } = render(<Text text={LONG} truncate maxWidth={size} />);
-		const span = container.querySelector('span') as HTMLElement;
+		const span = container.querySelector('.truncate') as HTMLElement;
 		expect(span.classList.contains(`max-w-${size}`)).toBe(true);
 	});
 
@@ -110,7 +110,7 @@ describe('Text truncate', () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		const { container } = render(<Text text={LONG} truncate maxWidth={size} />);
-		const span = container.querySelector('span') as HTMLElement;
+		const span = container.querySelector('.truncate') as HTMLElement;
 		expect(span.classList.contains(expected)).toBe(true);
 		expect(span.classList.contains('truncate')).toBe(true);
 		expect(error).not.toHaveBeenCalled();
@@ -128,21 +128,19 @@ describe('Text truncate', () => {
 
 	it('keeps tone, size and mono', () => {
 		const { container } = render(<Text text={LONG} truncate tone="muted" size="xs" mono />);
-		const span = container.querySelector('span') as HTMLElement;
+		const span = container.querySelector('.truncate') as HTMLElement;
 		expect(span.classList.contains('text-muted')).toBe(true);
 		expect(span.classList.contains('text-xs')).toBe(true);
 		expect(span.classList.contains('font-mono')).toBe(true);
 	});
 
-	it('adds no tooltip and no wrapper when the text fits', () => {
+	it('adds no tooltip card when the text fits (the wrapper is the same as for a cut run, see Text.truncateStable)', () => {
 		stubResizeObserver();
 		scrollWidth = 100;
 		clientWidth = 100;
 		const { container } = render(<Text text="short" truncate />);
 		expect(screen.queryByRole('tooltip')).toBeNull();
-		expect(container.children).toHaveLength(1);
-		expect(container.firstElementChild?.textContent).toBe('short');
-		expect(container.firstElementChild?.children).toHaveLength(0);
+		expect(container.textContent).toBe('short');
 	});
 
 	it('shows the whole text in the tooltip when the text is cut', () => {

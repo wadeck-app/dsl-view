@@ -232,10 +232,12 @@ export function Text({ text, children, tone = 'default', size = 'inherit', weigh
 			{children}
 		</span>
 	);
-	if (truncate && cut && tooltip !== false) {
-		// The tooltip is the dsl-ui one, never the native title attribute.
+	if (truncate && tooltip !== false) {
+		// The wrapper is there whether or not the run is cut: one that appeared only once the run measured as cut changed the layout width,
+		// so at the width where the bare run is cut and the wrapped one is not, the measure flipped on every render (React error 185).
+		// The tooltip is the dsl-ui one, never the native title attribute; it has no content (and draws nothing) while the run is not cut.
 		return (
-			<Tooltip content={tooltipText} className={hasWidth ? 'min-w-0' : 'w-full min-w-0'}>
+			<Tooltip content={cut ? tooltipText : undefined} className={hasWidth ? 'min-w-0' : 'w-full min-w-0'}>
 				{run}
 			</Tooltip>
 		);

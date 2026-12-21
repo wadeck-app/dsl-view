@@ -1523,6 +1523,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 | next | `TextButton` takes `label` (the visible text and the accessible name, the way a YAML page writes it: `items` become elements, so plain `children` never matched there and every YAML `TextButton` was reported as unnamed). `children` stays for React; with both, the label is drawn and both are reported. No label and no children is reported. |
 | next | `ButtonAction` `ariaExpanded` and `ariaControls` are checked like `ChipButton`'s: a value that is not true/false (a text for `ariaControls`) is reported and nothing is written. `ChipButton` reports an unknown `color` (it drew the default palette silently) and treats an empty `tone` or `color` as none. |
 | next | `FieldText` reports an `invalid` that is not true or false (as `FieldTextarea` did) and a `size` given with `look: inherit` (ignored there). `FieldTextarea` `bare` is deprecated: it is reported in development, write `look: bare`; it is removed after 2027-01-19. |
+| next | `Text` with `truncate` now always sits in its tooltip wrapper (the tooltip has no content and draws nothing until the text is cut): the wrapper used to appear only once the text measured as cut, which changed the width and could make the measure flip on every render (React error 185). The layout of an uncut truncated text now includes that wrapper (`w-full min-w-0`, or `min-w-0` with `maxWidth`); `tooltip: false` still draws the bare text. Asked by agent-manager-owner. |
 
 ## Pitfalls
 

@@ -84,7 +84,7 @@ describe('Text with inline Text children', () => {
 				<Text text="npm test" mono />
 			</Text>,
 		);
-		const outer = container.firstElementChild as HTMLElement;
+		const outer = container.querySelector('.truncate') as HTMLElement;
 		expect(outer.classList.contains('truncate')).toBe(true);
 		expect(outer.classList.contains('max-w-[160px]')).toBe(true);
 		expect(outer.children[0].classList.contains('truncate')).toBe(false);

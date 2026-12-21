@@ -92,8 +92,9 @@ describe('Text wrap', () => {
 	it('with truncate a wrap is contradictory: reported, truncate wins and no wrap class is applied', () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 		const { container } = render(<Text text="a long sentence" truncate wrap="anywhere" />);
-		expect(run(container)).toHaveClass('truncate');
-		expect(run(container).className).not.toMatch(/break-|whitespace-/);
+		const truncated = container.querySelector('.truncate') as HTMLElement;
+		expect(truncated).not.toBeNull();
+		expect(truncated.className).not.toMatch(/break-|whitespace-/);
 		expect(error).toHaveBeenCalledTimes(1);
 		const message = String(error.mock.calls[0]![0]);
 		expect(message).toContain('[Text] wrap "anywhere" is ignored');
