@@ -4,6 +4,7 @@ export * from './ActionButton.js';
 export * from './ButtonAction.js';
 export * from './DeleteButton.js';
 export * from './ToggleButton.js';
+export * from './TextButton.js';
 export * from './SegmentedControl.js';
 export * from './Checkbox.js';
 export * from './CheckboxGroup.js';

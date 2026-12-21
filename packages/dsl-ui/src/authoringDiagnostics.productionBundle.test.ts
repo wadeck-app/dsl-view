@@ -36,6 +36,7 @@ const MODULES = [
 	'components/table/SearchBar.js',
 	'components/overlay/ContextMenu.js',
 	'components/controls/ChipButton.js',
+	'components/controls/TextButton.js',
 	'components/layout/Collapsible.js',
 	'components/navigation/Tabs.js',
 	'components/form/FieldTextarea.js',
@@ -100,6 +101,11 @@ const MARKERS: Record<string, string> = {
 	'FieldTextarea maxLength not usable': 'maxLength must be a whole number, 1 or more',
 	'FieldTextarea invalid / busy not a boolean': 'expects true or false (received',
 	'FieldText / FieldTextarea bare and look disagree': 'disagree: bare is the older spelling',
+	'ButtonAction / ChipButton / TextButton fullWidth not a boolean': 'fullWidth expects true or false',
+	'ChipButton look row with tone or color': 'has no tint: ',
+	'TextButton content without ariaLabel': 'content that is not plain text needs an ariaLabel',
+	'TextButton disabled without a reason': 'is off without a disabledReason: the user cannot tell why',
+	// ChipButton `look` goes through classFor: the 'instead. Allowed values:' marker above.
 	// Collapsible `look`, FieldText `look` and FieldTextarea `look` go through classFor: the 'instead. Allowed values:' marker above.
 };
 

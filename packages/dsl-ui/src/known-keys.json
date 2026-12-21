@@ -285,6 +285,7 @@
 			"disabledReason",
 			"elementRef",
 			"form",
+			"fullWidth",
 			"icon",
 			"iconOnly",
 			"label",
@@ -542,8 +543,10 @@
 			"disabledReason",
 			"elementRef",
 			"emphasis",
+			"fullWidth",
 			"icon",
 			"items",
+			"look",
 			"onClick",
 			"popup",
 			"shape",
@@ -2833,6 +2836,38 @@
 		],
 		"uses": [
 			"Tooltip"
+		]
+	},
+	"TextButton": {
+		"knownKeys": [
+			"ariaControls",
+			"ariaExpanded",
+			"ariaLabel",
+			"data",
+			"disabled",
+			"disabledReason",
+			"elementRef",
+			"fullWidth",
+			"hoverIcon",
+			"items",
+			"onClick",
+			"popup"
+		],
+		"allowedChildren": {
+			"items": [
+				"atomic"
+			]
+		},
+		"category": "atomic",
+		"tags": [
+			"text",
+			"inline"
+		],
+		"uses": [
+			"Tooltip"
+		],
+		"iconProps": [
+			"hoverIcon"
 		]
 	},
 	"ThemePicker": {

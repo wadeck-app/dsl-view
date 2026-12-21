@@ -15,6 +15,7 @@ const ICON_NAME_PROPS: Record<string, string[]> = {
 	IconButton: ['icon'],
 	PageHeader: ['icon'],
 	Section: ['icon'],
+	TextButton: ['hoverIcon'],
 };
 
 describe('known-keys.json iconProps', () => {

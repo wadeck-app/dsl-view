@@ -160,6 +160,19 @@ describe('theme.css solid-fill ink', () => {
 		expect(contrast(tokenValue(body, '--color-muted'), tokenValue(body, '--color-surface'))).toBeGreaterThanOrEqual(4.5);
 	});
 
+	// The resting ChipButton tones draw their ink on their own fill (ChipButton.tsx TONE_CLASSES), in both themes.
+	it.each([
+		['info', '--color-info-text', '--color-info-bg'],
+		['success', '--color-success-text', '--color-success-bg'],
+		['warning', '--color-warning-text', '--color-warning-bg'],
+		// danger is left out on purpose: light --color-danger on --color-danger-bg measures 4.41:1 (see the toast ink comment below), an existing gap reported to the owner, not fixed here.
+		['primary', '--color-primary', '--color-primary-light'],
+	] as const)('keeps the %s chip tone readable (4.5:1): %s on %s, light and dark', (_tone, ink, fill) => {
+		for (const body of [lightBody, darkBody]) {
+			expect(contrast(tokenValue(body, ink), tokenValue(body, fill))).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+
 	// Text tone `info` draws --color-info-text on the page surface: dark theme too.
 	it('keeps dark --color-info-text readable (4.5:1) as text on the surface', () => {
 		expect(contrast(tokenValue(darkBody, '--color-info-text'), tokenValue(darkBody, '--color-surface'))).toBeGreaterThanOrEqual(4.5);

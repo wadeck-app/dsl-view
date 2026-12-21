@@ -5,7 +5,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';
-import { buttonRef, countBadgeNode, countToDraw, popupAttribute, reportIconOnlyExtra, trailingIconNode } from './buttonExtras.js';
+import { buttonRef, countBadgeNode, countToDraw, fullWidthOption, popupAttribute, reportIconOnlyExtra, trailingIconNode } from './buttonExtras.js';
 
 export interface ButtonActionProps {
 	label: string;
@@ -78,6 +78,8 @@ export interface ButtonActionProps {
 	trailingIcon?: 'chevron-down' | 'chevron-up' | 'arrow-up' | 'arrow-down' | 'arrow-up-down';
 	/** A whole number after the label, drawn as a small badge and appended to the accessible name ("<label>, <count>"). Nothing is drawn for 0; not drawn with `iconOnly` (reported); anything but a whole number, 0 or more, is reported. */
 	count?: number;
+	/** The button fills the width of its container (a list row, a menu entry), and so does its tooltip wrapper. Anything but true or false is reported. */
+	fullWidth?: boolean;
 	/** `data-*` attributes written on the button (`{ kind: 'sort' }` gives `data-kind="sort"`), for a host that finds it again. Keys are lowercase words joined by dashes; values are text, numbers or booleans; others are reported and dropped. */
 	data?: Record<string, string | number | boolean>;
 }
@@ -86,7 +88,8 @@ export interface ButtonActionProps {
  * @registryCategory atomic
  * @registryTags button action
  */
-export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, tooltip, ariaExpanded, ariaControls, current, underline, autoFocus, sizeOverrideReason, 'aria-describedby': describedBy, elementRef, popup, trailingIcon, count, data }: ButtonActionProps) {
+export function ButtonAction({ label, variant = 'primary', icon, iconOnly = false, size, onClick, disabled, disabledReason, loading, type = 'button', form, ariaLabel, tooltip, ariaExpanded, ariaControls, current, underline, autoFocus, sizeOverrideReason, 'aria-describedby': describedBy, elementRef, popup, trailingIcon, count, data, fullWidth }: ButtonActionProps) {
+	const wide = fullWidthOption('ButtonAction', fullWidth);
 	if (form !== undefined && type !== 'submit') {
 		reportAuthoringMistake(`[ButtonAction] "${label}" has form="${form}" but type="${type}": only a submit button submits a form. Set type="submit".`);
 	}
@@ -133,6 +136,8 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 			ref={buttonRef('ButtonAction', elementRef)}
 			{...validatedDataAttributes('ButtonAction', data)}
 			aria-describedby={describedBy}
+			className={wide ? 'w-full' : undefined}
+			tooltipClassName={wide ? 'w-full' : undefined}
 			underline={underline}
 			// Read by the focus handling of Dialog and Drawer (focusInitialIn), not React autoFocus: the dialog mounts before it can move focus.
 			data-autofocus={autoFocus ? '' : undefined}

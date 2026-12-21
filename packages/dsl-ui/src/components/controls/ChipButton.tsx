@@ -3,18 +3,25 @@ import React from 'react';
 import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { textOf } from '@dsl-ui/utils/stackSemantics.js';
-import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { type ChipColor, CHIP_COLOR_CLASSES, DEFAULT_CHIP_COLORS } from '@dsl-ui/utils/chipColors.js';
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';
-import { buttonRef, countBadgeNode, countToDraw, popupAttribute, trailingIconNode } from './buttonExtras.js';
+import { buttonRef, countBadgeNode, countToDraw, expandedAttribute, fullWidthOption, popupAttribute, trailingIconNode } from './buttonExtras.js';
 
 export interface ChipButtonProps {
 	/** Whether the chip is on. Leave it out for a chip that is not a toggle (a label that acts): it then has no pressed state and the resting look. */
 	active?: boolean;
 	color?: ChipColor;
-	/** Tints the RESTING chip as a warning or an error (a blocked or failed state shown as a chip, not a filter). An active chip keeps its active look. Unset: the neutral chip. */
-	tone?: 'warning' | 'danger';
+	/** Tints the RESTING chip: `neutral` (grey fill), `info`, `success`, `warning`, `danger` or `primary` (a state shown as a chip, not a filter). An active chip keeps its active look. Unset: the plain chip. Ignored, and reported, with `look: row`. */
+	tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'primary';
+	/**
+	 * `chip` (default) is the bordered pill. `row` is a list-row look: no border at rest, one on hover, text on the left and a `trailingIcon` at the far end,
+	 * no tint (`tone` and `color` are reported and ignored; an active row keeps its active look) and a square corner whatever the `shape`. Pair it with `fullWidth`.
+	 */
+	look?: 'chip' | 'row';
+	/** The chip fills the width of its container, and so does its tooltip wrapper. Anything but true or false is reported. */
+	fullWidth?: boolean;
 	onClick: () => void;
 	/** @slot tag:atomic */
 	children: React.ReactNode;
@@ -72,9 +79,22 @@ const chipBaseClass = 'border px-2.5 py-0.5 text-xs leading-4 font-medium transi
 // drift to different blues.
 // Full class names: Tailwind reads source text.
 const TONE_CLASSES = {
+	neutral: 'border-border bg-muted-bg text-muted hover:opacity-80',
+	// No --color-info border token exists: the ink doubles as the border.
+	info: 'border-info-text bg-info-bg text-info-text hover:opacity-80',
+	success: 'border-success bg-success-bg text-success-text hover:opacity-80',
 	warning: 'border-warning bg-warning-bg text-warning-text hover:opacity-80',
 	danger: 'border-danger bg-danger-bg text-danger hover:opacity-80',
+	primary: 'border-primary bg-primary-light text-primary hover:opacity-80',
 } as const;
+
+// Important modifier on justify-between: Button's own justify-center would win by CSS order otherwise.
+const LOOK_CLASSES = {
+	chip: '',
+	row: '!justify-between text-left',
+} as const;
+// The resting row: the border shows on hover only.
+const ROW_RESTING = 'border-transparent text-muted hover:border-border hover:text-content';
 
 const STRONG_ACTIVE = 'border-transparent bg-[var(--color-primary-solid)] text-primary-ink hover:bg-[var(--color-primary-solid-hover)]';
 
@@ -86,6 +106,8 @@ export function ChipButton({
 	active,
 	color,
 	tone,
+	look,
+	fullWidth,
 	onClick,
 	children,
 	shape = 'pill',
@@ -104,24 +126,31 @@ export function ChipButton({
 	const iconNode = renderIconProp(icon, 'ChipButton', 'h-3.5 w-3.5 shrink-0');
 	const trailingNode = trailingIconNode('ChipButton', trailingIcon, 'h-3.5 w-3.5 shrink-0');
 	const counted = countToDraw('ChipButton', count);
-	if (ariaExpanded !== undefined && ariaExpanded !== null && typeof ariaExpanded !== 'boolean') {
-		reportAuthoringMistake(`[ChipButton] ariaExpanded expects true or false (received ${typeof ariaExpanded}): aria-expanded is not written.`);
+	const expanded = expandedAttribute('ChipButton', ariaExpanded);
+	const wide = fullWidthOption('ChipButton', fullWidth);
+	const lookClasses = classFor('ChipButton', 'look', look, LOOK_CLASSES, 'chip');
+	const isRow = lookClasses === LOOK_CLASSES.row;
+	if (isRow && tone !== undefined && tone !== null) {
+		reportAuthoringMistake('[ChipButton] look "row" has no tint: tone is ignored.');
 	}
-	const expanded = typeof ariaExpanded === 'boolean' ? ariaExpanded : undefined;
+	if (isRow && color !== undefined && color !== null) {
+		reportAuthoringMistake('[ChipButton] look "row" has no tint: color is ignored.');
+	}
 	// The count is appended to the name: to the caller's aria-label, else to the text content. Content that is not plain text (elements) keeps naming the chip and a visually hidden ", <count>" follows it.
 	const givenName = textOf('ChipButton', 'aria-label', rest['aria-label']) ?? (typeof children === 'string' || typeof children === 'number' ? String(children) : undefined);
 	const countedName = counted !== undefined && givenName !== undefined ? `${givenName}, ${counted}` : undefined;
 	// Guard: unknown color keys (e.g. 'gray') fall back to default palette
-	const colors = (color && CHIP_COLOR_CLASSES[color]) ? CHIP_COLOR_CLASSES[color] : DEFAULT_CHIP_COLORS;
-	const shapeClass = shape === 'pill' ? 'rounded-full' : 'rounded';
+	// A row has no palette: its active look is the default one.
+	const colors = (color && !isRow && CHIP_COLOR_CLASSES[color]) ? CHIP_COLOR_CLASSES[color] : DEFAULT_CHIP_COLORS;
+	const shapeClass = shape === 'pill' && !isRow ? 'rounded-full' : 'rounded';
 	// An explicit `color` still wins when strong is asked for: a caller that named a palette meant
 	// that palette. Strong only replaces the default tint.
-	const strongActive = emphasis === 'strong' && !color;
+	const strongActive = emphasis === 'strong' && (isRow || !color);
 	warnUnknownChoice('ChipButton', 'tone', tone, TONE_CLASSES);
-	const tonePicked = tone !== undefined && Object.prototype.hasOwnProperty.call(TONE_CLASSES, tone) ? tone : undefined;
+	const tonePicked = !isRow && tone !== undefined && Object.prototype.hasOwnProperty.call(TONE_CLASSES, tone) ? tone : undefined;
 	const stateClasses = active === true
 		? (strongActive ? STRONG_ACTIVE : colors.active)
-		: tonePicked ? TONE_CLASSES[tonePicked] : colors.inactive;
+		: isRow ? ROW_RESTING : tonePicked ? TONE_CLASSES[tonePicked] : colors.inactive;
 	return (
 		<Button
 			// `chip`, not `ghost`: ghost names a text colour and a border colour, and both collided with
@@ -134,12 +163,15 @@ export function ChipButton({
 				chipBaseClass,
 				shapeClass,
 				stateClasses,
+				lookClasses,
+				wide && 'w-full',
 				// size="none" gives no gap: the icon needs one before the label.
 				(iconNode || trailingNode || counted !== undefined) && 'gap-1',
 				className,
 			]
 				.filter(Boolean)
 				.join(' ')}
+			tooltipClassName={wide ? 'w-full' : undefined}
 			aria-pressed={active}
 			data-tone={tonePicked}
 			{...validatedDataAttributes('ChipButton', data)}

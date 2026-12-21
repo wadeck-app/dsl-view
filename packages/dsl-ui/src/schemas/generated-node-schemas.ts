@@ -58,6 +58,7 @@ export const ButtonActionNodeSchema = baseNode.extend({
 	popup: dsl(z.enum(['menu', 'dialog', 'listbox', 'tree', 'grid'])).optional(),
 	trailingIcon: dsl(z.enum(['chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'arrow-up-down'])).optional(),
 	count: dsl(z.number()).optional(),
+	fullWidth: dsl(z.boolean()).optional(),
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
@@ -96,7 +97,9 @@ export const CheckboxGroupNodeSchema = baseNode.extend({
 export const ChipButtonNodeSchema = baseNode.extend({
 	active: dsl(z.boolean()).optional(),
 	color: z.unknown().optional(),
-	tone: dsl(z.enum(['warning', 'danger'])).optional(),
+	tone: dsl(z.enum(['neutral', 'info', 'success', 'warning', 'danger', 'primary'])).optional(),
+	look: dsl(z.enum(['chip', 'row'])).optional(),
+	fullWidth: dsl(z.boolean()).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	shape: dsl(z.enum(['pill', 'square'])).optional(),
 	emphasis: dsl(z.enum(['subtle', 'strong'])).optional(),
@@ -277,6 +280,20 @@ export const SwitchNodeSchema = baseNode.extend({
 	disabled: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['sm', 'md'])).optional(),
 	'aria-describedby': z.string().optional(),
+});
+
+export const TextButtonNodeSchema = baseNode.extend({
+	items: dsl(z.array(z.unknown())).optional(),
+	ariaLabel: z.string().optional(),
+	fullWidth: dsl(z.boolean()).optional(),
+	disabled: dsl(z.boolean()).optional(),
+	disabledReason: z.string().optional(),
+	hoverIcon: z.string().optional(),
+	ariaExpanded: dsl(z.boolean()).optional(),
+	ariaControls: z.string().optional(),
+	popup: dsl(z.enum(['menu', 'dialog', 'listbox', 'tree', 'grid'])).optional(),
+	elementRef: z.unknown().optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
 const ThemeOptionSchema = z.object({

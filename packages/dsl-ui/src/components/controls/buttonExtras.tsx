@@ -55,6 +55,30 @@ export function countBadgeNode(count: number): React.ReactElement {
 	);
 }
 
+/** The `fullWidth` option: true widens the button (and its tooltip wrapper); anything but a boolean is reported and counts as false. */
+export function fullWidthOption(component: string, fullWidth: unknown): boolean {
+	if (fullWidth === undefined || fullWidth === null) {
+		return false;
+	}
+	if (typeof fullWidth === 'boolean') {
+		return fullWidth;
+	}
+	reportAuthoringMistake(`[${component}] fullWidth expects true or false (received ${typeof fullWidth}): the button keeps its natural width.`);
+	return false;
+}
+
+/** The `aria-expanded` value: true or false is written; anything else is reported and nothing is written. */
+export function expandedAttribute(component: string, ariaExpanded: unknown): boolean | undefined {
+	if (ariaExpanded === undefined || ariaExpanded === null) {
+		return undefined;
+	}
+	if (typeof ariaExpanded === 'boolean') {
+		return ariaExpanded;
+	}
+	reportAuthoringMistake(`[${component}] ariaExpanded expects true or false (received ${typeof ariaExpanded}): aria-expanded is not written.`);
+	return undefined;
+}
+
 /** A ref a button can hand to its element (callback or ref object); anything else is reported and left out. */
 export function buttonRef(component: string, elementRef: unknown): React.Ref<HTMLButtonElement> | undefined {
 	return usableRef(component, elementRef) as React.Ref<HTMLButtonElement> | undefined;

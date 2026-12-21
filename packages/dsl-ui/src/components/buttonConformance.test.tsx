@@ -13,6 +13,7 @@ import { ChipButton } from './controls/ChipButton.js';
 import { CopyButton } from './controls/CopyButton.js';
 import { IconButton } from './controls/IconButton.js';
 import { RefreshButton } from './controls/RefreshButton.js';
+import { TextButton } from './controls/TextButton.js';
 import { ButtonCancel } from './form/ButtonCancel.js';
 import { ButtonSave } from './form/ButtonSave.js';
 import { ButtonSubmit } from './form/ButtonSubmit.js';
@@ -52,6 +53,7 @@ const ROWS: Row[] = [
 	{ name: 'ButtonSubmit', off: () => <ButtonSubmit label="Go" />, bare: () => <ButtonSubmit label="Go" /> },
 	{ name: 'CopyButton', off: () => <CopyButton text="" />, bare: () => <CopyButton text="x" /> },
 	{ name: 'ChipButton', off: () => <ChipButton onClick={noop} disabled disabledReason={REASON}>Go</ChipButton>, bare: () => <ChipButton onClick={noop}>Go</ChipButton> },
+	{ name: 'TextButton', off: () => <TextButton onClick={noop} disabled disabledReason={REASON}>Go</TextButton>, bare: () => <TextButton onClick={noop}>Go</TextButton> },
 	{ name: 'DialogButton', off: () => <DialogButton label="Go" disabled disabledReason={REASON} />, bare: () => <DialogButton label="Go" /> },
 	{ name: 'IconButton', off: () => <IconButton icon={<span>+</span>} aria-label="Go" disabled disabledReason={REASON} />, bare: () => <IconButton icon={<span>+</span>} aria-label="Go" /> },
 	{ name: 'RefreshButton', off: () => <RefreshButton disabled disabledReason={REASON} />, bare: () => <RefreshButton /> },
