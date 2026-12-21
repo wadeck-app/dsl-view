@@ -46,8 +46,8 @@ describe('parseForkBlock', () => {
 });
 
 describe('no-styling-in-business', () => {
-	it('is information while the projects are being cleaned', () => {
-		expect(noStylingInBusiness.defaultSeverity).toBe('info');
+	it('is an error: it blocks (severities of every rule: rules.severity.test.ts)', () => {
+		expect(noStylingInBusiness.defaultSeverity).toBe('error');
 	});
 
 	it('reports styling in a business file and ignores forks, tests, stories and generated files', async () => {

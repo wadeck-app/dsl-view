@@ -55,8 +55,10 @@ const NOT_A_COMPONENT = /(?:\.test\.tsx?|\.stories\.tsx?|\.d\.ts)$|[\\/]generate
 const isTsx = (file: string) => file.endsWith('.tsx');
 const MIN_LACKS_CHARS = 20;
 
-// Rolled out as information first: the findings of every project are fixed, then each rule moves to error.
-const SEVERITY: Severity = 'info';
+// What a rule that blocks says it is. `app-core-cli check` stops on `blocking` alone (never on this severity), but the standalone violations CLI and anyone reading the rule
+// read this: a rule that blocks is an error. A rule in a dated grace is a warning until the date (`graceSeverity`) and never blocks while `blocking` is false.
+const SEVERITY: Severity = 'error';
+const graceSeverity = (inGrace: boolean): Severity => (inGrace ? 'warning' : SEVERITY);
 
 // A fork lives in `src/dsl-forks/` (preferred) or in a `forks/` folder (the older place, still accepted).
 const FORK_FOLDERS = ['forks', 'dsl-forks'];
@@ -389,7 +391,9 @@ export const componentHasStory: DslLibRule = {
 	id: 'dsl-renderer/component-has-story',
 	tags: 'react',
 	defaultScope: DEFAULT_SCOPE,
-	defaultSeverity: SEVERITY,
+	get defaultSeverity() {
+		return graceSeverity(inStoryGrace());
+	},
 	get blocking() {
 		return inStoryGrace() ? false : undefined;
 	},
@@ -441,7 +445,9 @@ export const noGlueInBusiness: DslLibRule = {
 	id: 'dsl-renderer/no-glue-in-business',
 	tags: 'react',
 	defaultScope: STYLING_SCOPE,
-	defaultSeverity: SEVERITY,
+	get defaultSeverity() {
+		return graceSeverity(inGlueGrace());
+	},
 	get blocking() {
 		return inGlueGrace() ? false : undefined;
 	},
@@ -474,7 +480,9 @@ export const noGlueViaHelper: DslLibRule = {
 	id: 'dsl-renderer/no-glue-via-helper',
 	tags: 'react',
 	defaultScope: STYLING_SCOPE,
-	defaultSeverity: SEVERITY,
+	get defaultSeverity() {
+		return graceSeverity(inGlueViaHelperGrace());
+	},
 	get blocking() {
 		return inGlueViaHelperGrace() ? false : undefined;
 	},
@@ -513,7 +521,9 @@ export const noCssScope: DslLibRule = {
 	id: 'dsl-renderer/no-css-scope',
 	tags: 'react',
 	defaultScope: CSS_SCOPE_DEFAULT_SCOPE,
-	defaultSeverity: SEVERITY,
+	get defaultSeverity() {
+		return graceSeverity(inCssScopeGrace());
+	},
 	get blocking() {
 		return inCssScopeGrace() ? false : undefined;
 	},
@@ -598,7 +608,9 @@ export const experimentUndeclared: DslLibRule = {
 	id: 'dsl-renderer/experiment-undeclared',
 	tags: 'react',
 	defaultScope: STYLING_SCOPE,
-	defaultSeverity: SEVERITY,
+	get defaultSeverity() {
+		return graceSeverity(inExperimentUndeclaredGrace());
+	},
 	get blocking() {
 		return inExperimentUndeclaredGrace() ? false : undefined;
 	},
