@@ -165,7 +165,7 @@ describe('theme.css solid-fill ink', () => {
 		['info', '--color-info-text', '--color-info-bg'],
 		['success', '--color-success-text', '--color-success-bg'],
 		['warning', '--color-warning-text', '--color-warning-bg'],
-		// danger is left out on purpose: light --color-danger on --color-danger-bg measures 4.41:1 (see the toast ink comment below), an existing gap reported to the owner, not fixed here.
+		['danger', '--color-danger', '--color-danger-bg'],
 		['primary', '--color-primary', '--color-primary-light'],
 	] as const)('keeps the %s chip tone readable (4.5:1): %s on %s, light and dark', (_tone, ink, fill) => {
 		for (const body of [lightBody, darkBody]) {

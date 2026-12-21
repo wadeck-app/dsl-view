@@ -107,9 +107,9 @@
 	--color-on-surface-muted-3: color-mix(in srgb, var(--color-content) min(100%, calc(3 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
 	--color-on-surface-muted-4: color-mix(in srgb, var(--color-content) min(100%, calc(4 * var(--surface-step, 8%) * var(--surface-muted-gain))), var(--color-muted));
 	--color-bg-secondary: #f8fafc;
-	--color-danger: #dc2626;
+	--color-danger: #b91c1c;
 	--color-danger-bg: #fef2f2;
-	--color-danger-text: #dc2626;
+	--color-danger-text: #b91c1c;
 	--color-success: #15803d;
 	--color-success-bg: #f0fdf4;
 	--color-success-text: #15803d;
