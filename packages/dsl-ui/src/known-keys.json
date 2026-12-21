@@ -1045,6 +1045,7 @@
 	"Dialog": {
 		"knownKeys": [
 			"actions",
+			"alert",
 			"descriptionId",
 			"dirty",
 			"discardLabel",
@@ -1054,6 +1055,7 @@
 			"keepEditingLabel",
 			"onOpenChange",
 			"open",
+			"phoneFullScreen",
 			"size",
 			"title",
 			"titleContent",
@@ -1083,7 +1085,8 @@
 			"overlay"
 		],
 		"providesContext": [
-			"DialogCloseContext"
+			"DialogCloseContext",
+			"DialogRequestCloseContext"
 		],
 		"uses": [
 			"Button",
@@ -1116,6 +1119,25 @@
 		],
 		"requiresContext": [
 			"DialogCloseContext"
+		],
+		"uses": [
+			"Button"
+		]
+	},
+	"DialogCancel": {
+		"knownKeys": [
+			"disabled",
+			"disabledReason",
+			"label"
+		],
+		"category": "atomic",
+		"tags": [
+			"button",
+			"dialog-action",
+			"action-bar-item"
+		],
+		"requiresContext": [
+			"DialogRequestCloseContext"
 		],
 		"uses": [
 			"Button"

@@ -33,7 +33,7 @@ describe('slot vocabulary', () => {
 // An action bar and a dialog footer hold buttons that DO something bound to the page (an action, a link, a refresh, the
 // dialog's own close). A plain ButtonAction there has no link to an action and no place in the scope model.
 describe('action bars and dialog footers take action-bound buttons only', () => {
-	const bound = ['ActionButton', 'DialogButton', 'ButtonLink', 'ButtonCancel', 'RefreshButton', 'IconButton'];
+	const bound = ['ActionButton', 'DialogButton', 'DialogCancel', 'ButtonLink', 'ButtonCancel', 'RefreshButton', 'IconButton'];
 
 	it.each([
 		['ActionBar', 'items'],

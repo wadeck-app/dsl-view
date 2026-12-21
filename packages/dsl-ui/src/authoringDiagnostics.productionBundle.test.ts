@@ -41,6 +41,8 @@ const MODULES = [
 	'components/navigation/Tabs.js',
 	'components/form/FieldTextarea.js',
 	'components/form/FieldText.js',
+	'components/overlay/Dialog.js',
+	'components/overlay/DialogCancel.js',
 ];
 
 const MARKERS: Record<string, string> = {
@@ -112,6 +114,8 @@ const MARKERS: Record<string, string> = {
 	'FieldTextarea bare is deprecated': 'bare is deprecated, use look: bare',
 	'FieldText look inherit with a size': 'has no text size of its own',
 	'icon-only trailingIcon advice': 'Drop iconOnly or trailingIcon',
+	'DialogCancel outside a Dialog': 'is not inside a Dialog: it has nothing to request the close of',
+	// Dialog `phoneFullScreen` and `alert`, DialogCancel `label` go through booleanOf / textOf: the 'expects true or false (received' and 'expects a text but received' markers above.
 	// ChipButton `color` goes through warnUnknownChoice: the 'no style is known for it' marker above.
 	// ChipButton `look` goes through classFor: the 'instead. Allowed values:' marker above.
 	// Collapsible `look`, FieldText `look` and FieldTextarea `look` go through classFor: the 'instead. Allowed values:' marker above.

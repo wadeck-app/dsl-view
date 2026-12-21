@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 import { focusInitialIn } from '@dsl-ui/utils/focusTrap.js';
+import { booleanOf, textOf } from '@dsl-ui/utils/stackSemantics.js';
 
 import { Button } from '../controls/_Button.js';
 import { handleModalEscape } from './modalEscape.js';
@@ -13,6 +14,24 @@ export const DialogCloseContext = createContext<(() => void) | null>(null);
 export function useDialogClose(): (() => void) | null {
 	return useContext(DialogCloseContext);
 }
+
+/** What a control inside a Dialog needs to leave it the way the person does: the guard-aware request and whether the dialog is locked. */
+export interface DialogRequestClose {
+	/** Asks to close as Escape, the backdrop and the header close button do: a dirty dialog asks "Discard changes?" first. Does nothing while locked. */
+	requestClose: () => void;
+	/** `false`: the dialog is locked (`dismissible: false`) and every way out the person has is off. */
+	dismissible: boolean;
+}
+
+export const DialogRequestCloseContext = createContext<DialogRequestClose | null>(null);
+
+/** The guard-aware close request of the enclosing Dialog, or null outside one. `useDialogClose` closes at once, without asking. */
+export function useDialogRequestClose(): DialogRequestClose | null {
+	return useContext(DialogRequestCloseContext);
+}
+
+/** Why the ways out of a locked dialog are off (the header close button and DialogCancel say the same). */
+export const DIALOG_LOCKED_REASON = 'Not available while the operation runs';
 
 export interface DialogProps {
 	/** The accessible name of the dialog, and its heading unless `titleContent` is given. */
@@ -51,6 +70,16 @@ export interface DialogProps {
 	keepEditingLabel?: string;
 	/** The button that closes the dialog and drops the changes. @default 'Discard' */
 	discardLabel?: string;
+	/**
+	 * Below the sm breakpoint (640px) the panel fills the screen: full height and width, square corners, no margin around it. From sm up it is
+	 * the usual centred panel. For a long form that is cramped in a small panel on a phone. @default false
+	 */
+	phoneFullScreen?: boolean;
+	/**
+	 * An error text pinned in a danger strip between the body and the footer: outside the scroll area, so it stays visible however far the body
+	 * is scrolled (role="alert", announced when it appears). Unset or empty: nothing is drawn.
+	 */
+	alert?: string;
 }
 
 // @formatter:off
@@ -84,7 +113,11 @@ export function Dialog({
 	discardPrompt = 'Discard changes?',
 	keepEditingLabel = 'Keep editing',
 	discardLabel = 'Discard',
+	phoneFullScreen: phoneFullScreenProp,
+	alert: alertProp,
 }: DialogProps) {
+	const phoneFullScreen = booleanOf('Dialog', 'phoneFullScreen', phoneFullScreenProp, 'the panel keeps its usual size.') === true;
+	const alertText = textOf('Dialog', 'alert', alertProp);
 	const isControlled = controlledOpen !== undefined;
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
 	const isOpen = isControlled ? controlledOpen : uncontrolledOpen;
@@ -120,6 +153,11 @@ export function Dialog({
 		setOpen(false);
 	}
 
+	// The same request for the buttons of the dialog (DialogCancel); a locked dialog refuses it like Escape does.
+	function requestClose() {
+		if (dismissible) handleDismiss();
+	}
+
 	const sizeClass = SIZE_CLASSES[size] ?? SIZE_CLASSES['md'];
 
 	// Radix owns the focus trap, the aria-hidden of the rest of the page, the scroll lock, the Escape layer stack and the outside press
@@ -133,12 +171,12 @@ export function Dialog({
 			)}
 			<RadixDialog.Root open={isOpen} onOpenChange={next => (next ? setOpen(true) : handleDismiss())}>
 				<RadixDialog.Portal>
-					<RadixDialog.Overlay className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="dialog-backdrop">
+					<RadixDialog.Overlay className={['fixed inset-0 z-50 flex items-center justify-center bg-black/50', phoneFullScreen ? 'p-0 sm:p-4' : 'p-4'].join(' ')} data-testid="dialog-backdrop">
 						<RadixDialog.Content
 							ref={contentRef}
 							aria-modal="true"
 							aria-describedby={descriptionId}
-							className={['relative flex max-h-full w-full flex-col rounded-lg bg-surface shadow-xl focus:outline-none', sizeClass].join(' ')}
+							className={['relative flex max-h-full w-full flex-col bg-surface shadow-xl focus:outline-none', phoneFullScreen ? 'rounded-none sm:rounded-lg max-sm:h-full max-sm:max-w-none' : 'rounded-lg', sizeClass].join(' ')}
 							// Initial focus: what asks for it (data-autofocus, a field that took it itself), else the first control of the body, else the close button.
 							onOpenAutoFocus={event => {
 								event.preventDefault();
@@ -172,7 +210,7 @@ export function Dialog({
 									onClick={handleDismiss}
 									aria-label="Close dialog"
 									disabled={!dismissible}
-									disabledReason={dismissible ? undefined : 'Not available while the operation runs'}
+									disabledReason={dismissible ? undefined : DIALOG_LOCKED_REASON}
 								>
 									<X className="h-3.5 w-3.5" aria-hidden="true" />
 								</Button>
@@ -180,8 +218,12 @@ export function Dialog({
 
 							{/* Body and footer share the close context so action buttons can call handleClose */}
 							<DialogCloseContext.Provider value={handleClose}>
+							<DialogRequestCloseContext.Provider value={{ requestClose, dismissible }}>
 								{/* Body */}
 								<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-sm text-content">{children}</div>
+
+								{/* Outside the scroll area: stays in view however far the body is scrolled */}
+								{alertText && <div role="alert" className="border-t border-border bg-danger-bg px-4 py-2 text-sm text-danger">{alertText}</div>}
 
 								{asking && (
 									<div ref={discardBarRef} role="alertdialog" aria-label={discardPrompt} className={footerBarClass}>
@@ -193,6 +235,7 @@ export function Dialog({
 
 								{/* Footer */}
 								{actions && <div className={footerBarClass}>{actions}</div>}
+							</DialogRequestCloseContext.Provider>
 							</DialogCloseContext.Provider>
 						</RadixDialog.Content>
 					</RadixDialog.Overlay>

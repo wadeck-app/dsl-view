@@ -161,6 +161,7 @@ describe('theme.css solid-fill ink', () => {
 	});
 
 	// The resting ChipButton tones draw their ink on their own fill (ChipButton.tsx TONE_CLASSES), in both themes.
+	// The danger row also covers the Dialog `alert` strip (text-danger on bg-danger-bg, Dialog.tsx).
 	it.each([
 		['info', '--color-info-text', '--color-info-bg'],
 		['success', '--color-success-text', '--color-success-bg'],

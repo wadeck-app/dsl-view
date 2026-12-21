@@ -18,5 +18,6 @@
   "Popover": { "defaults": { "ariaLabel": "Sample popover" }, "controls": [ "ariaLabel" ]},
   "SortableColumn": { "skip": true },
   "ButtonSubmit": { "skip": true },
-  "DialogButton": { "skip": true }
+  "DialogButton": { "skip": true },
+  "DialogCancel": { "skip": true }
 }

@@ -1495,6 +1495,8 @@ export const DialogNodeSchema = baseNode.extend({
 	discardPrompt: z.string().default('Discard changes?'),
 	keepEditingLabel: z.string().default('Keep editing'),
 	discardLabel: z.string().default('Discard'),
+	phoneFullScreen: dsl(z.boolean()).default(false),
+	alert: z.string().optional(),
 });
 
 export const DialogButtonNodeSchema = baseNode.extend({
@@ -1507,6 +1509,12 @@ export const DialogButtonNodeSchema = baseNode.extend({
 	disabled: dsl(z.boolean()).optional(),
 	disabledReason: z.string().optional(),
 	actionPending: dsl(z.record(z.string(), z.boolean())).optional(),
+});
+
+export const DialogCancelNodeSchema = baseNode.extend({
+	label: z.string().default('Cancel'),
+	disabled: dsl(z.boolean()).optional(),
+	disabledReason: z.string().optional(),
 });
 
 export const DialogFormNodeSchema = baseNode.extend({
