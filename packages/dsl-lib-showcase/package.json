@@ -8,7 +8,8 @@
   },
   "description": "Library of the showcase app module: no components yet (the views use dsl-ui only), no stylesheet (the shell owns the classes). Loaded in the app-core shell, same origin.",
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test src/scrollbarLab.test.ts"
   },
   "dependencies": {
     "@wadeck-app/dsl-renderer": "*",
