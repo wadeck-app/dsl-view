@@ -486,12 +486,14 @@ export const ImageNodeSchema = baseNode.extend({
 const ImageGalleryItemSchema = z.object({
 	src: z.string(),
 	alt: z.string(),
+	name: z.string().optional(),
 });
 
 export const ImageGalleryNodeSchema = baseNode.extend({
 	label: z.string(),
 	items: dsl(z.array(ImageGalleryItemSchema)),
 	thumbnailHeight: dsl(z.number()).default(96),
+	urlParam: z.string().optional(),
 });
 
 export const JsonViewerNodeSchema = baseNode.extend({

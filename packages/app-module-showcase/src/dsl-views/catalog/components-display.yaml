@@ -190,11 +190,11 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "Wrapping row of thumbnails (96px by default, cropped) from `items: [{ src, alt }]` (an expression over a source list); a click enlarges one in a modal with previous / next, counter and arrow keys. Attachments of a task."
+        text: "Wrapping row of thumbnails (96px by default, cropped) from `items: [{ src, alt, name? }]` (an expression over a source list); a click enlarges one in a modal with previous / next, counter and arrow keys; `name` (file name with extension) is the caption, `alt` stays the image alt; `urlParam` keeps the open image in the URL (permalink, Back closes). Attachments of a task."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: items)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `items` | array | yes |\n| `thumbnailHeight` | number | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `items` | array | yes |\n| `thumbnailHeight` | number | no |\n| `urlParam` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

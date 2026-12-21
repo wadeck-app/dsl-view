@@ -1892,7 +1892,8 @@
 		"knownKeys": [
 			"items",
 			"label",
-			"thumbnailHeight"
+			"thumbnailHeight",
+			"urlParam"
 		],
 		"category": "atomic",
 		"tags": [
@@ -1901,6 +1902,9 @@
 			"pictures",
 			"attachments",
 			"lightbox"
+		],
+		"requiresContext": [
+			"UrlParamContext"
 		],
 		"uses": [
 			"ImageLightbox",

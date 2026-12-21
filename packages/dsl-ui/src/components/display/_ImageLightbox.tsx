@@ -8,6 +8,8 @@ import { useOpenerFocus } from '../overlay/useOpenerFocus.js';
 export interface LightboxImage {
 	src: string;
 	alt: string;
+	/** The file name with its extension: the caption when set, so the alt text never stands in for it. */
+	name?: string;
 }
 
 export interface ImageLightboxProps {
@@ -49,6 +51,9 @@ export function ImageLightbox({ items, index, onIndexChange }: ImageLightboxProp
 	}
 	const current = items[index];
 	const several = items.length > 1;
+	const counter = `${index + 1} / ${items.length}`;
+	// The name is the caption when there is one; the counter joins it when the list has several images.
+	const caption = current.name !== undefined ? (several ? `${current.name} · ${counter}` : current.name) : several ? counter : current.alt;
 	return (
 		<RadixDialog.Root open onOpenChange={next => { if (!next) onIndexChange(null); }}>
 			<RadixDialog.Portal>
@@ -70,7 +75,7 @@ export function ImageLightbox({ items, index, onIndexChange }: ImageLightboxProp
 									<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
 								</Button>
 							)}
-							<span>{several ? `${index + 1} / ${items.length}` : current.alt}</span>
+							<span>{caption}</span>
 							{several && (
 								<Button type="button" variant="ghost" size="icon-sm" aria-label="Next image" onClick={() => onIndexChange(index === last ? 0 : index + 1)}>
 									<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
