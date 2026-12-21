@@ -1,4 +1,4 @@
-// Generates src/dsl-views/components-<group>.yaml: one frame per dsl-ui registry component, with controls derived from the
+// Generates src/dsl-views/catalog/components-<group>.yaml (kept apart from the hand-written views): one frame per dsl-ui registry component, with controls derived from the
 // component's shipped Zod node schema. Run: node .scripts/generate-views.mjs (from this folder, after building dsl-ui).
 // Output is committed; `generate-views.test.mjs` regenerates in memory and fails when a committed view is stale.
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MODULE_DIR = path.resolve(HERE, '..');
 const INVENTORY = path.resolve(HERE, '../../../.claude/docs/inventory.md');
-const VIEWS_DIR = path.join(MODULE_DIR, 'src/dsl-views');
+const VIEWS_DIR = path.join(MODULE_DIR, 'src/dsl-views/catalog');
 const SAMPLES_FILE = path.join(HERE, 'samples.json');
 
 function fail(message) {
@@ -279,6 +279,7 @@ export async function generate() {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	const { files, report } = await generate();
+	fs.mkdirSync(VIEWS_DIR, { recursive: true });
 	for (const [name, content] of files) {
 		fs.writeFileSync(path.join(VIEWS_DIR, name), content);
 	}

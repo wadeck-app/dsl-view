@@ -4,7 +4,7 @@ An app-module (`app-module-showcase`, id `showcase`) that shows every dsl-ui reg
 
 | Path | Content |
 |---|---|
-| (this package) | The module: `manifest.json` and `src/`. `src/dsl-views/components-*.yaml` are generated; `home.yaml` is hand-written. |
+| (this package) | The module: `manifest.json` and `src/`. `src/dsl-views/catalog/` holds the generated component pages (do not edit); the other views in `src/dsl-views/` are hand-written. |
 | `.scripts/generate-views.mjs` | Writes the generated views from `.claude/docs/inventory.md` and dsl-ui's shipped node schemas. |
 | `scripts/samples.json` | Per-component overrides: `defaults`, `controls` (optional free props to expose), `props` (literal props for required non-scalar props), `skip`. |
 

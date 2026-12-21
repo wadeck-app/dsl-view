@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { buildFrame, describeProp, generate, parseInventory, toYaml } from './generate-views.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const VIEWS = path.resolve(HERE, '../src/dsl-views');
+const VIEWS = path.resolve(HERE, '../src/dsl-views/catalog');
 
 test('committed generated views are up to date', async () => {
 	const { files } = await generate();
