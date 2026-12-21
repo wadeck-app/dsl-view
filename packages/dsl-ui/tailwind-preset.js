@@ -121,6 +121,8 @@ const preset = {
 				content: 'var(--color-content)',
 				muted: 'var(--color-muted)',
 				'muted-bg': 'var(--color-muted-bg)',
+				// A veil of the text colour over whatever is behind (a row's own hover tint included), so it shows on any surface and theme.
+				'hover-overlay': 'var(--color-hover-overlay)',
 				'progress-track': 'var(--color-progress-track)',
 				'bg-secondary': 'var(--color-bg-secondary)',
 				danger: 'var(--color-danger)',

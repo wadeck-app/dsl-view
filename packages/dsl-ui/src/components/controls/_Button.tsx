@@ -79,7 +79,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
 	neutral:
 		'border border-transparent bg-muted-bg text-content hover:bg-bg-secondary focus-visible:ring-border' + FADED,
 	success: 'border border-transparent bg-success text-on-solid hover:bg-success/80 focus-visible:ring-success' + MUTED_FILL,
-	ghost: 'border border-transparent text-muted hover:bg-muted-bg hover:text-content focus-visible:ring-border' + FADED,
+	ghost: 'border border-transparent text-muted hover:bg-hover-overlay hover:text-content focus-visible:ring-border' + FADED,
 	// Deliberately excluded: `link` is text, not a box, so it drops padding and border.
 	link: 'text-primary hover:underline focus-visible:ring-primary px-0 py-0' + FADED,
 	/*
