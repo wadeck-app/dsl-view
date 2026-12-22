@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import React from 'react';
 import { ScrollArea } from './ScrollArea.js';
 
 /*
@@ -121,6 +122,88 @@ export const HorizontalOnly: Story = {
 					))}
 				</div>
 			</ScrollArea>
+		</BothThemes>
+	),
+};
+
+// A pane scrolled to its top or its bottom once mounted, so the thumb can be seen at both extremes without scrolling by hand.
+function Scrolled({ to, className, children }: { to: 'top' | 'bottom'; className: string; children: React.ReactNode }) {
+	// ScrollArea does not forward a ref: the scroller is the first element of this wrapper.
+	const wrapper = React.useRef<HTMLDivElement>(null);
+	React.useEffect(() => {
+		const el = wrapper.current?.firstElementChild;
+		if (el instanceof HTMLElement) {
+			el.scrollTop = to === 'bottom' ? el.scrollHeight : 0;
+		}
+	}, [to]);
+	return (
+		<div ref={wrapper} style={{ display: 'contents' }}>
+			<ScrollArea className={className}>{children}</ScrollArea>
+		</div>
+	);
+}
+
+const RADII: Array<{ label: string; cls: string }> = [
+	{ label: '0 (rounded-none)', cls: 'rounded-none' },
+	{ label: '4 (rounded)', cls: 'rounded' },
+	{ label: '8 (rounded-lg)', cls: 'rounded-lg' },
+	{ label: '12 (rounded-xl)', cls: 'rounded-xl' },
+	{ label: '16 (rounded-2xl)', cls: 'rounded-2xl' },
+];
+
+/**
+ * The scrollbar track is inset by the radius of the panel it scrolls (`--scroll-radius`, set by every `rounded-*` class), so the thumb
+ * never touches a rounded corner and is flush on a square panel.
+ *
+ * LOOK AT: the thumb at the top of the first row and at the bottom of the second row. Radius 0: the thumb starts at the very top and
+ * ends at the very bottom. Larger radius: it stops one radius short of each end, clear of the corner curve. Light and dark side by side.
+ * Needs a classic (non-overlay) scrollbar: on macOS enable "Always show scroll bars".
+ */
+export const ScrollbarRadius: Story = {
+	render: () => (
+		<div className="space-y-6">
+			{(['top', 'bottom'] as const).map(to => (
+				<BothThemes key={to} label={`thumb at the ${to} of each panel (radius 0, 4, 8, 12, 16 px)`}>
+					<div className="grid grid-cols-5 gap-2">
+						{RADII.map(r => (
+							<div key={r.cls}>
+								<p className="mb-1 text-xs text-muted">{r.label}</p>
+								<Scrolled to={to} className={`h-40 border border-border bg-surface p-2 ${r.cls}`}>
+									{lines.map(l => <p key={l} className="text-xs text-content">{l}</p>)}
+								</Scrolled>
+							</div>
+						))}
+					</div>
+				</BothThemes>
+			))}
+		</div>
+	),
+};
+
+/**
+ * A square scroller INSIDE a rounded panel inherits the panel radius (the thumb must not be clipped by the panel corner, decision
+ * D-scroll-radius). `[--scroll-radius:0px]` on the inner scroller opts out: its thumb is flush, then clipped by the panel if it touches a corner.
+ *
+ * LOOK AT: left, the inner thumb stays clear of the panel corners; right, with the opt-out, it runs to the very edge.
+ */
+export const ScrollbarRadiusNested: Story = {
+	render: () => (
+		<BothThemes label="a square scroller in a rounded-2xl panel: inherits (left) / opt-out [--scroll-radius:0px] (right)">
+			<div className="grid grid-cols-2 gap-3">
+				{[
+					{ label: 'inherits the panel radius', inner: '' },
+					{ label: 'opt-out', inner: '[--scroll-radius:0px]' },
+				].map(c => (
+					<div key={c.label}>
+						<p className="mb-1 text-xs text-muted">{c.label}</p>
+						<div className="overflow-hidden rounded-2xl border border-border bg-surface">
+							<Scrolled to="top" className={`h-40 p-2 ${c.inner}`}>
+								{lines.map(l => <p key={l} className="text-xs text-content">{l}</p>)}
+							</Scrolled>
+						</div>
+					</div>
+				))}
+			</div>
 		</BothThemes>
 	),
 };

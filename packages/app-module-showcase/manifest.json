@@ -19,6 +19,7 @@
     { "kind": "page", "slot": "nav", "label": "Settings", "path": "/settings", "view": { "type": "path", "value": "./src/dsl-views/settings.yaml" } },
     { "kind": "page", "slot": "nav", "label": "Interactions", "path": "/interactions", "view": { "type": "path", "value": "./src/dsl-views/interactions.yaml" } },
     { "kind": "page", "slot": "nav", "label": "Depth", "path": "/depth", "view": { "type": "path", "value": "./src/dsl-views/depth.yaml" } },
+    { "kind": "page", "slot": "nav", "label": "Scrollbar radius", "path": "/scrollbar-radius", "view": { "type": "path", "value": "./src/dsl-views/scrollbar-radius.yaml" } },
     { "kind": "page", "slot": "nav", "label": "Business components", "path": "/business-components", "view": { "type": "path", "value": "./src/dsl-views/business-components.yaml" } },
     { "kind": "page", "slot": "nav", "label": "States", "path": "/states", "separatorBefore": true, "groupLabel": "Behaviour", "view": { "type": "path", "value": "./src/dsl-views/states.yaml" } },
     { "kind": "page", "slot": "nav", "label": "Button waits", "path": "/button-waits", "view": { "type": "path", "value": "./src/dsl-views/button-waits.yaml" } },
