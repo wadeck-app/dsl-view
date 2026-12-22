@@ -1,5 +1,6 @@
 // A scroller inside a padded Card is not at the card's corner (thumb pushed far from the ends, user feedback 2026-12-22). A lone ScrollArea takes the place of the padding instead:
 // it reaches the card edge and keeps the padding as its own inner space. With a header, footer or ribbon, or with several children, the body resets the inherited radius.
+import { resolve } from 'node:path';
 import { render } from '@testing-library/react';
 import postcss from 'postcss';
 import tailwindcss from 'tailwindcss';
@@ -84,12 +85,19 @@ describe('Card lets a lone ScrollArea take the place of its padding', () => {
 		expect(b).toHaveClass('[--scroll-pad:0px]');
 	});
 
-	// The calc() needs spaces around its operators to be valid CSS: Tailwind must keep the `_` as spaces.
-	it('the bleed classes compile to valid calc() expressions', async () => {
-		const { container } = render(<Card padding="md"><ScrollArea data-testid="child">a</ScrollArea></Card>);
-		const result = await postcss([tailwindcss({ presets: [preset], content: [{ raw: `<div class="${body(container).className}"></div>` }] })]).process('@tailwind utilities;', { from: undefined });
-		expect(result.css).toContain('margin-left: calc(0px - var(--card-pad))');
-		expect(result.css).toContain('padding-left: calc(var(--card-pad) + var(--scroll-pad,0px))');
-		expect(result.css).toContain('--scroll-radius: var(--card-radius)');
+	// Tailwind reads the SOURCE text of Card.tsx, not the rendered class: a prefix kept in another constant (`${SCROLLER}mx-[...]`) compiled to a plain, global `.mx-[...]` utility
+	// and the lone scroller never bled in the real shell (user, 2026-12-22). The CSS the shell gets must hold the variant selector, with valid calc() spaces.
+	it('the source of Card compiles to the variant rules on the lone scroller, valid calc(), and no plain global utility', async () => {
+		const result = await postcss([tailwindcss({ presets: [preset], content: [resolve(__dirname, 'Card.tsx')] })]).process('@tailwind utilities;', { from: undefined });
+		const css = result.css;
+		expect(css).toMatch(/\[data-scroll-area\]:only-child\s*\{[^}]*margin-left: calc\(0px - var\(--card-pad\)\)/);
+		expect(css).toMatch(/\[data-scroll-area\]:only-child\s*\{[^}]*padding-left: calc\(var\(--card-pad\) \+ var\(--scroll-pad,0px\)\)/);
+		expect(css).toMatch(/\[data-scroll-area\]:only-child\s*\{[^}]*--scroll-radius: var\(--card-radius\)/);
+		expect(css).toMatch(/\[data-scroll-area\]:only-child\s*\{[^}]*--scroll-inset-start: 0px/);
+		expect(css).toMatch(/\[data-scroll-area\]:only-child\s*\{[^}]*--scroll-inset-end: 0px/);
+		// Every rule that mentions the padding variable is under the variant selector: none is a bare class.
+		for (const rule of css.match(/[^{}]+\{[^}]*--card-pad\)[^}]*\}/g) ?? []) {
+			expect(rule, 'a bleed rule without the data-scroll-area variant is a global utility').toContain('[data-scroll-area]:only-child');
+		}
 	});
 });

@@ -94,13 +94,13 @@ const CARD_PAD_VAR: Record<NonNullable<CardProps['padding']>, string> = {
 // A ScrollArea that is the only child of a padded card takes the place of the padding on every side that has one: it reaches the card edge, the header or footer border, and keeps
 // the padding as its own inner space. Its scrollbar then sits at the edge of the panel whatever the header, footer or ribbon, and the thumb is 4px from it (theme.css). It takes the card's
 // radius as inset, except at the end that touches a header, a ribbon or a footer (square there: `--scroll-inset-start` / `--scroll-inset-end` = 0).
-const SCROLLER = '[&>[data-scroll-area]:only-child]:';
-const BLEED_X = `${SCROLLER}mx-[calc(0px_-_var(--card-pad))] ${SCROLLER}px-[calc(var(--card-pad)_+_var(--scroll-pad,0px))]`;
-const BLEED_TOP = `${SCROLLER}mt-[calc(0px_-_var(--card-pad))] ${SCROLLER}pt-[calc(var(--card-pad)_+_var(--scroll-pad,0px))]`;
-const BLEED_BOTTOM = `${SCROLLER}mb-[calc(0px_-_var(--card-pad))] ${SCROLLER}pb-[calc(var(--card-pad)_+_var(--scroll-pad,0px))]`;
-const BLEED_RADIUS = `${SCROLLER}[--scroll-radius:var(--card-radius)]`;
-const INSET_START_SQUARE = `${SCROLLER}[--scroll-inset-start:0px]`;
-const INSET_END_SQUARE = `${SCROLLER}[--scroll-inset-end:0px]`;
+// Full class names written out, never built from a shared prefix: Tailwind reads the source text, and a prefix kept in another constant leaves it a plain `mx-[...]` utility without the variant.
+const BLEED_X = '[&>[data-scroll-area]:only-child]:mx-[calc(0px_-_var(--card-pad))] [&>[data-scroll-area]:only-child]:px-[calc(var(--card-pad)_+_var(--scroll-pad,0px))]';
+const BLEED_TOP = '[&>[data-scroll-area]:only-child]:mt-[calc(0px_-_var(--card-pad))] [&>[data-scroll-area]:only-child]:pt-[calc(var(--card-pad)_+_var(--scroll-pad,0px))]';
+const BLEED_BOTTOM = '[&>[data-scroll-area]:only-child]:mb-[calc(0px_-_var(--card-pad))] [&>[data-scroll-area]:only-child]:pb-[calc(var(--card-pad)_+_var(--scroll-pad,0px))]';
+const BLEED_RADIUS = '[&>[data-scroll-area]:only-child]:[--scroll-radius:var(--card-radius)]';
+const INSET_START_SQUARE = '[&>[data-scroll-area]:only-child]:[--scroll-inset-start:0px]';
+const INSET_END_SQUARE = '[&>[data-scroll-area]:only-child]:[--scroll-inset-end:0px]';
 
 // The first block of a card with a ribbon: the 16px ribbon row takes the place of its top padding, so the card is not taller than without a ribbon.
 // Other classes, not `pt-0` beside `p-4`: a module stylesheet loaded later that repeats `.p-4` would beat an earlier `.pt-0`.

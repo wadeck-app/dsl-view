@@ -112,6 +112,7 @@ Everything a page binds is typed by the tools dsl-view ships, so a consumer vali
 - Known gap: nothing yet ties the generated types to test mocks. `params` values, `$vars`, `$ctx.<handler>`, `$actions` bindings and props written as expressions are not typed either.
 
 ## Build-time safety
+- A Tailwind class with a variant is written out in full in the source, never assembled from a prefix constant: Tailwind reads the source text, and `${PREFIX}mx-[...]` compiled to a bare global `mx-[...]` utility without the variant (the Card bleed never applied in the shell, 2026-12-22). A test compiles the source file with Tailwind and checks the rule (`CardScrollRadius.test.tsx`); a test on the rendered class string cannot see this.
 - `pageTypesGenerator` Vite plugin types each `$sources` / `$actions` / `$queries` entry through its type's `typeOf` (see Strong typing); a problem fails the TypeScript build, naming the entry.
 - `__baseUrl` must be stripped before merging multiple `defineRoutes` results, or TypeScript errors occur.
 - YAML files must use the `?raw` Vite import suffix.
