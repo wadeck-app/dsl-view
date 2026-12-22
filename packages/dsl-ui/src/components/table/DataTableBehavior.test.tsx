@@ -376,8 +376,8 @@ describe('DataTable expansion', () => {
 		expect(screen.queryByTestId('expanded')).toBeNull();
 	});
 
-	it('expanding another row moves the expansion', () => {
-		render(<DataTable rows={rows} columns={cols} expansion={expansion} renderNode={renderNode} />);
+	it('expanding another row moves the expansion in single mode (asked explicitly; the default keeps both open)', () => {
+		render(<DataTable rows={rows} columns={cols} expansion={expansion} expansionMode="single" renderNode={renderNode} />);
 		const toggles = screen.getAllByRole('button');
 		fireEvent.click(toggles[0]!);
 		fireEvent.click(toggles[2]!);

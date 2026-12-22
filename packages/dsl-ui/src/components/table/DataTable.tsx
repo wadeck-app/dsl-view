@@ -843,8 +843,8 @@ export interface DataTableProps<T extends Record<string, unknown>> {
 	batchActionsPosition?: 'floating' | 'bottom';
 	expansionCondition?: string;
 	/**
-	 * How many rows may be expanded at once. 'single' (default): opening a row closes the open one (accordion).
-	 * 'multiple': each row toggles independently.
+	 * How many rows may be expanded at once. 'multiple' (default): each row toggles independently.
+	 * 'single': opening a row closes the open one (accordion), only when asked for.
 	 */
 	expansionMode?: 'single' | 'multiple';
 	/** Accessible name of a collapsed row's expansion toggle (default "Expand row"); set it to translate the table. */
@@ -901,7 +901,7 @@ export function DataTable<T extends Record<string, unknown>>({
 	actionPendingRows,
 	batchActionsPosition = 'floating',
 	expansionCondition,
-	expansionMode = 'single',
+	expansionMode = 'multiple',
 	expandLabel = 'Expand row',
 	collapseLabel = 'Collapse row',
 	fontMono = false,
@@ -925,6 +925,11 @@ export function DataTable<T extends Record<string, unknown>>({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[columns]
 	);
+
+	// A value that is neither mode used to behave as an accordion without a word: say which ones exist.
+	if (expansionMode !== 'single' && expansionMode !== 'multiple') {
+		reportAuthoringMistake(`[DataTable] expansionMode "${String(expansionMode)}" is not known: use "multiple" (default, several rows open) or "single" (accordion). Treated as "multiple".`);
+	}
 
 	const router = useContext(RouterContext);
 	/*
@@ -1338,7 +1343,7 @@ export function DataTable<T extends Record<string, unknown>>({
 															onClick={e => {
 																e.stopPropagation();
 																setExpandedRows(prev => {
-										const next = new Set(expansionMode === 'multiple' ? prev : []);
+										const next = new Set(expansionMode === 'single' ? [] : prev);
 										if (prev.has(stableKey)) next.delete(stableKey);
 										else next.add(stableKey);
 										return next;

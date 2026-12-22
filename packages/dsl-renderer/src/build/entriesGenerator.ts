@@ -21,6 +21,7 @@ import { fileURLToPath } from 'url';
 import type { Plugin } from 'vite';
 import { readDslConfig } from './dslConfig.js';
 import type { DslConfig } from './dslConfig.js';
+import { writeIfChanged } from './writeIfChanged.js';
 import { isPathInside } from './pathUtils.js';
 import { buildKnownKeysManifest } from './unknownKeys.js';
 import type { DslKeysManifest } from './unknownKeys.js';
@@ -1332,7 +1333,7 @@ export function entriesGenerator(options: EntriesGeneratorOptions = {}): Plugin 
 	function generate() {
 		const content = buildEntriesFile(appRoot, watchDirs, undefined, buildOptions);
 		fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-		fs.writeFileSync(outputPath, content, 'utf-8');
+		writeIfChanged(outputPath, content);
 	}
 
 	return {

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ColumnHelpers, DataTable } from './DataTable.js';
 
@@ -21,18 +21,28 @@ const toggles = () => screen.getAllByRole('button', { name: /(Expand|Collapse) r
 const panels = () => screen.queryAllByTestId('panel').map(p => p.textContent);
 
 describe('DataTable expansionMode', () => {
-	it('is single by default: opening a row closes the one that was open', () => {
+	it('is multiple by default: opening a row keeps the others open', () => {
 		render(table());
 		fireEvent.click(toggles()[0]!);
 		fireEvent.click(toggles()[1]!);
-		expect(panels()).toEqual(['B']);
+		expect(panels()).toEqual(['A', 'B']);
 	});
 
-	it('single, given explicitly, behaves like the default', () => {
+	it('single, asked explicitly, is an accordion: opening a row closes the one that was open', () => {
 		render(table('single'));
 		fireEvent.click(toggles()[0]!);
 		fireEvent.click(toggles()[2]!);
 		expect(panels()).toEqual(['C']);
+	});
+
+	it('an unknown mode is reported and behaves as the default (several rows open)', () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		render(table('accordion' as unknown as 'single'));
+		fireEvent.click(toggles()[0]!);
+		fireEvent.click(toggles()[1]!);
+		expect(panels()).toEqual(['A', 'B']);
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining('expansionMode "accordion" is not known'));
+		warn.mockRestore();
 	});
 
 	it('multiple keeps every opened row open, each with its own aria-expanded', () => {

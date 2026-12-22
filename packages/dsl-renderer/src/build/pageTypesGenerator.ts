@@ -11,6 +11,7 @@ import { isTypedAction } from '../actionTypes.js';
 import type { ActionTypeDescriptor } from '../actionTypes.js';
 import { collectBindings } from './pageBindings.js';
 import type { CheckedBinding } from './pageBindings.js';
+import { writeIfChanged } from './writeIfChanged.js';
 
 // ─── YAML page shape (only what we need) ─────────────────────────────────────
 
@@ -499,7 +500,7 @@ export async function buildPageTypesFile(appRoot: string, types: TypedEntryTypes
 	}
 
 	fs.mkdirSync(path.dirname(outFile), { recursive: true });
-	fs.writeFileSync(outFile, generatePageTypesFile(pages, sourceLabel), 'utf-8');
+	writeIfChanged(outFile, generatePageTypesFile(pages, sourceLabel));
 	return { file: outFile, problems, unchecked };
 }
 
