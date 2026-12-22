@@ -1,5 +1,6 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import plugin from 'tailwindcss/plugin';
 
 /**
  * Tailwind preset for apps consuming dsl-ui.
@@ -160,6 +161,13 @@ const preset = {
 			ringOffsetColor: { DEFAULT: 'var(--color-surface)' },
 		},
 	},
+	plugins: [
+		// Every `rounded-*` also publishes its radius as `--scroll-radius` (inherited): the scrollbar track is inset by it (theme.css), so the
+		// thumb never touches the rounded corner of the panel it scrolls, and is flush where there is no radius. Nothing to set per component.
+		plugin(({ matchUtilities, theme }) => {
+			matchUtilities({ rounded: value => ({ '--scroll-radius': value }) }, { values: theme('borderRadius') });
+		}),
+	],
 	safelist: [
 		// ColorPicker swatches
 		'bg-blue-500', 'bg-violet-500', 'bg-orange-500',

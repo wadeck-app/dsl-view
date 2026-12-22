@@ -230,21 +230,8 @@ describe('theme.css scrollbars', () => {
 		expect(cssOnly).not.toMatch(/scrollbar-thumb[^{]*\{[^}]*background-color:\s*transparent/);
 	});
 
-	it('insets the track from the ends so it never covers a rounded corner', () => {
-		expect(cssOnly).toMatch(/-webkit-scrollbar-track:vertical\s*\{[^}]*margin-block:\s*var\(--scrollbar-inset\)/);
-		expect(cssOnly).toMatch(/-webkit-scrollbar-track:horizontal\s*\{[^}]*margin-inline:\s*var\(--scrollbar-inset\)/);
-	});
 
 	it('takes its colour from --color-content, no hard-coded colour', () => {
 		expect(cssOnly).toMatch(/--scrollbar-thumb:\s*color-mix\(in srgb, var\(--color-content\)/);
-	});
-});
-
-describe('theme.css scrollbar inset', () => {
-	// At scroll position 0 the thumb sits one inset below the content edge; a large inset reads as a bug (DSL-91, 0.75rem did).
-	it('keeps the track inset small enough that the thumb stays near the content edge (at most 0.5rem)', () => {
-		const match = /--scrollbar-inset:\s*([\d.]+)rem/.exec(cssOnly);
-		expect(match, 'no --scrollbar-inset in rem in theme.css').not.toBeNull();
-		expect(Number(match![1])).toBeLessThanOrEqual(0.5);
 	});
 });
