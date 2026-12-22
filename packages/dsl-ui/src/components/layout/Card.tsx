@@ -166,8 +166,8 @@ export function Card({
                     {header}
                 </div>
             )}
-            {/* A padded body puts a space between its children: fields or paragraphs listed straight in a Card used to touch each other. `padding: none` stays edge to edge. */}
-            <div className={joinClasses(classFor('Card', 'padding', padding, hasRibbon && !header ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), padding !== 'none' && 'space-y-4', fill && 'flex min-h-0 flex-1 flex-col', capped && 'min-h-0 flex-1 overflow-y-auto')}>{children}</div>
+            {/* A padded body puts a space between its children: fields or paragraphs listed straight in a Card used to touch each other. `padding: none` stays edge to edge. A padded body resets `--scroll-radius`: a scroller inside the padding is not at the card's corner, so it must not keep the card's radius as inset. */}
+            <div className={joinClasses(classFor('Card', 'padding', padding, hasRibbon && !header ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), padding !== 'none' && 'space-y-4 [--scroll-radius:0px]', fill && 'flex min-h-0 flex-1 flex-col', capped && 'min-h-0 flex-1 overflow-y-auto')}>{children}</div>
             {footer && (
                 <div className={joinClasses('border-t border-border', classFor('Card', 'padding', padding, PADDING_CLASSES, 'md'), (fill || capped) && 'shrink-0')}>
                     {footer}

@@ -1,13 +1,13 @@
-# Scrollbar track inset follows the radius of the panel it scrolls: look at the thumb at the top of each panel (scroll to the bottom to see the other end).
-# A YAML node cannot set a class, so the radius comes from the component: a bare ScrollArea is square, a Card is rounded (the ScrollArea inside it inherits
-# the radius). Storybook "Layout/ScrollArea" shows 0, 4, 8, 12 and 16px side by side, light and dark.
+# Scrollbar track inset follows the radius of the panel the scroller touches: look at the thumb at the top of each panel (scroll to the bottom to see the other end).
+# A YAML node cannot set a class, so the radius comes from the component: a Card is rounded; its ScrollArea inherits the radius only when it is edge to edge (padding none).
+# Storybook "Layout/ScrollArea" shows 0, 4, 8, 12 and 16px side by side, light and dark.
 # Needs a classic scrollbar: on macOS enable "Always show scroll bars".
 $type: VerticalStack
 gap: gap-4
 items:
   - $type: PageHeader
     title: Scrollbar radius
-    subtitle: The thumb stops one radius short of each end of the panel it scrolls, flush when the panel is square.
+    subtitle: The thumb stops one radius short of each end of the panel it touches. A scroller away from the corner (inside padding) is not inset.
   - $type: HorizontalStack
     gap: gap-4
     items:
@@ -15,20 +15,23 @@ items:
         gap: gap-1
         items:
           - $type: Text
-            text: "square panel, a bare ScrollArea: the thumb is flush with both ends"
+            text: "Card padding none, the scroller touches the rounded corners, so the thumb stays one radius (8px) clear of them"
             size: sm
             tone: muted
-          - $type: ScrollArea
-            maxHeight: sm
-            padding: sm
+          - $type: Card
+            padding: none
             items:
-              - $type: Markdown
-                text: "- line 1\n- line 2\n- line 3\n- line 4\n- line 5\n- line 6\n- line 7\n- line 8\n- line 9\n- line 10\n- line 11\n- line 12\n- line 13\n- line 14\n- line 15\n- line 16\n- line 17\n- line 18\n- line 19\n- line 20\n- line 21\n- line 22\n- line 23\n- line 24\n- line 25\n- line 26\n- line 27\n- line 28\n- line 29\n- line 30"
+              - $type: ScrollArea
+                maxHeight: sm
+                padding: sm
+                items:
+                  - $type: Markdown
+                    text: "- line 1\n- line 2\n- line 3\n- line 4\n- line 5\n- line 6\n- line 7\n- line 8\n- line 9\n- line 10\n- line 11\n- line 12\n- line 13\n- line 14\n- line 15\n- line 16\n- line 17\n- line 18\n- line 19\n- line 20\n- line 21\n- line 22\n- line 23\n- line 24\n- line 25\n- line 26\n- line 27\n- line 28\n- line 29\n- line 30"
       - $type: VerticalStack
         gap: gap-1
         items:
           - $type: Text
-            text: "rounded panel, a Card: the thumb stays clear of the corners"
+            text: "Card padding md, the scroller sits inside the padding, away from the corners, so the thumb is flush with the scroller"
             size: sm
             tone: muted
           - $type: Card
