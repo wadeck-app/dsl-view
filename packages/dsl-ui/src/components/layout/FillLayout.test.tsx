@@ -179,7 +179,7 @@ describe('ScrollArea fill', () => {
 
 	it('is unchanged without fill', () => {
 		const { container } = render(<ScrollArea><p>x</p></ScrollArea>);
-		expect(container.firstElementChild?.className).toBe('min-h-0 overflow-y-auto overflow-x-hidden');
+		expect(container.firstElementChild?.className).toBe('min-h-0 overflow-y-auto overflow-x-hidden [--scroll-pad:0px]');
 	});
 });
 

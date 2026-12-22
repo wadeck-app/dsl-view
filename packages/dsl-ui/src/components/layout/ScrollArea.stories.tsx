@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
+import { Card } from './Card.js';
 import { ScrollArea } from './ScrollArea.js';
 
 /*
@@ -128,10 +129,10 @@ export const HorizontalOnly: Story = {
 
 // A pane scrolled to its top or its bottom once mounted, so the thumb can be seen at both extremes without scrolling by hand.
 function Scrolled({ to, className, children }: { to: 'top' | 'bottom'; className: string; children: React.ReactNode }) {
-	// ScrollArea does not forward a ref: the scroller is the first element of this wrapper.
+	// ScrollArea does not forward a ref: the scroller is the element of this wrapper that carries the data-scroll-area marker (inside a Card it is not the first one).
 	const wrapper = React.useRef<HTMLDivElement>(null);
 	React.useEffect(() => {
-		const el = wrapper.current?.firstElementChild;
+		const el = wrapper.current?.querySelector('[data-scroll-area]');
 		if (el instanceof HTMLElement) {
 			el.scrollTop = to === 'bottom' ? el.scrollHeight : 0;
 		}
@@ -205,5 +206,62 @@ export const ScrollbarRadiusNested: Story = {
 				))}
 			</div>
 		</BothThemes>
+	),
+};
+
+const DENSITIES: Array<{ label: string; zoom: number }> = [
+	{ label: 'compact (zoom 0.85)', zoom: 0.85 },
+	{ label: 'default (zoom 1)', zoom: 1 },
+	{ label: 'comfortable (zoom 1.25)', zoom: 1.25 },
+];
+
+const PANELS: Array<{ label: string; render: (to: 'top' | 'bottom') => React.ReactNode }> = [
+	{ label: 'square panel', render: to => (
+		<div className="border border-border bg-surface"><Scrolled to={to} className="h-32 p-2">{lines.map(l => <p key={l} className="text-xs text-content">{l}</p>)}</Scrolled></div>
+	) },
+	{ label: 'rounded-lg panel', render: to => (
+		<div className="overflow-hidden rounded-lg border border-border bg-surface"><Scrolled to={to} className="h-32 p-2">{lines.map(l => <p key={l} className="text-xs text-content">{l}</p>)}</Scrolled></div>
+	) },
+	{ label: 'Card, padding none', render: to => (
+		<Card padding="none"><Scrolled to={to} className="max-h-32 p-2">{lines.map(l => <p key={l} className="text-xs text-content">{l}</p>)}</Scrolled></Card>
+	) },
+	{ label: 'Card, padding sm (the scroller takes the padding\'s place)', render: to => (
+		<Card padding="sm"><Scrolled to={to} className="max-h-32 p-2">{lines.map(l => <p key={l} className="text-xs text-content">{l}</p>)}</Scrolled></Card>
+	) },
+	{ label: 'Card, padding md (idem)', render: to => (
+		<Card padding="md"><Scrolled to={to} className="max-h-32 p-2">{lines.map(l => <p key={l} className="text-xs text-content">{l}</p>)}</Scrolled></Card>
+	) },
+	{ label: 'Card, padding lg (idem)', render: to => (
+		<Card padding="lg"><Scrolled to={to} className="max-h-32 p-2">{lines.map(l => <p key={l} className="text-xs text-content">{l}</p>)}</Scrolled></Card>
+	) },
+	{ label: 'Card with a header (no bleed: the scroller is away from the edge)', render: to => (
+		<Card padding="md" header="Header"><Scrolled to={to} className="max-h-32 p-2">{lines.map(l => <p key={l} className="text-xs text-content">{l}</p>)}</Scrolled></Card>
+	) },
+];
+
+/**
+ * The scrollbar inset is the radius of the panel the scroller touches MINUS 2px (0 when square). A lone ScrollArea in a padded Card takes the place of the
+ * padding: it reaches the card edge (1px short of it) and keeps the padding as inner space, so the thumb sits near the card edge like in `padding: none`.
+ * Not with a header, footer or ribbon (the scroller would overlap them): then the thumb is away from the edge.
+ *
+ * LOOK AT: in each density row and each theme, the distance between the thumb and the panel border is the same for the square, rounded and Card panels
+ * (except the header card); thumb at the top of the first block and at the bottom of the second. Density is simulated with CSS `zoom`: the shell drives the real one.
+ */
+export const ScrollbarPanels: Story = {
+	render: () => (
+		<div className="space-y-6">
+			{DENSITIES.flatMap(d => (['top', 'bottom'] as const).map(to => (
+				<BothThemes key={`${d.label}-${to}`} label={`${d.label}, thumb at the ${to}`}>
+					<div className="grid grid-cols-7 gap-2" style={{ zoom: d.zoom }}>
+						{PANELS.map(p => (
+							<div key={p.label}>
+								<p className="mb-1 text-xs text-muted">{p.label}</p>
+								{p.render(to)}
+							</div>
+						))}
+					</div>
+				</BothThemes>
+			)))}
+		</div>
 	),
 };

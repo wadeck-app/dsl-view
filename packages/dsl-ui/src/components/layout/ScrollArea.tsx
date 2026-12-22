@@ -56,7 +56,8 @@ const AXIS_CLS: Record<NonNullable<ScrollAreaProps['axis']>, string> = {
 	horizontal: 'overflow-x-auto overflow-y-hidden',
 	both:       'overflow-auto',
 };
-const PADDING_CLS = { sm: 'p-2', md: 'p-3', lg: 'p-4' } as const;
+// --scroll-pad: the padding as a length, read by a Card that lets a lone ScrollArea take the place of its own padding (Card CARD_SCROLLER_BLEED). 0 when unpadded, so a nested pane never inherits its parent's.
+const PADDING_CLS = { sm: 'p-2 [--scroll-pad:0.5rem]', md: 'p-3 [--scroll-pad:0.75rem]', lg: 'p-4 [--scroll-pad:1rem]' } as const;
 // Full class names: Tailwind reads source text.
 const MAX_HEIGHT_CLS = { sm: 'max-h-40', md: 'max-h-64', lg: 'max-h-96' } as const;
 // @formatter:on
@@ -99,7 +100,8 @@ export function ScrollArea({
 			role={role}
 			aria-label={named ? ariaLabel : undefined}
 			tabIndex={focusable ? 0 : undefined}
-			className={`min-h-0 ${AXIS_CLS[axis]} ${SCHEME_CLS[scheme]} ${fillClasses(fill)} ${maxHeight === undefined || fill ? '' : (MAX_HEIGHT_CLS[maxHeight] ?? '')} ${padding === undefined ? '' : (PADDING_CLS[padding] ?? '')} ${className}`.trim().replace(/\s+/g, ' ')}
+			className={`min-h-0 ${AXIS_CLS[axis]} ${SCHEME_CLS[scheme]} ${fillClasses(fill)} ${maxHeight === undefined || fill ? '' : (MAX_HEIGHT_CLS[maxHeight] ?? '')} ${padding === undefined ? '[--scroll-pad:0px]' : (PADDING_CLS[padding] ?? '[--scroll-pad:0px]')} ${className}`.trim().replace(/\s+/g, ' ')}
+			data-scroll-area=""
 			{...dataAttributesOf(rest)}
 		>
 			{children}

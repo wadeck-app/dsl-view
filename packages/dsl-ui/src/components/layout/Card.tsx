@@ -81,6 +81,19 @@ const PADDING_CLASSES: Record<NonNullable<CardProps['padding']>, string> = {
     lg: 'p-6',
 };
 
+// The padding of the body as a length, for a lone ScrollArea that bleeds to the card edge (see CARD_SCROLLER_BLEED).
+const CARD_PAD_VAR: Record<NonNullable<CardProps['padding']>, string> = {
+    none: '',
+    sm: '[--card-pad:0.75rem]',
+    md: '[--card-pad:1rem]',
+    lg: '[--card-pad:1.5rem]',
+};
+
+// A ScrollArea that is the only child of a padded card takes the place of the padding: it reaches the card edge (1px short of it, the border's breathing room) and keeps the
+// padding as its own inner space, so its scrollbar sits near the card edge like in a `padding: none` card, with the card's radius as inset. Not with a header, a footer or a ribbon: the scroller then
+// would overlap them, and keeps the padded look (the body resets `--scroll-radius`, the scroller is away from the corner).
+const CARD_SCROLLER_BLEED = '[&>[data-scroll-area]:only-child]:m-[calc(1px_-_var(--card-pad))] [&>[data-scroll-area]:only-child]:p-[calc(var(--card-pad)_-_1px_+_var(--scroll-pad,0px))] [&>[data-scroll-area]:only-child]:[--scroll-radius:var(--card-radius)]';
+
 // The first block of a card with a ribbon: the 16px ribbon row takes the place of its top padding, so the card is not taller than without a ribbon.
 // Other classes, not `pt-0` beside `p-4`: a module stylesheet loaded later that repeats `.p-4` would beat an earlier `.pt-0`.
 const PADDING_UNDER_RIBBON: Record<NonNullable<CardProps['padding']>, string> = {
@@ -136,8 +149,10 @@ export function Card({
         reportAuthoringMistake(`[Card] ariaLabel "${ariaLabel}" is ignored: only a clickable Card has a role to name. Add onClick, or remove ariaLabel.`);
     }
 
+    // Only a known padding step has a length to take back: an unknown one is already reported by classFor.
+    const bleeds = padding !== 'none' && padding in CARD_PAD_VAR && !header && !footer && !hasRibbon;
     const base = [
-        'rounded-lg bg-surface overflow-hidden',
+        'rounded-lg bg-surface overflow-hidden [--card-radius:var(--scroll-radius)]',
         border ? 'border border-border' : '',
         shadow ? 'shadow-sm' : '',
         isClickable ? 'cursor-pointer hover:shadow-md transition-shadow' : '',
@@ -167,7 +182,7 @@ export function Card({
                 </div>
             )}
             {/* A padded body puts a space between its children: fields or paragraphs listed straight in a Card used to touch each other. `padding: none` stays edge to edge. A padded body resets `--scroll-radius`: a scroller inside the padding is not at the card's corner, so it must not keep the card's radius as inset. */}
-            <div className={joinClasses(classFor('Card', 'padding', padding, hasRibbon && !header ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), padding !== 'none' && 'space-y-4 [--scroll-radius:0px]', fill && 'flex min-h-0 flex-1 flex-col', capped && 'min-h-0 flex-1 overflow-y-auto')}>{children}</div>
+            <div className={joinClasses(classFor('Card', 'padding', padding, hasRibbon && !header ? PADDING_UNDER_RIBBON : PADDING_CLASSES, 'md'), padding !== 'none' && 'space-y-4 [--scroll-radius:0px]', bleeds && `${CARD_PAD_VAR[padding]} ${CARD_SCROLLER_BLEED}`, fill && 'flex min-h-0 flex-1 flex-col', capped && 'min-h-0 flex-1 overflow-y-auto')}>{children}</div>
             {footer && (
                 <div className={joinClasses('border-t border-border', classFor('Card', 'padding', padding, PADDING_CLASSES, 'md'), (fill || capped) && 'shrink-0')}>
                     {footer}
