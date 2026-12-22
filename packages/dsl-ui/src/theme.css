@@ -266,7 +266,7 @@
 /*
  * Scrollbars (user pick "Fade" look, 2026-12-21, but always visible: a thumb that hides while idle hides that the area scrolls).
  * Thin rounded translucent thumb, transparent track, no arrow buttons. The vertical/horizontal track stops --scroll-radius short of
- * the ends by the radius of the scroll container minus 2px (user, 2026-12-22: one full radius left the thumb too far) (set by every `rounded-*` utility, see tailwind-preset.js), 0 when it is square, so the
+ * the ends by half the radius of the scroll container (user, 2026-12-22: one full radius, then radius minus 2px, left the thumb too low on a rounded panel) (set by every `rounded-*` utility, see tailwind-preset.js), 0 when it is square, so the
  * thumb is flush on a square panel and never paints over the rounded corner of a popup. Colours come from --color-content, so it follows every theme scope.
  * Engines with ::-webkit-scrollbar get the full look; the others (Firefox) get the standard properties, where the track cannot be inset.
  */
@@ -291,11 +291,11 @@
 		background: transparent;
 	}
 	*::-webkit-scrollbar-track:vertical {
-		/* --scroll-inset-start / -end override one end (a Card header or footer is square there), else the radius minus 2px. */
-		margin-block: var(--scroll-inset-start, max(0px, calc(var(--scroll-radius, 0px) - 2px))) var(--scroll-inset-end, max(0px, calc(var(--scroll-radius, 0px) - 2px)));
+		/* --scroll-inset-start / -end override one end (a Card header or footer is square there), else half the radius. */
+		margin-block: var(--scroll-inset-start, calc(var(--scroll-radius, 0px) / 2)) var(--scroll-inset-end, calc(var(--scroll-radius, 0px) / 2));
 	}
 	*::-webkit-scrollbar-track:horizontal {
-		margin-inline: max(0px, calc(var(--scroll-radius, 0px) - 2px));
+		margin-inline: calc(var(--scroll-radius, 0px) / 2);
 	}
 	*::-webkit-scrollbar-thumb {
 		background-color: var(--scrollbar-thumb);

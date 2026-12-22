@@ -18,8 +18,8 @@ async function utilities(classes: string): Promise<string> {
 
 describe('scroll radius', () => {
 	it('the track inset is the radius of the container, flush (0) when there is none; no fixed length', () => {
-		expect(css).toMatch(/-webkit-scrollbar-track:vertical\s*\{[^}]*margin-block:\s*var\(--scroll-inset-start,\s*max\(0px,\s*calc\(var\(--scroll-radius,\s*0px\)\s*-\s*2px\)\)\)\s*var\(--scroll-inset-end,\s*max\(0px,\s*calc\(var\(--scroll-radius,\s*0px\)\s*-\s*2px\)\)\)/);
-		expect(css).toMatch(/-webkit-scrollbar-track:horizontal\s*\{[^}]*margin-inline:\s*max\(0px,\s*calc\(var\(--scroll-radius,\s*0px\)\s*-\s*2px\)\)/);
+		expect(css).toMatch(/-webkit-scrollbar-track:vertical\s*\{[^}]*margin-block:\s*var\(--scroll-inset-start,\s*calc\(var\(--scroll-radius,\s*0px\)\s*\/\s*2\)\)\s*var\(--scroll-inset-end,\s*calc\(var\(--scroll-radius,\s*0px\)\s*\/\s*2\)\)/);
+		expect(css).toMatch(/-webkit-scrollbar-track:horizontal\s*\{[^}]*margin-inline:\s*calc\(var\(--scroll-radius,\s*0px\)\s*\/\s*2\)/);
 		expect(css).not.toMatch(/--scrollbar-inset/);
 	});
 

@@ -240,7 +240,7 @@ const PANELS: Array<{ label: string; render: (to: 'top' | 'bottom') => React.Rea
 ];
 
 /**
- * The scrollbar inset is the radius of the panel the scroller touches MINUS 2px (0 when square). A lone ScrollArea in a padded Card takes the place of the
+ * The scrollbar inset is HALF the radius of the panel the scroller touches (0 when square). A lone ScrollArea in a padded Card takes the place of the
  * padding: it reaches the card edge (1px short of it) and keeps the padding as inner space, so the thumb sits near the card edge like in `padding: none`.
  * Not with a header, footer or ribbon (the scroller would overlap them): then the thumb is away from the edge.
  *

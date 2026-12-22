@@ -1,4 +1,4 @@
-# Scrollbar track inset follows the radius of the panel the scroller touches (radius minus 2px): look at the thumb at the top of each panel (scroll to the bottom to see the other end).
+# Scrollbar track inset follows the radius of the panel the scroller touches (half the radius): look at the thumb at the top of each panel (scroll to the bottom to see the other end).
 # A YAML node cannot set a class: the radius comes from the Card (square: true for radius 0, rounded otherwise). Density cannot be switched from YAML: Storybook "Layout/ScrollArea"
 # (stories ScrollbarRadius, ScrollbarPanels) shows the same panels at three densities, light and dark.
 # Needs a classic scrollbar: on macOS enable "Always show scroll bars".
@@ -7,7 +7,7 @@ gap: gap-4
 items:
   - $type: PageHeader
     title: Scrollbar radius
-    subtitle: "The thumb is always 4px from the edge of its panel. It stops the radius minus 2px short of a rounded corner, and runs to the very end of a square one. A scroller alone in a Card takes the place of the Card padding, with or without header, footer or ribbon."
+    subtitle: "The thumb is always 4px from the edge of its panel. It stops half the radius short of a rounded corner, and runs to the very end of a square one. A scroller alone in a Card takes the place of the Card padding, with or without header, footer or ribbon."
   - $type: HorizontalStack
     gap: gap-4
     align: items-start
