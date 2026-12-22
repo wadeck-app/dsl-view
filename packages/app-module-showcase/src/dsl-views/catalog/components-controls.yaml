@@ -43,6 +43,7 @@ $vars:
   ColorPicker__label: "ColorPicker"
   ColorPicker__radio: false
   ColorPicker__labels: false
+  ColorPicker__hideLabel: false
   CompactMultiSelect__ariaLabel: "sample"
   CompactMultiSelect__disabled: false
   CompactMultiSelect__size: "md"
@@ -502,7 +503,7 @@ items:
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: options)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `options` | array | yes |\n| `radio` | boolean | no |\n| `labels` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `options` | array | yes |\n| `radio` | boolean | no |\n| `labels` | boolean | no |\n| `hideLabel` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

@@ -276,8 +276,9 @@
 }
 @supports selector(::-webkit-scrollbar) {
 	*::-webkit-scrollbar {
-		width: 8px;
-		height: 8px;
+		/* 12px track, 4px thumb in the middle (4px transparent border each side): the thumb is always 4px from the edge of its scroller, so from a panel border it touches. */
+		width: 12px;
+		height: 12px;
 		background: transparent;
 	}
 	*::-webkit-scrollbar-button {
@@ -290,7 +291,8 @@
 		background: transparent;
 	}
 	*::-webkit-scrollbar-track:vertical {
-		margin-block: max(0px, calc(var(--scroll-radius, 0px) - 2px));
+		/* --scroll-inset-start / -end override one end (a Card header or footer is square there), else the radius minus 2px. */
+		margin-block: var(--scroll-inset-start, max(0px, calc(var(--scroll-radius, 0px) - 2px))) var(--scroll-inset-end, max(0px, calc(var(--scroll-radius, 0px) - 2px)));
 	}
 	*::-webkit-scrollbar-track:horizontal {
 		margin-inline: max(0px, calc(var(--scroll-radius, 0px) - 2px));
@@ -298,7 +300,7 @@
 	*::-webkit-scrollbar-thumb {
 		background-color: var(--scrollbar-thumb);
 		background-clip: padding-box;
-		border: 2px solid transparent;
+		border: 4px solid transparent;
 		border-radius: 999px;
 	}
 	*::-webkit-scrollbar-thumb:hover {

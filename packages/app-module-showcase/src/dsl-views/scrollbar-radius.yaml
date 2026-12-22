@@ -1,14 +1,13 @@
 # Scrollbar track inset follows the radius of the panel the scroller touches (radius minus 2px): look at the thumb at the top of each panel (scroll to the bottom to see the other end).
-# A YAML node cannot set a class, so the radius comes from the component: a Card is rounded. A lone ScrollArea in a padded Card takes the place of the padding (the thumb stays near the card edge, like padding none);
-# with a header, footer or ribbon it stays inside the padding. A YAML page cannot switch the density nor draw a square bordered panel: Storybook "Layout/ScrollArea" (stories ScrollbarRadius, ScrollbarPanels) shows
-# square and rounded panels at several radii and densities, light and dark.
+# A YAML node cannot set a class: the radius comes from the Card (square: true for radius 0, rounded otherwise). Density cannot be switched from YAML: Storybook "Layout/ScrollArea"
+# (stories ScrollbarRadius, ScrollbarPanels) shows the same panels at three densities, light and dark.
 # Needs a classic scrollbar: on macOS enable "Always show scroll bars".
 $type: VerticalStack
 gap: gap-4
 items:
   - $type: PageHeader
     title: Scrollbar radius
-    subtitle: "The thumb stops the radius minus 2px short of each end of the panel it touches. Padding none, sm, md and lg: the lone scroller takes the padding place, so the thumb stays near the card edge. With a header, footer or ribbon the scroller stays inside the padding, the thumb is away from the edge."
+    subtitle: "The thumb is always 4px from the edge of its panel. It stops the radius minus 2px short of a rounded corner, and runs to the very end of a square one. A scroller alone in a Card takes the place of the Card padding, with or without header, footer or ribbon."
   - $type: HorizontalStack
     gap: gap-4
     align: items-start
@@ -18,20 +17,40 @@ items:
         gap: gap-1
         items:
           - $type: Text
-            text: "Bare ScrollArea (square)"
+            text: "Square (radius 0), padding none"
             size: sm
             tone: muted
-          - $type: ScrollArea
-            maxHeight: sm
-            padding: sm
+          - $type: Card
+            square: true
+            padding: none
             items:
-              - $type: Markdown
-                text: "- line 1\n- line 2\n- line 3\n- line 4\n- line 5\n- line 6\n- line 7\n- line 8\n- line 9\n- line 10\n- line 11\n- line 12\n- line 13\n- line 14\n- line 15\n- line 16\n- line 17\n- line 18\n- line 19\n- line 20\n- line 21\n- line 22\n- line 23\n- line 24\n- line 25\n- line 26\n- line 27\n- line 28\n- line 29\n- line 30"
+              - $type: ScrollArea
+                maxHeight: sm
+                padding: sm
+                items:
+                  - $type: Markdown
+                    text: "- line 1\n- line 2\n- line 3\n- line 4\n- line 5\n- line 6\n- line 7\n- line 8\n- line 9\n- line 10\n- line 11\n- line 12\n- line 13\n- line 14\n- line 15\n- line 16\n- line 17\n- line 18\n- line 19\n- line 20\n- line 21\n- line 22\n- line 23\n- line 24\n- line 25\n- line 26\n- line 27\n- line 28\n- line 29\n- line 30"
       - $type: VerticalStack
         gap: gap-1
         items:
           - $type: Text
-            text: "Card padding none"
+            text: "Square (radius 0), padding md"
+            size: sm
+            tone: muted
+          - $type: Card
+            square: true
+            items:
+              - $type: ScrollArea
+                maxHeight: sm
+                padding: sm
+                items:
+                  - $type: Markdown
+                    text: "- line 1\n- line 2\n- line 3\n- line 4\n- line 5\n- line 6\n- line 7\n- line 8\n- line 9\n- line 10\n- line 11\n- line 12\n- line 13\n- line 14\n- line 15\n- line 16\n- line 17\n- line 18\n- line 19\n- line 20\n- line 21\n- line 22\n- line 23\n- line 24\n- line 25\n- line 26\n- line 27\n- line 28\n- line 29\n- line 30"
+      - $type: VerticalStack
+        gap: gap-1
+        items:
+          - $type: Text
+            text: "Rounded, padding none"
             size: sm
             tone: muted
           - $type: Card
@@ -47,26 +66,11 @@ items:
         gap: gap-1
         items:
           - $type: Text
-            text: "Card padding sm"
+            text: "Rounded, padding sm"
             size: sm
             tone: muted
           - $type: Card
             padding: sm
-            items:
-              - $type: ScrollArea
-                maxHeight: sm
-                padding: sm
-                items:
-                  - $type: Markdown
-                    text: "- line 1\n- line 2\n- line 3\n- line 4\n- line 5\n- line 6\n- line 7\n- line 8\n- line 9\n- line 10\n- line 11\n- line 12\n- line 13\n- line 14\n- line 15\n- line 16\n- line 17\n- line 18\n- line 19\n- line 20\n- line 21\n- line 22\n- line 23\n- line 24\n- line 25\n- line 26\n- line 27\n- line 28\n- line 29\n- line 30"
-      - $type: VerticalStack
-        gap: gap-1
-        items:
-          - $type: Text
-            text: "Card padding md"
-            size: sm
-            tone: muted
-          - $type: Card
             items:
               - $type: ScrollArea
                 maxHeight: sm
@@ -83,7 +87,22 @@ items:
         gap: gap-1
         items:
           - $type: Text
-            text: "Card padding lg"
+            text: "Rounded, padding md"
+            size: sm
+            tone: muted
+          - $type: Card
+            items:
+              - $type: ScrollArea
+                maxHeight: sm
+                padding: sm
+                items:
+                  - $type: Markdown
+                    text: "- line 1\n- line 2\n- line 3\n- line 4\n- line 5\n- line 6\n- line 7\n- line 8\n- line 9\n- line 10\n- line 11\n- line 12\n- line 13\n- line 14\n- line 15\n- line 16\n- line 17\n- line 18\n- line 19\n- line 20\n- line 21\n- line 22\n- line 23\n- line 24\n- line 25\n- line 26\n- line 27\n- line 28\n- line 29\n- line 30"
+      - $type: VerticalStack
+        gap: gap-1
+        items:
+          - $type: Text
+            text: "Rounded, padding lg"
             size: sm
             tone: muted
           - $type: Card
@@ -99,28 +118,13 @@ items:
         gap: gap-1
         items:
           - $type: Text
-            text: "Card md + header"
+            text: "Rounded, md + header + footer"
             size: sm
             tone: muted
           - $type: Card
             header:
               - $type: Text
                 text: Header
-            items:
-              - $type: ScrollArea
-                maxHeight: sm
-                padding: sm
-                items:
-                  - $type: Markdown
-                    text: "- line 1\n- line 2\n- line 3\n- line 4\n- line 5\n- line 6\n- line 7\n- line 8\n- line 9\n- line 10\n- line 11\n- line 12\n- line 13\n- line 14\n- line 15\n- line 16\n- line 17\n- line 18\n- line 19\n- line 20\n- line 21\n- line 22\n- line 23\n- line 24\n- line 25\n- line 26\n- line 27\n- line 28\n- line 29\n- line 30"
-      - $type: VerticalStack
-        gap: gap-1
-        items:
-          - $type: Text
-            text: "Card md + footer"
-            size: sm
-            tone: muted
-          - $type: Card
             footer:
               - $type: Text
                 text: Footer
@@ -135,7 +139,7 @@ items:
         gap: gap-1
         items:
           - $type: Text
-            text: "Card md + ribbon"
+            text: "Rounded, md + ribbon"
             size: sm
             tone: muted
           - $type: Card

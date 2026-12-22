@@ -132,6 +132,7 @@ export const ColorPickerNodeSchema = baseNode.extend({
 	options: dsl(z.array(ColorOptionSchema)),
 	radio: dsl(z.boolean()).default(false),
 	labels: dsl(z.boolean()).default(false),
+	hideLabel: dsl(z.boolean()).default(false),
 });
 
 const CompactMultiSelectOptionSchema = z.object({
@@ -1133,6 +1134,7 @@ export const CardNodeSchema = baseNode.extend({
 	padding: dsl(z.enum(['none', 'sm', 'md', 'lg'])).optional(),
 	shadow: dsl(z.boolean()).optional(),
 	border: dsl(z.boolean()).optional(),
+	square: dsl(z.boolean()).default(false),
 	header: dsl(z.array(z.unknown())).optional(),
 	ribbonLabel: z.string().optional(),
 	ribbonIcon: dsl(z.union([z.unknown(), z.unknown()])).optional(),

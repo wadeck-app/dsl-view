@@ -34,14 +34,45 @@ describe('Card lets a lone ScrollArea take the place of its padding', () => {
 		expect(body(container)).toHaveClass(cls);
 	});
 
-	it.each([
-		['a header', <Card key="h" padding="md" header="h"><p data-testid="child">a</p></Card>],
-		['a footer', <Card key="f" padding="md" footer="f"><p data-testid="child">a</p></Card>],
-		['a ribbon', <Card key="r" padding="md" ribbonLabel="r"><p data-testid="child">a</p></Card>],
-		['padding none', <Card key="n" padding="none"><p data-testid="child">a</p></Card>],
-	])('does not bleed with %s', (_name, card) => {
-		const { container } = render(card);
+	const lone = (props: Record<string, unknown>) => {
+		const { container } = render(<Card padding="md" {...props}><ScrollArea data-testid="child">a</ScrollArea></Card>);
+		return body(container).className;
+	};
+
+	it('bleeds on every side, also under a header, a footer and a ribbon: the scrollbar sits at the panel edge whatever surrounds the body', () => {
+		for (const props of [{}, { header: 'h' }, { footer: 'f' }, { header: 'h', footer: 'f' }]) {
+			const cls = lone(props);
+			expect(cls).toContain('mx-[calc(0px_-_var(--card-pad))]');
+			expect(cls).toContain('mt-[calc(0px_-_var(--card-pad))]');
+			expect(cls).toContain('mb-[calc(0px_-_var(--card-pad))]');
+		}
+	});
+
+	it('under a ribbon without a header the body has no top padding, so the scroller takes nothing back there', () => {
+		const cls = lone({ ribbonLabel: 'r' });
+		expect(cls).toContain('mx-[calc(0px_-_var(--card-pad))]');
+		expect(cls).not.toContain('mt-[calc');
+	});
+
+	it('squares the end that touches a header, a ribbon or a footer (inset 0 there), keeps the radius at the card corners', () => {
+		expect(lone({})).not.toMatch(/scroll-inset/);
+		expect(lone({ header: 'h' })).toContain('[--scroll-inset-start:0px]');
+		expect(lone({ header: 'h' })).not.toContain('[--scroll-inset-end:0px]');
+		expect(lone({ footer: 'f' })).toContain('[--scroll-inset-end:0px]');
+		expect(lone({ footer: 'f' })).not.toContain('[--scroll-inset-start:0px]');
+		expect(lone({ ribbonLabel: 'r' })).toContain('[--scroll-inset-start:0px]');
+	});
+
+	it('padding none does not bleed', () => {
+		const { container } = render(<Card padding="none"><p data-testid="child">a</p></Card>);
 		expect(body(container).className).not.toMatch(/card-pad/);
+	});
+
+	it('square drops the radius of the card (and so its scroll radius)', () => {
+		const { container } = render(<Card square><p>a</p></Card>);
+		const root = container.firstElementChild as HTMLElement;
+		expect(root).toHaveClass('rounded-none');
+		expect(root).not.toHaveClass('rounded-lg');
 	});
 
 	it('the ScrollArea carries its own padding as a length (0 when unpadded) and the marker the card selects', () => {
@@ -57,8 +88,8 @@ describe('Card lets a lone ScrollArea take the place of its padding', () => {
 	it('the bleed classes compile to valid calc() expressions', async () => {
 		const { container } = render(<Card padding="md"><ScrollArea data-testid="child">a</ScrollArea></Card>);
 		const result = await postcss([tailwindcss({ presets: [preset], content: [{ raw: `<div class="${body(container).className}"></div>` }] })]).process('@tailwind utilities;', { from: undefined });
-		expect(result.css).toContain('margin: calc(1px - var(--card-pad))');
-		expect(result.css).toContain('padding: calc(var(--card-pad) - 1px + var(--scroll-pad,0px))');
+		expect(result.css).toContain('margin-left: calc(0px - var(--card-pad))');
+		expect(result.css).toContain('padding-left: calc(var(--card-pad) + var(--scroll-pad,0px))');
 		expect(result.css).toContain('--scroll-radius: var(--card-radius)');
 	});
 });

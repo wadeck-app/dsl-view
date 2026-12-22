@@ -3,6 +3,7 @@ $vars:
   Card__padding: "none"
   Card__shadow: false
   Card__border: false
+  Card__square: false
   Card__ribbonLabel: "New"
   Card__ribbonVariant: "default"
   Card__fill: false
@@ -120,6 +121,9 @@ items:
           - $type: "Switch"
             label: "border"
             bind: "Card__border"
+          - $type: "Switch"
+            label: "square"
+            bind: "Card__square"
           - $type: "FieldText"
             label: "ribbonLabel"
             bind: "Card__ribbonLabel"
@@ -159,13 +163,14 @@ items:
         padding: "$vars.Card__padding"
         shadow: "$vars.Card__shadow"
         border: "$vars.Card__border"
+        square: "$vars.Card__square"
         ribbonLabel: "$vars.Card__ribbonLabel"
         ribbonVariant: "$vars.Card__ribbonVariant"
         fill: "$vars.Card__fill"
         sticky: "$vars.Card__sticky"
         maxHeight: "$vars.Card__maxHeight"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `padding` | none / sm / md / lg | no |\n| `shadow` | boolean | no |\n| `border` | boolean | no |\n| `header` | array | no |\n| `ribbonLabel` | string | no |\n| `ribbonIcon` | unknown | no |\n| `ribbonVariant` | default / primary / success / warning / danger / info | no |\n| `ribbonTitle` | string | no |\n| `ribbonClassName` | string | no |\n| `footer` | array | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `sticky` | boolean | no |\n| `maxHeight` | viewport / viewport-3/4 / viewport-1/2 | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | no |\n| `padding` | none / sm / md / lg | no |\n| `shadow` | boolean | no |\n| `border` | boolean | no |\n| `square` | boolean | no |\n| `header` | array | no |\n| `ribbonLabel` | string | no |\n| `ribbonIcon` | unknown | no |\n| `ribbonVariant` | default / primary / success / warning / danger / info | no |\n| `ribbonTitle` | string | no |\n| `ribbonClassName` | string | no |\n| `footer` | array | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `sticky` | boolean | no |\n| `maxHeight` | viewport / viewport-3/4 / viewport-1/2 | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

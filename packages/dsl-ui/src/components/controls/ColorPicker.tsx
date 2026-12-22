@@ -29,6 +29,8 @@ export interface ColorPickerProps {
 	 * The accessible name stays the label, and the roving tab stop and arrow keys are unchanged. Without `radio` it is reported and ignored. @default false
 	 */
 	labels?: boolean;
+	/** Shows no caption: the label stays the accessible name of the group (read by screen readers, nothing visible), so the picker can sit inline beside a switch or a name. @default false */
+	hideLabel?: boolean;
 }
 
 // A plain colour only: a value that is not one is reported and not written into the style.
@@ -57,17 +59,17 @@ const swatchInactiveClass = 'hover:scale-105';
  * @registryTags field picker
  * @registryBind formData onChange
  */
-export function ColorPicker({ label, options, value, onChange, radio = false, labels = false }: ColorPickerProps) {
+export function ColorPicker({ label, options, value, onChange, radio = false, labels = false, hideLabel = false }: ColorPickerProps) {
 	const labelId = React.useId();
 	if (radio) {
-		return <RadioSwatches label={label} labelId={labelId} options={options} value={value} onChange={onChange} labels={labels === true} />;
+		return <RadioSwatches label={label} labelId={labelId} options={options} value={value} onChange={onChange} labels={labels === true} hideLabel={hideLabel === true} />;
 	}
 	if (labels) {
 		reportAuthoringMistake('[ColorPicker] `labels` only applies with `radio`: the swatches stay without text. Add `radio: true` or remove `labels`.');
 	}
 	return (
 		<div>
-			<p id={labelId} className="mb-3 text-sm text-muted">{label}</p>
+			<p id={labelId} className={hideLabel === true ? 'sr-only' : 'mb-3 text-sm text-muted'}>{label}</p>
 			<div role="group" aria-labelledby={labelId} className="flex gap-3">
 				{options.map(({ value: optValue, label: optLabel }) => {
 					const isActive = value === optValue;
@@ -102,7 +104,7 @@ const labelRowChecked = 'border-primary ring-1 ring-primary';
 const labelRowIdle = 'border-border hover:bg-muted-bg';
 // @formatter:on
 
-function RadioSwatches({ label, labelId, options, value, onChange, labels }: { label: string; labelId: string; options: ColorOption[]; value: string; onChange: (v: string) => void; labels: boolean }) {
+function RadioSwatches({ label, labelId, options, value, onChange, labels, hideLabel }: { label: string; labelId: string; options: ColorOption[]; value: string; onChange: (v: string) => void; labels: boolean; hideLabel: boolean }) {
 	const move = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
 		const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
 		if (step === 0) {
@@ -118,7 +120,7 @@ function RadioSwatches({ label, labelId, options, value, onChange, labels }: { l
 	};
 	return (
 		<div>
-			<p id={labelId} className="mb-1 text-xs font-semibold text-muted">{label}</p>
+			<p id={labelId} className={hideLabel ? 'sr-only' : 'mb-1 text-xs font-semibold text-muted'}>{label}</p>
 			<div role="radiogroup" aria-labelledby={labelId} className={labels ? 'flex flex-col gap-1' : 'flex flex-wrap gap-1'}>
 				{options.map(({ value: optValue, label: optLabel, color, none }, index) => {
 					const checked = value === optValue;

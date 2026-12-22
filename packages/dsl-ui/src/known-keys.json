@@ -415,6 +415,7 @@
 			"ribbonTitle",
 			"ribbonVariant",
 			"shadow",
+			"square",
 			"sticky"
 		],
 		"allowedChildren": {
@@ -654,6 +655,7 @@
 	"ColorPicker": {
 		"knownKeys": [
 			"bind",
+			"hideLabel",
 			"label",
 			"labels",
 			"options",

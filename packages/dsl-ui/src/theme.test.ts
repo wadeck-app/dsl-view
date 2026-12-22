@@ -231,6 +231,15 @@ describe('theme.css scrollbars', () => {
 	});
 
 
+	// User, 2026-12-22: the space between the thumb and the border of a panel is constant, 4px (track 12px, thumb 4px wide in its middle).
+	it('keeps the thumb 4px from the edge of its scroller: 12px track, 4px transparent border, so a 4px thumb', () => {
+		const track = /\*::-webkit-scrollbar\s*\{([^}]*)\}/.exec(cssOnly);
+		expect(track![1]).toMatch(/width:\s*12px/);
+		expect(track![1]).toMatch(/height:\s*12px/);
+		const thumb = /\*::-webkit-scrollbar-thumb\s*\{([^}]*)\}/.exec(cssOnly);
+		expect(thumb![1]).toMatch(/border:\s*4px solid transparent/);
+	});
+
 	it('takes its colour from --color-content, no hard-coded colour', () => {
 		expect(cssOnly).toMatch(/--scrollbar-thumb:\s*color-mix\(in srgb, var\(--color-content\)/);
 	});
