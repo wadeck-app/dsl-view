@@ -456,6 +456,8 @@
 		"knownKeys": [
 			"ariaLabel",
 			"data",
+			"emptyMessage",
+			"error",
 			"fill",
 			"height",
 			"series",
@@ -1645,6 +1647,7 @@
 	"FieldWrapper": {
 		"knownKeys": [
 			"description",
+			"empty",
 			"error",
 			"helpText",
 			"hideLabel",

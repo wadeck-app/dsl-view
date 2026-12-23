@@ -137,6 +137,13 @@ function makeBarShape(
 export interface ChartProps {
 	/** Raw rows from $sources */
 	data: unknown[] | undefined;
+	/**
+	 * Why the chart has nothing to draw (the failure of its source: bind it to the source's error text). A non-empty text replaces the loading
+	 * skeleton and the chart with the message, in the danger tone, so a failed source never leaves a skeleton that pulses forever.
+	 */
+	error?: string;
+	/** Text shown when `data` is an empty list. @default 'No data' */
+	emptyMessage?: string;
 	xAxisKey: string;
 	xAxisType: 'time' | 'category';
 	/**
@@ -199,6 +206,8 @@ export interface ChartProps {
  */
 export function Chart({
 	data,
+	error,
+	emptyMessage,
 	xAxisKey,
 	xAxisType,
 	xFormat,
@@ -249,6 +258,15 @@ export function Chart({
 		}
 	}, [series]);
 
+	// A failed source: the cause, in place (a skeleton would pulse forever and say nothing).
+	if (typeof error === 'string' && error.trim() !== '') {
+		return (
+			<div className={joinClasses('flex items-center justify-center rounded-lg border border-danger bg-danger-bg px-3 text-center text-sm text-danger-text', fillClasses(fill))} style={boxStyle} role="alert">
+				{error}
+			</div>
+		);
+	}
+
 	// Loading skeleton
 	if (data === undefined) {
 		return (
@@ -269,7 +287,7 @@ export function Chart({
 				className={joinClasses(CHART_EMPTY_STATE, fillClasses(fill))}
 				style={boxStyle}
 			>
-				No data
+				{typeof emptyMessage === 'string' && emptyMessage.trim() !== '' ? emptyMessage : 'No data'}
 			</div>
 		);
 	}

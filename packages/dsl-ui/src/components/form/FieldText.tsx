@@ -119,7 +119,7 @@ export function FieldText({ label, description, helpText, value, onChange, readO
 	const classes = `${inputClass}${className ? ` ${className}` : ''}${widthClass && !wrapped ? ` ${widthClass}` : ''}`;
 	// An id the caller gave is the control's id (the label points at it); the wrapper adds ARIA state without erasing the caller's.
 	return (
-		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel} id={rest.id}>
+		<FieldWrapper empty={typeof value !== 'string' || value.trim() === ''} label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel} id={rest.id}>
 			{control => {
 				const given = Object.fromEntries(Object.entries(control).filter(([, value]) => value !== undefined));
 				const aria = {

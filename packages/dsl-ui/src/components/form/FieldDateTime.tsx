@@ -141,7 +141,7 @@ export function FieldDateTime({
 	}
 
 	return (
-		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error}>
+		<FieldWrapper empty={value === null} label={label} description={description} helpText={helpText} required={required} error={error}>
 			{control => (
 				<div className="flex items-start gap-2 mt-1">
 					<div className="flex-1">

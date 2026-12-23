@@ -19,6 +19,11 @@ export interface FieldWrapperProps {
 	required?: boolean;
 	/** Validation message shown under the field. Also marks the control invalid. */
 	error?: string;
+	/**
+	 * The control has no value yet. With `required`, an empty field tells the Form it is missing ("Title: Required"): the submit button is off and
+	 * its tooltip names the field. The field itself shows nothing until its own `error` is set. Unset: the field cannot say, nothing is reported.
+	 */
+	empty?: boolean;
 	/** The id of the control (and of the label's `htmlFor`). Default: generated. */
 	id?: string;
 	/** Hides the label visually (it stays the accessible name): for inline filters and fields in a row. */
@@ -61,17 +66,18 @@ function mergeControl(child: React.ReactElement<Record<string, unknown>>, contro
  * @registryCategory disposition
  * @registryTags field wrapper
  */
-export function FieldWrapper({ label, description, helpText, required, error, id: idProp, hideLabel, children }: FieldWrapperProps) {
+export function FieldWrapper({ label, description, helpText, required, error, empty, id: idProp, hideLabel, children }: FieldWrapperProps) {
 	const generatedId = useId();
 	const id = idProp ?? generatedId;
 	const errorId = `${id}-error`;
 	const helpId = `${id}-help`;
 	// An error on a field blocks the form it sits in, without the page wiring it.
 	const report = useFormContext()?.reportFieldMessage;
+	const missing = !error && required === true && empty === true;
 	useEffect(() => {
-		report?.(id, error ? { severity: 'error', field: label, text: error } : null);
+		report?.(id, error ? { severity: 'error', field: label, text: error } : missing ? { severity: 'error', field: label, text: 'Required' } : null);
 		return () => report?.(id, null);
-	}, [report, id, error, label]);
+	}, [report, id, error, label, missing]);
 
 	// Undefined rather than false: React omits the attribute entirely, so a valid field
 	// is not announced as "invalid, false".

@@ -58,7 +58,7 @@ export function FieldSelect({ label, description, helpText, value, onChange, opt
 	return (
 		// Function form: the control is nested inside the positioning wrapper the chevron
 		// needs, so FieldWrapper cannot reach it by cloning its first child.
-		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel}>
+		<FieldWrapper empty={value === undefined || value === null || value === ''} label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel}>
 			{control => (
 				<div className="relative">
 					<select

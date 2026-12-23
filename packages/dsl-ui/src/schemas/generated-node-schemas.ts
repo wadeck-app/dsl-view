@@ -393,6 +393,8 @@ const ChartSeriesConfigSchema = z.object({
 
 export const ChartNodeSchema = baseNode.extend({
 	data: dsl(z.array(z.unknown())).optional(),
+	error: z.string().optional(),
+	emptyMessage: z.string().default('No data'),
 	xAxisKey: z.string(),
 	xAxisType: dsl(z.enum(['time', 'category'])),
 	xFormat: z.unknown().default('date'),
@@ -1087,6 +1089,7 @@ export const FieldWrapperNodeSchema = baseNode.extend({
 	helpText: z.string().optional(),
 	required: dsl(z.boolean()).optional(),
 	error: z.string().optional(),
+	empty: dsl(z.boolean()).optional(),
 	id: z.string().optional(),
 	hideLabel: dsl(z.boolean()).optional(),
 	items: dsl(z.array(z.unknown())).optional(),

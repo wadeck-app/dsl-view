@@ -44,7 +44,7 @@ export function FieldDate({
 	error,
 }: FieldDateProps) {
 	return (
-		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error}>
+		<FieldWrapper empty={!value} label={label} description={description} helpText={helpText} required={required} error={error}>
 			<DatePicker
 				value={value}
 				onChange={onChange}

@@ -52,7 +52,7 @@ export function FieldNumber({
 		// Function form, not a plain child: the first child here is the flex row, so letting
 		// FieldWrapper clone it would put the label id and ARIA state on a div and leave the
 		// input with no accessible name.
-		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error}>
+		<FieldWrapper empty={value === undefined || value === null || value === ''} label={label} description={description} helpText={helpText} required={required} error={error}>
 			{control => (
 			<div className="flex items-center gap-3 mt-1">
 				<input

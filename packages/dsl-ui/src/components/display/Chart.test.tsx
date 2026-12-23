@@ -222,6 +222,33 @@ describe('Chart formatters and wiring', () => {
 		expect(screen.getByText('No data')).toHaveStyle({ height: '90px' });
 	});
 
+	it('error replaces the loading skeleton with the cause, announced, in the danger tone', () => {
+		render(<Chart {...base} data={undefined} error="Queue API answered 503" height={120} />);
+		const alert = screen.getByRole('alert');
+		expect(alert).toHaveTextContent('Queue API answered 503');
+		expect(alert).toHaveClass('text-danger-text');
+		expect(alert).toHaveStyle({ height: '120px' });
+		expect(screen.queryByRole('status', { name: 'Loading chart' })).toBeNull();
+	});
+
+	it('an empty or blank error is ignored: the skeleton, or the chart, stays', () => {
+		const { unmount } = render(<Chart {...base} data={undefined} error="   " />);
+		expect(screen.getByRole('status', { name: 'Loading chart' })).toBeTruthy();
+		unmount();
+		render(<Chart {...base} error="" />);
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(screen.getByTestId('ComposedChart')).toBeTruthy();
+	});
+
+	it('emptyMessage replaces "No data" on an empty list; blank falls back to "No data"', () => {
+		const { unmount } = render(<Chart {...base} data={[]} emptyMessage="Nothing ran in this period" />);
+		expect(screen.getByText('Nothing ran in this period')).toBeTruthy();
+		expect(screen.queryByText('No data')).toBeNull();
+		unmount();
+		render(<Chart {...base} data={[]} emptyMessage=" " />);
+		expect(screen.getByText('No data')).toBeTruthy();
+	});
+
 	it('defaults the height to 300', () => {
 		render(<Chart {...base} />);
 		expect(propsOf('ResponsiveContainer')['height']).toBe(300);

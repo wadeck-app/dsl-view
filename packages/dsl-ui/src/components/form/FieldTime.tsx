@@ -40,7 +40,7 @@ export function FieldTime({
 	error,
 }: FieldTimeProps) {
 	return (
-		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error}>
+		<FieldWrapper empty={!value} label={label} description={description} helpText={helpText} required={required} error={error}>
 			<TimePicker
 				value={value}
 				onChange={onChange}

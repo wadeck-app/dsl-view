@@ -108,7 +108,7 @@ export function FieldTextarea({
 	const isInvalid = booleanOf('FieldTextarea', 'invalid', invalid, 'it is ignored.') === true;
 	const isBusy = booleanOf('FieldTextarea', 'busy', busy, 'it is ignored.') === true;
 	return (
-		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel}>
+		<FieldWrapper empty={typeof value !== 'string' || value.trim() === ''} label={label} description={description} helpText={helpText} required={required} error={error} hideLabel={hideLabel}>
 			<textarea
 				ref={usableRef('FieldTextarea', elementRef) as React.Ref<HTMLTextAreaElement> | undefined}
 				rows={autoGrow ? 1 : rows}

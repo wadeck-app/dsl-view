@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Button } from '../controls/_Button.js';
-import { useFormContext } from './Form.js';
+import { isBlocking, useFormContext } from './Form.js';
 
 export interface ButtonSaveProps {
 	label?: string;
@@ -28,8 +28,11 @@ export function ButtonSave({ label = 'Save', onClick, isPending, hasChanges, dis
 	const isInsideForm = formCtx !== null && onClick === undefined;
 
 	// While the save runs the button is `loading` (off, and keeping its look); it is `disabled` only when there is nothing to save.
-	const isDisabled = !resolvedIsPending && resolvedHasChanges === false;
-	const reason = disabledReason ?? (resolvedHasChanges === false ? 'No changes to save' : undefined);
+	// Inside a Form, a blocking message (an invalid or a missing required field) switches the button off and names the field: the cause comes before "No changes".
+	const firstError = formCtx?.messages?.find(isBlocking);
+	const isDisabled = !resolvedIsPending && (resolvedHasChanges === false || firstError !== undefined);
+	const blockingReason = firstError ? (firstError.field ? `${firstError.field}: ${firstError.text}` : firstError.text) : undefined;
+	const reason = disabledReason ?? blockingReason ?? (resolvedHasChanges === false ? 'No changes to save' : undefined);
 
 	return (
 		<Button
