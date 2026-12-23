@@ -1640,6 +1640,8 @@ export const DataTableNodeSchema = baseNode.extend({
 	defaultFilters: dsl(z.record(z.string(), z.unknown())).optional(),
 	expansion: dsl(z.record(z.string(), z.unknown())).optional(),
 	selectable: dsl(z.boolean()).optional(),
+	selectableCondition: z.string().optional(),
+	notSelectableReason: z.string().optional(),
 	batchActions: dsl(z.array(z.object({
 		label: z.string(),
 		action: z.string(),

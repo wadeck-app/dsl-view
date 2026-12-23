@@ -1,0 +1,52 @@
+# Selection: how the row checkboxes of a DataTable answer to the keyboard modifiers, like Gmail. Components used - Card, Markdown, DataTable.
+$vars:
+  requests:
+    - { id: "1", name: "Request 1", status: "Pending", open: true }
+    - { id: "2", name: "Request 2", status: "Pending", open: true }
+    - { id: "3", name: "Request 3", status: "Approved", open: false }
+    - { id: "4", name: "Request 4", status: "Pending", open: true }
+    - { id: "5", name: "Request 5", status: "Pending", open: true }
+    - { id: "6", name: "Request 6", status: "Refused", open: false }
+    - { id: "7", name: "Request 7", status: "Pending", open: true }
+
+$type: VerticalStack
+items:
+  - $type: PageHeader
+    title: Selection
+    subtitle: Shift and ctrl/cmd click on the row checkboxes.
+  - $type: Card
+    header:
+      - $type: Tag
+        label: Every row selectable
+    items:
+      - $type: Markdown
+        text: |
+          - **Click** a checkbox: toggles that row and makes it the anchor.
+          - **Ctrl / cmd + click**: toggles that row alone, the others stay as they are.
+          - **Shift + click** (or **shift + space** on the focused checkbox): every row between the anchor and this one, in the order on screen (sort a column first), takes the state this checkbox takes.
+          - **Header checkbox**: all rows, or none.
+      - $type: DataTable
+        ariaLabel: Requests, every row selectable
+        rows: $vars.requests
+        selectable: true
+        sortCol: name
+        columns:
+          - { field: name, label: Name, sortable: true }
+          - { field: status, label: Status }
+  - $type: Card
+    header:
+      - $type: Tag
+        label: Only open requests are selectable
+    items:
+      - $type: Markdown
+        text: '`selectableCondition: open` greys out the checkbox of a request that is already handled (the tooltip says why). The header checkbox and a shift range skip it: the range from request 2 to request 5 selects 2, 4 and 5.'
+      - $type: DataTable
+        ariaLabel: Requests, only open ones selectable
+        rows: $vars.requests
+        selectable: true
+        selectableCondition: open
+        notSelectableReason: Already handled, nothing to approve
+        sortCol: name
+        columns:
+          - { field: name, label: Name, sortable: true }
+          - { field: status, label: Status }

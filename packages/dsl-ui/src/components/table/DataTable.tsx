@@ -783,8 +783,20 @@ export interface DataTableProps<T extends Record<string, unknown>> {
 	defaultFilters?: Record<string, unknown>;
 	expansion?: DslRawNode;
 	renderNode?: (node: DslRawNode, ctx: Record<string, unknown>) => React.ReactNode;
-	/** Enable row multi-selection. */
+	/**
+	 * Enable row multi-selection. Click on a row's checkbox toggles that row and makes it the anchor; ctrl/cmd + click does the same (it never
+	 * touches the other rows); shift + click (or shift + space on the focused checkbox) sets every row between the anchor and this one, in the
+	 * visible order (sorted, filtered), to the state this checkbox takes. The header checkbox selects, or clears, every selectable row.
+	 */
 	selectable?: boolean;
+	/**
+	 * A row field that says whether the row can be selected ("actionable" = truthy; "!archived" = falsy, as `expansionCondition`). A row where it is
+	 * false keeps a disabled checkbox, is never selected by the header checkbox or a shift range, and drops from the selection when it turns false.
+	 * Unset: every row is selectable.
+	 */
+	selectableCondition?: string;
+	/** Tooltip of the disabled checkbox of a row that is not selectable: say why ("Already approved"). Unset: the row's checkbox is disabled without a tooltip. */
+	notSelectableReason?: string;
 	/** Actions available when rows are selected. */
 	batchActions?: Array<{
 		label: string;
@@ -895,6 +907,8 @@ export function DataTable<T extends Record<string, unknown>>({
 	expansion,
 	renderNode,
 	selectable = false,
+	selectableCondition,
+	notSelectableReason,
 	batchActions = [],
 	onBatchAction,
 	actionPending,
@@ -1073,12 +1087,31 @@ export function DataTable<T extends Record<string, unknown>>({
 	}, [rows, rowKey, selectable, expansion]);
 	const idOf = (row: T): string => rowIds.get(row) ?? String(row[rowKey] ?? '');
 
+	// The row where the last plain / ctrl-click landed: a shift-click selects the rows between it and the clicked one.
+	const anchorId = useRef<string | null>(null);
+	const isSelectable = useCallback((row: T): boolean => selectableCondition === undefined || selectableCondition === '' || rowFieldHolds(selectableCondition, row), [selectableCondition]);
+
 	const toggleRow = useCallback((id: string) => {
+		anchorId.current = id;
 		setSelectedIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
 	}, []);
 
+	// Shift-click: every selectable row between the anchor and the clicked one (in the visible order) takes the state the clicked checkbox
+	// takes. Without an anchor still on screen (first click, or the anchor was filtered out) it is a plain click.
+	const selectRange = useCallback((visibleIds: string[], id: string, checked: boolean) => {
+		const from = anchorId.current === null ? -1 : visibleIds.indexOf(anchorId.current);
+		const to = visibleIds.indexOf(id);
+		if (from === -1 || to === -1) {
+			toggleRow(id);
+			return;
+		}
+		const range = new Set(visibleIds.slice(Math.min(from, to), Math.max(from, to) + 1));
+		anchorId.current = id;
+		setSelectedIds(prev => (checked ? [...prev, ...[...range].filter(x => !prev.includes(x))] : prev.filter(x => !range.has(x))));
+	}, [toggleRow]);
+
 	const toggleAll = useCallback((allIds: string[]) => {
-		setSelectedIds(prev => (prev.length === allIds.length ? [] : allIds));
+		setSelectedIds(prev => (allIds.length > 0 && allIds.every(id => prev.includes(id)) ? [] : allIds));
 	}, []);
 
 	const clearSelection = useCallback(() => setSelectedIds([]), []);
@@ -1086,12 +1119,17 @@ export function DataTable<T extends Record<string, unknown>>({
 	// A row that left the table (deleted, filtered out by the source, reloaded elsewhere) cannot stay selected: the toolbar would
 	// count rows nobody can see and a batch action would not reach them. Pruned by id, so a reload with new objects keeps the selection.
 	useEffect(() => {
-		const present = new Set(rowIds.values());
+		const present = new Set<string>();
+		rows.forEach(row => {
+			if (isSelectable(row)) {
+				present.add(rowIds.get(row) ?? '');
+			}
+		});
 		setSelectedIds(prev => {
 			const kept = prev.filter(id => present.has(id));
 			return kept.length === prev.length ? prev : kept;
 		});
-	}, [rowIds]);
+	}, [rowIds, rows, isSelectable]);
 
 	// The React key of each row: its `rowKey` value, so a row keeps its DOM nodes (a pressed button stays in its row) when a refresh inserts rows above it.
 	// Rows that share a value (reported elsewhere when it matters) get the number of the occurrence appended: React must never see two equal keys.
@@ -1106,7 +1144,9 @@ export function DataTable<T extends Record<string, unknown>>({
 	}, [sortedRows, rowKey]);
 	// Derive current page row IDs for select-all calculation
 	const currentPageIds = sortedRows.map(idOf);
-	const allSelected = currentPageIds.length > 0 && currentPageIds.every(id => selectedIds.includes(id));
+	// The header checkbox and a shift range reach the selectable rows only.
+	const selectableIds = sortedRows.filter(isSelectable).map(idOf);
+	const allSelected = selectableIds.length > 0 && selectableIds.every(id => selectedIds.includes(id));
 	const someSelected = selectedIds.length > 0 && !allSelected;
 
 	// Only a non-empty string names the table; anything else is reported and leaves it unnamed.
@@ -1195,7 +1235,7 @@ export function DataTable<T extends Record<string, unknown>>({
 											<Checkbox
 												checked={allSelected}
 													indeterminate={someSelected}
-												onChange={() => toggleAll(currentPageIds)}
+												onChange={() => toggleAll(selectableIds)}
 												aria-label="Select all rows on this page"
 												className="cursor-pointer"
 											/>
@@ -1316,12 +1356,19 @@ export function DataTable<T extends Record<string, unknown>>({
 										>
 											{selectable && (
 												<td className="w-8 px-3 py-1.5">
-													<div className="flex items-center justify-center">
+													<div className="flex items-center justify-center" title={!isSelectable(row) ? notSelectableReason : undefined}>
 														<Checkbox
 															checked={selectedIds.includes(idOf(row))}
+															disabled={!isSelectable(row)}
 															onChange={e => {
 																e.stopPropagation();
-																toggleRow(idOf(row));
+																// Shift extends from the anchor to this row; plain and ctrl/cmd toggle this row alone. The keyboard
+																// (shift + space) reaches the same click event.
+																if ((e.nativeEvent as MouseEvent | undefined)?.shiftKey === true) {
+																	selectRange(selectableIds, idOf(row), e.target.checked);
+																} else {
+																	toggleRow(idOf(row));
+																}
 															}}
 															onClick={e => e.stopPropagation()}
 															aria-label={`Select row ${String(row[rowKey] ?? ri)}`}
