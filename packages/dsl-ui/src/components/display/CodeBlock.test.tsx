@@ -129,11 +129,11 @@ describe('CodeBlock maxHeight', () => {
 });
 
 describe('CodeBlock copy', () => {
-	it('shows a copy button by default, before the text in DOM order (never over it)', () => {
+	it('shows a copy button by default, after the text in DOM order (never over it)', () => {
 		const { container } = render(<CodeBlock text="x" />);
 		const button = screen.getByRole('button', { name: 'Copy' });
 		const pre = container.querySelector('pre')!;
-		expect(button.compareDocumentPosition(pre) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(pre.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 		expect(pre.contains(button)).toBe(false);
 	});
 

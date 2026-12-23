@@ -6,25 +6,34 @@ import { CodeBlock } from './CodeBlock.js';
 
 const position = (a: Node, b: Node) => a.compareDocumentPosition(b);
 
+function expectButtonOnTextLine() {
+	const button = screen.getByRole('button', { name: 'Copy' });
+	const text = document.querySelector('pre') as HTMLElement;
+	expect(position(text, button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	// The text and the button share one flex row (the button sits in a shrink-0 cell next to the text).
+	const row = text.parentElement as HTMLElement;
+	expect(row.className).toContain('flex');
+	expect(row.contains(button)).toBe(true);
+	expect(row.parentElement?.firstElementChild).toBe(row);
+}
+
 describe('CodeBlock copyPlacement', () => {
-	it('defaults to the button above the text, in its own row', () => {
+	it('defaults to the button after the text, on the same line (never a row of its own)', () => {
 		render(<CodeBlock text="npm test" />);
-		const button = screen.getByRole('button', { name: 'Copy' });
-		const text = screen.getByText('npm test');
-		expect(position(button, text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-		expect(button.parentElement?.contains(text)).toBe(false);
+		expectButtonOnTextLine();
 	});
 
 	it('end puts the button after the text, on the same line', () => {
 		render(<CodeBlock text="npm test" copyPlacement="end" />);
+		expectButtonOnTextLine();
+	});
+
+	it('top puts the button in its own row above the text', () => {
+		render(<CodeBlock text="npm test" copyPlacement="top" />);
 		const button = screen.getByRole('button', { name: 'Copy' });
 		const text = screen.getByText('npm test');
-		expect(position(text, button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-		// The text and the button share one flex row (the button sits in a shrink-0 cell next to the text).
-		const row = text.parentElement as HTMLElement;
-		expect(row.className).toContain('flex');
-		expect(row.contains(button)).toBe(true);
-		expect(row.parentElement?.firstElementChild).toBe(row);
+		expect(position(button, text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(button.parentElement?.contains(text)).toBe(false);
 	});
 
 	it('end still copies the full text and keeps the text region focusable', () => {
@@ -34,14 +43,13 @@ describe('CodeBlock copyPlacement', () => {
 		expect(screen.getByRole('button', { name: /Show more/ })).toBeTruthy();
 	});
 
-	it('end with no copyable text draws no button', () => {
-		render(<CodeBlock text="" copyPlacement="end" />);
+	it('no copyable text draws no button', () => {
+		render(<CodeBlock text="" />);
 		expect(screen.queryByRole('button', { name: 'Copy' })).toBeNull();
 	});
 
-	it('an unknown placement is reported and falls back to above', () => {
+	it('an unknown placement is reported and falls back to the default (after the text)', () => {
 		render(<CodeBlock text="x" copyPlacement={'side' as never} />);
-		const button = screen.getByRole('button', { name: 'Copy' });
-		expect(position(button, screen.getByText('x')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expectButtonOnTextLine();
 	});
 });

@@ -31,7 +31,7 @@ export interface CodeBlockProps {
 	/** `danger` draws the block as an error output (danger border, tinted background and text). Unset: the neutral block. */
 	tone?: 'danger';
 	/**
-	 * Where the Copy button sits. `top` (default): its own row above the text. `end`: after the text on the same line (a one-line command reads as "text, then Copy").
+	 * Where the Copy button sits. `end` (default): after the text on the same line, never on a row of its own (a one-line command reads as "text, then Copy"). `top`: its own row above the text (takes a whole line; only for a block where that is wanted).
 	 */
 	copyPlacement?: 'top' | 'end';
 	/** Accessible name of the text region, read when it scrolls and takes focus. @default 'Code block' */
@@ -114,10 +114,11 @@ function offsetAfterLines(full: string, lines: number): number | undefined {
  * @registryCategory atomic
  * @registryTags code block text
  */
-export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxChars, maxLines, copyLabel, tone, copyPlacement, ariaLabel }: CodeBlockProps) {
+export function CodeBlock({ text, wrap = false, copyable = true, maxHeight, maxChars, maxLines, copyLabel, tone, copyPlacement = 'end', ariaLabel }: CodeBlockProps) {
 	warnUnknownChoice('CodeBlock', 'tone', tone, TONE_CHOICES);
 	warnUnknownChoice('CodeBlock', 'copyPlacement', copyPlacement, PLACEMENT_CHOICES);
-	const copyAtEnd = copyPlacement === 'end';
+	// An unknown value (reported above) takes the default: after the text.
+	const copyAtEnd = copyPlacement !== 'top';
 	const danger = tone === 'danger';
 	const [expanded, setExpanded] = useState(false);
 	const preId = useId();
