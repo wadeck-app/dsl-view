@@ -44,7 +44,7 @@ describe('an open modal inserts no <style> element and locks the page scroll thr
 
 	it('ConfirmDialog', () => {
 		const before = styleElements();
-		const { unmount } = render(<ConfirmDialog open title="Delete?" onConfirm={() => {}} onCancel={() => {}} />);
+		const { unmount } = render(<ConfirmDialog open title="Delete?" message="This cannot be undone." onOpenChange={() => {}} onConfirm={() => {}} />);
 		expect(styleElements()).toBe(before);
 		expect(document.body.style.overflow).toBe('hidden');
 		unmount();
@@ -100,7 +100,7 @@ describe('what Radix keeps doing without its overlay', () => {
 		render(<Harness />);
 		await user.click(screen.getByRole('button', { name: 'Open' }));
 		const dialog = screen.getByRole('dialog');
-		const stops = () => [...dialog.querySelectorAll<HTMLElement>('button, input')].filter(node => node.tabIndex !== -1);
+		const stops = () => Array.from(dialog.querySelectorAll<HTMLElement>("button, input")).filter(node => node.tabIndex !== -1);
 		for (let i = 0; i < stops().length * 2 + 1; i += 1) {
 			await user.tab();
 			expect(dialog.contains(document.activeElement)).toBe(true);
