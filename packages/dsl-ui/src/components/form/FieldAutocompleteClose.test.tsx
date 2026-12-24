@@ -118,9 +118,8 @@ describe('FieldAutocomplete: closing the list', () => {
 				<Harness />
 			</Dialog>
 		);
-		// The dialog gives its first field the focus, which opens the list: the chevron then says "Hide options".
-		expect(list()).not.toBeNull();
-		await user.click(screen.getByRole('button', { name: 'Hide options' }));
+		// The dialog gives its first field the focus: that is not the user asking for the list, so it stays closed over the footer.
+		expect(document.activeElement).toBe(screen.getByRole('combobox'));
 		expect(list()).toBeNull();
 		await user.click(screen.getByRole('button', { name: 'Show options' }));
 		expect(list()).not.toBeNull();

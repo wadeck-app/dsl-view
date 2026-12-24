@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { Dialog } from '../overlay/Dialog.js';
+import { FieldAsyncSelect } from './FieldAsyncSelect.js';
 import { FieldAutocomplete } from './FieldAutocomplete.js';
+import { FieldMultiSelect } from './FieldMultiSelect.js';
+import { FieldTags } from './FieldTags.js';
 
 const meta: Meta<typeof FieldAutocomplete> = {
 	title: 'Form/FieldAutocomplete',
@@ -80,4 +83,26 @@ export const InsideADialog: Story = {
 			</Dialog>
 		);
 	},
+};
+
+// Every field with a list, in one dialog: none opens by itself on the initial focus, each has its chevron, and none covers Cancel / Add.
+function AllListFields() {
+	const options = Array.from({ length: 24 }, (_, i) => ({ value: `cat-${i}`, label: `category-${i}: denied (default)` }));
+	const [tags, setTags] = useState<string[]>([]);
+	const [multi, setMulti] = useState<string[]>([]);
+	const [one, setOne] = useState<string | null>(null);
+	return (
+		<Dialog title="List fields in a dialog" open actions={<><button type="button">Cancel</button><button type="button">Add</button></>}>
+			<div style={{ display: 'grid', gap: 12, minHeight: 330 }}>
+				<FieldTags label="Tags" value={tags} onChange={setTags} suggestions={options.map(o => o.label)} />
+				<FieldMultiSelect label="Several" options={options} value={multi} onChange={setMulti} />
+				<FieldAsyncSelect label="Async" value={one} onChange={setOne} loadOptions={async () => options} debounceMs={0} />
+			</div>
+		</Dialog>
+	);
+}
+
+export const AllListFieldsInADialog: Story = {
+	parameters: { layout: 'fullscreen' },
+	render: () => <AllListFields />,
 };

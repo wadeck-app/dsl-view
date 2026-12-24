@@ -8,6 +8,12 @@
  */
 export function handleModalEscape(event: KeyboardEvent, modal: HTMLElement | null, dismissible: boolean): void {
 	const target = event.target;
+	// An open combobox (its list is not a Radix layer, like the suggestions of FieldTags) takes the key to close its list first: the modal stays, and the key
+	// goes on to the field, which stops it itself. Without this the dialog swallowed Escape and the open list could not be closed with the keyboard.
+	if (target instanceof Element && target.closest('[role="combobox"][aria-expanded="true"]') !== null && modal?.contains(target)) {
+		event.preventDefault();
+		return;
+	}
 	const isOutside =
 		target instanceof Node &&
 		modal !== null &&

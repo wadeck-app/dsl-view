@@ -1,7 +1,9 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { isModalInitialFocus } from '@dsl-ui/utils/focusTrap.js';
 import { useTagSuggestions } from './tagSuggestions/useTagSuggestions.js';
+import { ListChevron } from './_listParts.js';
 
 const PILL_CLASS =
 	'inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium flex-shrink-0';
@@ -67,6 +69,7 @@ export interface FieldTagsProps {
 	actionPending?: Record<string, boolean>;
 }
 
+// Inside a dialog or drawer the list sits in the scrolling body, so it never covers the footer: the body scrolls instead.
 const LIST_CLASS = 'absolute left-0 right-0 z-20 mt-1 max-h-60 overflow-auto rounded border border-border bg-surface py-1 shadow-lg';
 const ROW_CLASS = 'flex cursor-pointer items-center justify-between gap-2 px-3 py-1.5 text-sm text-content';
 
@@ -170,6 +173,17 @@ export function FieldTags({
 		}
 	// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isOpen, active]);
+
+	// The chevron shows the suggestions or closes them; the focus stays in the input.
+	function toggleList() {
+		if (isOpen) {
+			setOpen(false);
+			setActive(-1);
+			return;
+		}
+		setOpen(true);
+		inputRef.current?.focus();
+	}
 
 	function pickRow(index: number) {
 		const text = index < rows.ranked.length ? (rows.ranked[index] as { tag: string }).tag : (rows.known ?? rows.typed);
@@ -319,7 +333,7 @@ export function FieldTags({
 			>
 			<div
 				aria-busy={busy || undefined}
-				className={`${CONTAINER_CLASS} ${borderClass}${disabled ? ' opacity-50' : ''}`}
+				className={`${CONTAINER_CLASS} ${borderClass}${withSuggestions ? ' pr-8' : ''}${disabled ? ' opacity-50' : ''}`}
 				onClick={() => !disabled && inputRef.current?.focus()}
 			>
 				{value.map((tag, i) => (
@@ -351,7 +365,7 @@ export function FieldTags({
 					onChange={handleChange}
 					onKeyDown={handleKeyDown}
 					onPaste={handlePaste}
-					onFocus={withSuggestions ? () => setOpen(true) : undefined}
+					onFocus={withSuggestions ? () => { if (!isModalInitialFocus()) setOpen(true); } : undefined}
 					role={withSuggestions ? 'combobox' : undefined}
 					aria-autocomplete={withSuggestions ? 'list' : undefined}
 					aria-expanded={withSuggestions ? isOpen : undefined}
@@ -366,6 +380,7 @@ export function FieldTags({
 					aria-describedby={describedBy}
 				/>
 			</div>
+			{withSuggestions && <ListChevron open={isOpen} listId={listboxId} disabled={disabled || !canAdd} onToggle={toggleList} rightClass="right-1" />}
 			{isOpen && (
 				<ul id={listboxId} role="listbox" aria-label={listLabel} className={LIST_CLASS}>
 					{rows.ranked.map((row, i) => (

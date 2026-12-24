@@ -42,6 +42,26 @@ export function focusFirstIn(container: HTMLElement): void {
  *    the header that comes first in the DOM), else the first focusable element of the container, or the container (see `focusFirstIn`).
  */
 export function focusInitialIn(container: HTMLElement, preferred?: HTMLElement | null): void {
+	initialFocusDepth += 1;
+	try {
+		focusInitialInner(container, preferred);
+	} finally {
+		initialFocusDepth -= 1;
+	}
+}
+
+let initialFocusDepth = 0;
+
+/**
+ * True while a modal is giving its initial focus (`focusInitialIn`): the focus event of a field in that moment was not asked for by the user, so a field
+ * with a suggestion list does not open it (a list opened by itself over the footer of a dialog, 2026-12-24). A later click, ArrowDown, typing or the
+ * chevron opens it. The focus event is synchronous with `focus()`, so the flag is set when the field's handler runs.
+ */
+export function isModalInitialFocus(): boolean {
+	return initialFocusDepth > 0;
+}
+
+function focusInitialInner(container: HTMLElement, preferred?: HTMLElement | null): void {
 	const marked = Array.from(container.querySelectorAll<HTMLElement>('[data-autofocus]')).find((el) => el.matches(FOCUSABLE_SELECTOR) || el.hasAttribute('tabindex'));
 	if (marked) {
 		marked.focus();

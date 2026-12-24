@@ -1,17 +1,16 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 
+import { isModalInitialFocus } from '@dsl-ui/utils/focusTrap.js';
 import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
 
 import { Spinner } from '../display/Spinner.js';
+import { LIST_CONTENT_CLASS, ListChevron, modalBodyOf, useListSide } from './_listParts.js';
 
 const inputClass =
 	'block w-full rounded border border-border bg-surface text-content px-3 py-2 pr-16 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed';
 
 const inputErrorClass = 'border-red-500 focus:border-red-500 focus:ring-red-500';
-
-const CONTENT_CLASS =
-	'z-50 w-[var(--radix-popover-trigger-width)] bg-surface border border-border rounded shadow-md max-h-60 overflow-y-auto';
 
 export interface FieldAsyncSelectOption {
 	label: string;
@@ -86,6 +85,7 @@ export function FieldAsyncSelect({
 	const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const requestIdRef = useRef(0);
 	const inputRef = useRef<HTMLInputElement>(null);
+	const listSide = useListSide(isOpen, inputRef.current);
 
 	// Cancel pending timers on unmount to avoid setState on unmounted component
 	useEffect(() => {
@@ -225,7 +225,8 @@ export function FieldAsyncSelect({
 	}
 
 	function handleFocus() {
-		if (!disabled) {
+		// The initial focus of a dialog is not the user asking for the list: it would open over the footer.
+		if (!disabled && !isModalInitialFocus()) {
 			// Coming back before the delayed close of a previous blur fired: keep the list open.
 			if (blurTimerRef.current) {
 				clearTimeout(blurTimerRef.current);
@@ -234,6 +235,22 @@ export function FieldAsyncSelect({
 			setIsOpen(true);
 			triggerLoad(inputValue);
 		}
+	}
+
+	// The chevron shows the list (loading it) or closes it; the focus stays in the input.
+	function toggleList() {
+		if (isOpen) {
+			setIsOpen(false);
+			setActiveIndex(-1);
+			return;
+		}
+		if (blurTimerRef.current) {
+			clearTimeout(blurTimerRef.current);
+		}
+		setHasSearched(false);
+		setIsOpen(true);
+		triggerLoad(inputValue);
+		inputRef.current?.focus();
 	}
 
 	function handleSelect(opt: FieldAsyncSelectOption) {
@@ -357,7 +374,8 @@ export function FieldAsyncSelect({
 							autoComplete="off"
 							className={`${inputClass}${error ? ` ${inputErrorClass}` : ''}`}
 						/>
-						<div className="absolute inset-y-0 right-0 flex items-center pr-2 gap-1 pointer-events-none">
+						<ListChevron open={isOpen} listId={listboxId} disabled={disabled} onToggle={toggleList} rightClass={value !== null || isLoading ? 'right-7' : 'right-1'} />
+							<div className="absolute inset-y-0 right-0 flex items-center pr-2 gap-1 pointer-events-none">
 							{isLoading && <Spinner size="sm" />}
 						</div>
 						{value !== null && !isLoading && (
@@ -396,11 +414,15 @@ export function FieldAsyncSelect({
 						align="start"
 						sideOffset={4}
 						onOpenAutoFocus={e => e.preventDefault()}
+						// Inside a dialog or drawer the list stays within its body: it flips above the field or shrinks and scrolls, and never covers the footer.
+						side={listSide}
+						collisionBoundary={modalBodyOf(inputRef.current)}
+						collisionPadding={8}
 						// The input row (input, clear button) is the anchor, not a trigger: Radix would count a click on it as outside and close the list.
 						onInteractOutside={e => {
 							if (e.target instanceof Node && inputRef.current?.parentElement?.contains(e.target)) e.preventDefault();
 						}}
-						className={CONTENT_CLASS}
+						className={LIST_CONTENT_CLASS}
 					>
 						<ul role="listbox" id={listboxId} aria-label={label}>
 							{showOptions &&

@@ -1,16 +1,19 @@
 import React, { useId, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
+import { ChevronDown } from 'lucide-react';
 
 import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
+
+import { LIST_CONTENT_CLASS, modalBodyOf, useListSide } from './_listParts.js';
 
 const PILL_CLASS =
 	'inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium';
 
 const CONTAINER_BASE =
-	'mt-1 min-h-[38px] w-full rounded border bg-surface text-content px-3 py-2 text-sm flex flex-wrap gap-1 items-center focus:outline-none focus:ring-1 focus:ring-primary';
+	'relative pr-8 mt-1 min-h-[38px] w-full rounded border bg-surface text-content px-3 py-2 text-sm flex flex-wrap gap-1 items-center focus:outline-none focus:ring-1 focus:ring-primary';
 
-const CONTENT_CLASS =
-	'z-50 w-[var(--radix-popover-trigger-width)] bg-surface border border-border rounded shadow-md max-h-60 overflow-y-auto';
+// The footer of the list: the pick stays open to tick several options, so closing it is one visible click.
+const DONE_CLASS = 'sticky bottom-0 w-full border-t border-border bg-surface px-3 py-2 text-right text-sm font-medium text-primary hover:bg-muted-bg cursor-pointer';
 
 export interface FieldMultiSelectOption {
 	value: string;
@@ -57,6 +60,7 @@ export function FieldMultiSelect({
 	useWarnMissingOnSolidToken(open);
 	const [activeIndex, setActiveIndex] = useState(0);
 	const containerRef = useRef<HTMLDivElement>(null);
+	const listSide = useListSide(open, containerRef.current);
 	const id = useId();
 
 	function toggleOption(optValue: string) {
@@ -157,7 +161,8 @@ export function FieldMultiSelect({
 						onKeyDown={handleContainerKeyDown}
 						className={`${CONTAINER_BASE} ${borderClass} ${disabledClass}`}
 					>
-						{value.length === 0 ? (
+						<ChevronDown aria-hidden="true" className={`pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
+							{value.length === 0 ? (
 							<span className="text-muted">{placeholder}</span>
 						) : (
 							<>
@@ -197,7 +202,15 @@ export function FieldMultiSelect({
 						align="start"
 						sideOffset={4}
 						onOpenAutoFocus={e => e.preventDefault()}
-						className={CONTENT_CLASS}
+						// The field is the anchor and toggles itself: a press on it must not also count as outside (it would close, then the click reopen).
+						onInteractOutside={e => {
+							if (e.target instanceof Node && containerRef.current?.contains(e.target)) e.preventDefault();
+						}}
+						// Inside a dialog or drawer the list stays within its body: it flips above the field or shrinks and scrolls, and never covers the footer.
+						side={listSide}
+						collisionBoundary={modalBodyOf(containerRef.current)}
+						collisionPadding={8}
+						className={LIST_CONTENT_CLASS}
 						role="listbox"
 						aria-multiselectable="true"
 						aria-label={label}
@@ -240,7 +253,17 @@ export function FieldMultiSelect({
 								</button>
 							);
 						})}
-					</Popover.Content>
+					<button
+								type="button"
+								onClick={() => {
+									setOpen(false);
+									containerRef.current?.focus();
+								}}
+								className={DONE_CLASS}
+							>
+								Done
+							</button>
+						</Popover.Content>
 				</Popover.Portal>
 			</Popover.Root>
 
