@@ -281,7 +281,7 @@ items:
         variant: "$vars.Banner__variant"
         overlay: "$vars.Banner__overlay"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | danger / warning / info | no |\n| `ariaLabel` | string | no |\n| `announce` | unknown | no |\n| `items` | array | no |\n| `action` | array | no |\n| `data` | record | no |\n| `overlay` | boolean | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `variant` | danger / warning / info | no |\n| `ariaLabel` | string | no |\n| `announce` | unknown | no |\n| `items` | array | no |\n| `action` | array | no |\n| `details` | array | no |\n| `detailsLabel` | string | no |\n| `data` | record | no |\n| `overlay` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

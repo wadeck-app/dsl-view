@@ -4,6 +4,7 @@ $vars:
   ActionButton__label: "ActionButton"
   ActionButton__iconOnly: false
   ActionButton__variant: "primary"
+  ActionButton__underline: "hover"
   ActionButton__size: "xs"
   ActionButton__disabled: false
   ActionButton__loadingStyle: "orbit"
@@ -128,6 +129,16 @@ items:
                 label: "neutral"
               - value: "ghost"
                 label: "ghost"
+              - value: "link"
+                label: "link"
+          - $type: "FieldSelect"
+            label: "underline"
+            bind: "ActionButton__underline"
+            options:
+              - value: "hover"
+                label: "hover"
+              - value: "always"
+                label: "always"
           - $type: "FieldSelect"
             label: "size"
             bind: "ActionButton__size"
@@ -154,11 +165,12 @@ items:
         label: "$vars.ActionButton__label"
         iconOnly: "$vars.ActionButton__iconOnly"
         variant: "$vars.ActionButton__variant"
+        underline: "$vars.ActionButton__underline"
         size: "$vars.ActionButton__size"
         disabled: "$vars.ActionButton__disabled"
         loadingStyle: "$vars.ActionButton__loadingStyle"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `action` | string | yes |\n| `label` | string | yes |\n| `params` | record | no |\n| `body` | record | no |\n| `icon` | string | no |\n| `iconOnly` | boolean | no |\n| `variant` | primary / secondary / danger / danger-outline / success / neutral / ghost | no |\n| `size` | xs / sm / md | no |\n| `sizeOverrideReason` | string | no |\n| `ariaLabel` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `actionPending` | record | no |\n| `loadingStyle` | orbit / none | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `action` | string | yes |\n| `label` | string | yes |\n| `params` | record | no |\n| `body` | record | no |\n| `icon` | string | no |\n| `iconOnly` | boolean | no |\n| `variant` | primary / secondary / danger / danger-outline / success / neutral / ghost / link | no |\n| `underline` | hover / always | no |\n| `size` | xs / sm / md | no |\n| `sizeOverrideReason` | string | no |\n| `ariaLabel` | string | no |\n| `disabled` | boolean | no |\n| `disabledReason` | string | no |\n| `actionPending` | record | no |\n| `loadingStyle` | orbit / none | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
