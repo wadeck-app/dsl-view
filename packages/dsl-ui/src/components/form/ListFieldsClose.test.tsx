@@ -82,6 +82,19 @@ describe.each([
 		await waitFor(() => expect(list()).toBeNull());
 	});
 
+	it('a click on the field, which still has the focus after Escape, reopens the list', async () => {
+		const user = userEvent.setup();
+		render(<Field />);
+		await user.click(screen.getByRole('combobox'));
+		await optionsShown();
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(list()).toBeNull());
+		expect(document.activeElement).toBe(screen.getByRole('combobox'));
+		await user.click(screen.getByRole('combobox'));
+		await optionsShown();
+		expect(list()).not.toBeNull();
+	});
+
 	it('the chevron stays out of the tab order', () => {
 		render(<Field />);
 		expect(screen.getByRole('button', { name: 'Show options' })).toHaveAttribute('tabindex', '-1');

@@ -232,6 +232,8 @@ export function FieldAutocomplete({
 							value={inputValue}
 							onChange={handleInputChange}
 							onFocus={handleFocus}
+							// The field already has the focus after the list was closed: a click reopens it (no focus event comes).
+							onClick={() => { if (!open && !disabled && filteredOptions.length > 0) setOpen(true); }}
 							onBlur={handleBlur}
 							onKeyDown={handleKeyDown}
 							placeholder={placeholder}

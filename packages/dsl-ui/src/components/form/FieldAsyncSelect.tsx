@@ -367,6 +367,8 @@ export function FieldAsyncSelect({
 							value={inputValue}
 							onChange={handleInputChange}
 							onFocus={handleFocus}
+							// The field already has the focus after the list was closed: a click reopens it (no focus event comes).
+							onClick={() => { if (!isOpen && !disabled) { setHasSearched(false); setIsOpen(true); triggerLoad(inputValue); } }}
 							onKeyDown={handleKeyDown}
 							onBlur={handleBlur}
 							placeholder={placeholder}

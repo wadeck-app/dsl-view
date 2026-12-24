@@ -366,6 +366,8 @@ export function FieldTags({
 					onKeyDown={handleKeyDown}
 					onPaste={handlePaste}
 					onFocus={withSuggestions ? () => { if (!isModalInitialFocus()) setOpen(true); } : undefined}
+					// The field already has the focus after the list was closed: a click reopens it (no focus event comes).
+					onClick={withSuggestions ? () => { if (!disabled && canAdd) setOpen(true); } : undefined}
 					role={withSuggestions ? 'combobox' : undefined}
 					aria-autocomplete={withSuggestions ? 'list' : undefined}
 					aria-expanded={withSuggestions ? isOpen : undefined}
