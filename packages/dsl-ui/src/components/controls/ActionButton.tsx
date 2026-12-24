@@ -30,7 +30,10 @@ export interface ActionButtonProps {
 	icon?: string;
 	/** Show only the icon (needs `icon`); `label` remains the accessible name and the tooltip. */
 	iconOnly?: boolean;
-	variant?: 'primary' | 'secondary' | 'danger' | 'danger-outline' | 'success' | 'neutral' | 'ghost';
+	/** `link`: drawn as a link (text colour, underlined on hover), for a click that runs the action but must read as a link ("Open the extensions page"). */
+	variant?: 'primary' | 'secondary' | 'danger' | 'danger-outline' | 'success' | 'neutral' | 'ghost' | 'link';
+	/** Only with `variant: link`: `always` underlines the text at rest (hover only by default). */
+	underline?: 'hover' | 'always';
 	/** Geometry belongs to the design system: callers pick a size, never a padding. */
 	size?: 'xs' | 'sm' | 'md';
 	/** Inside a bar that owns the button size, keeps `size` and says why (without a reason the bar wins and the author is told). */
@@ -75,6 +78,7 @@ export function ActionButton({
 	icon,
 	iconOnly = false,
 	variant = 'primary',
+	underline,
 	size,
 	sizeOverrideReason,
 	ariaLabel,
@@ -124,6 +128,7 @@ export function ActionButton({
 	return (
 		<Button
 			variant={variant}
+			underline={underline}
 			size={resolvedSize}
 			sizeOverrideReason={sizeOverrideReason}
 			onClick={handleClick}

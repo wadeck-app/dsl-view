@@ -24,7 +24,8 @@ export const ActionButtonNodeSchema = baseNode.extend({
 	body: dsl(z.record(z.string(), z.unknown())).optional(),
 	icon: z.string().optional(),
 	iconOnly: dsl(z.boolean()).optional(),
-	variant: dsl(z.enum(['primary', 'secondary', 'danger', 'danger-outline', 'success', 'neutral', 'ghost'])).optional(),
+	variant: dsl(z.enum(['primary', 'secondary', 'danger', 'danger-outline', 'success', 'neutral', 'ghost', 'link'])).optional(),
+	underline: dsl(z.enum(['hover', 'always'])).optional(),
 	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
 	sizeOverrideReason: z.string().optional(),
 	ariaLabel: z.string().optional(),
@@ -375,6 +376,8 @@ export const BannerNodeSchema = baseNode.extend({
 	announce: z.unknown().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	action: dsl(z.array(z.unknown())).optional(),
+	details: dsl(z.array(z.unknown())).optional(),
+	detailsLabel: z.string().default('Show details'),
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 	overlay: dsl(z.boolean()).default(false),
 });

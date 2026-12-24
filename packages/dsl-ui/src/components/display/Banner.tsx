@@ -1,7 +1,8 @@
 import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
-import { Info, TriangleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ChevronDown, Info, TriangleAlert } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 
+import { IconButton } from '../controls/IconButton.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
@@ -45,6 +46,14 @@ export interface BannerProps {
 	 * @slot tag:button
 	 */
 	action?: ReactNode;
+	/**
+	 * The explanation (steps, paths, causes) kept out of sight: the banner stays ONE line with its action and an info button opens this text under it, closed
+	 * again by the same button. Use it for what the reader does not need at a glance, since the user is often not on the page for the notice.
+	 * @slot tag:atomic, tag:composite
+	 */
+	details?: ReactNode;
+	/** Accessible name and tooltip of the button that opens `details`. @default 'Show details' */
+	detailsLabel?: string;
 	/** Data attributes written on the banner (`{ source: 'terminal' }` gives `data-source="terminal"`), for a host that finds it again. Same as `data` on `Badge`. */
 	data?: Record<string, string | number | boolean>;
 	/**
@@ -63,7 +72,10 @@ export interface BannerProps {
  * @registryCategory composite
  * @registryTags banner message feedback alert action
  */
-export function Banner({ variant = 'info', ariaLabel, announce, children, action, data, overlay = false }: BannerProps) {
+export function Banner({ variant = 'info', ariaLabel, announce, children, action, details, detailsLabel, data, overlay = false }: BannerProps) {
+	const [detailsOpen, setDetailsOpen] = useState(false);
+	const detailsId = useId();
+	const hasDetails = details !== undefined && details !== null && details !== false && details !== '';
 	warnUnknownChoice('Banner', 'announce', announce, ANNOUNCE_CHOICES);
 	if (overlay !== undefined && typeof overlay !== 'boolean') {
 		reportAuthoringMistake(`[Banner] overlay must be true or false; got ${JSON.stringify(overlay)}, ignored.`);
@@ -74,6 +86,21 @@ export function Banner({ variant = 'info', ariaLabel, announce, children, action
 			<Icon aria-hidden="true" className={ICON_CLASS} />
 			<div className={BODY_CLASS}>{children}</div>
 			{action}
+			{hasDetails && (
+				<IconButton
+					icon={<ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${detailsOpen ? 'rotate-180' : ''}`} />}
+					aria-label={typeof detailsLabel === 'string' && detailsLabel.trim() !== '' ? detailsLabel : 'Show details'}
+					aria-expanded={detailsOpen}
+					aria-controls={detailsId}
+					size="icon-sm"
+					onClick={() => setDetailsOpen(open => !open)}
+				/>
+			)}
+			{hasDetails && detailsOpen && (
+				<div id={detailsId} className="basis-full pl-6 text-sm">
+					{details}
+				</div>
+			)}
 		</div>
 	);
 }

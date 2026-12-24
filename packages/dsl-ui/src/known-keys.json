@@ -61,6 +61,7 @@
 			"params",
 			"size",
 			"sizeOverrideReason",
+			"underline",
 			"variant"
 		],
 		"category": "atomic",
@@ -198,6 +199,8 @@
 			"announce",
 			"ariaLabel",
 			"data",
+			"details",
+			"detailsLabel",
 			"items",
 			"overlay",
 			"variant"
@@ -209,6 +212,10 @@
 			],
 			"action": [
 				"button"
+			],
+			"details": [
+				"atomic",
+				"composite"
 			]
 		},
 		"category": "composite",
@@ -220,7 +227,9 @@
 			"action"
 		],
 		"uses": [
-			"Icon"
+			"ChevronDown",
+			"Icon",
+			"IconButton"
 		]
 	},
 	"Breadcrumb": {
