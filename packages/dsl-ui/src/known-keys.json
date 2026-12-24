@@ -1105,8 +1105,8 @@
 		],
 		"uses": [
 			"Button",
+			"ModalBackdrop",
 			"RadixDialog.Content",
-			"RadixDialog.Overlay",
 			"RadixDialog.Portal",
 			"RadixDialog.Root",
 			"RadixDialog.Title",
@@ -1235,8 +1235,8 @@
 		],
 		"uses": [
 			"Button",
+			"ModalBackdrop",
 			"RadixDialog.Content",
-			"RadixDialog.Overlay",
 			"RadixDialog.Portal",
 			"RadixDialog.Root",
 			"RadixDialog.Title",
