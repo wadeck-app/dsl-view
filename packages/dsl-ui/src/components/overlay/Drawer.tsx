@@ -175,7 +175,7 @@ export function Drawer({
 
 					{/* Body */}
 					<DrawerCloseContext.Provider value={onClose}>
-						<div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
+						<div data-modal-body="" className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
 
 						{/* Footer */}
 						{footer && (

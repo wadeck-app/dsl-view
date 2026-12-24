@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
+import { ChevronDown } from 'lucide-react';
 
 import { FieldWrapper } from './FieldWrapper.js';
 import { usableOptions } from '@dsl-ui/utils/usableOptions.js';
@@ -7,7 +8,9 @@ import { usableOptions } from '@dsl-ui/utils/usableOptions.js';
 const inputClass =
 	'block w-full rounded border border-border bg-surface text-content px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed';
 
-const CONTENT_CLASS = 'z-50 w-[var(--radix-popover-trigger-width)] bg-surface border border-border rounded shadow-md max-h-60 overflow-y-auto';
+// The list is at most 15rem high and never taller than the room Radix finds inside its boundary (the body of the dialog it sits in, see `data-modal-body`): it scrolls inside, and the footer of the dialog stays uncovered.
+const CONTENT_CLASS = 'z-50 w-[var(--radix-popover-trigger-width)] bg-surface border border-border rounded shadow-md max-h-[min(15rem,var(--radix-popover-content-available-height))] overflow-y-auto';
+const CHEVRON_CLASS = 'absolute right-1 top-1/2 mt-0.5 -translate-y-1/2 rounded p-1 text-muted hover:text-content focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed';
 
 const OPTION_CLASS = 'w-full text-left px-3 py-2 text-sm text-content hover:bg-muted-bg cursor-pointer';
 
@@ -77,6 +80,7 @@ export function FieldAutocomplete({
 	// Set on focus with showAllOnFocus, cleared by the first keystroke: the chosen label is then not a filter.
 	const [showAll, setShowAll] = useState(false);
 	const isSelectingRef = useRef(false);
+	const [wrapperEl, setWrapperEl] = useState<HTMLDivElement | null>(null);
 	const listId = useId();
 
 	useEffect(() => {
@@ -143,9 +147,29 @@ export function FieldAutocomplete({
 	}
 
 	function handleBlur() {
-		if (strict && !isSelectingRef.current) {
-			settleStrictText();
+		if (isSelectingRef.current) {
+			return;
 		}
+		if (strict) {
+			settleStrictText();
+			return;
+		}
+		// Leaving the field closes the list, whichever way the focus leaves.
+		setOpen(false);
+		setActiveIndex(NO_ACTIVE_OPTION);
+	}
+
+	// The chevron shows every option (the chosen label would filter the list down to one) or closes the list; the focus stays in the input.
+	function toggleList() {
+		if (open) {
+			setOpen(false);
+			setActiveIndex(NO_ACTIVE_OPTION);
+			return;
+		}
+		setShowAll(true);
+		setActiveIndex(NO_ACTIVE_OPTION);
+		setOpen(options.length > 0);
+		wrapperEl?.querySelector('input')?.focus();
 	}
 
 	function handleSelect(opt: FieldAutocompleteOption) {
@@ -196,6 +220,7 @@ export function FieldAutocomplete({
 		<FieldWrapper label={label} description={description} helpText={helpText}>
 			{control => (
 				<Popover.Root open={open} onOpenChange={setOpen}>
+					<div ref={setWrapperEl} className="relative">
 					<Popover.Anchor asChild>
 						<input
 							{...control}
@@ -212,10 +237,25 @@ export function FieldAutocomplete({
 							onKeyDown={handleKeyDown}
 							placeholder={placeholder}
 							disabled={disabled}
-							className={`mt-1 ${inputClass}`}
+							className={`mt-1 pr-9 ${inputClass}`}
 							autoComplete="off"
 						/>
 					</Popover.Anchor>
+					{/* Out of the tab order (the keyboard has ArrowDown and Escape) and it never takes the focus from the input. */}
+					<button
+						type="button"
+						tabIndex={-1}
+						disabled={disabled}
+						aria-label={open ? 'Hide options' : 'Show options'}
+						aria-expanded={open}
+						aria-controls={open ? listId : undefined}
+						onMouseDown={e => e.preventDefault()}
+						onClick={toggleList}
+						className={CHEVRON_CLASS}
+					>
+						<ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
+					</button>
+					</div>
 					<Popover.Portal>
 						<Popover.Content
 							id={listId}
@@ -223,6 +263,9 @@ export function FieldAutocomplete({
 							aria-label={label}
 							align="start"
 							sideOffset={4}
+							// Inside a dialog or drawer the list stays within its body: it flips above the field or shrinks and scrolls, and never covers the footer.
+							collisionBoundary={wrapperEl?.closest('[data-modal-body]') ?? undefined}
+							collisionPadding={8}
 							onOpenAutoFocus={e => e.preventDefault()}
 							// A press on the list's scrollbar must not blur the input: with `strict` a blur settles the text.
 							onMouseDown={e => e.preventDefault()}

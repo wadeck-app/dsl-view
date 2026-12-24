@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
+import { Dialog } from '../overlay/Dialog.js';
 import { FieldAutocomplete } from './FieldAutocomplete.js';
 
 const meta: Meta<typeof FieldAutocomplete> = {
@@ -63,5 +64,20 @@ export const Disabled: Story = {
 		options: countries,
 		disabled: true,
 		placeholder: 'Disabled',
+	},
+};
+
+// The list opens inside the body of the dialog: it flips above the field or shrinks and scrolls, and never covers the footer (Save / Cancel).
+export const InsideADialog: Story = {
+	parameters: { layout: 'fullscreen' },
+	render: () => {
+		const categories = Array.from({ length: 24 }, (_, i) => ({ value: `cat-${i}`, label: `category-${i}: denied (default)` }));
+		return (
+			<Dialog title="Add a bypass to 8 sessions" open actions={<><button type="button">Cancel</button><button type="button">Add</button></>}>
+				<p style={{ marginBottom: 8 }}>8 sessions</p>
+				<div style={{ display: 'flex', gap: 8, marginBottom: 12 }}><span>git-commit-push</span><span>rm</span><span>kill</span></div>
+				<div style={{ minHeight: 220 }}><Controlled label="Add a category" options={categories} value="" onChange={() => {}} placeholder="Type to search the categories" /></div>
+			</Dialog>
+		);
 	},
 };

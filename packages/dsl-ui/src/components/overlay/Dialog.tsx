@@ -221,7 +221,7 @@ export function Dialog({
 							<DialogCloseContext.Provider value={handleClose}>
 							<DialogRequestCloseContext.Provider value={{ requestClose, dismissible }}>
 								{/* Body */}
-								<div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-sm text-content">{children}</div>
+								<div ref={bodyRef} data-modal-body="" className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-sm text-content">{children}</div>
 
 								{/* Outside the scroll area: stays in view however far the body is scrolled */}
 								{alertText && <div role="alert" className="border-t border-border bg-danger-bg px-4 py-2 text-sm text-danger">{alertText}</div>}
