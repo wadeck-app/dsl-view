@@ -86,6 +86,7 @@ $vars:
   FieldTime__required: false
   FieldWrapper__label: "FieldWrapper"
   FieldWrapper__required: false
+  FieldWrapper__empty: false
   FieldWrapper__hideLabel: false
   TimePicker__is12Hour: false
   TimePicker__disabled: false
@@ -157,7 +158,7 @@ items:
         label: "form"
     items:
       - $type: "Markdown"
-        text: "Primary save button; inside a Form it submits and takes pending/unsaved state from the form, outside it uses onClick. `loadingStyle` (default `sweep`; also dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes: none changes the button size or label, `spinner` draws its arc over the label) shows the wait."
+        text: "Inside a Form it is also off, with the first blocking message (\"Title: Required\") as its tooltip, before \"No changes to save\". Primary save button; inside a Form it submits and takes pending/unsaved state from the form, outside it uses onClick. `loadingStyle` (default `sweep`; also dots, bar, pulse, orbit, fill, ring, sparkle, shimmer, glow, stripes: none changes the button size or label, `spinner` draws its arc over the label) shows the wait."
       - $type: "HorizontalStack"
         wrap: true
         items:
@@ -764,14 +765,18 @@ items:
             label: "required"
             bind: "FieldWrapper__required"
           - $type: "Switch"
+            label: "empty"
+            bind: "FieldWrapper__empty"
+          - $type: "Switch"
             label: "hideLabel"
             bind: "FieldWrapper__hideLabel"
       - $type: "FieldWrapper"
         label: "$vars.FieldWrapper__label"
         required: "$vars.FieldWrapper__required"
+        empty: "$vars.FieldWrapper__empty"
         hideLabel: "$vars.FieldWrapper__hideLabel"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `required` | boolean | no |\n| `error` | string | no |\n| `id` | string | no |\n| `hideLabel` | boolean | no |\n| `items` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `required` | boolean | no |\n| `error` | string | no |\n| `empty` | boolean | no |\n| `id` | string | no |\n| `hideLabel` | boolean | no |\n| `items` | array | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

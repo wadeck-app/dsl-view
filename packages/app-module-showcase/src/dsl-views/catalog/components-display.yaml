@@ -44,7 +44,7 @@ $vars:
   CodeBlock__text: "CodeBlock"
   CodeBlock__wrap: false
   CodeBlock__copyable: false
-  CodeBlock__copyPlacement: "end"
+  CodeBlock__copyPlacement: "top"
   HighlightedText__text: "HighlightedText"
   HighlightedText__caseSensitive: false
   Markdown__collapsed: false
@@ -475,7 +475,7 @@ items:
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: series)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `data` | array | no |\n| `xAxisKey` | string | yes |\n| `xAxisType` | time / category | yes |\n| `xFormat` | unknown | no |\n| `yFormat` | unknown | no |\n| `yUnit` | string | no |\n| `variant` | default / sparkline | no |\n| `showLegend` | boolean | no |\n| `height` | number | no |\n| `fill` | boolean | no |\n| `ariaLabel` | string | no |\n| `xLabelKey` | string | no |\n| `tooltipTitleKey` | string | no |\n| `tooltipNoteKey` | string | no |\n| `showYAxis` | boolean | no |\n| `xTickInterval` | auto / all | no |\n| `yAllowDecimals` | boolean | no |\n| `series` | array | yes |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `data` | array | no |\n| `error` | string | no |\n| `emptyMessage` | string | no |\n| `xAxisKey` | string | yes |\n| `xAxisType` | time / category | yes |\n| `xFormat` | unknown | no |\n| `yFormat` | unknown | no |\n| `yUnit` | string | no |\n| `variant` | default / sparkline | no |\n| `showLegend` | boolean | no |\n| `height` | number | no |\n| `fill` | boolean | no |\n| `ariaLabel` | string | no |\n| `xLabelKey` | string | no |\n| `tooltipTitleKey` | string | no |\n| `tooltipNoteKey` | string | no |\n| `showYAxis` | boolean | no |\n| `xTickInterval` | auto / all | no |\n| `yAllowDecimals` | boolean | no |\n| `series` | array | yes |"
   - $type: "Card"
     header:
       - $type: "Tag"
