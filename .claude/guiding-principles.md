@@ -64,6 +64,7 @@ The type of a source is always written (`$type`), never implied by the host: no 
 - Components style themselves from semantic tokens, never raw palette classes and never Tailwind `dark:` variants — a `dark:` variant applies under any `.dark` ancestor, so a component using one cannot be nested in a `ThemeScope` that re-asserts light. Enforced by `dsl-ui/no-dark-variant`, no exemptions.
 - Where the colour itself is the meaning (tag identity, HTTP method, status family), use the named hue tokens: `bg-hue-<name>-bg` and `text-hue-<name>`.
 - Write Tailwind class names out in full. Tailwind scans source text, so a class assembled at runtime — `bg-hue-${hue}-bg`, `h-[calc(100vh-${n}rem)]` — generates no CSS rule and the element carries an attribute with nothing behind it.
+- dsl-ui inserts no `<style>` element at runtime: a host runs `style-src 'self'` and would block it (2026-12-24, user decision). The modals (`Dialog`, `Drawer`, `ConfirmDialog`, the image lightbox) draw their own `ModalBackdrop` instead of `RadixDialog.Overlay` (its react-remove-scroll injects a style) and lock the page scroll through the CSSOM; Radix keeps the focus trap, aria-hidden, Escape and outside-press. A new dependency that injects styles is refused or wrapped the same way. Enforced: `ModalNoInjectedStyle.test.tsx` (counts `<style>` elements with each modal open).
 - `ThemeScope` themes a subtree via the cascade; `ThemeContext`/`useTheme` toggles the app. See `.claude/docs/theming.md`.
 
 ## Component geometry / sizing

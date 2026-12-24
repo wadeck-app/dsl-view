@@ -1,4 +1,5 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
+import { ModalBackdrop } from '../overlay/ModalBackdrop.js';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import React, { useEffect } from 'react';
 
@@ -57,7 +58,7 @@ export function ImageLightbox({ items, index, onIndexChange }: ImageLightboxProp
 	return (
 		<RadixDialog.Root open onOpenChange={next => { if (!next) onIndexChange(null); }}>
 			<RadixDialog.Portal>
-				<RadixDialog.Overlay className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" data-testid="image-lightbox-backdrop">
+				<ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" data-testid="image-lightbox-backdrop">
 					<RadixDialog.Content
 						aria-describedby={undefined}
 						className={CONTENT_CLASS}
@@ -86,7 +87,7 @@ export function ImageLightbox({ items, index, onIndexChange }: ImageLightboxProp
 							</Button>
 						</div>
 					</RadixDialog.Content>
-				</RadixDialog.Overlay>
+				</ModalBackdrop>
 			</RadixDialog.Portal>
 		</RadixDialog.Root>
 	);

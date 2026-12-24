@@ -6,6 +6,7 @@ import { focusInitialIn } from '@dsl-ui/utils/focusTrap.js';
 import { booleanOf, textOf } from '@dsl-ui/utils/stackSemantics.js';
 
 import { Button } from '../controls/_Button.js';
+import { ModalBackdrop } from './ModalBackdrop.js';
 import { handleModalEscape } from './modalEscape.js';
 import { useOpenerFocus } from './useOpenerFocus.js';
 
@@ -171,7 +172,7 @@ export function Dialog({
 			)}
 			<RadixDialog.Root open={isOpen} onOpenChange={next => (next ? setOpen(true) : handleDismiss())}>
 				<RadixDialog.Portal>
-					<RadixDialog.Overlay className={['fixed inset-0 z-50 flex items-center justify-center bg-black/50', phoneFullScreen ? 'p-0 sm:p-4' : 'p-4'].join(' ')} data-testid="dialog-backdrop">
+					<ModalBackdrop className={['fixed inset-0 z-50 flex items-center justify-center bg-black/50', phoneFullScreen ? 'p-0 sm:p-4' : 'p-4'].join(' ')} data-testid="dialog-backdrop">
 						<RadixDialog.Content
 							ref={contentRef}
 							aria-modal="true"
@@ -238,7 +239,7 @@ export function Dialog({
 							</DialogRequestCloseContext.Provider>
 							</DialogCloseContext.Provider>
 						</RadixDialog.Content>
-					</RadixDialog.Overlay>
+					</ModalBackdrop>
 				</RadixDialog.Portal>
 			</RadixDialog.Root>
 		</>

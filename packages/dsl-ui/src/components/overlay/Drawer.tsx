@@ -6,6 +6,7 @@ import { focusInitialIn } from '@dsl-ui/utils/focusTrap.js';
 
 import { Button } from '../controls/_Button.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { ModalBackdrop } from './ModalBackdrop.js';
 import { handleModalEscape } from './modalEscape.js';
 import { useOpenerFocus } from './useOpenerFocus.js';
 
@@ -116,7 +117,8 @@ export function Drawer({
 			{/* Mounted while it slides out, although Radix considers it closed */}
 			<RadixDialog.Portal forceMount>
 				{/* Backdrop. Closed (sliding out), it must not catch presses: `inert` */}
-				<RadixDialog.Overlay
+				<ModalBackdrop
+					locked={open}
 					inert={!open}
 					className={[
 						'fixed inset-0 z-40 bg-black/50 transition-opacity duration-300',
