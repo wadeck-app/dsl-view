@@ -98,6 +98,29 @@ describe('DataTable selectableCondition', () => {
 		expect(box('3').closest('[title]')).toBeNull();
 	});
 
+	it('notSelectableReasonField gives each row its own tooltip; the table reason is the fallback, a blank field too', () => {
+		const withWhy = [
+			{ id: '1', name: 'a', ok: false, why: 'Expired' },
+			{ id: '2', name: 'b', ok: false, why: 'Answered on another machine' },
+			{ id: '3', name: 'c', ok: false, why: '  ' },
+			{ id: '4', name: 'd', ok: false },
+			{ id: '5', name: 'e', ok: true, why: 'ignored: the row is selectable' },
+		];
+		render(<DataTable rows={withWhy} columns={cols} selectable selectableCondition="ok" notSelectableReason="Not available" notSelectableReasonField="why" />);
+		expect(box('1').closest('[title]')?.getAttribute('title')).toBe('Expired');
+		expect(box('2').closest('[title]')?.getAttribute('title')).toBe('Answered on another machine');
+		expect(box('3').closest('[title]')?.getAttribute('title')).toBe('Not available');
+		expect(box('4').closest('[title]')?.getAttribute('title')).toBe('Not available');
+		expect(box('5').closest('[title]')).toBeNull();
+	});
+
+	it('notSelectableReasonField alone, without a table reason: a row without a text has no tooltip', () => {
+		const withWhy = [{ id: '1', name: 'a', ok: false, why: 'Expired' }, { id: '2', name: 'b', ok: false }];
+		render(<DataTable rows={withWhy} columns={cols} selectable selectableCondition="ok" notSelectableReasonField="why" />);
+		expect(box('1').closest('[title]')?.getAttribute('title')).toBe('Expired');
+		expect(box('2').closest('[title]')).toBeNull();
+	});
+
 	it('a row that stops being selectable leaves the selection', () => {
 		const { rerender } = render(<DataTable rows={rows} columns={cols} selectable selectableCondition="ok" />);
 		click('2');

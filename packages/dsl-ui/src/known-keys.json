@@ -867,6 +867,7 @@
 			"minWidth",
 			"navigateTo",
 			"notSelectableReason",
+			"notSelectableReasonField",
 			"onAction",
 			"onBatchAction",
 			"onRowClick",

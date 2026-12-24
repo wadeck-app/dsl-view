@@ -1648,6 +1648,7 @@ export const DataTableNodeSchema = baseNode.extend({
 	selectable: dsl(z.boolean()).optional(),
 	selectableCondition: z.string().optional(),
 	notSelectableReason: z.string().optional(),
+	notSelectableReasonField: z.string().optional(),
 	batchActions: dsl(z.array(z.object({
 		label: z.string(),
 		action: z.string(),

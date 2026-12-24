@@ -797,6 +797,8 @@ export interface DataTableProps<T extends Record<string, unknown>> {
 	selectableCondition?: string;
 	/** Tooltip of the disabled checkbox of a row that is not selectable: say why ("Already approved"). Unset: the row's checkbox is disabled without a tooltip. */
 	notSelectableReason?: string;
+	/** A row field holding the reason of THAT row ("Expired", "Answered on another machine"). It wins over `notSelectableReason` for a row where it holds a text; the table's reason stays the fallback for the other rows. */
+	notSelectableReasonField?: string;
 	/** Actions available when rows are selected. */
 	batchActions?: Array<{
 		label: string;
@@ -909,6 +911,7 @@ export function DataTable<T extends Record<string, unknown>>({
 	selectable = false,
 	selectableCondition,
 	notSelectableReason,
+	notSelectableReasonField,
 	batchActions = [],
 	onBatchAction,
 	actionPending,
@@ -1087,6 +1090,11 @@ export function DataTable<T extends Record<string, unknown>>({
 	}, [rows, rowKey, selectable, expansion]);
 	const idOf = (row: T): string => rowIds.get(row) ?? String(row[rowKey] ?? '');
 
+	// The tooltip of a row that cannot be selected: its own reason when the row field holds a text, else the table's one.
+	const reasonOf = (row: T): string | undefined => {
+		const own = notSelectableReasonField === undefined || notSelectableReasonField === '' ? undefined : row[notSelectableReasonField];
+		return typeof own === 'string' && own.trim() !== '' ? own : notSelectableReason;
+	};
 	// The row where the last plain / ctrl-click landed: a shift-click selects the rows between it and the clicked one.
 	const anchorId = useRef<string | null>(null);
 	const isSelectable = useCallback((row: T): boolean => selectableCondition === undefined || selectableCondition === '' || rowFieldHolds(selectableCondition, row), [selectableCondition]);
@@ -1356,7 +1364,7 @@ export function DataTable<T extends Record<string, unknown>>({
 										>
 											{selectable && (
 												<td className="w-8 px-3 py-1.5">
-													<div className="flex items-center justify-center" title={!isSelectable(row) ? notSelectableReason : undefined}>
+													<div className="flex items-center justify-center" title={!isSelectable(row) ? reasonOf(row) : undefined}>
 														<Checkbox
 															checked={selectedIds.includes(idOf(row))}
 															disabled={!isSelectable(row)}
