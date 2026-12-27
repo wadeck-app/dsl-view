@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
 	DEFAULT_MONOREPO_ROOT,
 	buildEntriesFile,
+	assertPackageDistExists,
 	collectYamlTypeReferences,
 	entriesGenerator,
 	findNodeModulesForPackage,
@@ -789,5 +790,32 @@ describe('entriesGenerator Vite plugin', () => {
 		} finally {
 			warn.mockRestore();
 		}
+	});
+});
+
+describe('assertPackageDistExists', () => {
+	it('throws, naming the missing dist file and the fix, when a package component has no compiled file', () => {
+		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dist-check-'));
+		try {
+			const src = path.join(root, 'node_modules', 'lib-x', 'src', 'a', 'B.tsx');
+			expect(() => assertPackageDistExists(src)).toThrow(/lib-x[\\/]dist[\\/]a[\\/]B\.js does not exist.*Build the package/s);
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('accepts a package component whose compiled file exists', () => {
+		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dist-check-'));
+		try {
+			fs.mkdirSync(path.join(root, 'node_modules', 'lib-x', 'dist', 'a'), { recursive: true });
+			fs.writeFileSync(path.join(root, 'node_modules', 'lib-x', 'dist', 'a', 'B.js'), '');
+			expect(() => assertPackageDistExists(path.join(root, 'node_modules', 'lib-x', 'src', 'a', 'B.tsx'))).not.toThrow();
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('ignores a component that is not inside node_modules', () => {
+		expect(() => assertPackageDistExists(path.resolve('/ws/app/src/X.tsx'))).not.toThrow();
 	});
 });

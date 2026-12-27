@@ -981,6 +981,25 @@ export function relativeImportPath(sourcePath: string, outputDir: string): strin
 }
 
 /**
+ * Fails the build when a component imported through a package (node_modules/<pkg>/src/...) has no compiled file at the
+ * dist path `relativeImportPath` emits: the installed package is older or newer than its sources, or was not built.
+ * Without this the generated entries import a path that does not exist and the failure surfaces later, in the bundler or tsc.
+ */
+export function assertPackageDistExists(sourcePath: string): void {
+	const normalised = sourcePath.split(path.sep).join('/');
+	const match = normalised.match(/^(.*\/node_modules\/(?:@[^/]+\/[^/]+|[^/]+))\/src\/(.+)$/);
+	if (!match) return;
+	const rest = match[2]!;
+	const distFile = `${match[1]}/dist/${rest.slice(0, -path.extname(rest).length)}.js`;
+	if (!fs.existsSync(distFile)) {
+		throw new Error(
+			`entriesGenerator: ${distFile} does not exist, but the generated entries would import it (source: ${sourcePath}). ` +
+				`Build the package (npm run build in it) or reinstall it so its dist matches its src.`,
+		);
+	}
+}
+
+/**
  * The `schemas/generated-node-schemas.ts` module of the library a component belongs to, if it ships one (the library root
  * is the nearest ancestor directory holding it, never searched beyond the package's own package.json). Its
  * `<Name>NodeSchema` exports let DslRenderer warn about a prop value of the wrong shape (see warnInvalidNodeProps).
@@ -1162,6 +1181,7 @@ function buildEntriesFileImpl(
 	}
 
 	for (const component of allDiscovered) {
+		assertPackageDistExists(component.sourcePath);
 		const importPath = relativeImportPath(component.sourcePath, outputDir);
 		if (component.lazy) {
 			// @registryLazy: split into its own chunk, fetched on first render instead of bundled eagerly.
@@ -1224,6 +1244,7 @@ ${usesProcessEnv ? PROCESS_ENV_DECLARATION : ''}`;
 		if (!project.getSourceFile(component.sourcePath)) project.addSourceFileAtPath(component.sourcePath);
 	}
 	const entriesBody = allDiscovered.map(component => {
+		assertPackageDistExists(component.sourcePath);
 		const importPath = relativeImportPath(component.sourcePath, outputDir);
 		const renderBlock = generateSimpleEntry(component, importPath, moduleLevelBlocks, project);
 		const tagsJson = JSON.stringify(component.tags);
