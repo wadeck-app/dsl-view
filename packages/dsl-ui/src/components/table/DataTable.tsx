@@ -26,7 +26,7 @@ import { Badge } from '../display/Badge.js';
 import { Skeleton } from '../display/Skeleton.js';
 import { BADGE_VARIANTS } from '../display/Badge.js';
 import type { BadgeVariant } from '../display/Badge.js';
-import { iconByName } from '../display/iconByName.js';
+import { iconByName } from '../display/icons/iconByName.js';
 import { AppLink } from '../navigation/AppLink.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { getDefaultDateFormatter, useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';

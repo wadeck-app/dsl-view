@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { iconByName } from '@dsl-ui/components/display/iconByName.js';
+import { iconByName } from '@dsl-ui/components/display/icons/iconByName.js';
 import { Button } from '../buttons/_Button.js';
 
 export interface SegmentedControlOption {

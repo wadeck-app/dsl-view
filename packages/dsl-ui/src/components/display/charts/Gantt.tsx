@@ -7,7 +7,7 @@ import { CHART_CARD, CHART_EMPTY_STATE } from './_chartStates.js';
 import { seriesColor } from './chartFormat.js';
 import { ChartFrame, chartMarkProps, useChartHover } from './ChartFrame.js';
 import { ChartAxisText, ChartHitArea, ChartHoverBand, ChartSvg } from './ChartParts.js';
-import { iconComponentByName } from '../iconByName.js';
+import { iconComponentByName } from '../icons/iconByName.js';
 import { Skeleton } from '../Skeleton.js';
 
 /**

@@ -6,7 +6,7 @@ import { isNestedInteractive } from '@dsl-ui/utils/dom/nestedInteractive.js';
 import { stickyShellBarClasses } from '@dsl-ui/utils/dom/stickyShellBar.js';
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
-import type { IconComponent, IconName } from '@dsl-ui/components/display/iconByName.js';
+import type { IconComponent, IconName } from '@dsl-ui/components/display/icons/iconByName.js';
 import { CardRibbonRow } from './_CardRibbon.js';
 
 export interface CardProps {

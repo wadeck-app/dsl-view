@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { reportOnce } from '@dsl-ui/components/dev/reportOnce.js';
-import { iconByName } from '@dsl-ui/components/display/iconByName.js';
+import { iconByName } from '@dsl-ui/components/display/icons/iconByName.js';
 import { ButtonAction } from './ButtonAction.js';
 import { IconButton } from './IconButton.js';
 

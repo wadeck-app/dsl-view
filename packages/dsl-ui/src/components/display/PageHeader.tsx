@@ -2,7 +2,7 @@ import React from 'react';
 
 import { InPlaceHeader } from './_PageHeaderInPlace.js';
 import { TrailPlacement } from './_PageHeaderTrailPlacement.js';
-import type { IconComponent, IconName } from './iconByName.js';
+import type { IconComponent, IconName } from './icons/iconByName.js';
 
 export interface PageHeaderProps {
 	title: string;

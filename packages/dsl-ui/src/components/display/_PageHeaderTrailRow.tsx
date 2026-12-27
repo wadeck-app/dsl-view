@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { resolveIconProp } from './iconByName.js';
+import { resolveIconProp } from './icons/iconByName.js';
 import type { PageHeaderProps } from './PageHeader.js';
 
 // One flex row: icon, the h1, the subtitle, then the actions pushed to the end. No margins: the host owns the spacing.

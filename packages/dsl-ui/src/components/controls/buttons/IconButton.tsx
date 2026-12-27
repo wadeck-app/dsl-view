@@ -4,7 +4,7 @@ import { lockedIconSize, useButtonContext } from './buttonContext.js';
 import { Button } from './_Button.js';
 import type { ButtonProps } from './_Button.js';
 import { Badge } from '@dsl-ui/components/display/Badge.js';
-import { renderIconProp } from '@dsl-ui/components/display/renderIconProp.js';
+import { renderIconProp } from '@dsl-ui/components/display/icons/renderIconProp.js';
 import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 
 export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'size'> {

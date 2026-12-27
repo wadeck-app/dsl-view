@@ -4,7 +4,7 @@ import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 
-import { renderIconProp } from '@dsl-ui/components/display/renderIconProp.js';
+import { renderIconProp } from '@dsl-ui/components/display/icons/renderIconProp.js';
 import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { buttonRef, expandedAttribute, fullWidthOption, popupAttribute } from './buttonExtras.js';
 

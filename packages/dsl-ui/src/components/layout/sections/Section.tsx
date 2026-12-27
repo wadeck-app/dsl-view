@@ -4,8 +4,8 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics
 import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 
 import { ActionsScale } from './_SectionActionsScale.js';
-import { resolveIconProp } from '@dsl-ui/components/display/iconByName.js';
-import type { IconComponent, IconName } from '@dsl-ui/components/display/iconByName.js';
+import { resolveIconProp } from '@dsl-ui/components/display/icons/iconByName.js';
+import type { IconComponent, IconName } from '@dsl-ui/components/display/icons/iconByName.js';
 
 export interface SectionProps {
 	/**

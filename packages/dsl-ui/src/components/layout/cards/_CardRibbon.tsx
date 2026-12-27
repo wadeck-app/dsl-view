@@ -4,9 +4,9 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { BADGE_SUBTLE_CLASSES } from '@dsl-ui/components/display/Badge.js';
 import type { BadgeVariant } from '@dsl-ui/components/display/Badge.js';
-import { resolveIconProp } from '@dsl-ui/components/display/iconByName.js';
+import { resolveIconProp } from '@dsl-ui/components/display/icons/iconByName.js';
 import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
-import type { IconComponent, IconName } from '@dsl-ui/components/display/iconByName.js';
+import type { IconComponent, IconName } from '@dsl-ui/components/display/icons/iconByName.js';
 
 /** The fields of a Card ribbon, as they are props of the card (`ribbonLabel`...): flat, so the page compiler checks each one. */
 export interface CardRibbonFields {

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DATA_TABLE_LINK_COLUMN_KEYS, DataTable } from './DataTable.js';
 import type { TableColumn } from './DataTable.js';
-import { ICON_NAMES } from '../display/iconByName.js';
+import { ICON_NAMES } from '../display/icons/iconByName.js';
 
 type Row = Record<string, unknown>;
 

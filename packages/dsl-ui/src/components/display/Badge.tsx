@@ -4,7 +4,7 @@ import { LoaderCircle, X } from 'lucide-react';
 import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 
 import { HUE_TINT_CLASSES, type ChipColor } from '@dsl-ui/utils/colors/chipColors.js';
-import { iconByName } from './iconByName.js';
+import { iconByName } from './icons/iconByName.js';
 import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';

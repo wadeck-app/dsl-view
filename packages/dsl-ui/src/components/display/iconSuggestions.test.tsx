@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ICON_NAMES, closestIconNames, iconByName, iconComponentByName } from './iconByName.js';
-import { renderIconProp } from './renderIconProp.js';
+import { ICON_NAMES, closestIconNames, iconByName, iconComponentByName } from './icons/iconByName.js';
+import { renderIconProp } from './icons/renderIconProp.js';
 
 // An unknown icon name used to be reported with the whole list only, and in a production shell nothing at all: orch-owner's "Plus", "X" and
 // "Wand2" showed as words in button labels. The report now names the closest icons, the vocabulary is lowercase and the names it lacked exist.
