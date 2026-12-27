@@ -26,7 +26,11 @@ export default defineConfig({
 			},
 		},
 	],
+	// `#src/*` package imports resolve to the sources under the `source` condition. BOTH are needed: with only the first,
+	// the `#` imports resolve to dist and modules are loaded twice (LAYOUT-6).
+	ssr: { resolve: { conditions: ['source'] } },
 	resolve: {
+		conditions: ['source'],
 		alias: [
 			{ find: '@dsl-renderer', replacement: path.resolve(__dirname, './src') },
 		],

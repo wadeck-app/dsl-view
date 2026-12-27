@@ -3,8 +3,8 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { createRegistry } from '../../ComponentRegistry.js';
-import type { ComponentRegistryEntry } from '../../ComponentRegistry.js';
+import { createRegistry } from '#src/ComponentRegistry.js';
+import type { ComponentRegistryEntry } from '#src/ComponentRegistry.js';
 import { coerceProp, DslRenderer } from '../DslRenderer.js';
 import { resetCoercionWarnings } from '../coerceProp.js';
 import { resetInvalidPropWarnings } from './warnInvalidNodeProps.js';

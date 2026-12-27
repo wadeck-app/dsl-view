@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import type { ApiRoutes, HttpMethod } from '../../routing/routeBuilder.js';
-import { defineRoutes } from '../../routing/routeBuilder.js';
+import type { ApiRoutes, HttpMethod } from '#src/routing/routeBuilder.js';
+import { defineRoutes } from '#src/routing/routeBuilder.js';
 import { normalizeUrlStructure } from '../urlNormalizer.js';
 import { ZodContractAdapter } from './ZodContractAdapter.js';
 

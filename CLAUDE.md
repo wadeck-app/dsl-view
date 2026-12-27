@@ -69,3 +69,5 @@ Pitfall: `violations test` rewrites a quoted relative `.js` path literal (a `./`
 ## Where new code goes
 
 `CODEMAP.md` (project root) maps each concept to its folder; every folder has a `README.md` listing its files. A new file lands in the folder of its category and is added to that folder's README (and to `CODEMAP.md` when it is a new concept or entry point) in the same commit. Never add a file at the root of a package `src`. A dsl-ui component file path is public (consumers import `dist/components/<category>/<File>.js`): never move or rename one.
+
+Imports across folders of dsl-renderer use the package subpath import `#src/<path>.js` (package.json `imports`: `source` condition to `src`, `default` to `dist`; `customConditions` in tsconfig, `resolve.conditions` and `ssr.resolve.conditions` in vitest), never `../../`. dsl-ui uses the `@dsl-ui/` alias (resolved by `tsc-alias`).

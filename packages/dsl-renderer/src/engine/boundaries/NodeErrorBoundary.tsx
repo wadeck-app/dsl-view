@@ -1,5 +1,5 @@
 import React from 'react';
-import { getErrorMessage } from '../../errors.js';
+import { getErrorMessage } from '#src/errors.js';
 
 interface Props {
 	/** The `$type` of the node, named in the box. */

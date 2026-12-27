@@ -10,5 +10,6 @@ Text formatting and path/column helpers (pure).
 - `stripAnsi.ts`: removes terminal escape sequences from a line.
 - `templatedPath.ts`: fills `{field}` placeholders from a row.
 - `linkTarget.ts`: validates link targets and builds link paths from `{field}` templates.
+- `columnMapping.ts`: resolves YAML DataTable column specs to `ColumnHelpers` columns.
 
 Tests sit next to the code.

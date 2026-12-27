@@ -1,6 +1,6 @@
-import type { CompiledDslDiagnostic } from '../../compiledDslArtifact.js';
-import type { ItemKeysSpec } from '../../validation/dslKeys.js';
-import { checkItemKeys, checkNodeKeys } from '../../validation/nodeKeyCheck.js';
+import type { CompiledDslDiagnostic } from '#src/compiledDslArtifact.js';
+import type { ItemKeysSpec } from '#src/validation/dslKeys.js';
+import { checkItemKeys, checkNodeKeys } from '#src/validation/nodeKeyCheck.js';
 
 // Dev-time safety net for pages run from raw YAML (the compiler check in build/unknownKeys.ts is the CI one): an
 // authored key the component never reads (`children:` under VerticalStack, a typo'd prop) is silent otherwise.

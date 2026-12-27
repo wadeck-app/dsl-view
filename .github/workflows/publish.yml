@@ -92,6 +92,32 @@ jobs:
                       npm publish --workspace="$workspace" --tag "$DIST_TAG" || exit 1
                   done
 
+    # The source rules (.violations/config.ts). The tool is not a dependency of the repo: installed globally. Needs no build.
+    violations:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: '24'
+                  registry-url: 'https://npm.pkg.github.com'
+                  scope: '@wadeck-app'
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm install --prefer-offline
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Install the violations CLI
+              run: npm install -g @wadeck-app/violations-cli @wadeck-app/violations-rules
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Violations
+              run: violations check
+
     # Includes packages/app-module-showcase: its views are generated from inventory.md and the node schemas, so a stale view or a component
     # without a frame fails here. dsl-ui is the long one: three shards.
     test:
