@@ -1,4 +1,4 @@
-import type { HttpMethod } from '../routeBuilder.js';
+import type { HttpMethod } from '../routing/routeBuilder.js';
 
 /**
  * Result of resolving a single YAML URL against a contract.

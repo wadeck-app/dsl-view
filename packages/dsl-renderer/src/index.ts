@@ -1,7 +1,7 @@
 // violations-suppress: ts/no-barrel-index npm package public API entry point - necessary for published package consumers
 // violations-suppress-start: ts/no-export-star published package barrel uses export* intentionally
-export { defineRoutes } from './routeBuilder.js';
-export type { HttpMethod, RouteContract, PathRoutes, ApiRoutes, PathsForMethod, RouteParams, RouteQuery, RouteBody, RouteResponse } from './routeBuilder.js';
+export { defineRoutes } from './routing/routeBuilder.js';
+export type { HttpMethod, RouteContract, PathRoutes, ApiRoutes, PathsForMethod, RouteParams, RouteQuery, RouteBody, RouteResponse } from './routing/routeBuilder.js';
 export { DslRenderer, renderChildren, resolveExpressionValue, resolveExpressionsDeep, coerceProp, coerceStringList, coerceDate, reportBoundEntry, resetBoundEntryReports, pickPropSchema, isDevelopment } from './engine/DslRenderer.js';
 export type { PropKind } from './engine/coerceProp.js';
 export type { BoundEntryProblem } from './engine/boundEntryReport.js';

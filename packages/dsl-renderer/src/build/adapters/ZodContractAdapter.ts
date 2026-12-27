@@ -1,4 +1,4 @@
-import type { ApiRoutes, HttpMethod } from '../../routeBuilder.js';
+import type { ApiRoutes, HttpMethod } from '../../routing/routeBuilder.js';
 import type { ContractAdapter, ResolvedRoute } from '../ContractAdapter.js';
 import { normalizeUrlStructure } from '../urlNormalizer.js';
 

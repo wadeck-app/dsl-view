@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { defineRoutes } from '../../routeBuilder.js';
+import { defineRoutes } from '../../routing/routeBuilder.js';
 import { ZodContractAdapter } from './ZodContractAdapter.js';
 import { normalizeUrlStructure } from '../urlNormalizer.js';
 
