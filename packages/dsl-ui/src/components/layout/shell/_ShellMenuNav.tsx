@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import type { ShellItem, ShellLinkProps, ShellMenu } from './AppShell.js';
 import { ItemBadge, labelWithBadge } from './ShellBadge.js';
-import { initialsOf } from '../display/initials.js';
+import { initialsOf } from '@dsl-ui/components/display/initials.js';
 import { isSeparator, menuFitKey, normalizeMenuEntries } from './shellMenuEntries.js';
 
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';

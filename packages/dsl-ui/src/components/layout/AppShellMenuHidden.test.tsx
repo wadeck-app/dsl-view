@@ -3,7 +3,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AppShell, type AppShellProps, type ShellMenu } from './AppShell.js';
+import { AppShell, type AppShellProps, type ShellMenu } from './shell/AppShell.js';
 
 const TABS = [{ id: 'queue', label: 'Queue', href: '/queue', current: 'true' as const }];
 const MENU: ShellMenu = {

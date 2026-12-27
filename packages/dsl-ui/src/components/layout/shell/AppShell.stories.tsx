@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { LayoutDashboard, ListChecks, Cpu, Settings, Info } from 'lucide-react';
-import { Button } from '../controls/buttons/_Button.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
 import { AppShell, MENU_VARIANT_AB_OPTIONS, type ShellItem, type ShellMenu, type ShellMenuVariant } from './AppShell.js';
-import { AccentScope } from './AccentScope.js';
-import { ThemeScope } from './ThemeScope.js';
-import { AbDock, type AbTest } from '../dev/AbDock.js';
-import { useAbTest } from '../dev/useAbTest.js';
-import { InitialsTile } from '../display/InitialsTile.js';
-import { initialsOf } from '../display/initials.js';
+import { AccentScope } from '../AccentScope.js';
+import { ThemeScope } from '../ThemeScope.js';
+import { AbDock, type AbTest } from '@dsl-ui/components/dev/AbDock.js';
+import { useAbTest } from '@dsl-ui/components/dev/useAbTest.js';
+import { InitialsTile } from '@dsl-ui/components/display/InitialsTile.js';
+import { initialsOf } from '@dsl-ui/components/display/initials.js';
 
 const meta: Meta<typeof AppShell> = {
 	title: 'Layout/AppShell',

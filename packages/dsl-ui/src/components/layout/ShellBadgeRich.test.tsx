@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppShell, type AppShellProps, type ShellBadge, type ShellItem, type ShellMenuEntry } from './AppShell.js';
-import { labelWithBadge, resolveShellBadge } from './ShellBadge.js';
-import { menuFitKey } from './ShellSideMenu.js';
+import { AppShell, type AppShellProps, type ShellBadge, type ShellItem, type ShellMenuEntry } from './shell/AppShell.js';
+import { labelWithBadge, resolveShellBadge } from './shell/ShellBadge.js';
+import { menuFitKey } from './shell/ShellSideMenu.js';
 
 // `ShellItem.badge` as an object: tone, icon, label. The plain number is covered by ShellBadge.test.tsx.
 

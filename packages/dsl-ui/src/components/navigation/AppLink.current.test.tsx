@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
 import { AppLink } from './AppLink.js';
-import type { ShellLinkProps } from '../layout/AppShell.js';
+import type { ShellLinkProps } from '../layout/shell/AppShell.js';
 
 describe('AppLink aria-current', () => {
 	it('writes aria-current="page" on a router link', () => {

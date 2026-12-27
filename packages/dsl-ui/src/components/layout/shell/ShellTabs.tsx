@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { initialsOf } from '../display/initials.js';
+import { initialsOf } from '@dsl-ui/components/display/initials.js';
 import type { ShellItem, ShellLinkProps } from './AppShell.js';
 import { ItemBadge, labelWithBadge } from './ShellBadge.js';
 import { TabIcon } from './_ShellTabIcon.js';

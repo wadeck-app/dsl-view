@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Button } from '../controls/buttons/_Button.js';
 import { ButtonContext, useButtonContext } from '../controls/buttons/buttonContext.js';
 import { CardActions } from './CardActions.js';
-import { NavBar } from './NavBar.js';
+import { NavBar } from './shell/NavBar.js';
 
 describe('CardActions', () => {
 	it('renders children', () => {

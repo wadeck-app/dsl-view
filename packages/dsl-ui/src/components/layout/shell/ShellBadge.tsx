@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import type { ShellBadgeIcon, ShellBadgeTone, ShellItem } from './AppShell.js';
 
 // `process` is not typed in this package and is replaced statically by every bundler (and defined by Node).

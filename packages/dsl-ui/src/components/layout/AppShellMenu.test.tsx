@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppShell, MENU_VARIANT_AB_OPTIONS, type AppShellProps, type ShellMenu, type ShellMenuVariant } from './AppShell.js';
-import { normalizeMenuEntries } from './ShellSideMenu.js';
+import { AppShell, MENU_VARIANT_AB_OPTIONS, type AppShellProps, type ShellMenu, type ShellMenuVariant } from './shell/AppShell.js';
+import { normalizeMenuEntries } from './shell/ShellSideMenu.js';
 
 const TABS = [{ id: 'queue', label: 'Queue', href: '/queue', current: 'true' as const }];
 

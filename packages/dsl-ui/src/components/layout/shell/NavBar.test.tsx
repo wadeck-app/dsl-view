@@ -1,8 +1,8 @@
 import { render, renderHook, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Button } from '../controls/buttons/_Button.js';
-import { ButtonContext, useButtonContext } from '../controls/buttons/buttonContext.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
+import { ButtonContext, useButtonContext } from '@dsl-ui/components/controls/buttons/buttonContext.js';
 import { NavBar } from './NavBar.js';
 
 describe('NavBar', () => {

@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useState, type RefObject } from 'react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { getErrorMessage } from '@dsl-ui/utils/errors.js';
-import { reportOnce } from '../dev/reportOnce.js';
+import { reportOnce } from '@dsl-ui/components/dev/reportOnce.js';
 import { MENU_DEFAULT_REM, MENU_FIT_MAX_REM, MENU_FIT_MIN_REM, MENU_RESIZE_CONTENT_MIN_REM, MENU_RESIZE_MAX_SHARE, MENU_RESIZE_MIN_REM } from './shellMenuVariants.js';
 
 /** localStorage key of the width the user gave the `resizable` menu, in rem (for example `17.5`). */

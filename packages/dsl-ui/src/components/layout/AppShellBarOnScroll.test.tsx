@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppShell, type AppShellProps } from './AppShell.js';
+import { AppShell, type AppShellProps } from './shell/AppShell.js';
 
 const TABS = [
 	{ id: 'queue', label: 'Queue', href: '/queue', icon: <i data-testid="icon-queue" />, current: 'true' as const },
