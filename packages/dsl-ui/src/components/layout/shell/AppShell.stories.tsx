@@ -7,8 +7,8 @@ import { AccentScope } from '../scopes/AccentScope.js';
 import { ThemeScope } from '../scopes/ThemeScope.js';
 import { AbDock, type AbTest } from '@dsl-ui/components/dev/AbDock.js';
 import { useAbTest } from '@dsl-ui/components/dev/useAbTest.js';
-import { InitialsTile } from '@dsl-ui/components/display/InitialsTile.js';
-import { initialsOf } from '@dsl-ui/components/display/initials.js';
+import { InitialsTile } from '@dsl-ui/components/display/images/InitialsTile.js';
+import { initialsOf } from '@dsl-ui/components/display/images/initials.js';
 
 const meta: Meta<typeof AppShell> = {
 	title: 'Layout/AppShell',

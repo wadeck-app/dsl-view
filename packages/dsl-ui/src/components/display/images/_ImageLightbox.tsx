@@ -1,10 +1,10 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
-import { ModalBackdrop } from '../overlay/ModalBackdrop.js';
+import { ModalBackdrop } from '@dsl-ui/components/overlay/ModalBackdrop.js';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import React, { useEffect } from 'react';
 
-import { Button } from '../controls/buttons/_Button.js';
-import { useOpenerFocus } from '../overlay/useOpenerFocus.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
+import { useOpenerFocus } from '@dsl-ui/components/overlay/useOpenerFocus.js';
 
 export interface LightboxImage {
 	src: string;

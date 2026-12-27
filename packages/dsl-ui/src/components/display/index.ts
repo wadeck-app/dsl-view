@@ -1,8 +1,8 @@
 // violations-suppress: ts/no-barrel-index published package barrel - intentional
 // violations-suppress-start: ts/no-export-star published package barrel uses export* intentionally
-export * from './Avatar.js';
-export * from './Image.js';
-export * from './ImageGallery.js';
+export * from './images/Avatar.js';
+export * from './images/Image.js';
+export * from './images/ImageGallery.js';
 export * from './Badge.js';
 export * from './charts/Chart.js';
 export * from './charts/Treemap.js';
@@ -42,5 +42,5 @@ export * from './timeseries/TimeSeriesChart.js';
 export * from './timeseries/TimeBrush.js';
 export { TimeSeriesSyncProvider } from './timeseries/timeSeriesSync.js';
 export * from './text/RelativeDate.js';
-export * from './InitialsTile.js';
-export * from './initials.js';
+export * from './images/InitialsTile.js';
+export * from './images/initials.js';

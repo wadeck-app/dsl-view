@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { ImageGallery } from '../display/ImageGallery.js';
+import { ImageGallery } from '../display/images/ImageGallery.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 import { Dialog } from './Dialog.js';
 import { Drawer } from './Drawer.js';
