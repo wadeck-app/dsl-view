@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Button } from '../controls/buttons/_Button.js';
-import { FieldText } from '../form/fields/FieldText.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
+import { FieldText } from '@dsl-ui/components/form/fields/FieldText.js';
 import { HorizontalStack } from './HorizontalStack.js';
-import { ThemeScope } from './scopes/ThemeScope.js';
+import { ThemeScope } from '../scopes/ThemeScope.js';
 
 /**
  */

@@ -2,15 +2,15 @@
 // violations-suppress-start: ts/no-export-star published package barrel uses export* intentionally
 export * from './actions/ActionBar.js';
 export * from './sections/Collapsible.js';
-export * from './Divider.js';
+export * from './stacks/Divider.js';
 export * from './split/ResizeHandle.js';
 export * from './split/SplitPane.js';
 export * from './header/HeaderActions.js';
-export * from './HorizontalStack.js';
+export * from './stacks/HorizontalStack.js';
 export * from './sections/PageContent.js';
 export * from './sections/Section.js';
 export * from './split/SplitLayout.js';
-export * from './VerticalStack.js';
+export * from './stacks/VerticalStack.js';
 export * from './cards/Card.js';
 export * from './cards/StatTile.js';
 export * from './shell/NavBar.js';
@@ -20,7 +20,7 @@ export * from './actions/DialogFooter.js';
 export * from './sections/PageSection.js';
 export * from './split/ScrollArea.js';
 export * from './scopes/ThemeScope.js';
-export * from './Portal.js';
+export * from './stacks/Portal.js';
 export * from './scopes/SurfaceLevel.js';
 export * from './scopes/accent.js';
 export * from './scopes/AccentScope.js';

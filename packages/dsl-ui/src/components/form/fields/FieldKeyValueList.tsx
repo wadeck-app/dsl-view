@@ -3,8 +3,8 @@ import React from 'react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { ButtonAction } from '@dsl-ui/components/controls/buttons/ButtonAction.js';
 import { IconButton } from '@dsl-ui/components/controls/buttons/IconButton.js';
-import { HorizontalStack } from '@dsl-ui/components/layout/HorizontalStack.js';
-import { VerticalStack } from '@dsl-ui/components/layout/VerticalStack.js';
+import { HorizontalStack } from '@dsl-ui/components/layout/stacks/HorizontalStack.js';
+import { VerticalStack } from '@dsl-ui/components/layout/stacks/VerticalStack.js';
 import { Text } from '@dsl-ui/components/display/Text.js';
 import { FieldText } from './FieldText.js';
 

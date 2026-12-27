@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { HorizontalStack } from './HorizontalStack.js';
-import { VerticalStack } from './VerticalStack.js';
+import { HorizontalStack } from './stacks/HorizontalStack.js';
+import { VerticalStack } from './stacks/VerticalStack.js';
 
 function root(container: HTMLElement): HTMLElement {
 	return container.firstElementChild as HTMLElement;

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Card } from './cards/Card.js';
 import { SplitLayout } from './split/SplitLayout.js';
-import { VerticalStack } from './VerticalStack.js';
+import { VerticalStack } from './stacks/VerticalStack.js';
 
 /*
  * `sticky` sticks the element under the app shell bar (the `shell-bar` spacing of the preset, `var(--app-shell-bar-height, 0px)`),

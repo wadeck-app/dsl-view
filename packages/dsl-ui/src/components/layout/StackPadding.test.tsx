@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { HorizontalStack } from './HorizontalStack.js';
-import { VerticalStack } from './VerticalStack.js';
+import { HorizontalStack } from './stacks/HorizontalStack.js';
+import { VerticalStack } from './stacks/VerticalStack.js';
 
 describe('stack padding', () => {
 	it('padding spaces all around', () => {

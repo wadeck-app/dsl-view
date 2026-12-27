@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 import { Chart } from '../display/Chart.js';
 import { Card } from './cards/Card.js';
-import { HorizontalStack } from './HorizontalStack.js';
+import { HorizontalStack } from './stacks/HorizontalStack.js';
 import { ScrollArea } from './split/ScrollArea.js';
 import { StatTile } from './cards/StatTile.js';
-import { VerticalStack } from './VerticalStack.js';
+import { VerticalStack } from './stacks/VerticalStack.js';
 
 const meta: Meta = {
 	title: 'Layout/Fill a dashboard tile',

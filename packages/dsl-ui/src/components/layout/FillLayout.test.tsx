@@ -6,11 +6,11 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { FILL_CLASSES } from '@dsl-ui/utils/colors/fillClasses.js';
 import { Card } from './cards/Card.js';
-import { HorizontalStack } from './HorizontalStack.js';
+import { HorizontalStack } from './stacks/HorizontalStack.js';
 import { ScrollArea } from './split/ScrollArea.js';
 import { Section } from './sections/Section.js';
 import { StatTile } from './cards/StatTile.js';
-import { VerticalStack } from './VerticalStack.js';
+import { VerticalStack } from './stacks/VerticalStack.js';
 
 // The element is not focusable (plain text): the card opens after a pointer rest, as for a sighted mouse user.
 function pointerRest(element: Element): HTMLElement {

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { HorizontalStack } from './HorizontalStack.js';
+import { HorizontalStack } from './stacks/HorizontalStack.js';
 
 afterEach(() => vi.restoreAllMocks());
 
