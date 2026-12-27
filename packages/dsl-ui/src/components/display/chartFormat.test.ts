@@ -4,7 +4,7 @@ import { DEFAULT_DATE_SETTINGS } from '@dsl-ui/dates/dateSettings.js';
 import { CHART_PALETTE, formatXTick, formatYTick, seriesColor, yAxisWidthFor } from './chartFormat.js';
 
 describe('formatYTick', () => {
-	// Bytes ticks use the same formatter as the DataTable `bytes` column (utils/formatBytes).
+	// Bytes ticks use the same formatter as the DataTable `bytes` column (utils/format/formatBytes).
 	it('formats bytes by default with the shared byte formatter', () => {
 		expect(formatYTick(512)).toBe('512 B');
 		expect(formatYTick(1753)).toBe('1.7 KB');
