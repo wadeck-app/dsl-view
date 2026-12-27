@@ -44,6 +44,7 @@ $vars:
   FieldReadOnly__copyable: false
   FieldSelect__label: "FieldSelect"
   FieldSelect__disabled: false
+  FieldSelect__busy: false
   FieldSelect__required: false
   FieldSelect__hideLabel: false
   FieldSelect__size: "md"
@@ -495,11 +496,11 @@ items:
         label: "form"
     items:
       - $type: "Markdown"
-        text: "Labelled single-select field choosing one value from a fixed options list."
+        text: "Labelled single-select field choosing one value from a fixed options list. `busy` (e.g. `$ctx.$actionPending.<action>`): a loader replaces the chevron, `aria-busy`, not greyed, a change meanwhile ignored: the wait shows on the control, no separate \"Saving...\" text."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: options)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `options` | array | yes |\n| `placeholder` | string | no |\n| `disabled` | boolean | no |\n| `required` | boolean | no |\n| `error` | string | no |\n| `hideLabel` | boolean | no |\n| `size` | md / sm | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `bind` | string | no |\n| `label` | string | yes |\n| `description` | string | no |\n| `helpText` | string | no |\n| `options` | array | yes |\n| `placeholder` | string | no |\n| `disabled` | boolean | no |\n| `busy` | boolean | no |\n| `required` | boolean | no |\n| `error` | string | no |\n| `hideLabel` | boolean | no |\n| `size` | md / sm | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

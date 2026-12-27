@@ -1,5 +1,4 @@
 import React from 'react';
-import { ChevronDown } from 'lucide-react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
@@ -8,6 +7,8 @@ import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { COMPACT_CHEVRON_BASE, COMPACT_CONTROL_BASE, COMPACT_CONTROL_SIZES } from './_compactControl.js';
 import { useStoredUrlChoice } from './useStoredUrlChoice.js';
+import { booleanOf } from '@dsl-ui/utils/stackSemantics.js';
+import { SelectTrailingIcon } from './_SelectTrailingIcon.js';
 
 export interface CompactSelectProps {
 	/**
@@ -40,6 +41,8 @@ export interface CompactSelectProps {
 	/** The empty choice. Omitted, there is no empty option to pick by accident. */
 	placeholder?: string;
 	disabled?: boolean;
+	/** A wait is in progress on this select (a save started by its change): a loader takes the place of the chevron and the select writes `aria-busy`. The value stays shown, the select is not greyed, and a change made meanwhile is ignored. Typically `busy: $ctx.$actionPending.<action>`. @default false */
+	busy?: boolean;
 	/**
 	 * `md` (default) is the standalone select. `sm` is the toolbar height shared with `SearchBar size="sm"`, `ChipButton` and
 	 * `RefreshButton`, and the one to use inline inside a chip.
@@ -93,9 +96,10 @@ export interface CompactSelectProps {
  * @registryTags select compact toolbar filter
  * @registryBind formData onChange
  */
-export function CompactSelect({ urlParam, resetUrlParams, value: valueProp, options, onChange: onChangeProp, ariaLabel, placeholder, disabled, defaultValue: defaultProp, storageKey: storageKeyProp, size = 'md', tooltip }: CompactSelectProps) {
+export function CompactSelect({ urlParam, resetUrlParams, value: valueProp, options, onChange: onChangeProp, ariaLabel, placeholder, disabled, busy, defaultValue: defaultProp, storageKey: storageKeyProp, size = 'md', tooltip }: CompactSelectProps) {
 	warnUnknownChoice('CompactSelect', 'size', size, COMPACT_CONTROL_SIZES);
 	const sizeClasses = COMPACT_CONTROL_SIZES[size] ?? COMPACT_CONTROL_SIZES.md;
+	const isBusy = booleanOf('CompactSelect', 'busy', busy, 'it is ignored.') === true;
 	const hintId = React.useId();
 	const [rawUrlValue, setUrlValue] = useOptionalUrlParam(urlParam, { resetUrlParams });
 	// Without a placeholder no option can represent the empty text, so `?name=` is not a choice: it counts as absent for
@@ -134,8 +138,13 @@ export function CompactSelect({ urlParam, resetUrlParams, value: valueProp, opti
 			{/* violations-suppress: react/no-raw-input CompactSelect IS the atomic wrapper for this select interaction, as PageSizeSelect is for pagination */}
 			<select
 				value={value}
-				onChange={e => onChange(e.target.value)}
-				className={`${COMPACT_CONTROL_BASE} ${sizeClasses.select}`}
+				onChange={e => {
+					if (!isBusy) {
+						onChange(e.target.value);
+					}
+				}}
+				aria-busy={isBusy ? true : undefined}
+				className={`${COMPACT_CONTROL_BASE} ${sizeClasses.select}${isBusy ? ' pointer-events-none' : ''}`}
 				aria-label={ariaLabel}
 				aria-describedby={tooltip ? hintId : undefined}
 				disabled={disabled}
@@ -152,7 +161,7 @@ export function CompactSelect({ urlParam, resetUrlParams, value: valueProp, opti
 					</option>
 				))}
 			</select>
-			<ChevronDown className={`${COMPACT_CHEVRON_BASE} ${sizeClasses.chevron}`} aria-hidden="true" />
+			<SelectTrailingIcon busy={isBusy} className={`${COMPACT_CHEVRON_BASE} ${sizeClasses.chevron}`} />
 		</span>
 	);
 	// The tooltip wraps a span, not the select: the description is wired to the select here instead.

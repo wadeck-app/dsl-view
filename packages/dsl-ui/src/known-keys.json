@@ -726,6 +726,7 @@
 		"knownKeys": [
 			"ariaLabel",
 			"bind",
+			"busy",
 			"defaultValue",
 			"disabled",
 			"options",
@@ -744,7 +745,7 @@
 			"filter"
 		],
 		"uses": [
-			"ChevronDown",
+			"SelectTrailingIcon",
 			"Tooltip"
 		]
 	},
@@ -1512,6 +1513,7 @@
 	"FieldSelect": {
 		"knownKeys": [
 			"bind",
+			"busy",
 			"description",
 			"disabled",
 			"error",
@@ -1529,8 +1531,8 @@
 			"select"
 		],
 		"uses": [
-			"ChevronDown",
-			"FieldWrapper"
+			"FieldWrapper",
+			"SelectTrailingIcon"
 		]
 	},
 	"FieldTags": {
