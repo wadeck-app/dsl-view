@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { ThemeScope } from './ThemeScope.js';
-import { ScrollArea } from './ScrollArea.js';
+import { ScrollArea } from './split/ScrollArea.js';
 import { Button } from '../controls/buttons/_Button.js';
 import { ChipButton } from '../controls/buttons/ChipButton.js';
 import { Checkbox } from '../controls/toggles/Checkbox.js';

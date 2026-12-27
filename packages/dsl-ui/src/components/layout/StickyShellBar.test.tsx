@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Card } from './Card.js';
-import { SplitLayout } from './SplitLayout.js';
+import { SplitLayout } from './split/SplitLayout.js';
 import { VerticalStack } from './VerticalStack.js';
 
 /*

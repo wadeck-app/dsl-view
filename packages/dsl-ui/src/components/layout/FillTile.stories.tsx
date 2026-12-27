@@ -3,7 +3,7 @@ import React from 'react';
 import { Chart } from '../display/Chart.js';
 import { Card } from './Card.js';
 import { HorizontalStack } from './HorizontalStack.js';
-import { ScrollArea } from './ScrollArea.js';
+import { ScrollArea } from './split/ScrollArea.js';
 import { StatTile } from './StatTile.js';
 import { VerticalStack } from './VerticalStack.js';
 

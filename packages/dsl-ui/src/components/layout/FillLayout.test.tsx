@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { FILL_CLASSES } from '@dsl-ui/utils/colors/fillClasses.js';
 import { Card } from './Card.js';
 import { HorizontalStack } from './HorizontalStack.js';
-import { ScrollArea } from './ScrollArea.js';
+import { ScrollArea } from './split/ScrollArea.js';
 import { Section } from './Section.js';
 import { StatTile } from './StatTile.js';
 import { VerticalStack } from './VerticalStack.js';
