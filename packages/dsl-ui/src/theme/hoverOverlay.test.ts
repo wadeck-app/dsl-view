@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error - plain JS preset, no type declarations
-import preset from '../tailwind-preset.js';
+import preset from '../../tailwind-preset.js';
 
 // DSL-95: the hover fill of a ghost button was `muted-bg`, the same colour as the hover tint of a row, so it vanished on a hovered row.
 // The fill must be a translucent veil of the current text colour, which stays visible over any surface, tint and theme.

@@ -6,7 +6,7 @@ import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error - plain JS preset, no type declarations
-import preset from '../tailwind-preset.js';
+import preset from '../../tailwind-preset.js';
 
 const SRC = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
 const DEFINED = new Set(Object.keys((preset as { theme: { extend: { colors: Record<string, string> } } }).theme.extend.colors));

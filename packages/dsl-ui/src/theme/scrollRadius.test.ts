@@ -5,7 +5,7 @@ import tailwindcss from 'tailwindcss';
 import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error - plain JS preset, no type declarations
-import preset from '../tailwind-preset.js';
+import preset from '../../tailwind-preset.js';
 
 // DSL-98: the scrollbar track is inset by the radius of the scroll container, not by a fixed amount (0.375rem was judged badly made).
 // The radius reaches the pseudo-element through a custom property that every `rounded-*` utility sets next to `border-radius`.
