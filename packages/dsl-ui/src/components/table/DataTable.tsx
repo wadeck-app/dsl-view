@@ -33,15 +33,15 @@ import { getDefaultDateFormatter, useDateFormat } from '@dsl-ui/dates/DateFormat
 import type { DateFormatter, DateInput, DatePart, DateStyle } from '@dsl-ui/dates/dateFormatter.js';
 import { formatBytes } from '@dsl-ui/utils/format/formatBytes.js';
 import { buildLinkPath } from '@dsl-ui/utils/format/linkTarget.js';
-import { isNestedInteractive } from '@dsl-ui/utils/nestedInteractive.js';
+import { isNestedInteractive } from '@dsl-ui/utils/dom/nestedInteractive.js';
 import { RouterContext } from '@dsl-ui/RouterContext.js';
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { fillTemplate, fillTextTemplate } from '@dsl-ui/utils/format/templatedPath.js';
 import { fillClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
-import { useOverflowsY } from '@dsl-ui/utils/useOverflowsY.js';
-import { useScrollEdges } from '@dsl-ui/utils/useScrollEdges.js';
-import type { ScrollEdges } from '@dsl-ui/utils/useScrollEdges.js';
+import { useOverflowsY } from '@dsl-ui/utils/dom/useOverflowsY.js';
+import { useScrollEdges } from '@dsl-ui/utils/dom/useScrollEdges.js';
+import type { ScrollEdges } from '@dsl-ui/utils/dom/useScrollEdges.js';
 
 import { BATCH_BAR_FLOATING, BATCH_BAR_INLINE, BatchActionsBar } from './_BatchActionsBar.js';
 import { getColumnFormat, registeredColumnFormatNames } from './columnFormats.js';

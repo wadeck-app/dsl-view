@@ -2,7 +2,7 @@ import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
-import { focusInitialIn } from '@dsl-ui/utils/focusTrap.js';
+import { focusInitialIn } from '@dsl-ui/utils/dom/focusTrap.js';
 
 import { Button } from '../controls/_Button.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';

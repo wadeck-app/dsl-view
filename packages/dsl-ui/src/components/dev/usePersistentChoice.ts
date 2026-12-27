@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { announceStoredValue, subscribeToStoredValue } from '@dsl-ui/utils/storageSubscription.js';
+import { announceStoredValue, subscribeToStoredValue } from '@dsl-ui/utils/dom/storageSubscription.js';
 
 // Instances of this hook sharing a key (the same test declared in two places) must agree within one tab too: the
 // `storage` event only fires in OTHER tabs, so a choice is also announced (see storageSubscription).

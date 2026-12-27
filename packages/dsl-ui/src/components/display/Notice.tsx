@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
-import { useOverflowsY } from '@dsl-ui/utils/useOverflowsY.js';
+import { useOverflowsY } from '@dsl-ui/utils/dom/useOverflowsY.js';
 import type { BadgeVariant } from './Badge.js';
 
 // @formatter:off

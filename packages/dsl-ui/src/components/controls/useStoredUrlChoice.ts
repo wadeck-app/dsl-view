@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { announceStoredValue, subscribeToStoredValue } from '@dsl-ui/utils/storageSubscription.js';
+import { announceStoredValue, subscribeToStoredValue } from '@dsl-ui/utils/dom/storageSubscription.js';
 
 
 // One message for every refusal (read, write, remove) of a key, so a storage that refuses is reported once, not per call.

@@ -3,7 +3,7 @@ import * as Popover from '@radix-ui/react-popover';
 
 import { FieldWrapper } from './FieldWrapper.js';
 import { usableOptions } from '@dsl-ui/utils/usableOptions.js';
-import { isModalInitialFocus } from '@dsl-ui/utils/focusTrap.js';
+import { isModalInitialFocus } from '@dsl-ui/utils/dom/focusTrap.js';
 import { LIST_CONTENT_CLASS, ListChevron, modalBodyOf, useListSide } from './_listParts.js';
 
 const inputClass =
