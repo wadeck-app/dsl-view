@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { ChartSwatch } from './charts/_ChartSwatch.js';
-import { Tooltip } from '../overlay/Tooltip.js';
-import type { SwatchShape } from './charts/_ChartSwatch.js';
+import { ChartSwatch } from '../charts/_ChartSwatch.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
+import type { SwatchShape } from '../charts/_ChartSwatch.js';
 import type { LegendItemSettings, RangeAreaSettings, SeriesSettings } from './timeSeriesProps.js';
 
 export interface TimeSeriesLegendProps {

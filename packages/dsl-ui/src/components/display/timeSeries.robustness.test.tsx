@@ -14,13 +14,13 @@ import { DateFormatProvider } from '@dsl-ui/dates/DateFormatContext.js';
 import { createDateFormatter } from '@dsl-ui/dates/dateFormatter.js';
 import { DEFAULT_DATE_SETTINGS } from '@dsl-ui/dates/dateSettings.js';
 
-import { TimeBrush } from './TimeBrush.js';
-import type { TimeBrushProps } from './TimeBrush.js';
-import { TimeSeriesChart } from './TimeSeriesChart.js';
-import type { TimeSeriesChartProps } from './TimeSeriesChart.js';
-import { DAY_MS } from './timeSeriesMath.js';
-import { checkTimeBrushProps, checkTimeSeriesChartProps } from './timeSeriesProps.js';
-import { TimeSeriesSyncProvider } from './timeSeriesSync.js';
+import { TimeBrush } from './timeseries/TimeBrush.js';
+import type { TimeBrushProps } from './timeseries/TimeBrush.js';
+import { TimeSeriesChart } from './timeseries/TimeSeriesChart.js';
+import type { TimeSeriesChartProps } from './timeseries/TimeSeriesChart.js';
+import { DAY_MS } from './timeseries/timeSeriesMath.js';
+import { checkTimeBrushProps, checkTimeSeriesChartProps } from './timeseries/timeSeriesProps.js';
+import { TimeSeriesSyncProvider } from './timeseries/timeSeriesSync.js';
 
 const circular: Record<string, unknown> = {};
 circular['self'] = circular;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHART_PALETTE } from './charts/chartFormat.js';
+import { CHART_PALETTE } from '../charts/chartFormat.js';
 import { checkTimeBrushProps, checkTimeSeriesChartProps, isRecord, recordRows, show } from './timeSeriesProps.js';
 import type { TimeBrushSettings, TimeSeriesChartSettings } from './timeSeriesProps.js';
 
