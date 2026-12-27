@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
 import { HeaderActions, HeaderActionsProvider, HeaderActionsSlot, useHeaderActionsFilled } from '../layout/header/HeaderActions.js';
-import { PageHeader } from './PageHeader.js';
+import { PageHeader } from './header/PageHeader.js';
 
 beforeEach(() => resetReportedMessages());
 afterEach(() => vi.restoreAllMocks());

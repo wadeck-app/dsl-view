@@ -3,7 +3,7 @@ import { Rocket } from 'lucide-react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PageSizeSelect } from './controls/selects/PageSizeSelect.js';
-import { PageHeader } from './display/PageHeader.js';
+import { PageHeader } from './display/header/PageHeader.js';
 import { FieldAutocomplete } from './form/fields/FieldAutocomplete.js';
 import { SearchBar } from './table/SearchBar.js';
 

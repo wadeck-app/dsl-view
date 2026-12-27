@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { resolveIconProp } from './icons/iconByName.js';
+import { resolveIconProp } from '../icons/iconByName.js';
 import type { PageHeaderProps } from './PageHeader.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 

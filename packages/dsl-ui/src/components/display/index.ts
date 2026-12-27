@@ -30,7 +30,7 @@ export * from './VerticalTimeline.js';
 export * from './ThresholdValue.js';
 export * from './feedback/Notice.js';
 export * from './feedback/NoticeRow.js';
-export * from './PageHeader.js';
+export * from './header/PageHeader.js';
 export * from './feedback/Progress.js';
 export * from './feedback/Skeleton.js';
 export * from './charts/SparklineView.js';

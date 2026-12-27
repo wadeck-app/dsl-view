@@ -8,7 +8,7 @@ import { DataTable, ColumnHelpers, type TableColumn } from '../components/table/
 import { Pagination } from '../components/table/Pagination.js';
 import { SearchBar } from '../components/table/SearchBar.js';
 import { Badge } from '../components/display/Badge.js';
-import { PageHeader } from '../components/display/PageHeader.js';
+import { PageHeader } from '../components/display/header/PageHeader.js';
 import { PageContent } from '../components/layout/sections/PageContent.js';
 import { Section } from '../components/layout/sections/Section.js';
 import { Button } from '../components/controls/buttons/_Button.js';
