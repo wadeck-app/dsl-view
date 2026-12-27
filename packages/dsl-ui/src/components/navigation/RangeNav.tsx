@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { PrevNextBar } from './_PrevNextBar.js';
 
 /** What a container hands to `RangeNav`: the range shown and whether it can move either way. */

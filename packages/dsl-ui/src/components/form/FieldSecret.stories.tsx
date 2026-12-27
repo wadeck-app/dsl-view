@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useRef, useState } from 'react';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { FieldSecret } from './FieldSecret.js';
 import type { FieldSecretHandle } from './FieldSecret.js';
 

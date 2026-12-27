@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { FieldText } from '../form/FieldText.js';
 import { HorizontalStack } from './HorizontalStack.js';
 import { ThemeScope } from './ThemeScope.js';

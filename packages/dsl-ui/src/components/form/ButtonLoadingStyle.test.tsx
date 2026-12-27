@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ActionButton } from '../controls/ActionButton.js';
+import { ActionButton } from '../controls/buttons/ActionButton.js';
 import { ButtonSave } from './ButtonSave.js';
 import { ButtonSubmit } from './ButtonSubmit.js';
 import { Form } from './Form.js';

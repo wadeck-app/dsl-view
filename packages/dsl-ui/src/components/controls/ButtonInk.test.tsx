@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Button } from './_Button.js';
+import { Button } from './buttons/_Button.js';
 
 describe('Button primary ink', () => {
 	it('reads its text colour from the primary ink token, not a fixed white', () => {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { Drawer } from './Drawer.js';
 
 const meta: Meta<typeof Drawer> = {

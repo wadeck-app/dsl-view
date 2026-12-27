@@ -3,9 +3,9 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics
 import { lockedIconSize, useButtonContext } from './buttonContext.js';
 import { Button } from './_Button.js';
 import type { ButtonProps } from './_Button.js';
-import { Badge } from '../display/Badge.js';
-import { renderIconProp } from '../display/renderIconProp.js';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Badge } from '@dsl-ui/components/display/Badge.js';
+import { renderIconProp } from '@dsl-ui/components/display/renderIconProp.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 
 export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'size'> {
 	/** The icon: a name (the list of `Badge` and `Section`) from a DSL page, or an element from React. @iconProp */

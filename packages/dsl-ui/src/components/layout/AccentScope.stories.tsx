@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { AccentScope } from './AccentScope.js';
 import { ThemeScope } from './ThemeScope.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { Badge } from '../display/Badge.js';
 
 const meta: Meta<typeof AccentScope> = {

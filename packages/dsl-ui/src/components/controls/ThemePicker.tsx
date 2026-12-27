@@ -1,7 +1,7 @@
 import { Moon, Sun } from 'lucide-react';
 import React from 'react';
 
-import { Button } from './_Button.js';
+import { Button } from './buttons/_Button.js';
 import { ThemeContext, type ThemeMode } from '@dsl-ui/context/ThemeContext.js';
 
 export interface ThemeOption {

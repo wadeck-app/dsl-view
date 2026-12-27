@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { useContext } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ButtonContext } from '../controls/buttonContext.js';
+import { ButtonContext } from '../controls/buttons/buttonContext.js';
 import { Section } from './Section.js';
 
 describe('Section', () => {

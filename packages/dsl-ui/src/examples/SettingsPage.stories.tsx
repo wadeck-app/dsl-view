@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { Button } from '../components/controls/_Button.js';
+import { Button } from '../components/controls/buttons/_Button.js';
 import { Breadcrumb } from '../components/navigation/Breadcrumb.js';
 import { Tabs } from '../components/navigation/Tabs.js';
 import { Card } from '../components/layout/Card.js';

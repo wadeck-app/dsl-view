@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { Check } from 'lucide-react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ButtonAction } from './ButtonAction.js';
+import { ButtonAction } from './buttons/ButtonAction.js';
 
 // Icon-only row actions (Allow / Dismiss as a check and a cross) keep a table from squeezing its text columns: the label stays the accessible name
 // and the tooltip, the same contract as the YAML ActionButton.

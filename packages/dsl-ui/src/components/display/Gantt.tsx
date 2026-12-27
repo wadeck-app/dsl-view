@@ -2,7 +2,7 @@ import React from 'react';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { useElementWidth } from '@dsl-ui/hooks/useElementWidth.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { CHART_CARD, CHART_EMPTY_STATE } from './_chartStates.js';
 import { seriesColor } from './chartFormat.js';
 import { ChartFrame, chartMarkProps, useChartHover } from './ChartFrame.js';

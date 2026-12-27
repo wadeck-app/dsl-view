@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import React from 'react';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 
 export interface PrevNextBarProps {
 	/** Visible text of the first button ("Prev", "Previous"). */

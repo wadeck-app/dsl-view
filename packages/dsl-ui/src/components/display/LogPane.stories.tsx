@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { ButtonAction } from '../controls/ButtonAction.js';
+import { ButtonAction } from '../controls/buttons/ButtonAction.js';
 import { ThemeScope } from '../layout/ThemeScope.js';
 import { SearchBar } from '../table/SearchBar.js';
 import { linkifyLine } from './linkifyLine.js';

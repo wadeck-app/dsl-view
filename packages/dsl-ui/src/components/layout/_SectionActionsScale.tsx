@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ButtonContext, useProvideButtonContext } from '../controls/buttonContext.js';
+import { ButtonContext, useProvideButtonContext } from '../controls/buttons/buttonContext.js';
 
 // The buttons of the actions slot share one scale, the one of CardActions.
 export function ActionsScale({ children }: { children: React.ReactNode }) {

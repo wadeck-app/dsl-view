@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
-import { ButtonAction } from '../controls/ButtonAction.js';
+import { ButtonAction } from '../controls/buttons/ButtonAction.js';
 import { ThemeScope } from '../layout/ThemeScope.js';
 import { useConfirmNotifyDialog } from './useConfirmNotifyDialog.js';
 

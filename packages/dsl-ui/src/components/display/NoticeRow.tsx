@@ -2,9 +2,9 @@ import { X } from 'lucide-react';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 
-import { ButtonAction } from '../controls/ButtonAction.js';
-import { CopyButton } from '../controls/CopyButton.js';
-import { IconButton } from '../controls/IconButton.js';
+import { ButtonAction } from '../controls/buttons/ButtonAction.js';
+import { CopyButton } from '../controls/buttons/CopyButton.js';
+import { IconButton } from '../controls/buttons/IconButton.js';
 import { bannerIconOf } from './Banner.js';
 import type { BannerVariant } from './Banner.js';
 import { CodeBlock } from './CodeBlock.js';

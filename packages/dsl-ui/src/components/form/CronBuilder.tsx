@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 
-import { Button } from '../controls/_Button.js';
-import { ChipButton } from '../controls/ChipButton.js';
+import { Button } from '../controls/buttons/_Button.js';
+import { ChipButton } from '../controls/buttons/ChipButton.js';
 import { buildCron, isValidMinuteStep, parseCronToSpec, CRON_SPEC_DEFAULTS, type CronFreq, type CronSpec } from './cron-spec.js';
 
 export type { CronFreq, CronSpec };

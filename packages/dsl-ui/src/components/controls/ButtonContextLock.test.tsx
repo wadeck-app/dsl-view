@@ -9,11 +9,11 @@ import { resetReportedMessages } from '../dev/reportOnce.js';
 import { ActionBar } from '../layout/ActionBar.js';
 import { CardActions } from '../layout/CardActions.js';
 import { DialogFooter } from '../layout/DialogFooter.js';
-import { ActionButton } from './ActionButton.js';
-import { ButtonAction } from './ButtonAction.js';
-import { ButtonContext } from './buttonContext.js';
-import { IconButton } from './IconButton.js';
-import { Button } from './_Button.js';
+import { ActionButton } from './buttons/ActionButton.js';
+import { ButtonAction } from './buttons/ButtonAction.js';
+import { ButtonContext } from './buttons/buttonContext.js';
+import { IconButton } from './buttons/IconButton.js';
+import { Button } from './buttons/_Button.js';
 
 beforeEach(() => resetReportedMessages());
 afterEach(() => vi.restoreAllMocks());

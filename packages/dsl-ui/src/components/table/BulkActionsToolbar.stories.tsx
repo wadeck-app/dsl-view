@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Archive, Trash2 } from 'lucide-react';
 import React from 'react';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { BulkActionsToolbar } from './BulkActionsToolbar.js';
 
 const meta: Meta<typeof BulkActionsToolbar> = {

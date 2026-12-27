@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { ButtonAction } from './ButtonAction.js';
+import { ButtonAction } from './buttons/ButtonAction.js';
 
 // The last crumb of a path bar is the page you are on: a screen reader announces it as the current one.
 describe('ButtonAction current', () => {

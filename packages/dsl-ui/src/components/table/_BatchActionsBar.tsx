@@ -3,7 +3,7 @@ import React from 'react';
 import * as Popover from '@radix-ui/react-popover';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import type { DataTableProps } from './DataTable.js';
 
 type Row = Record<string, unknown>;

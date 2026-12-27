@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Button } from './_Button.js';
-import { LOADING_STYLES } from './buttonLoading.js';
+import { Button } from './buttons/_Button.js';
+import { LOADING_STYLES } from './buttons/buttonLoading.js';
 
 const button = () => screen.getByRole('button');
 

@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CopyButton } from './CopyButton.js';
-import { resetReportedMessages } from '../dev/reportOnce.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 
 function stubClipboard(writeText: (text: string) => Promise<void>) {
 	vi.stubGlobal('navigator', { clipboard: { writeText } });

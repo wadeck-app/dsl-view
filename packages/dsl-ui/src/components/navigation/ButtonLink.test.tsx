@@ -3,8 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { describe, it, expect } from 'vitest';
 import { ButtonLink } from './ButtonLink.js';
-import { buttonClasses } from '../controls/_Button.js';
-import { ButtonAction } from '../controls/ButtonAction.js';
+import { buttonClasses } from '../controls/buttons/_Button.js';
+import { ButtonAction } from '../controls/buttons/ButtonAction.js';
 
 function renderLink(props: Partial<React.ComponentProps<typeof ButtonLink>> = {}) {
 	return render(

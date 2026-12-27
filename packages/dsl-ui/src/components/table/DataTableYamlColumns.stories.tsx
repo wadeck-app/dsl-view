@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { ThemeScope } from '../layout/ThemeScope.js';
 import { DataTable } from './DataTable.js';
 import type { TableColumn } from './DataTable.js';

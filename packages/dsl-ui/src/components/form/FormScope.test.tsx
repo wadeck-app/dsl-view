@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ButtonAction } from '../controls/ButtonAction.js';
+import { ButtonAction } from '../controls/buttons/ButtonAction.js';
 import { FormScope } from './FormScope.js';
 
 describe('FormScope', () => {

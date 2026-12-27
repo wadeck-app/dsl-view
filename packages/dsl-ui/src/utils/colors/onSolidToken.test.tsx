@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Badge } from '@dsl-ui/components/display/Badge.js';
-import { Button } from '@dsl-ui/components/controls/_Button.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
 import { warnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 
 // test-setup.ts defines the token on the root element so the other suites stay quiet; these tests take it away.

@@ -3,7 +3,7 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
-import { Button } from './_Button.js';
+import { Button } from './buttons/_Button.js';
 import type { ColorOption } from './ColorPicker.js';
 
 // A plain colour only: a value that is not one is reported and not written into the style.

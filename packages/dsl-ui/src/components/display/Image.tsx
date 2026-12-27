@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { ImageFailed } from './_ImageFailed.js';
 import { ImageLightbox } from './_ImageLightbox.js';
 

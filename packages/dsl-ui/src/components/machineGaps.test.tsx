@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { ButtonAction } from './controls/ButtonAction.js';
+import { ButtonAction } from './controls/buttons/ButtonAction.js';
 import { Text } from './display/Text.js';
 import { Progress } from './display/Progress.js';
 import { Dialog } from './overlay/Dialog.js';

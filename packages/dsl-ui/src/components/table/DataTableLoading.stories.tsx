@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
-import { RefreshButton } from '../controls/RefreshButton.js';
+import { RefreshButton } from '../controls/buttons/RefreshButton.js';
 import { ThemeScope } from '../layout/ThemeScope.js';
 import { DataTable } from './DataTable.js';
 import type { TableColumn } from './DataTable.js';

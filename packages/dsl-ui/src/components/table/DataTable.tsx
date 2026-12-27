@@ -19,8 +19,8 @@
 import { ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, Loader2 } from 'lucide-react';
 import React, { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import { Button } from '../controls/_Button.js';
-import { IconButton } from '../controls/IconButton.js';
+import { Button } from '../controls/buttons/_Button.js';
+import { IconButton } from '../controls/buttons/IconButton.js';
 import { Checkbox } from '../controls/Checkbox.js';
 import { Badge } from '../display/Badge.js';
 import { Skeleton } from '../display/Skeleton.js';

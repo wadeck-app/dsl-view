@@ -8,8 +8,8 @@ import { resetReportedMessages } from '../dev/reportOnce.js';
 
 import { ButtonCancel } from '../form/ButtonCancel.js';
 import { ButtonLink } from '../navigation/ButtonLink.js';
-import { ChipButton } from './ChipButton.js';
-import { RefreshButton } from './RefreshButton.js';
+import { ChipButton } from './buttons/ChipButton.js';
+import { RefreshButton } from './buttons/RefreshButton.js';
 
 beforeEach(() => resetReportedMessages());
 

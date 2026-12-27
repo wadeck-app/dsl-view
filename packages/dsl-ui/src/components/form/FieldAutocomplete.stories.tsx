@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { Dialog } from '../overlay/Dialog.js';
 import { FieldAsyncSelect } from './FieldAsyncSelect.js';
 import { FieldAutocomplete } from './FieldAutocomplete.js';

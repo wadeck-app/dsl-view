@@ -5,8 +5,8 @@ import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ButtonAction } from './controls/ButtonAction.js';
-import { IconButton } from './controls/IconButton.js';
+import { ButtonAction } from './controls/buttons/ButtonAction.js';
+import { IconButton } from './controls/buttons/IconButton.js';
 import { FieldText } from './form/FieldText.js';
 import { AppLink } from './navigation/AppLink.js';
 import { SearchBar } from './table/SearchBar.js';
@@ -105,7 +105,7 @@ describe('FieldText ref and data attributes', () => {
 
 describe('ChipButton without active', () => {
 	it('is a plain button with no pressed state', async () => {
-		const { ChipButton } = await import('./controls/ChipButton.js');
+		const { ChipButton } = await import('./controls/buttons/ChipButton.js');
 		render(<ChipButton onClick={vi.fn()}>label</ChipButton>);
 		expect(screen.getByRole('button', { name: 'label' })).not.toHaveAttribute('aria-pressed');
 	});

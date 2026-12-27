@@ -1,8 +1,8 @@
 import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { ButtonAction } from '../controls/ButtonAction.js';
-import { IconButton } from '../controls/IconButton.js';
+import { ButtonAction } from '../controls/buttons/ButtonAction.js';
+import { IconButton } from '../controls/buttons/IconButton.js';
 import { HorizontalStack } from '../layout/HorizontalStack.js';
 import { VerticalStack } from '../layout/VerticalStack.js';
 import { Text } from '../display/Text.js';

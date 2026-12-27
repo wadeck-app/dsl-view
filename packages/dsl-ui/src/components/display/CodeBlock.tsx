@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import React, { useId, useState } from 'react';
 
 import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
-import { CopyButton } from '../controls/CopyButton.js';
+import { CopyButton } from '../controls/buttons/CopyButton.js';
 import { reportOnce } from '../dev/reportOnce.js';
 import { maxCharsOf, truncateText } from './_truncateText.js';
 

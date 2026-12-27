@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ButtonAction } from './ButtonAction.js';
+import { ButtonAction } from './buttons/ButtonAction.js';
 
 afterEach(() => {
 	vi.restoreAllMocks();

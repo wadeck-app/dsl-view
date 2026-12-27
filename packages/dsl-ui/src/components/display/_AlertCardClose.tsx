@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 
-import { IconButton } from '../controls/IconButton.js';
+import { IconButton } from '../controls/buttons/IconButton.js';
 
 /** The close button of an AlertCard: named "<closeLabel> <title>" so several cards give distinct buttons. */
 export function AlertCardClose({ closeLabel, title, onClose }: { closeLabel: string; title: string; onClose: () => void }) {

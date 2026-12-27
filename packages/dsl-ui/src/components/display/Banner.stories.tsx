@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { ButtonAction } from '../controls/ButtonAction.js';
+import { ButtonAction } from '../controls/buttons/ButtonAction.js';
 
 import { Banner } from './Banner.js';
 

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ChipButton } from '../controls/ChipButton.js';
+import { ChipButton } from '../controls/buttons/ChipButton.js';
 import { type ChipColor } from '@dsl-ui/utils/colors/chipColors.js';
 
 export interface FilterChipOption {

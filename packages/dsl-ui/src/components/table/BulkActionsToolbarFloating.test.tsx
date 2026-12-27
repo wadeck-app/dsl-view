@@ -3,7 +3,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { BulkActionsToolbar } from './BulkActionsToolbar.js';
 
 const VARIABLE = '--bulk-bar-reserve';

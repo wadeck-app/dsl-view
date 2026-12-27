@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { useFormContext, isBlocking } from './Form.js';
 
 export interface ButtonSubmitProps {

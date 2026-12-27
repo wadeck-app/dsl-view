@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { nextTabIndex } from './tabKeyboard.js';
 
 // Same shape as Tabs.tsx's `TabDef` (Partie 5bis.3: aligned from a map keyed by tab id onto

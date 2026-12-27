@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ButtonContext, useProvideButtonContext } from '../controls/buttonContext.js';
+import { ButtonContext, useProvideButtonContext } from '../controls/buttons/buttonContext.js';
 
 export interface CardActionsProps {
 	children: React.ReactNode;

@@ -1,6 +1,6 @@
 import { Home } from 'lucide-react';
 import React from 'react';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { parseBreadcrumbSegments } from './breadcrumbSegments.js';
 
 export interface BreadcrumbProps {

@@ -10,7 +10,7 @@ import { portalHost } from '../display/_tooltipCard.js';
 import type { FieldSelectOption } from '../form/FieldSelect.js';
 import { SearchBar } from '../table/SearchBar.js';
 import { COMPACT_CHEVRON_BASE, COMPACT_CONTROL_BASE, COMPACT_CONTROL_SIZES } from './_compactControl.js';
-import { Button } from './_Button.js';
+import { Button } from './buttons/_Button.js';
 import { Checkbox } from './Checkbox.js';
 
 // The popover card: the look of the other floating lists (border, surface, shadow), as wide as the trigger at least, scrolling past 15rem.

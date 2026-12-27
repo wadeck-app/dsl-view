@@ -5,7 +5,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { focusInitialIn } from '@dsl-ui/utils/dom/focusTrap.js';
 import { booleanOf, textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { ModalBackdrop } from './ModalBackdrop.js';
 import { handleModalEscape } from './modalEscape.js';
 import { useOpenerFocus } from './useOpenerFocus.js';

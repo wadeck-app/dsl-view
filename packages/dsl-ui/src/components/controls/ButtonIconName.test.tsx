@@ -4,8 +4,8 @@ import { Check } from 'lucide-react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ButtonLink } from '../navigation/ButtonLink.js';
-import { ButtonAction } from './ButtonAction.js';
-import { IconButton } from './IconButton.js';
+import { ButtonAction } from './buttons/ButtonAction.js';
+import { IconButton } from './buttons/IconButton.js';
 
 // The `icon` of a button is a node for a React caller and a NAME for a YAML page (one vocabulary with Badge and Section): a name used to be
 // drawn as text ("check" next to the label), because the prop was handed to React as it came.

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 // @ts-expect-error - plain JS preset, no type declarations
-import preset from '../../../tailwind-preset.js';
+import preset from '../../../../tailwind-preset.js';
 import { ChipButton } from './ChipButton.js';
 
 describe('ChipButton tone', () => {

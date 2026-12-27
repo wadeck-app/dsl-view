@@ -2,7 +2,7 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { getErrorMessage } from '@dsl-ui/utils/errors.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { useDialogClose } from './Dialog.js';
 
 export interface DialogButtonProps {

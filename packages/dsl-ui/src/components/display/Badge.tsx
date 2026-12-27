@@ -11,7 +11,7 @@ import { classFor, warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnkno
 import { reportAuthoringError } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { dataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/colors/hueColors.js';
-import { LoadingRing, LOADING_BUTTON_CLASS, useVisualLoading } from '../controls/buttonLoading.js';
+import { LoadingRing, LOADING_BUTTON_CLASS, useVisualLoading } from '../controls/buttons/buttonLoading.js';
 
 /**
  * The one list of variant names, as a literal union (the schema generator reads this form, a derived type becomes `unknown` and loses the check).

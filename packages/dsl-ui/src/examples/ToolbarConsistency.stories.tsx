@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { ChipButton } from '../components/controls/ChipButton.js';
+import { ChipButton } from '../components/controls/buttons/ChipButton.js';
 import { Breadcrumb } from '../components/navigation/Breadcrumb.js';
 import { Tabs } from '../components/navigation/Tabs.js';
 import { PageTabs } from '../components/navigation/PageTabs.js';

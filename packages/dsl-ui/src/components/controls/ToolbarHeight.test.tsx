@@ -4,10 +4,10 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Button } from './_Button.js';
-import { ChipButton } from './ChipButton.js';
+import { Button } from './buttons/_Button.js';
+import { ChipButton } from './buttons/ChipButton.js';
 import { CompactSelect } from './CompactSelect.js';
-import { RefreshButton } from './RefreshButton.js';
+import { RefreshButton } from './buttons/RefreshButton.js';
 import { SearchBar } from '../table/SearchBar.js';
 
 const OPTIONS = [{ value: 'a', label: 'A' }];

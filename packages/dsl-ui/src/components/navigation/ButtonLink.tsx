@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { buttonClasses } from '../controls/_Button.js';
+import { buttonClasses } from '../controls/buttons/_Button.js';
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { AppLink } from './AppLink.js';

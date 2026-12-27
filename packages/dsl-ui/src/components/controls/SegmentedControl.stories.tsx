@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { SegmentedControl } from './SegmentedControl.js';
-import { ToggleButton } from './ToggleButton.js';
+import { ToggleButton } from './buttons/ToggleButton.js';
 
 const meta: Meta<typeof SegmentedControl> = {
 	title: 'Controls/SegmentedControl and ToggleButton',

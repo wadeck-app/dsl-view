@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
-import { ChipButton } from '../controls/ChipButton.js';
-import { IconButton } from '../controls/IconButton.js';
+import { ChipButton } from '../controls/buttons/ChipButton.js';
+import { IconButton } from '../controls/buttons/IconButton.js';
 import { SearchBar } from '../table/SearchBar.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { stripAnsi } from '@dsl-ui/utils/format/stripAnsi.js';

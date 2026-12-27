@@ -1,6 +1,6 @@
 import { AppLink } from '../navigation/AppLink.js';
 import { Tooltip } from '../overlay/Tooltip.js';
-import { buttonClasses } from './_Button.js';
+import { buttonClasses } from './buttons/_Button.js';
 import { CURRENT_CLASS, dataAttributes, ROW_ATTRIBUTE, ROW_CLASS, ROW_OFF_CLASS, SELECTED_CLASS, type RowLink } from './_listRowParts.js';
 import type { ListRowProps } from './ListRow.js';
 

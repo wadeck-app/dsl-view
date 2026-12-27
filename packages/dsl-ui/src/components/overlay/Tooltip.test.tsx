@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { Tooltip } from './Tooltip.js';
 
 // A hover-only tooltip is invisible to a keyboard or screen-reader user unless the wrapped control points at it:

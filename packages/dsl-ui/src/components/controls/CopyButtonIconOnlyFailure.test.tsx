@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
-import { CopyButton } from './CopyButton.js';
+import { CopyButton } from './buttons/CopyButton.js';
 
 async function flush() {
 	await act(async () => {

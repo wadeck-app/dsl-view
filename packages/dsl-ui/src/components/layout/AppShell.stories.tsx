@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { LayoutDashboard, ListChecks, Cpu, Settings, Info } from 'lucide-react';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { AppShell, MENU_VARIANT_AB_OPTIONS, type ShellItem, type ShellMenu, type ShellMenuVariant } from './AppShell.js';
 import { AccentScope } from './AccentScope.js';
 import { ThemeScope } from './ThemeScope.js';

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_LOADING_STYLE } from '../controls/buttonLoading.js';
+import { DEFAULT_LOADING_STYLE } from '../controls/buttons/buttonLoading.js';
 
 import { ConfirmDialog } from './ConfirmDialog.js';
 

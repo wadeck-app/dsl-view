@@ -4,7 +4,7 @@ import { Surface } from 'recharts';
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { formatBrushDate } from './timeSeriesFormat.js';
 import { clampWindow, DAY_MS, isFullWindow, MIN_SPAN_MS, numberAt, panWindow, xExtent, zoomWindow } from './timeSeriesMath.js';
 import type { TimeWindow } from './timeSeriesMath.js';

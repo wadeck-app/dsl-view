@@ -3,7 +3,7 @@ import { ModalBackdrop } from '../overlay/ModalBackdrop.js';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import React, { useEffect } from 'react';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { useOpenerFocus } from '../overlay/useOpenerFocus.js';
 
 export interface LightboxImage {

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
 import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 
 // @formatter:off
 // 'sm' matches ChipButton's geometry (py-0.5 text-xs, 12px icon) for mixed toolbars.

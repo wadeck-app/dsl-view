@@ -4,8 +4,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { ActionButton } from './ActionButton.js';
-import { ButtonAction } from './ButtonAction.js';
+import { ActionButton } from './buttons/ActionButton.js';
+import { ButtonAction } from './buttons/ButtonAction.js';
 
 describe('ButtonAction ariaLabel and xs', () => {
 	it('ariaLabel is the accessible name while the visible text stays the label', () => {

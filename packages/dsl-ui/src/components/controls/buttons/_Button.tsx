@@ -7,7 +7,7 @@ import { DEFAULT_LOADING_STYLE } from './buttonLoading.js';
 
 import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { resolveLockedSize, useButtonContext } from './buttonContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';

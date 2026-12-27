@@ -1,7 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 import React from 'react';
 
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { reportAuthoringError } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 const refreshButtonClass =

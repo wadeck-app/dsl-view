@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 const navClass = 'flex items-center justify-between border-t border-border pt-4';

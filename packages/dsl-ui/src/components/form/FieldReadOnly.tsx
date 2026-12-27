@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 
 import { ToastContext } from '../overlay/Toast.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 // @formatter:off

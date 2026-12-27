@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { Banner } from '../display/Banner.js';
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { Dialog } from './Dialog.js';
 
 export interface ConfirmDialogProps {

@@ -7,10 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { ActionButton } from './ActionButton.js';
-import { Button } from './_Button.js';
-import { DEFAULT_LOADING_STYLE, LOADING_MIN_VISIBLE_MS, LOADING_STYLES, comets } from './buttonLoading.js';
-import { IconButton } from './IconButton.js';
+import { ActionButton } from './buttons/ActionButton.js';
+import { Button } from './buttons/_Button.js';
+import { DEFAULT_LOADING_STYLE, LOADING_MIN_VISIBLE_MS, LOADING_STYLES, comets } from './buttons/buttonLoading.js';
+import { IconButton } from './buttons/IconButton.js';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());

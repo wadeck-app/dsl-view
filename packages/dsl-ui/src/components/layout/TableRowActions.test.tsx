@@ -1,8 +1,8 @@
 import { render, renderHook, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Button } from '../controls/_Button.js';
-import { ButtonContext, useButtonContext } from '../controls/buttonContext.js';
+import { Button } from '../controls/buttons/_Button.js';
+import { ButtonContext, useButtonContext } from '../controls/buttons/buttonContext.js';
 import { TableRowActions } from './TableRowActions.js';
 
 describe('TableRowActions', () => {

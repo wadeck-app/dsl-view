@@ -4,7 +4,7 @@ import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 
-import { renderIconProp } from '../display/renderIconProp.js';
+import { renderIconProp } from '@dsl-ui/components/display/renderIconProp.js';
 import { Button } from './_Button.js';
 import { buttonRef, countBadgeNode, countToDraw, expandedAttribute, fullWidthOption, popupAttribute, reportIconOnlyExtra, trailingIconNode } from './buttonExtras.js';
 

@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ButtonAction } from './ButtonAction.js';
+import { ButtonAction } from './buttons/ButtonAction.js';
 
 describe('ButtonAction quiet variants', () => {
 	it('ghost is a real button with no fill and no border', async () => {

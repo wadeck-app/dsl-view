@@ -2,7 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ActionButton } from './ActionButton.js';
+import { ActionButton } from './buttons/ActionButton.js';
 
 describe('ActionButton variant link', () => {
 	it('is drawn as a link (primary text, no padding, underline on hover) and still runs its action', () => {

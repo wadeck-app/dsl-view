@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Tooltip } from '../overlay/Tooltip.js';
-import { ButtonAction } from './ButtonAction.js';
+import { ButtonAction } from './buttons/ButtonAction.js';
 import { Switch } from './Switch.js';
-import { ToggleButton } from './ToggleButton.js';
+import { ToggleButton } from './buttons/ToggleButton.js';
 
 // A Tooltip points its single child at the card with aria-describedby: a control that drops the prop loses the description for a screen reader.
 describe('aria-describedby reaches the control', () => {

@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ButtonAction } from './ButtonAction.js';
-import { ChipButton } from './ChipButton.js';
+import { ButtonAction } from './buttons/ButtonAction.js';
+import { ChipButton } from './buttons/ChipButton.js';
 
 // ButtonAction and ChipButton take the same extras (elementRef, popup, trailingIcon, count, data): one table, so they cannot drift.
 type Extras = {

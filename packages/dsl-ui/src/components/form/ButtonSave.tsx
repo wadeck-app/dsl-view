@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Button } from '../controls/_Button.js';
+import { Button } from '../controls/buttons/_Button.js';
 import { isBlocking, useFormContext } from './Form.js';
 
 export interface ButtonSaveProps {

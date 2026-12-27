@@ -2,7 +2,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { IconButton } from './IconButton.js';
+import { IconButton } from './buttons/IconButton.js';
 
 describe('IconButton tooltip', () => {
 	it('shows the longer text in the card and describes the button by it', () => {
