@@ -6,7 +6,7 @@ export { DslRenderer, renderChildren, resolveExpressionValue, resolveExpressions
 export type { PropKind } from './engine/coerceProp.js';
 export type { BoundEntryProblem } from './engine/warnings/boundEntryReport.js';
 export type { RenderContext, RendererProps } from './engine/DslRenderer.js';
-export { LazyBoundary } from './engine/LazyBoundary.js';
+export { LazyBoundary } from './engine/boundaries/LazyBoundary.js';
 export { createRegistry } from './ComponentRegistry.js';
 export type { ComponentRegistry, ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
 export { GenericPageRunner } from './pageRunner/GenericPageRunner.js';

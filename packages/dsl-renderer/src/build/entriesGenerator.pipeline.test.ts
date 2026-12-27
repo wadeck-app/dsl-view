@@ -400,7 +400,7 @@ describe('generated render blocks', () => {
 	it('wraps a lazy component and passes its props through', () => {
 		expect(out).toContain("const HeavyLazy = React.lazy(() => import('../../../../packages/dsl-ui/src/components/charts/Heavy.js').then(m => ({ default: m.Heavy })))");
 		expect(out).toContain('const Heavy = (props: React.ComponentProps<typeof HeavyLazy>) => <LazyBoundary><HeavyLazy {...props} /></LazyBoundary>');
-		expect(out).toContain("import { LazyBoundary } from '../../../dsl-renderer/src/engine/LazyBoundary.js'");
+		expect(out).toContain("import { LazyBoundary } from '../engine/boundaries/LazyBoundary.js'");
 		expect(out).not.toContain("import { Heavy }");
 	});
 });

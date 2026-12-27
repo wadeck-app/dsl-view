@@ -1,5 +1,5 @@
 import React from 'react';
-import { getErrorMessage } from '../errors.js';
+import { getErrorMessage } from '../../errors.js';
 import { LazyBoundaryFallback } from './LazyBoundaryFallback.js';
 
 interface LazyErrorBoundaryState {

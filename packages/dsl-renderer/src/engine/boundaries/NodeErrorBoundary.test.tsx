@@ -5,8 +5,8 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createRegistry } from '../ComponentRegistry.js';
-import { DslRenderer, renderChildren } from './DslRenderer.js';
+import { createRegistry } from '../../ComponentRegistry.js';
+import { DslRenderer, renderChildren } from '../DslRenderer.js';
 
 function Boom({ message }: { message: string }): React.ReactElement {
 	throw new Error(message);
