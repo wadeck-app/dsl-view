@@ -50,7 +50,7 @@ describe('Collapsible marker', () => {
 	});
 
 	it('a row with nothing to open puts the marker in place of the spacer', () => {
-		render(<Collapsible title="note" expandable={false} marker={<span data-testid="off">·</span>}>x</Collapsible>);
+		render(<Collapsible title="note" expandable={false} marker={<span data-testid="off">{'\u00b7'}</span>}>x</Collapsible>);
 		expect(screen.getByTestId('off')).toBeInTheDocument();
 		expect(document.querySelector('[data-collapsible-spacer]')).toBeNull();
 	});

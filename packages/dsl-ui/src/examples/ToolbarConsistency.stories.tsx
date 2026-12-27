@@ -48,7 +48,7 @@ function ToolbarConsistencyPage() {
 					filters={filters}
 					onFilterChange={handleFilterChange}
 					onClearAll={() => { setSearch(''); setFilters(prev => prev.map(f => ({ ...f, active: false }))); }}
-					placeholder="Search…"
+					placeholder="Search..."
 				/>
 			</div>
 

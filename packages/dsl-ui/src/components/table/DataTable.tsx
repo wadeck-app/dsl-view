@@ -1364,25 +1364,27 @@ export function DataTable<T extends Record<string, unknown>>({
 										>
 											{selectable && (
 												<td className="w-8 px-3 py-1.5">
-													<div className="flex items-center justify-center" title={!isSelectable(row) ? reasonOf(row) : undefined}>
-														<Checkbox
-															checked={selectedIds.includes(idOf(row))}
-															disabled={!isSelectable(row)}
-															onChange={e => {
-																e.stopPropagation();
-																// Shift extends from the anchor to this row; plain and ctrl/cmd toggle this row alone. The keyboard
-																// (shift + space) reaches the same click event.
-																if ((e.nativeEvent as MouseEvent | undefined)?.shiftKey === true) {
-																	selectRange(selectableIds, idOf(row), e.target.checked);
-																} else {
-																	toggleRow(idOf(row));
-																}
-															}}
-															onClick={e => e.stopPropagation()}
-															aria-label={`Select row ${String(row[rowKey] ?? ri)}`}
-															className="cursor-pointer"
-														/>
-													</div>
+													<Tooltip content={!isSelectable(row) ? reasonOf(row) : undefined}>
+														<div className="flex items-center justify-center">
+															<Checkbox
+																checked={selectedIds.includes(idOf(row))}
+																disabled={!isSelectable(row)}
+																onChange={e => {
+																	e.stopPropagation();
+																	// Shift extends from the anchor to this row; plain and ctrl/cmd toggle this row alone. The keyboard
+																	// (shift + space) reaches the same click event.
+																	if ((e.nativeEvent as MouseEvent | undefined)?.shiftKey === true) {
+																		selectRange(selectableIds, idOf(row), e.target.checked);
+																	} else {
+																		toggleRow(idOf(row));
+																	}
+																}}
+																onClick={e => e.stopPropagation()}
+																aria-label={`Select row ${String(row[rowKey] ?? ri)}`}
+																className="cursor-pointer"
+															/>
+														</div>
+													</Tooltip>
 												</td>
 											)}
 											{expansion && (
@@ -1399,8 +1401,11 @@ export function DataTable<T extends Record<string, unknown>>({
 																e.stopPropagation();
 																setExpandedRows(prev => {
 										const next = new Set(expansionMode === 'single' ? [] : prev);
-										if (prev.has(stableKey)) next.delete(stableKey);
-										else next.add(stableKey);
+										if (prev.has(stableKey)) {
+											next.delete(stableKey);
+										} else {
+											next.add(stableKey);
+										}
 										return next;
 									});
 															}}

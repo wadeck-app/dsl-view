@@ -8,6 +8,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { FieldControlProps } from './FieldWrapper.js';
 import { validDateFormat } from '@dsl-ui/utils/validDateFormat.js';
 
+// Full class names: Tailwind reads the source text.
+const FOOTER_BUTTON_CLASS = 'w-full py-2 text-sm text-primary hover:bg-muted-bg rounded transition-colors font-medium';
+
 const inputClass =
 	'block w-full rounded border border-border bg-surface text-content px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -61,7 +64,9 @@ export function DatePicker({
 	const showDay = (day: Date): string => (customFormat !== undefined ? format(day, customFormat) : formatDay(formatter, day));
 	const [open, setOpen] = useState(false);
 	const [displayMonth, setDisplayMonth] = useState<Date>(() => {
-		if (value) return value;
+		if (value) {
+			return value;
+		}
 		return new Date();
 	});
 	const [inputValue, setInputValue] = useState(() => {
@@ -91,9 +96,15 @@ export function DatePicker({
 	}, [value]);
 
 	function isDisabledDate(date: Date): boolean {
-		if (isDateDisabled?.(date)) return true;
-		if (minDate && isBefore(date, minDate)) return true;
-		if (maxDate && isAfter(date, maxDate)) return true;
+		if (isDateDisabled?.(date)) {
+			return true;
+		}
+		if (minDate && isBefore(date, minDate)) {
+			return true;
+		}
+		if (maxDate && isAfter(date, maxDate)) {
+			return true;
+		}
 		return false;
 	}
 
@@ -121,14 +132,18 @@ export function DatePicker({
 	}
 
 	function handleDateClick(date: Date) {
-		if (isDisabledDate(date)) return;
+		if (isDisabledDate(date)) {
+			return;
+		}
 		onChange?.(date);
 		onSelect?.(date);
 		setOpen(false);
 	}
 
 	function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-		if (!focusedDate) return;
+		if (!focusedDate) {
+			return;
+		}
 
 		const current = focusedDate;
 		let nextDate: Date | null = null;
@@ -159,8 +174,6 @@ export function DatePicker({
 			case 'Escape':
 				e.preventDefault();
 				setOpen(false);
-				break;
-			default:
 				break;
 		}
 
@@ -209,7 +222,9 @@ export function DatePicker({
 					// The input is the anchor, not a Popover.Trigger, so Radix counts a press or a focus on it as outside the calendar and
 					// closes it: a second click on the input closed it (reproduced), and so does the click that opens it in a real browser.
 					onInteractOutside={event => {
-						if (event.target instanceof Element && event.target.getAttribute('data-date-picker-input') === anchorId) event.preventDefault();
+						if (event.target instanceof Element && event.target.getAttribute('data-date-picker-input') === anchorId) {
+							event.preventDefault();
+						}
 					}}
 					onKeyDown={handleKeyDown}
 					ref={calendarRef}
@@ -288,7 +303,7 @@ export function DatePicker({
 									handleDateClick(today);
 								}
 							}}
-							className="w-full py-2 text-sm text-primary hover:bg-muted-bg rounded transition-colors font-medium"
+							className={FOOTER_BUTTON_CLASS}
 						>
 							Today
 						</button>

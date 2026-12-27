@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { UrlParamContext } from '../../context/UrlParamContext.js';
-import type { UrlParamService } from '../../context/UrlParamContext.js';
+import { UrlParamContext } from '@dsl-ui/context/UrlParamContext.js';
+import type { UrlParamService } from '@dsl-ui/context/UrlParamContext.js';
 import { CompactSelect } from '../controls/CompactSelect.js';
 import { SearchBar } from './SearchBar.js';
 

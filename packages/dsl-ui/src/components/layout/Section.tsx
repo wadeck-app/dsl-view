@@ -3,7 +3,7 @@ import React, { useId } from 'react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
 
-import { ButtonContext, useProvideButtonContext } from '../controls/buttonContext.js';
+import { ActionsScale } from './_SectionActionsScale.js';
 import { resolveIconProp } from '../display/iconByName.js';
 import type { IconComponent, IconName } from '../display/iconByName.js';
 
@@ -107,10 +107,4 @@ export function Section({ id, title, level = 2, hint, icon, count, actions, fill
 			{children}
 		</section>
 	);
-}
-
-// The buttons of the actions slot share one scale, the one of CardActions.
-function ActionsScale({ children }: { children: React.ReactNode }) {
-	const ctx = useProvideButtonContext({ size: 'sm', lockSize: true, owner: 'Section' });
-	return <ButtonContext.Provider value={ctx}>{children}</ButtonContext.Provider>;
 }

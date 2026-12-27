@@ -9,6 +9,9 @@ const meta: Meta<typeof Popover> = {
 	component: Popover,
 	parameters: { layout: 'centered' },
 };
+
+const INPUT_CLASS = 'rounded border border-border bg-surface px-2 py-1 text-sm text-content outline-none focus:border-primary';
+
 export default meta;
 type Story = StoryObj<typeof Popover>;
 
@@ -51,7 +54,7 @@ export const WithFormContent: Story = {
 					<input
 						type="text"
 						defaultValue="Alice Martin"
-						className="rounded border border-border bg-surface px-2 py-1 text-sm text-content outline-none focus:border-primary"
+						className={INPUT_CLASS}
 					/>
 				</label>
 				<label className="flex flex-col gap-1">

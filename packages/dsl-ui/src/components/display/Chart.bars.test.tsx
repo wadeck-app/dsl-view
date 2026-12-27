@@ -30,7 +30,7 @@ vi.mock('recharts', () => {
 import { Chart } from './Chart.js';
 import type { ChartSeriesConfig } from './Chart.js';
 
-const rows = [
+const rows: Array<Record<string, unknown>> = [
 	{ day: 'Mon', completed: 5, failed: 0, url: '/runs?day=Mon', label: 'Monday completed runs' },
 	{ day: 'Tue', completed: 7, failed: 2, url: 'https://example.com/tue', label: '' },
 	{ day: 'Wed', completed: 3, failed: 1, url: null },
@@ -56,7 +56,7 @@ const shapeProps = (index: number, key = 'completed', extra: Record<string, unkn
 	fill: '#0a0',
 	index,
 	payload: rows[index],
-	value: (rows[index] as Record<string, unknown>)[key],
+	value: rows[index]![key],
 	...extra,
 });
 const drawBar = (props: Record<string, any>, index: number, key = 'completed', extra: Record<string, unknown> = {}) => {

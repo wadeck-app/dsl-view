@@ -37,7 +37,7 @@ const ALL_USERS: User[] = [
 	{ id: '2', name: 'Bob Chen',       email: 'bob@example.com',     role: 'Editor',  status: 'active',   joinedDate: '2023-04-02' },
 	{ id: '3', name: 'Carol Singh',    email: 'carol@example.com',   role: 'Viewer',  status: 'inactive', joinedDate: '2022-11-20' },
 	{ id: '4', name: 'David López',    email: 'david@example.com',   role: 'Editor',  status: 'pending',  joinedDate: '2024-02-08' },
-	{ id: '5', name: 'Eva Müller',     email: 'eva@example.com',     role: 'Admin',   status: 'active',   joinedDate: '2022-07-30' },
+	{ id: '5', name: 'Eva M\u00fcller',     email: 'eva@example.com',     role: 'Admin',   status: 'active',   joinedDate: '2022-07-30' },
 	{ id: '6', name: 'Frank Okafor',   email: 'frank@example.com',   role: 'Viewer',  status: 'pending',  joinedDate: '2024-05-14' },
 	{ id: '7', name: 'Grace Tanaka',   email: 'grace@example.com',   role: 'Editor',  status: 'inactive', joinedDate: '2023-09-01' },
 	{ id: '8', name: 'Hiro Yamamoto',  email: 'hiro@example.com',    role: 'Viewer',  status: 'active',   joinedDate: '2024-01-22' },
@@ -124,8 +124,12 @@ function AdminDashboardPage() {
 		}
 		if (dateRange.from !== null || dateRange.to !== null) {
 			const joined = new Date(u.joinedDate);
-			if (dateRange.from !== null && joined < dateRange.from) return false;
-			if (dateRange.to !== null && joined > dateRange.to) return false;
+			if (dateRange.from !== null && joined < dateRange.from) {
+				return false;
+			}
+			if (dateRange.to !== null && joined > dateRange.to) {
+				return false;
+			}
 		}
 		return true;
 	});

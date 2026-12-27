@@ -13,6 +13,8 @@ export interface UnsavedBadgeProps {
 export function UnsavedBadge({ hasChanges }: UnsavedBadgeProps) {
 	const formCtx = useFormContext();
 	const resolved = hasChanges ?? formCtx?.hasChanges ?? false;
-	if (!resolved) return null;
+	if (!resolved) {
+		return null;
+	}
 	return <span className="text-sm text-warning">Unsaved changes</span>;
 }

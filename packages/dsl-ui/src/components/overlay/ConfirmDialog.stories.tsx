@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
+import { getErrorMessage } from '@dsl-ui/utils/errors.js';
 import { Button } from '../controls/_Button.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 
@@ -29,7 +30,7 @@ function PromiseConfirm({ confirmVariant }: { confirmVariant: 'danger' | 'primar
 			setTimeout(() => (attempt === 1 ? reject(new Error('The server refused: job 12 is locked. Try again.')) : resolve()), 1500);
 		})
 			.then(() => setOpen(false))
-			.catch((e: Error) => setError(e.message))
+			.catch((e: unknown) => setError(getErrorMessage(e)))
 			.finally(() => setBusy(false));
 	};
 

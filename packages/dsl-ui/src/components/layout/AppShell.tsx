@@ -325,7 +325,9 @@ export function AppShell({ brand, tabs, tabsLabel, menu, actions, renderLink = d
 				onFocus={(event) => setFocusedInside(isKeyboardFocus(event.target))}
 				onBlur={(event) => {
 					// Focus moving between two controls of the bar stays inside.
-					if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusedInside(false);
+					if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+						setFocusedInside(false);
+					}
 				}}
 			>
 				<span className={compact && mode === 'icons' ? 'sr-only' : `shrink-0 whitespace-nowrap font-semibold text-content ${compact ? 'text-xs' : 'text-base'} ${animated ? BAR_TRANSITION : ''}`}>{brand}</span>

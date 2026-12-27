@@ -229,7 +229,7 @@ describe('Gantt rows and bars', () => {
 		const long = 'A very long stage name that cannot fit';
 		const { container } = render(<Gantt data={[{ row: long, start: 0, end: 5 }]} labelWidth={100} />);
 		const label = container.querySelector('[data-row] text')!;
-		expect(label.textContent!.endsWith('…')).toBe(true);
+		expect(label.textContent!.endsWith('\u2026')).toBe(true);
 		expect(label.textContent!.length).toBeLessThan(long.length);
 		expect(container.querySelector('[data-row]')!.getAttribute('aria-label')!.startsWith(`${long}:`)).toBe(true);
 	});

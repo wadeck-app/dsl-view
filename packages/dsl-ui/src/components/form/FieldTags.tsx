@@ -128,8 +128,12 @@ export function FieldTags({
 
 	// A page action is a non-empty text; anything else is reported and the change goes through onChange.
 	const usableAction = (prop: string, raw: unknown): string | undefined => {
-		if (raw === undefined || raw === null || raw === '') return undefined;
-		if (typeof raw === 'string') return raw;
+		if (raw === undefined || raw === null || raw === '') {
+			return undefined;
+		}
+		if (typeof raw === 'string') {
+			return raw;
+		}
 		reportAuthoringMistake(`[FieldTags] "${label}": ${prop} expects the name of a page action but received ${typeof raw}: it is ignored.`);
 		return undefined;
 	};
@@ -146,7 +150,9 @@ export function FieldTags({
 	const busy = running > 0 || (addName !== undefined && actionPending?.[addName] === true) || (removeName !== undefined && actionPending?.[removeName] === true);
 	// One page action for one tag; a rejection is kept as text on the field (the page runner reports its own failures through the notifier).
 	function runAction(action: string, tag: string) {
-		if (!onAction) return;
+		if (!onAction) {
+			return;
+		}
 		setRunning(count => count + 1);
 		setActionError('');
 		void Promise.resolve(onAction(action, { ...(actionParams ?? {}), tag }))

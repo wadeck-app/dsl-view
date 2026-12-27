@@ -3185,12 +3185,12 @@
 			"details"
 		],
 		"uses": [
-			"Details",
 			"RadixPopover.Anchor",
 			"RadixPopover.Arrow",
 			"RadixPopover.Content",
 			"RadixPopover.Portal",
-			"RadixPopover.Root"
+			"RadixPopover.Root",
+			"TooltipDetails"
 		]
 	},
 	"TreeView": {

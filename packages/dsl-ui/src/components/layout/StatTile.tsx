@@ -55,9 +55,9 @@ const TREND_COLOR: Record<StatTileTrend['direction'], string> = {
 };
 
 const TREND_ICON: Record<StatTileTrend['direction'], string> = {
-    up: '↑',
-    down: '↓',
-    neutral: '→',
+    up: '\u2191',
+    down: '\u2193',
+    neutral: '\u2192',
 };
 
 // A link tile keeps the tile's look; hover and keyboard focus are the only additions.

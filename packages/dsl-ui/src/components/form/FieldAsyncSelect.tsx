@@ -7,6 +7,9 @@ import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
 import { Spinner } from '../display/Spinner.js';
 import { LIST_CONTENT_CLASS, ListChevron, modalBodyOf, useListSide } from './_listParts.js';
 
+// Full class names: Tailwind reads the source text.
+const CLEAR_BUTTON_CLASS = 'absolute inset-y-0 right-2 flex items-center text-muted hover:text-content disabled:opacity-50 disabled:cursor-not-allowed';
+
 const inputClass =
 	'block w-full rounded border border-border bg-surface text-content px-3 py-2 pr-16 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -90,8 +93,12 @@ export function FieldAsyncSelect({
 	// Cancel pending timers on unmount to avoid setState on unmounted component
 	useEffect(() => {
 		return () => {
-			if (debounceRef.current) clearTimeout(debounceRef.current);
-			if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+			if (debounceRef.current) {
+				clearTimeout(debounceRef.current);
+			}
+			if (blurTimerRef.current) {
+				clearTimeout(blurTimerRef.current);
+			}
 		};
 	}, []);
 
@@ -186,27 +193,35 @@ export function FieldAsyncSelect({
 
 	const triggerLoad = useCallback(
 		(query: string) => {
-			if (debounceRef.current) clearTimeout(debounceRef.current);
+			if (debounceRef.current) {
+				clearTimeout(debounceRef.current);
+			}
 			debounceRef.current = setTimeout(async () => {
 				// Sequence guard: ignore responses from superseded requests
 				const requestId = ++requestIdRef.current;
 				setIsLoading(true);
 				try {
 					const result = await loadOptions(query);
-					if (requestId !== requestIdRef.current) return;
+					if (requestId !== requestIdRef.current) {
+						return;
+					}
 					setOptions(result);
 					setLoadFailed(false);
 					setHasSearched(true);
 					setActiveIndex(-1);
 				} catch (loadError) {
-					if (requestId !== requestIdRef.current) return;
+					if (requestId !== requestIdRef.current) {
+						return;
+					}
 					// A failed load must not read as "no options": keep the cause for whoever debugs it.
 					console.error(`[FieldAsyncSelect] loadOptions("${query}") failed:`, loadError);
 					setOptions([]);
 					setLoadFailed(true);
 					setHasSearched(true);
 				} finally {
-					if (requestId === requestIdRef.current) setIsLoading(false);
+					if (requestId === requestIdRef.current) {
+						setIsLoading(false);
+					}
 				}
 			}, debounceMs);
 		},
@@ -287,21 +302,29 @@ export function FieldAsyncSelect({
 				}
 				break;
 			case 'ArrowUp':
-				if (!isOpen) return;
+				if (!isOpen) {
+					return;
+				}
 				e.preventDefault();
 				setActiveIndex(i => Math.max(i - 1, -1));
 				break;
 			case 'Enter':
-				if (!isOpen) return;
+				if (!isOpen) {
+					return;
+				}
 				e.preventDefault();
 				if (options.length > 0) {
 					const idx = activeIndex >= 0 ? activeIndex : 0;
 					const opt = options[idx];
-					if (opt) handleSelect(opt);
+					if (opt) {
+						handleSelect(opt);
+					}
 				}
 				break;
 			case 'Escape':
-				if (!isOpen) return;
+				if (!isOpen) {
+					return;
+				}
 				e.preventDefault();
 				setIsOpen(false);
 				break;
@@ -312,7 +335,9 @@ export function FieldAsyncSelect({
 		// Delay to allow option onMouseDown/onClick to fire first.
 		// onMouseDown={e.preventDefault()} on options keeps focus on input,
 		// so blur only fires on tab-away or external focus loss.
-		if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+		if (blurTimerRef.current) {
+			clearTimeout(blurTimerRef.current);
+		}
 		blurTimerRef.current = setTimeout(() => {
 			setIsOpen(false);
 		}, 150);
@@ -342,7 +367,9 @@ export function FieldAsyncSelect({
 			<Popover.Root
 				open={isOpen}
 				onOpenChange={open => {
-					if (!open) setIsOpen(false);
+					if (!open) {
+						setIsOpen(false);
+					}
 				}}
 			>
 				<Popover.Anchor asChild>
@@ -386,7 +413,7 @@ export function FieldAsyncSelect({
 								aria-label="Clear selection"
 								onClick={handleClear}
 								disabled={disabled}
-								className="absolute inset-y-0 right-2 flex items-center text-muted hover:text-content disabled:opacity-50 disabled:cursor-not-allowed"
+								className={CLEAR_BUTTON_CLASS}
 							>
 								<svg
 									width="14"
@@ -422,7 +449,9 @@ export function FieldAsyncSelect({
 						collisionPadding={8}
 						// The input row (input, clear button) is the anchor, not a trigger: Radix would count a click on it as outside and close the list.
 						onInteractOutside={e => {
-							if (e.target instanceof Node && inputRef.current?.parentElement?.contains(e.target)) e.preventDefault();
+							if (e.target instanceof Node && inputRef.current?.parentElement?.contains(e.target)) {
+								e.preventDefault();
+							}
 						}}
 						className={LIST_CONTENT_CLASS}
 					>

@@ -9,6 +9,7 @@ const ROW_CLASS = 'grid gap-x-0 items-stretch overflow-hidden rounded-[1.25rem] 
 // max-w: the label never takes more than 6rem below 640px (then 20rem or 40% of the window), so on a phone the options keep room (and scroll).
 const LABEL_CLASS = 'flex min-w-0 max-w-24 sm:max-w-[min(20rem,40vw)] items-center justify-between gap-1 border-r border-border bg-bg pl-4 pr-2 text-xs font-medium text-muted';
 const HIDE_CLASS = 'shrink-0 cursor-pointer rounded-full p-1 text-muted hover:bg-surface hover:text-content';
+const ACTION_CHIP_CLASS = 'rounded-full border border-border px-3 py-1 text-xs font-medium text-muted hover:bg-muted-bg hover:text-content';
 // py-1.5 + text-sm: at least 32px tall, a comfortable target to compare many variants.
 // The Tooltip anchor (an inline-flex span) is the flex child of the row, so it carries the sizing; the button fills it (flex-1).
 // shrink-0 + min-w-14 (anchor): a cell keeps its natural width, so the row scrolls sideways instead of wrapping or cutting a cell.
@@ -133,7 +134,7 @@ export function AbRow({
 								type="button"
 								onClick={action.onClick}
 								aria-describedby={`${hintIdBase}-action-${index}`}
-								className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted hover:bg-muted-bg hover:text-content"
+								className={ACTION_CHIP_CLASS}
 							>
 								{action.label}
 							</button>

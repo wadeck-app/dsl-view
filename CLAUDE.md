@@ -21,7 +21,7 @@ Build each package: `npm run build` inside its directory.
 | `.../build/adapters/ZodContractAdapter` | `ContractAdapter` implementation for `defineRoutes`/Zod contracts |
 | `.../build/ContractAdapter` | `ContractAdapter` interface |
 | `.../build/urlNormalizer` | URL normalization utility |
-| `.../build/dslCompiler` | Node-only: `compileDslDocument`/`compileDslPagesDir` — pre-compiles YAML + runs static DSL checks for CI |
+| `.../build/dslCompiler` | Node-only: `compileDslDocument`/`compileDslPagesDir` - pre-compiles YAML + runs static DSL checks for CI |
 
 ## Key source files
 
@@ -33,15 +33,15 @@ Build each package: `npm run build` inside its directory.
 | `src/build/entriesGenerator.ts` | Vite plugin scanning components for `@registryCategory` JSDoc |
 | `src/build/pageTypesGenerator.ts` | Vite plugin validating YAML `$sources` against contract types |
 | `src/build/dslCompiler.ts` | Compiles a DSL page to a `CompiledDslArtifact` + static diagnostics (Node-only, imports `fs`) |
-| `src/registryHash.ts` | `computeRegistryFingerprint` — isomorphic registry shape hash, used to detect a stale compiled artifact |
+| `src/registryHash.ts` | `computeRegistryFingerprint` - isomorphic registry shape hash, used to detect a stale compiled artifact |
 
 ## Canonical consumer
 
 The sibling `capability-framework` repo (same parent workspace directory as this repo, name not path - its absolute location varies per machine/user) - check there for real-world usage patterns (contracts package, custom UI library, app setup, YAML examples).
 
-capability-framework consumes the real published `@wadeck-app/dsl-renderer` / `@wadeck-app/dsl-ui` packages, tracking the `latest` dist-tag. dsl-view's CI publishes a new `latest` build on every push to `main`, so changes here reach consumers within about a minute — no local linking needed.
+capability-framework consumes the real published `@wadeck-app/dsl-renderer` / `@wadeck-app/dsl-ui` packages, tracking the `latest` dist-tag. dsl-view's CI publishes a new `latest` build on every push to `main`, so changes here reach consumers within about a minute - no local linking needed.
 
-Note: `.github/workflows/publish.yml` calls `wadeck-app/ci-templates`'s `compute-version` action, which can in principle publish under a different dist-tag (e.g. for breaking changes) — but only when a manual `version` input is supplied via `workflow_dispatch`. On a normal push to `main` (no manual input), the action's `else` branch hardcodes `dist_tag=latest` regardless of any breaking-change flag. There is currently no dist-tag-based signal that would warn an unpinned `latest` consumer of a breaking change.
+Note: `.github/workflows/publish.yml` calls `wadeck-app/ci-templates`'s `compute-version` action, which can in principle publish under a different dist-tag (e.g. for breaking changes) - but only when a manual `version` input is supplied via `workflow_dispatch`. On a normal push to `main` (no manual input), the action's `else` branch hardcodes `dist_tag=latest` regardless of any breaking-change flag. There is currently no dist-tag-based signal that would warn an unpinned `latest` consumer of a breaking change.
 
 ## Consumer documentation
 

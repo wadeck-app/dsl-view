@@ -50,7 +50,9 @@ export function RelativeDate({
 	useEffect(() => {
 		setLabel(getRelativeLabel(date, formatter));
 
-		if (!live) return;
+		if (!live) {
+			return;
+		}
 
 		const id = setInterval(() => {
 			setLabel(getRelativeLabel(date, formatter));

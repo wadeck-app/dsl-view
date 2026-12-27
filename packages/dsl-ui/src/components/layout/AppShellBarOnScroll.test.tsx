@@ -134,7 +134,9 @@ describe('barOnScroll shrink', () => {
 	it.each(HEIGHT_BY_MODE)('mode %s: pointer enter and leave leave the height at %s', (mode, scrolled) => {
 		shell({ barOnScroll: mode });
 		scrollTo(100);
-		if (mode === 'hide') scrollTo(200);
+		if (mode === 'hide') {
+			scrollTo(200);
+		}
 		expect(barHeight()).toBe(scrolled);
 		fireEvent.mouseEnter(bar());
 		expect(barHeight()).toBe(scrolled);

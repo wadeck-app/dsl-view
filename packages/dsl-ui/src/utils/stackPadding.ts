@@ -25,7 +25,8 @@ export interface StackPaddingProps {
 
 // `reserve` belongs to paddingBottom only: anywhere else it is reported and read as not given.
 function withoutReserve<T>(component: string, prop: string, value: T): T | undefined {
-	if ((value as unknown) === 'reserve') {
+	const candidate: unknown = value;
+	if (candidate === 'reserve') {
 		reportAuthoringMistake(`[${component}] ${prop} "reserve" is only for paddingBottom (the room a bottom bar needs, var(--dsl-bottom-reserve)); ignored.`);
 		return undefined;
 	}
@@ -54,12 +55,20 @@ export function stackPaddingClasses(component: string, props: StackPaddingProps)
 		const y = has(Y, paddingY) ? (paddingY as StackPaddingStep) : base;
 		const top = has(TOP, paddingTop) ? (paddingTop as StackPaddingStep) : y;
 		const bottom: StackPaddingBottomStep | undefined = has(BOTTOM, paddingBottom) ? (paddingBottom as StackPaddingBottomStep) : y;
-		if (x) classes.push(X[x]);
+		if (x) {
+			classes.push(X[x]);
+		}
 		// Both sides at the same step stay one `py-` class.
-		if (top && top === bottom) classes.push(Y[top]);
+		if (top && top === bottom) {
+			classes.push(Y[top]);
+		}
 		else {
-			if (top) classes.push(TOP[top]);
-			if (bottom) classes.push(BOTTOM[bottom]);
+			if (top) {
+				classes.push(TOP[top]);
+			}
+			if (bottom) {
+				classes.push(BOTTOM[bottom]);
+			}
 		}
 	}
 	return classes;

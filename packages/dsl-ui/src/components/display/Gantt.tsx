@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
-import { useElementWidth } from '../../hooks/useElementWidth.js';
+import { useElementWidth } from '@dsl-ui/hooks/useElementWidth.js';
 import { Button } from '../controls/_Button.js';
 import { CHART_CARD, CHART_EMPTY_STATE } from './_chartStates.js';
 import { seriesColor } from './chartFormat.js';
@@ -140,7 +140,7 @@ function axisNumber(v: unknown): number | undefined {
 const received = (v: unknown): string => (v instanceof Date ? `a Date (${String(v)}; give its timestamp)` : (JSON.stringify(v) ?? String(v)));
 
 function fit(name: string, maxChars: number): string {
-	return name.length <= maxChars ? name : `${name.slice(0, Math.max(1, maxChars - 1))}…`;
+	return name.length <= maxChars ? name : `${name.slice(0, Math.max(1, maxChars - 1))}\u2026`;
 }
 
 function describeBar(bar: Bar, format: (value: number) => string): string {

@@ -3,6 +3,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 
+import { TooltipDetails } from './TooltipDetails.js';
+
 // @formatter:off
 // Intentionally theme-invariant (always dark bg + white text, unlike other
 // surfaces which flip with the .dark class) - matches the pre-migration raw
@@ -13,7 +15,6 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 const cardClass = 'pointer-events-none z-[10000] w-max rounded bg-[#111827] px-2 py-1 text-xs text-white ring-1 ring-white/15 whitespace-normal';
 // Full class names: Tailwind reads the source text.
 const MAX_WIDTH = { xs: 'max-w-xs', sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg' } as const;
-const CLAMP = { 1: 'line-clamp-1', 2: 'line-clamp-2', 3: 'line-clamp-3', 4: 'line-clamp-4' } as const;
 const arrowClass = 'fill-[#111827]';
 // @formatter:on
 
@@ -67,25 +68,6 @@ function focusIsFromKeyboard(target: EventTarget): boolean {
 	} catch {
 		return true;
 	}
-}
-
-function Details({ rows, content }: Pick<TooltipProps, 'rows' | 'content'>) {
-	const hasRows = rows !== undefined && rows.length > 0;
-	return (
-		<>
-			{hasRows && (
-				<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-left">
-					{rows.map(row => (
-						<React.Fragment key={row.label}>
-							<dt className="text-white/70">{row.label}</dt>
-							<dd className={['min-w-0 text-left [overflow-wrap:anywhere]', row.clamp ? CLAMP[row.clamp] : ''].filter(Boolean).join(' ')}>{row.value}</dd>
-						</React.Fragment>
-					))}
-				</dl>
-			)}
-			{content !== undefined && content !== null && <div className={hasRows ? 'mt-1.5' : 'text-center'}>{content}</div>}
-		</>
-	);
 }
 
 /**
@@ -204,7 +186,7 @@ export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 
 			{describe && !nothingToShow && (
 				// Always in the page, for assistive technology: an off trigger is never hovered or focused.
 				<span id={id} role="tooltip" className="sr-only">
-					<Details rows={rows} content={content} />
+					<TooltipDetails rows={rows} content={content} />
 				</span>
 			)}
 			{armed && (
@@ -224,7 +206,7 @@ export function Tooltip({ content, rows, maxWidth = 'xs', side = 'top', align = 
 							className={`${cardClass} ${MAX_WIDTH[maxWidth]}`}
 							data-testid="tooltip-card"
 						>
-							<Details rows={rows} content={content} />
+							<TooltipDetails rows={rows} content={content} />
 							<RadixPopover.Arrow className={arrowClass} />
 						</RadixPopover.Content>
 					</RadixPopover.Portal>

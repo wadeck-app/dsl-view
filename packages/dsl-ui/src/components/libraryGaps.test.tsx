@@ -61,7 +61,7 @@ describe('SearchBar', () => {
 	});
 
 	it('names the input from ariaLabel, else from the placeholder', () => {
-		bar({ ariaLabel: 'Filter sessions', placeholder: 'Type…', ariaDescribedBy: 'help' });
+		bar({ ariaLabel: 'Filter sessions', placeholder: 'Type...', ariaDescribedBy: 'help' });
 		expect(screen.getByRole('searchbox', { name: 'Filter sessions' })).toHaveAttribute('aria-describedby', 'help');
 	});
 });

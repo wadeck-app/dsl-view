@@ -89,7 +89,7 @@ const VARIANT_CLASSES: Record<Variant, string> = {
 	 * `ghost`, and `ghost` names a colour: its `text-muted` and `border-transparent` collided with the
 	 * palette's `text-hue-*` and `border-*-400`, and which one won was decided by where Tailwind
 	 * happened to emit each utility, not by intent. Both collisions went to ghost -- `.text-muted` is
-	 * emitted after `.text-hue-green`, `.border-transparent` after `.border-green-400` -- so EVERY
+	 * emitted after `.text-hue-green`, `.border-transparent` after the green-400 border rule -- so EVERY
 	 * coloured chip rendered with grey ink and no outline, everywhere in the design system. Measured on
 	 * the log pane's "Live" chip: rgb(156,163,175) text on a green fill, which reads as switched off.
 	 *

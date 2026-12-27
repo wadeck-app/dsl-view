@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { MemoryRouter } from 'react-router-dom';
 
+import { Button } from '../controls/_Button.js';
 import { ThemeScope } from '../layout/ThemeScope.js';
 import { DataTable } from './DataTable.js';
 import type { TableColumn } from './DataTable.js';
@@ -194,8 +195,9 @@ export const ExpansionStaysInView: Story = {
 	render: () => (
 		<Narrow width={600}>
 			{/* A fixture for a human or a browser check: the scroll container is found from the button, so the table can be scrolled without a pointing device. */}
-			<button
-				type="button"
+			<Button
+				variant="secondary"
+				size="sm"
 				data-testid="scroll-table-right"
 				onClick={event => {
 					// The table wraps its scroller in another overflow box: every one is asked, only the one that overflows moves.
@@ -203,7 +205,7 @@ export const ExpansionStaysInView: Story = {
 				}}
 			>
 				Scroll the table right
-			</button>
+			</Button>
 			<DataTable
 				minWidth={70}
 				rows={WIDE_ROWS}

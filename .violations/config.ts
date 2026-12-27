@@ -10,10 +10,13 @@ export default {
   ],
   rules: {
     // Test files use raw HTML elements as minimal fixtures — not production UI
-    'react/no-raw-button': { $exclude: ['**/*.test.tsx', '**/*.test.ts'] },
-    'react/no-raw-input':  { $exclude: ['**/*.test.tsx', '**/*.test.ts'] },
+    // Stories draw minimal triggers around the component they show. ListChevron (the chevron of the list fields) and the tree node are the primitives themselves: they need
+    // tabIndex -1, a mousedown that keeps the focus, no Button chrome; <Button> would change their DOM and look.
+    'react/no-raw-button': { $exclude: ['**/*.test.tsx', '**/*.test.ts', '**/*.stories.tsx', 'packages/dsl-ui/src/components/form/_listParts.tsx', 'packages/dsl-ui/src/components/navigation/TreeNodeItem.tsx'] },
+    'react/no-raw-input':  { $exclude: ['**/*.test.tsx', '**/*.test.ts', '**/*.stories.tsx'] },
     // Test/story files may use inline SVGs as fixtures (rule fix in source, pending package release)
-    'react/no-inline-svg': { $exclude: ['**/*.test.tsx', '**/*.stories.tsx'] },
+    // _ChartSvg is the one wrapper that holds the chart <svg> (it is the dedicated SVG component the rule asks for).
+    'react/no-inline-svg': { $exclude: ['**/*.test.tsx', '**/*.stories.tsx', 'packages/dsl-ui/src/components/display/_ChartSvg.tsx'] },
     // dsl-renderer engine processes DSL node shapes as unknown at runtime — casts are unavoidable
     'ts/no-unsafe-type-cast': { $exclude: ['packages/dsl-renderer/**'] },
     // A component annotated for the registry that no barrel re-exports cannot be imported at
@@ -34,6 +37,47 @@ export default {
     // (see packages/app-module-showcase/README.md); installing the SDK for one rule is a separate decision.
     '@wadeck-app/app-core-sdk/violations': { $severity: false },
     // An app-module backend entry must be named src/backend/index.ts (app-core's fixed layout), not a barrel.
-    'ts/no-barrel-index': { $exclude: ['packages/app-module-showcase/src/backend/index.ts'] },
+    'ts/no-barrel-index': { $exclude: ['packages/app-module-showcase/src/backend/index.ts', 'packages/dsl-lib-showcase/src/index.ts'] },
+    // Public prop and data types that deliberately accept free text (a badge count or text, a date given as text, a Section heading id): closing them to literals would break consumers.
+    'ts/no-union-with-string': {
+      $exclude: [
+        'packages/dsl-ui/src/components/controls/ButtonFile.tsx',
+        'packages/dsl-ui/src/components/controls/IconButton.tsx',
+        'packages/dsl-ui/src/components/display/DateText.tsx',
+        'packages/dsl-ui/src/components/display/RelativeDate.tsx',
+        'packages/dsl-ui/src/components/layout/Section.tsx',
+        'packages/dsl-ui/src/dates/dateFormatter.ts',
+        // Fixture source code fed to the schema generator.
+        'packages/dsl-ui/src/schemas/generateNodeSchemas.fixture.test.ts',
+      ],
+    },
+    // One file is the public unit of several registry components (ListRow + ListRowGroup, NoticeRow + NoticeList) or one component and its private calendar: splitting changes the exports or the DOM.
+    'ts/no-inline-subcomponent': {
+      $exclude: [
+        'packages/dsl-ui/src/components/controls/ListRow.tsx',
+        'packages/dsl-ui/src/components/display/NoticeRow.tsx',
+        'packages/dsl-ui/src/components/form/DateRangePicker.tsx',
+      ],
+    },
+    // Tests that mock a Radix popover or toggle an inner runner from outside need a context created in the test.
+    'react/no-context-in-renderer': { $exclude: ['**/*.test.tsx'] },
+    // These tests import the renderer's built dist on purpose (the alias resolves to an older published copy, and the reset functions must be the module instances the components use)
+    // or the tailwind preset at the package root, outside src (the alias cannot reach it).
+    'ts/no-cross-package-relative': { $exclude: ['packages/dsl-ui/src/generatedEntries.actionButton.test.tsx', 'packages/dsl-ui/src/registry.robustness.test.tsx'] },
+    'ts/no-deep-relative': {
+      $exclude: [
+        'packages/dsl-ui/src/generatedEntries.actionButton.test.tsx',
+        'packages/dsl-ui/src/registry.robustness.test.tsx',
+        'packages/dsl-ui/src/components/controls/ChipButton.tone.test.tsx',
+        'packages/dsl-ui/src/components/layout/CardScrollRadius.test.tsx',
+        'packages/dsl-ui/src/components/layout/Collapsible.look.test.tsx',
+      ],
+    },
+    // Tests assert the palette classes a hue emits; the swatches ARE the raw colours; TreeView.stories draws sample status colours.
+    'tailwind/no-raw-color-class': {
+      $exclude: ['**/*.test.tsx', 'packages/dsl-ui/src/components/controls/_RadioSwatches.tsx', 'packages/dsl-ui/src/components/navigation/TreeView.stories.tsx'],
+    },
+    // The test of the Button itself passes a className to prove the override.
+    'tailwind/no-button-classname-style-override': { $exclude: ['**/*.test.tsx'] },
   },
 } satisfies ViolationsConfig

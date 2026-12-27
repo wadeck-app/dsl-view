@@ -51,7 +51,9 @@ export function resolveColumn<T extends Record<string, unknown>>(
 			ac.items.map(item => ({ label: item.label, icon: undefined, variant: item.variant, action: item.action, condition: item.condition }))
 		);
 		// `width` is a declared key of the actions column: it must not be dropped on the way to the TableColumn.
-		if (ac.width !== undefined) built.width = ac.width;
+		if (ac.width !== undefined) {
+			built.width = ac.width;
+		}
 		return built;
 	}
 	const dc = col as YamlDataColumn;
@@ -68,18 +70,34 @@ export function resolveColumn<T extends Record<string, unknown>>(
 	// dispatched by format value, never by component/prop name.
 	if (dc.format === 'datetime' || dc.format === 'date' || dc.format === 'time') {
 		const built = ColumnHelpers.date<T>(key, dc.label, { format: dc.format, dateStyle: dc.dateStyle, width: dc.width });
-		if (dc.mono) built.mono = dc.mono;
-		if (dc.muted) built.muted = dc.muted;
-		if (dc.truncate) built.truncate = dc.truncate;
-		if (dc.sortable) built.sortable = dc.sortable;
+		if (dc.mono) {
+			built.mono = dc.mono;
+		}
+		if (dc.muted) {
+			built.muted = dc.muted;
+		}
+		if (dc.truncate) {
+			built.truncate = dc.truncate;
+		}
+		if (dc.sortable) {
+			built.sortable = dc.sortable;
+		}
 		return built;
 	}
 	if (dc.format === 'ms') {
 		const built = ColumnHelpers.number<T>(key, dc.label, { format: 'ms', width: dc.width });
-		if (dc.mono) built.mono = dc.mono;
-		if (dc.muted) built.muted = dc.muted;
-		if (dc.truncate) built.truncate = dc.truncate;
-		if (dc.sortable) built.sortable = dc.sortable;
+		if (dc.mono) {
+			built.mono = dc.mono;
+		}
+		if (dc.muted) {
+			built.muted = dc.muted;
+		}
+		if (dc.truncate) {
+			built.truncate = dc.truncate;
+		}
+		if (dc.sortable) {
+			built.sortable = dc.sortable;
+		}
 		return built;
 	}
 	// bytes only forwards width - matching the original hand-written entriesGenerator.ts logic
@@ -88,7 +106,9 @@ export function resolveColumn<T extends Record<string, unknown>>(
 		return ColumnHelpers.bytes<T>(key, dc.label, { width: dc.width });
 	}
 	const textCol = ColumnHelpers.text<T>(key, dc.label, options);
-	if (dc.sortable) textCol.sortable = dc.sortable;
+	if (dc.sortable) {
+		textCol.sortable = dc.sortable;
+	}
 	return textCol;
 }
 

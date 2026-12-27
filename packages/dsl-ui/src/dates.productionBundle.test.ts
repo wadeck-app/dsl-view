@@ -1,6 +1,6 @@
-import { execFileSync } from 'child_process';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // The authoring warnings of the date components are for developers: a production bundle must not carry their text.

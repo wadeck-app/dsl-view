@@ -75,13 +75,13 @@ describe('Dialog dirty guard', () => {
 	it('the words can be given (another language)', () => {
 		const onOpenChange = vi.fn();
 		render(
-			<Dialog title="Éditer" open onOpenChange={onOpenChange} dirty discardPrompt="Abandonner les changements ?" keepEditingLabel="Continuer" discardLabel="Abandonner">
-				<input aria-label="Nom" />
+			<Dialog title="Edit" open onOpenChange={onOpenChange} dirty discardPrompt="Discard the changes?" keepEditingLabel="Keep editing" discardLabel="Discard">
+				<input aria-label="Name" />
 			</Dialog>,
 		);
 		fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
-		expect(screen.getByRole('alertdialog', { name: 'Abandonner les changements ?' })).toBeInTheDocument();
-		expect(screen.getByRole('button', { name: 'Continuer' })).toBeInTheDocument();
-		expect(screen.getByRole('button', { name: 'Abandonner' })).toBeInTheDocument();
+		expect(screen.getByRole('alertdialog', { name: 'Discard the changes?' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Keep editing' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Discard' })).toBeInTheDocument();
 	});
 });

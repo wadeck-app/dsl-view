@@ -58,7 +58,7 @@ describe('DateRangePicker', () => {
 		it('renders a single date when from equals to', () => {
 			const date = new Date(2024, 0, 15);
 			renderPicker({ from: date, to: date });
-			// Should show single formatted date (not "X – X")
+			// Should show single formatted date (not "X - X")
 			const btn = screen.getByRole('button', { name: /Jan 15, 2024/ });
 			expect(btn).toBeInTheDocument();
 		});

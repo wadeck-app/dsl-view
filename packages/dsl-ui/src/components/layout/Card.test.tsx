@@ -46,7 +46,7 @@ describe('Card', () => {
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
-    it('applies padding=none — no padding class present', () => {
+    it('applies padding=none - no padding class present', () => {
         const { container } = render(<Card padding="none"><p>body</p></Card>);
         // None of the card's divs should have a padding class
         expect(container.querySelector('.p-3, .p-4, .p-6')).not.toBeInTheDocument();

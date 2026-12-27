@@ -2,8 +2,8 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { UrlParamContext } from '../../context/UrlParamContext.js';
-import type { UrlParamService } from '../../context/UrlParamContext.js';
+import { UrlParamContext } from '@dsl-ui/context/UrlParamContext.js';
+import type { UrlParamService } from '@dsl-ui/context/UrlParamContext.js';
 import { PageTabs } from './PageTabs.js';
 
 const tabs = [

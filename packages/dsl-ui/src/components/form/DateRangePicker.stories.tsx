@@ -20,7 +20,7 @@ function Controlled(args: React.ComponentProps<typeof DateRangePicker>) {
 			<DateRangePicker {...args} value={value} onChange={setValue} />
 			{(value.from || value.to) && (
 				<p style={{ marginTop: 16, fontSize: 13, color: '#666' }}>
-					From: {value.from?.toDateString() ?? '—'} &nbsp;|&nbsp; To: {value.to?.toDateString() ?? '—'}
+					From: {value.from?.toDateString() ?? '\u2014'} &nbsp;|&nbsp; To: {value.to?.toDateString() ?? '\u2014'}
 				</p>
 			)}
 		</div>

@@ -24,30 +24,40 @@ const LabelEntry: ComponentRegistryEntry = {
 		// Support expression resolution for `value` via ctx lookup
 		// (DslRenderer doesn't auto-resolve node props - the component does it)
 		const resolveExpr = (expr: unknown): unknown => {
-			if (typeof expr !== 'string' || !expr.startsWith('$')) return expr;
+			if (typeof expr !== 'string' || !expr.startsWith('$')) {
+				return expr;
+			}
 			const path = expr.slice(1).split('.');
 			const root = path[0];
 			const rest = path.slice(1);
 			let current: unknown;
 			if (root === 'sources') {
-				if (rest.length === 0) return undefined;
+				if (rest.length === 0) {
+					return undefined;
+				}
 				current = ctx[rest[0]!];
 				for (const key of rest.slice(1)) {
-					if (current == null || typeof current !== 'object') return undefined;
+					if (current == null || typeof current !== 'object') {
+						return undefined;
+					}
 					current = (current as Record<string, unknown>)[key];
 				}
 				return current;
 			} else if (root === 'vars') {
 				current = ctx['$vars'];
 				for (const key of rest) {
-					if (current == null || typeof current !== 'object') return undefined;
+					if (current == null || typeof current !== 'object') {
+						return undefined;
+					}
 					current = (current as Record<string, unknown>)[key];
 				}
 				return current;
 			} else if (root === 'route') {
 				current = ctx['$route'];
 				for (const key of rest) {
-					if (current == null || typeof current !== 'object') return undefined;
+					if (current == null || typeof current !== 'object') {
+						return undefined;
+					}
 					current = (current as Record<string, unknown>)[key];
 				}
 				return current;

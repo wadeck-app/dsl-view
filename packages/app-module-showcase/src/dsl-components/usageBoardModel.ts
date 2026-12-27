@@ -34,7 +34,7 @@ const isRow = (raw: unknown): raw is UsageRow => {
 	if (typeof raw !== 'object' || raw === null) {
 		return false;
 	}
-	const row = raw as Record<string, unknown>;
+	const row = Object.fromEntries(Object.entries(raw));
 	return typeof row.label === 'string' && row.label !== '' && Number.isFinite(row.used) && (row.used as number) >= 0 && Number.isFinite(row.limit) && (row.limit as number) > 0;
 };
 

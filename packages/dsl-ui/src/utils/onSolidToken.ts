@@ -29,6 +29,8 @@ export function warnMissingOnSolidToken(): void {
 /** Call from a component that paints `text-on-solid`; `active` lets a component warn only for the variants that use it. */
 export function useWarnMissingOnSolidToken(active = true): void {
 	useEffect(() => {
-		if (active) warnMissingOnSolidToken();
+		if (active) {
+			warnMissingOnSolidToken();
+		}
 	}, [active]);
 }

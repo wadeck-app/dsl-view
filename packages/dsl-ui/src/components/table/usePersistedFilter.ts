@@ -28,7 +28,9 @@ export function usePersistedFilter(
 	paramsRef.current = params;
 
 	useLayoutEffect(() => {
-		if (!tableId) return;
+		if (!tableId) {
+			return;
+		}
 		const raw = paramsRef.current.get(`${tableId}_${filterKey}`);
 		if (raw !== null) {
 			filterCtxRef.current?.setFilter(filterKey, decodeFilterValue(raw));
@@ -39,14 +41,19 @@ export function usePersistedFilter(
 
 	return function persist(value: unknown) {
 		filterCtx?.setFilter(filterKey, value);
-		if (!tableId) return;
+		if (!tableId) {
+			return;
+		}
 		setParams(
 			prev => {
 				const next = new URLSearchParams(prev);
 				const isCleared =
 					value === null || value === undefined || value === 'all' || (Array.isArray(value) && value.length === 0);
-				if (isCleared) next.delete(`${tableId}_${filterKey}`);
-				else next.set(`${tableId}_${filterKey}`, encodeFilterValue(value));
+				if (isCleared) {
+					next.delete(`${tableId}_${filterKey}`);
+				} else {
+					next.set(`${tableId}_${filterKey}`, encodeFilterValue(value));
+				}
 				return next;
 			},
 			{ replace: true }

@@ -43,9 +43,7 @@ export function MyComponent() {}
 App-specific variants stay yours: register your own column formats with `registerColumnFormat` and filter rules with `registerFilterPredicate` instead of adding domain formats to dsl-ui (see "Behaviour changes by version" in the reference).
 
 ### 3. Propose
-
 Message the dsl-view owner session, or open a PR, with the component, tests, story and the consumer evidence (who uses it, why it is generic). dsl-view reviews it against `.claude/guiding-principles.md` ("Scope of dsl-ui") and may refuse it or ask you to keep it local.
 
 ### 4. After adoption
-
 dsl-view announces the published version. Delete your local copy and import from `@wadeck-app/dsl-ui`; regenerate `entries.tsx` and fully restart the dev server.

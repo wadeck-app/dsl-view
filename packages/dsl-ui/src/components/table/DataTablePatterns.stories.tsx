@@ -30,11 +30,14 @@ const EMPLOYEES: Employee[] = [
 	{ id: '5', name: 'Eva Rossi',      department: 'Design',        role: 'Visual Designer',   salary: 78000, startDate: '2023-05-03', email: 'eva@example.com' },
 	{ id: '6', name: 'Frank Dupont',   department: 'Engineering',  role: 'Junior Engineer',   salary: 65000, startDate: '2024-02-14', email: 'frank@example.com' },
 	{ id: '7', name: 'Grace Chen',     department: 'Product',      role: 'Associate PM',      salary: 88000, startDate: '2021-09-01', email: 'grace@example.com' },
-	{ id: '8', name: 'Henry Müller',   department: 'Engineering',  role: 'Senior Engineer',   salary: 98000, startDate: '2020-04-19', email: 'henry@example.com' },
+	{ id: '8', name: 'Henry M\u00fcller',   department: 'Engineering',  role: 'Senior Engineer',   salary: 98000, startDate: '2020-04-19', email: 'henry@example.com' },
 ];
 
+// Same text as Number#toLocaleString() with the default locale.
+const formatSalary = (value: number): string => new Intl.NumberFormat().format(value);
+
 // ---------------------------------------------------------------------------
-// Storybook meta — no single component to anchor on, use a placeholder
+// Storybook meta - no single component to anchor on, use a placeholder
 // ---------------------------------------------------------------------------
 
 const meta: Meta = {
@@ -53,7 +56,9 @@ type SortDir = 'asc' | 'desc';
 type SortState = { key: string; dir: SortDir } | null;
 
 function sortEmployees(data: Employee[], sort: SortState): Employee[] {
-	if (!sort) return data;
+	if (!sort) {
+		return data;
+	}
 	const { key, dir } = sort;
 	return [...data].sort((a, b) => {
 		const av = a[key as keyof Employee];
@@ -67,8 +72,12 @@ function sortEmployees(data: Employee[], sort: SortState): Employee[] {
 }
 
 function cycleSort(current: SortState, key: string): SortState {
-	if (!current || current.key !== key) return { key, dir: 'asc' };
-	if (current.dir === 'asc') return { key, dir: 'desc' };
+	if (!current || current.key !== key) {
+		return { key, dir: 'asc' };
+	}
+	if (current.dir === 'asc') {
+		return { key, dir: 'desc' };
+	}
 	// third click clears sort for this column
 	return null;
 }
@@ -104,7 +113,7 @@ export const WithSorting: Story = {
 									<td className="px-3 py-2 text-content">{emp.name}</td>
 									<td className="px-3 py-2 text-muted">{emp.department}</td>
 									<td className="px-3 py-2 text-content">{emp.role}</td>
-									<td className="px-3 py-2 text-content">${emp.salary.toLocaleString()}</td>
+									<td className="px-3 py-2 text-content">${formatSalary(emp.salary)}</td>
 									<td className="px-3 py-2 text-muted">{emp.startDate}</td>
 								</tr>
 							))}
@@ -311,7 +320,7 @@ export const WithDrawerDetail: Story = {
 							</div>
 							<div>
 								<dt className="text-xs font-medium text-muted">Salary</dt>
-								<dd className="mt-1 text-sm text-content">${activeEmployee.salary.toLocaleString()}</dd>
+								<dd className="mt-1 text-sm text-content">${formatSalary(activeEmployee.salary)}</dd>
 							</div>
 							<div>
 								<dt className="text-xs font-medium text-muted">Start Date</dt>
@@ -326,7 +335,7 @@ export const WithDrawerDetail: Story = {
 };
 
 // ---------------------------------------------------------------------------
-// Story 4: FullAdminTable — sorting + bulk actions + drawer detail + SearchBar + Pagination
+// Story 4: FullAdminTable - sorting + bulk actions + drawer detail + SearchBar + Pagination
 // ---------------------------------------------------------------------------
 
 const PAGE_SIZE = 4;
@@ -410,7 +419,7 @@ export const FullAdminTable: Story = {
 			<div className="space-y-3">
 				<div className="flex items-center justify-between">
 					<h2 className="text-base font-semibold text-content">Employee Directory</h2>
-					<SearchBar value={search} onChange={handleSearch} placeholder="Search employees…" debounceMs={0} />
+					<SearchBar value={search} onChange={handleSearch} placeholder={'Search employees\u2026'} debounceMs={0} />
 				</div>
 
 				<div className="overflow-x-auto rounded border border-border bg-surface">
@@ -466,7 +475,7 @@ export const FullAdminTable: Story = {
 										<td className="px-3 py-2 text-content font-medium">{emp.name}</td>
 										<td className="px-3 py-2 text-muted">{emp.department}</td>
 										<td className="px-3 py-2 text-content">{emp.role}</td>
-										<td className="px-3 py-2 text-content">${emp.salary.toLocaleString()}</td>
+										<td className="px-3 py-2 text-content">${formatSalary(emp.salary)}</td>
 										<td className="px-3 py-2" onClick={e => e.stopPropagation()}>
 											<Button type="button" variant="ghost" size="sm" onClick={() => openDetail(emp)}>
 												View
@@ -509,7 +518,7 @@ export const FullAdminTable: Story = {
 							</div>
 							<div>
 								<dt className="text-xs font-medium text-muted">Salary</dt>
-								<dd className="mt-1 text-sm text-content">${activeEmployee.salary.toLocaleString()}</dd>
+								<dd className="mt-1 text-sm text-content">${formatSalary(activeEmployee.salary)}</dd>
 							</div>
 							<div>
 								<dt className="text-xs font-medium text-muted">Start Date</dt>

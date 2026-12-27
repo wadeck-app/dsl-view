@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ICON_NAMES, closestIconNames } from '../../index.js';
+import { ICON_NAMES, closestIconNames } from '@dsl-ui/index.js';
 
 // The check of a module (app-core-cli) reads the icon vocabulary of the INSTALLED dsl-ui to report an unknown icon name in a view: it must be
 // reachable from the package entry, not only from a dist subpath.

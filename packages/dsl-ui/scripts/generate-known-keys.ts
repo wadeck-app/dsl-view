@@ -14,15 +14,18 @@
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 // Workspace build, not node_modules/@wadeck-app/dsl-renderer: that one is the previously PUBLISHED version, which
 // lacks generateKnownKeysManifest until the renderer change itself is published.
-import { generateKnownKeysManifest } from '../../dsl-renderer/dist/build/entriesGenerator.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rendererBuild = path.resolve(__dirname, '..', '..', 'dsl-renderer', 'dist', 'build', 'entriesGenerator.js');
+const { generateKnownKeysManifest } = (await import(pathToFileURL(rendererBuild).href)) as {
+	generateKnownKeysManifest: (dirs: string[]) => Record<string, unknown>;
+};
 const componentsDir = path.resolve(__dirname, '../src/components');
 const outFile = path.resolve(__dirname, '../src/known-keys.json');
 
 const manifest = generateKnownKeysManifest([componentsDir]);
 writeFileSync(outFile, JSON.stringify(manifest, null, '\t') + '\n', 'utf-8');
-console.log(`✓ ${Object.keys(manifest).length} components -> ${path.relative(process.cwd(), outFile)}`);
+console.log(`OK: ${Object.keys(manifest).length} components -> ${path.relative(process.cwd(), outFile)}`);

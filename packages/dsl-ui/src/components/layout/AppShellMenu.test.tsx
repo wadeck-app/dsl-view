@@ -414,7 +414,9 @@ describe('menuVariant fit', () => {
 					ready = resolve;
 				}),
 				addEventListener: (type: string, listener: () => void) => {
-					if (type === 'loadingdone') onDone = listener;
+					if (type === 'loadingdone') {
+						onDone = listener;
+					}
 				},
 				removeEventListener: vi.fn(),
 			},
@@ -493,8 +495,12 @@ describe('truncated labels', () => {
 			return this.hasAttribute('data-menu-label') ? (this.textContent ?? '').length * 10 : 0;
 		});
 		vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
-			if (!this.hasAttribute('data-menu-label')) return 0;
-			if (room !== undefined) return room;
+			if (!this.hasAttribute('data-menu-label')) {
+				return 0;
+			}
+			if (room !== undefined) {
+				return room;
+			}
 			// The variable as CSS would inherit it: from the nearest ancestor that declares it.
 			let node: HTMLElement | null = this as HTMLElement;
 			while (node && node.style.getPropertyValue(VAR) === '') node = node.parentElement;
@@ -1144,7 +1150,9 @@ describe('menuVariant resizable', () => {
 				return this.hasAttribute('data-menu-label') ? (this.textContent ?? '').length * 10 : 0;
 			});
 			vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) {
-				if (!this.hasAttribute('data-menu-label')) return 0;
+				if (!this.hasAttribute('data-menu-label')) {
+					return 0;
+				}
 				// The variable as CSS would inherit it: from the nearest ancestor that declares it.
 				let node: HTMLElement | null = this as HTMLElement;
 				while (node && node.style.getPropertyValue(VAR) === '') node = node.parentElement;

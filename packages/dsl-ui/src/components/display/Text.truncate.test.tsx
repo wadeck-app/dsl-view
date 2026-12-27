@@ -39,8 +39,8 @@ beforeEach(() => {
 
 afterEach(() => {
 	// Direct assignments on the prototype are not undone by vitest: remove them.
-	delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollWidth;
-	delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth;
+	Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth');
+	Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
 });
 
 describe('Text without truncate', () => {

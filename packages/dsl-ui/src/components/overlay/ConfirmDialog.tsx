@@ -62,7 +62,9 @@ export function ConfirmDialog({
 
 	// Every way the user says "no" (Cancel, Escape, the backdrop, the close control) ends here, so onCancel sees them all.
 	function handleOpenChange(next: boolean) {
-		if (!next) onCancel?.();
+		if (!next) {
+			onCancel?.();
+		}
 		onOpenChange(next);
 	}
 

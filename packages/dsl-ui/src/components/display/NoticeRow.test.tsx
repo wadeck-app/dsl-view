@@ -107,9 +107,9 @@ describe('NoticeRow', () => {
 		});
 
 		it('takes the button texts from copyLabel and copiedLabel', async () => {
-			render(<NoticeRow summary="S" details="D" command="x" copyLabel="Copier" copiedLabel="Copié" />);
-			fireEvent.click(screen.getByRole('button', { name: 'Copier' }));
-			await waitFor(() => expect(screen.getByRole('button', { name: 'Copié' })).toBeTruthy());
+			render(<NoticeRow summary="S" details="D" command="x" copyLabel="Copy" copiedLabel="Copied" />);
+			fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+			await waitFor(() => expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy());
 		});
 	});
 

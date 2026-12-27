@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { LayoutDashboard, ListChecks, Cpu, Settings, Info } from 'lucide-react';
+import { Button } from '../controls/_Button.js';
 import { AppShell, MENU_VARIANT_AB_OPTIONS, type ShellItem, type ShellMenu, type ShellMenuVariant } from './AppShell.js';
 import { AccentScope } from './AccentScope.js';
 import { ThemeScope } from './ThemeScope.js';
@@ -216,9 +217,9 @@ export const MenuHiddenByTheHost: Story = {
 		return (
 			<AppShell brand="my-app" tabs={tabs('queue')} tabsLabel="Modules" menu={GROUPED_MENU} menuVariant="resizable" resizeLabel="Resize the menu" menuHidden={hidden}>
 				<div className="p-6 text-content">
-					<button type="button" aria-expanded={!hidden} onClick={() => setHidden(h => !h)} className="rounded border border-border px-3 py-1 text-sm">
+					<Button variant="secondary" size="sm" aria-expanded={!hidden} onClick={() => setHidden(h => !h)}>
 						{hidden ? 'Show navigation' : 'Hide navigation'}
-					</button>
+					</Button>
 					<p className="mt-4 text-muted">Drag the menu edge, hide it, show it again: the width is kept.</p>
 				</div>
 			</AppShell>
@@ -447,15 +448,16 @@ function LeakProbe({ theme, menuVariant, rem }: { theme: 'light' | 'dark'; menuV
 			<AppShell brand="my-app" tabs={tabs('queue')} tabsLabel="Modules" menu={RESIZABLE_MENU} menuVariant={menuVariant} resizeLabel="Resize the menu" barOnScroll="shrink" actions={<span className="text-sm text-muted">actions</span>}>
 				<div className="p-6 text-content">
 					<h1 className="text-xl font-semibold">Leak probe ({theme}, {menuVariant}{rem === undefined ? '' : `, ${rem}rem`})</h1>
-					<button
-						type="button"
-						className="mt-2 rounded border border-border bg-surface px-3 py-1"
+					<Button
+						variant="secondary"
+						size="sm"
+						className="mt-2"
 						onClick={() => {
 							void runLeakProbe().then((runs) => setReport(JSON.stringify(runs.map((r) => ({ ...r, sample: r.sample.slice(0, 6) })), null, 1)));
 						}}
 					>
 						Run the probe
-					</button>
+					</Button>
 					<pre data-testid="leak-report" className="mt-2 whitespace-pre-wrap text-xs">{report}</pre>
 					{Array.from({ length: 80 }, (_, i) => (
 						<p key={i} className="mt-4 text-muted">

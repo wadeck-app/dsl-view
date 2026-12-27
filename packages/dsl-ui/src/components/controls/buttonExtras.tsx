@@ -20,15 +20,21 @@ export type ButtonTrailingIcon = keyof typeof TRAILING_ICONS;
 
 /** The `aria-haspopup` value for `popup`; an unknown one is reported and nothing is written. */
 export function popupAttribute(component: string, popup: unknown): ButtonPopup | undefined {
-	if (popup === undefined || popup === null) return undefined;
-	if (typeof popup === 'string' && Object.prototype.hasOwnProperty.call(POPUPS, popup)) return popup as ButtonPopup;
+	if (popup === undefined || popup === null) {
+		return undefined;
+	}
+	if (typeof popup === 'string' && Object.prototype.hasOwnProperty.call(POPUPS, popup)) {
+		return popup as ButtonPopup;
+	}
 	reportAuthoringMistake(`[${component}] unknown popup "${String(popup)}": aria-haspopup is not written. Allowed values: ${Object.keys(POPUPS).join(', ')}.`);
 	return undefined;
 }
 
 /** The icon drawn after the label (decorative, `aria-hidden`); an unknown name is reported and nothing is drawn. */
 export function trailingIconNode(component: string, trailingIcon: unknown, className: string): React.ReactNode {
-	if (trailingIcon === undefined || trailingIcon === null || trailingIcon === '') return undefined;
+	if (trailingIcon === undefined || trailingIcon === null || trailingIcon === '') {
+		return undefined;
+	}
 	if (typeof trailingIcon === 'string' && Object.prototype.hasOwnProperty.call(TRAILING_ICONS, trailingIcon)) {
 		return iconByName(trailingIcon, `${component}.trailingIcon`, className);
 	}
@@ -38,7 +44,9 @@ export function trailingIconNode(component: string, trailingIcon: unknown, class
 
 /** The count to draw: a whole number above 0. `0` and no value draw nothing; anything else is reported and drawn as nothing. */
 export function countToDraw(component: string, count: unknown): number | undefined {
-	if (count === undefined || count === null) return undefined;
+	if (count === undefined || count === null) {
+		return undefined;
+	}
 	if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) {
 		reportAuthoringMistake(`[${component}] count must be a whole number, 0 or more (received ${typeof count === 'number' ? String(count) : typeof count}): no count is drawn.`);
 		return undefined;

@@ -1,11 +1,12 @@
 import React from 'react';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
-import { useElementWidth } from '../../hooks/useElementWidth.js';
+import { useElementWidth } from '@dsl-ui/hooks/useElementWidth.js';
 import { CHART_EMPTY_STATE } from './_chartStates.js';
 import { seriesColor } from './chartFormat.js';
 import { ChartFrame, useChartHover } from './ChartFrame.js';
 import { Skeleton } from './Skeleton.js';
+import { ChartSvg } from './_ChartSvg.js';
 
 /**
  * One box of a treemap. Field names are the defaults of `labelKey` and `valueKey`.
@@ -116,10 +117,10 @@ function split(rows: Array<{ id: string; weight: number }>, x: number, y: number
 		: [...split(first, x, y, w, h * share), ...split(rest, x, y + h * share, w, h * (1 - share))];
 }
 
-/** `text` cut with "…" to fit a box `width` wide (about 7 px a letter at the size used in the boxes). Empty when even a few letters do not fit. */
+/** `text` cut with "..." to fit a box `width` wide (about 7 px a letter at the size used in the boxes). Empty when even a few letters do not fit. */
 export function fitTreemapLabel(text: string, width: number): string {
 	const room = Math.floor((width - 16) / 7);
-	return text.length <= room ? text : room <= 3 ? '' : `${text.slice(0, room - 2)}…`;
+	return text.length <= room ? text : room <= 3 ? '' : `${text.slice(0, room - 2)}\u2026`;
 }
 
 interface Item {
@@ -228,7 +229,7 @@ export function Treemap({
 	const interactive = onRowClick !== undefined;
 	return (
 		<ChartFrame hover={hover} frameRef={frameRef} className="relative w-full">
-			<svg width={drawnWidth} height={drawnHeight} role={interactive ? 'group' : undefined} aria-label={interactive ? ariaLabel : undefined} aria-hidden={interactive ? undefined : true} className="max-w-full">
+			<ChartSvg width={drawnWidth} height={drawnHeight} role={interactive ? 'group' : undefined} label={interactive ? ariaLabel : undefined} decorative={!interactive} className="max-w-full">
 				{boxes.map((b, index) => {
 					const item = byId.get(b.id)!;
 					const on = selected !== null && selected === item.label;
@@ -275,7 +276,7 @@ export function Treemap({
 						</g>
 					);
 				})}
-			</svg>
+			</ChartSvg>
 			{interactive ? null : (
 				<ul aria-label={ariaLabel} className="sr-only">
 					{boxes.map(b => {

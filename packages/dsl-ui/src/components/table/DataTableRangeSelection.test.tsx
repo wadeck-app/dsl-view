@@ -15,6 +15,12 @@ const rows: Row[] = [
 ];
 const cols = [{ ...ColumnHelpers.text<Row>('name', 'Name'), sortable: true }];
 const box = (id: string) => screen.getByRole('checkbox', { name: `Select row ${id}` });
+
+// The reason is the text of the dsl-ui Tooltip that describes the cell wrapping the checkbox (null: no tooltip).
+const reasonOf = (id: string): string | null => {
+	const describedBy = box(id).closest('[aria-describedby]')?.getAttribute('aria-describedby');
+	return describedBy ? (document.getElementById(describedBy)?.textContent ?? null) : null;
+};
 const header = () => screen.getByRole('checkbox', { name: 'Select all rows on this page' });
 const checkedIds = () => rows.map(r => String(r.id)).filter(id => (box(id) as HTMLInputElement).getAttribute('aria-checked') === 'true' || (box(id) as HTMLInputElement).getAttribute('data-state') === 'checked');
 const click = (id: string, modifiers: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } = {}) => fireEvent.click(box(id), modifiers);
@@ -94,8 +100,8 @@ describe('DataTable selectableCondition', () => {
 		render(<DataTable rows={rows} columns={cols} selectable selectableCondition="!ok" notSelectableReason="Already handled" />);
 		expect(box('1')).toBeDisabled();
 		expect(box('3')).not.toBeDisabled();
-		expect(box('1').closest('[title]')?.getAttribute('title')).toBe('Already handled');
-		expect(box('3').closest('[title]')).toBeNull();
+		expect(reasonOf('1')).toBe('Already handled');
+		expect(reasonOf('3')).toBeNull();
 	});
 
 	it('notSelectableReasonField gives each row its own tooltip; the table reason is the fallback, a blank field too', () => {
@@ -107,18 +113,18 @@ describe('DataTable selectableCondition', () => {
 			{ id: '5', name: 'e', ok: true, why: 'ignored: the row is selectable' },
 		];
 		render(<DataTable rows={withWhy} columns={cols} selectable selectableCondition="ok" notSelectableReason="Not available" notSelectableReasonField="why" />);
-		expect(box('1').closest('[title]')?.getAttribute('title')).toBe('Expired');
-		expect(box('2').closest('[title]')?.getAttribute('title')).toBe('Answered on another machine');
-		expect(box('3').closest('[title]')?.getAttribute('title')).toBe('Not available');
-		expect(box('4').closest('[title]')?.getAttribute('title')).toBe('Not available');
-		expect(box('5').closest('[title]')).toBeNull();
+		expect(reasonOf('1')).toBe('Expired');
+		expect(reasonOf('2')).toBe('Answered on another machine');
+		expect(reasonOf('3')).toBe('Not available');
+		expect(reasonOf('4')).toBe('Not available');
+		expect(reasonOf('5')).toBeNull();
 	});
 
 	it('notSelectableReasonField alone, without a table reason: a row without a text has no tooltip', () => {
 		const withWhy = [{ id: '1', name: 'a', ok: false, why: 'Expired' }, { id: '2', name: 'b', ok: false }];
 		render(<DataTable rows={withWhy} columns={cols} selectable selectableCondition="ok" notSelectableReasonField="why" />);
-		expect(box('1').closest('[title]')?.getAttribute('title')).toBe('Expired');
-		expect(box('2').closest('[title]')).toBeNull();
+		expect(reasonOf('1')).toBe('Expired');
+		expect(reasonOf('2')).toBeNull();
 	});
 
 	it('a row that stops being selectable leaves the selection', () => {

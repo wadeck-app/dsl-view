@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { UrlParamContext } from '../../context/UrlParamContext.js';
-import type { UrlParamService } from '../../context/UrlParamContext.js';
+import { UrlParamContext } from '@dsl-ui/context/UrlParamContext.js';
+import type { UrlParamService } from '@dsl-ui/context/UrlParamContext.js';
 import { ImageGallery } from './ImageGallery.js';
 
 afterEach(() => vi.restoreAllMocks());
@@ -125,7 +125,7 @@ describe('ImageGallery name caption', () => {
 		render(<ImageGallery label="Attachments" items={ITEMS} />);
 		fireEvent.click(screen.getByRole('button', { name: 'Enlarge Second' }));
 		const dialog = screen.getByRole('dialog', { name: 'Second' });
-		expect(dialog).toHaveTextContent('two.jpg · 2 / 3');
+		expect(dialog).toHaveTextContent('two.jpg \u00b7 2 / 3');
 		expect(dialog.querySelector('img')).toHaveAttribute('alt', 'Second');
 	});
 
@@ -134,7 +134,7 @@ describe('ImageGallery name caption', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Enlarge Third' }));
 		const dialog = screen.getByRole('dialog', { name: 'Third' });
 		expect(dialog).toHaveTextContent('3 / 3');
-		expect(dialog).not.toHaveTextContent('·');
+		expect(dialog).not.toHaveTextContent('\u00b7');
 	});
 
 	it('a single image shows its name, else its alt', () => {

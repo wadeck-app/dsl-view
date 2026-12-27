@@ -25,7 +25,7 @@ describe('StatTile', () => {
 
     it('renders trend up arrow icon', () => {
         render(<StatTile label="Sales" value={500} trend={{ value: 12, direction: 'up' }} />);
-        expect(screen.getByText('↑')).toBeInTheDocument();
+        expect(screen.getByText('\u2191')).toBeInTheDocument();
     });
 
     it('applies green color class for trend up', () => {
@@ -36,7 +36,7 @@ describe('StatTile', () => {
 
     it('renders trend down arrow icon', () => {
         render(<StatTile label="Refunds" value={200} trend={{ value: 5, direction: 'down' }} />);
-        expect(screen.getByText('↓')).toBeInTheDocument();
+        expect(screen.getByText('\u2193')).toBeInTheDocument();
     });
 
     it('applies red color class for trend down', () => {
@@ -48,8 +48,8 @@ describe('StatTile', () => {
     it('applies muted color class for trend neutral', () => {
         const { container } = render(<StatTile label="Views" value={300} trend={{ value: 0, direction: 'neutral' }} />);
         const trendEl = container.querySelector('.text-muted');
-        // muted is used both for label and neutral trend — check the trend section has the neutral arrow
-        expect(screen.getByText('→')).toBeInTheDocument();
+        // muted is used both for label and neutral trend - check the trend section has the neutral arrow
+        expect(screen.getByText('\u2192')).toBeInTheDocument();
         expect(trendEl).toBeInTheDocument();
     });
 

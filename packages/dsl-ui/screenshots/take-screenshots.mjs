@@ -4,11 +4,12 @@
  */
 import pkg from 'file:///C:/App/nodejs/node_modules/agent-browser/node_modules/playwright-core/index.js';
 const { chromium } = pkg;
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const STORYBOOK_BASE = 'http://localhost:6006/iframe.html?id=';
-const OUTPUT_DIR = 'C:/Workspace_Tooling/dsl-view/packages/dsl-ui/screenshots/phase2-3';
+const OUTPUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'phase2-3');
 const VIEWPORT = { width: 1280, height: 800 };
 
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });

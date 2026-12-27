@@ -58,7 +58,9 @@ export type RouteResponse<M extends HttpMethod, P extends string, Routes extends
 
 export function defineRoutes<const T extends ApiRoutes>(routes: T): T & { __baseUrl: string } {
 	const paths = Object.keys(routes);
-	if (paths.length === 0) return { ...routes, __baseUrl: '/' };
+	if (paths.length === 0) {
+		return { ...routes, __baseUrl: '/' };
+	}
 
 	let baseUrl = paths[0]!;
 	for (const p of paths.slice(1)) {

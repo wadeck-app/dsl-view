@@ -107,7 +107,7 @@ describe('createDateFormatter: weekday and month names', () => {
 		const names = formatter({ locale: 'en-GB' }).months('short');
 		expect(names).toHaveLength(12);
 		expect([names[0], names[11]]).toEqual(['Jan', 'Dec']);
-		expect(formatter({ locale: 'fr-FR' }).months('long')[1]).toBe('février');
+		expect(formatter({ locale: 'fr-FR' }).months('long')[1]).toBe('f\u00e9vrier');
 	});
 });
 

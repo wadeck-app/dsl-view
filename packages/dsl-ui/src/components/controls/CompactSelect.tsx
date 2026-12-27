@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { useOptionalUrlParam } from '../../context/UrlParamContext.js';
+import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import type { FieldSelectOption } from '../form/FieldSelect.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';

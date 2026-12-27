@@ -4,6 +4,7 @@ import type { ComponentRegistry } from '../ComponentRegistry.js';
 import { EXTENSION_SLOT_TYPE, KNOWN_DSL_KEYS, omitNavKeys } from '../dslKeys.js';
 import { evaluateOperatorExpression } from '../expression.js';
 import { UnknownComponentContext } from '../unknownComponent.js';
+import { IssueList } from './IssueList.js';
 import { NodeErrorBoundary } from './NodeErrorBoundary.js';
 import { warnMissingCtxPrefix } from './warnCtxPrefix.js';
 import { warnInvalidNodeProps } from './warnInvalidNodeProps.js';
@@ -35,19 +36,6 @@ export { isDevelopment } from './devMode.js';
 function isHiddenByIf(node: Record<string, unknown>, ctx: RenderContext): boolean {
 	const ifExpr = node['$if'] as string | undefined;
 	return Boolean(ifExpr) && !resolveExpressionValue(ifExpr, ctx);
-}
-
-/** Zod issues as a list, for the dev-mode schema alerts. */
-function IssueList({ issues }: { issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }> }) {
-	return (
-		<ul>
-			{issues.map((issue, i) => (
-				<li key={i}>
-					{issue.path.join('.') || 'root'}: {issue.message}
-				</li>
-			))}
-		</ul>
-	);
 }
 
 export function DslRenderer({ node, registry, ctx = {} }: RendererProps): React.ReactElement | null {

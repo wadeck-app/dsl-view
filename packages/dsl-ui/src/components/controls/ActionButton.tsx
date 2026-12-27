@@ -3,6 +3,7 @@ import React from 'react';
 import { iconByName } from '../display/iconByName.js';
 import { Button } from './_Button.js';
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { getErrorMessage } from '@dsl-ui/utils/errors.js';
 
 export interface ActionButtonProps {
 	/**
@@ -114,7 +115,7 @@ export function ActionButton({
 		// The page runner reports its own failures through the notifier; this only guards a host handler that rejects.
 		void Promise.resolve(onAction(action, params ?? {}, body ? { body } : undefined))
 			.catch((error: unknown) => {
-				console.error(`[ActionButton] action "${action}" failed: ${error instanceof Error ? error.message : String(error)}`);
+				console.error(`[ActionButton] action "${action}" failed: ${getErrorMessage(error)}`);
 			})
 			.finally(() => setPending(false));
 	};

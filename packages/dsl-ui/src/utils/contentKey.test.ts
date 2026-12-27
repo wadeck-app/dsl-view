@@ -16,7 +16,7 @@ describe('contentKey', () => {
 	it('does not throw on a DOM element: the element carries no form data and is left out of the key', () => {
 		const button = document.createElement('button');
 		// What crashed the library "Create book" dialog: an element reaches the form as data, circular through React's fiber.
-		(button as unknown as Record<string, unknown>)['__reactFiber$x'] = { stateNode: button };
+		Object.assign(button, { '__reactFiber$x': { stateNode: button } });
 
 		expect(() => contentKey({ title: 'Dune', currentTarget: button })).not.toThrow();
 		expect(contentKey({ title: 'Dune', currentTarget: button })).toBe(contentKey({ title: 'Dune' }));

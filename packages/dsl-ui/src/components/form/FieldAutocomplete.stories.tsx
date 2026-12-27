@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
+import { Button } from '../controls/_Button.js';
 import { Dialog } from '../overlay/Dialog.js';
 import { FieldAsyncSelect } from './FieldAsyncSelect.js';
 import { FieldAutocomplete } from './FieldAutocomplete.js';
@@ -76,7 +77,7 @@ export const InsideADialog: Story = {
 	render: () => {
 		const categories = Array.from({ length: 24 }, (_, i) => ({ value: `cat-${i}`, label: `category-${i}: denied (default)` }));
 		return (
-			<Dialog title="Add a bypass to 8 sessions" open actions={<><button type="button">Cancel</button><button type="button">Add</button></>}>
+			<Dialog title="Add a bypass to 8 sessions" open actions={<><Button type="button" variant="secondary">Cancel</Button><Button type="button">Add</Button></>}>
 				<p style={{ marginBottom: 8 }}>8 sessions</p>
 				<div style={{ display: 'flex', gap: 8, marginBottom: 12 }}><span>git-commit-push</span><span>rm</span><span>kill</span></div>
 				<div style={{ minHeight: 220 }}><Controlled label="Add a category" options={categories} value="" onChange={() => {}} placeholder="Type to search the categories" /></div>
@@ -92,7 +93,7 @@ function AllListFields() {
 	const [multi, setMulti] = useState<string[]>([]);
 	const [one, setOne] = useState<string | null>(null);
 	return (
-		<Dialog title="List fields in a dialog" open actions={<><button type="button">Cancel</button><button type="button">Add</button></>}>
+		<Dialog title="List fields in a dialog" open actions={<><Button type="button" variant="secondary">Cancel</Button><Button type="button">Add</Button></>}>
 			<div style={{ display: 'grid', gap: 12, minHeight: 330 }}>
 				<FieldTags label="Tags" value={tags} onChange={setTags} suggestions={options.map(o => o.label)} />
 				<FieldMultiSelect label="Several" options={options} value={multi} onChange={setMulti} />

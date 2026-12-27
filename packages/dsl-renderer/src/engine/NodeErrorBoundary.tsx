@@ -1,4 +1,5 @@
 import React from 'react';
+import { getErrorMessage } from '../errors.js';
 
 interface Props {
 	/** The `$type` of the node, named in the box. */
@@ -31,14 +32,14 @@ export class NodeErrorBoundary extends React.Component<Props, State> {
 	}
 
 	componentDidCatch(error: Error, info: React.ErrorInfo): void {
-		console.error(`[${this.props.type}] failed to render: ${error.message}`, error, info.componentStack);
+		console.error(`[${this.props.type}] failed to render: ${getErrorMessage(error)}`, error, info.componentStack);
 	}
 
 	render(): React.ReactNode {
 		if (this.state.error) {
 			return (
 				<div role="alert">
-					<strong>[{this.props.type}] failed to render:</strong> {this.state.error.message}
+					<strong>[{this.props.type}] failed to render:</strong> {getErrorMessage(this.state.error)}
 				</div>
 			);
 		}

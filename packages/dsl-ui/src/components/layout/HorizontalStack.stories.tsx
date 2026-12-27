@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { Button } from '../controls/_Button.js';
+import { FieldText } from '../form/FieldText.js';
 import { HorizontalStack } from './HorizontalStack.js';
 import { ThemeScope } from './ThemeScope.js';
 
@@ -19,12 +21,10 @@ const meta: Meta<typeof HorizontalStack> = {
 export default meta;
 type Story = StoryObj<typeof HorizontalStack>;
 
-const FIELD = 'w-full min-w-0 rounded border border-border bg-surface px-2 py-1 text-sm text-content';
-const BUTTON = 'rounded bg-primary px-3 py-1 text-sm text-on-solid';
 
 export const Row: Story = {
 	args: {
-		children: [<input key="f" className={FIELD} aria-label="Passphrase" />, <button key="b" className={BUTTON}>Unlock</button>],
+		children: [<FieldText key="f" label="Passphrase" hideLabel value="" onChange={() => undefined} />, <Button key="b">Unlock</Button>],
 	},
 };
 
@@ -32,7 +32,7 @@ export const Row: Story = {
 export const GridColumns: Story = {
 	args: {
 		columns: [{ min: 12, max: 1, unit: 'fr' }, { min: 10, max: 10 }],
-		children: [<input key="f" className={FIELD} aria-label="Passphrase" />, <button key="b" className={`${BUTTON} w-full`}>Unlock</button>],
+		children: [<FieldText key="f" label="Passphrase" hideLabel value="" onChange={() => undefined} />, <Button key="b" className="w-full">Unlock</Button>],
 	},
 };
 
@@ -41,7 +41,7 @@ export const NamedToolbar: Story = {
 	args: {
 		role: 'toolbar',
 		ariaLabel: 'Row actions',
-		children: [<button key="a" className={BUTTON}>Edit</button>, <button key="b" className={BUTTON}>Delete</button>],
+		children: [<Button key="a">Edit</Button>, <Button key="b">Delete</Button>],
 	},
 };
 

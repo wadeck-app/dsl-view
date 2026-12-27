@@ -36,7 +36,9 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
 	componentDidCatch(error: Error, info: React.ErrorInfo): void {
 		// The default fallback paints a text-on-solid Reload button.
-		if (!this.props.fallback) warnMissingOnSolidToken();
+		if (!this.props.fallback) {
+			warnMissingOnSolidToken();
+		}
 		console.error('[ErrorBoundary] Uncaught error:', error, info.componentStack);
 	}
 
@@ -50,7 +52,9 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
 	render(): React.ReactNode {
 		if (this.state.hasError) {
-			if (this.props.fallback) return this.props.fallback;
+			if (this.props.fallback) {
+				return this.props.fallback;
+			}
 			return (
 				<div role="alert" className="m-4 rounded border-2 border-danger bg-danger-bg p-4 text-danger-text">
 					<strong className="mb-2 block">Something went wrong</strong>

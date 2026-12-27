@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
-import { useElementWidth } from '../../hooks/useElementWidth.js';
+import { useElementWidth } from '@dsl-ui/hooks/useElementWidth.js';
 import { BoxGlyph } from './BoxGlyph.js';
 import { CHART_PALETTE } from './chartFormat.js';
 import { ChartFrame, chartMarkProps, useChartHover } from './ChartFrame.js';

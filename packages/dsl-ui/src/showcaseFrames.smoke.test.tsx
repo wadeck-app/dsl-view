@@ -98,11 +98,18 @@ describe('the generated showcase frames render', () => {
 	});
 });
 
+function asRecord(value: unknown): Record<string, unknown> {
+	if (typeof value !== 'object' || value === null) {
+		throw new Error('a shell page must be a YAML mapping');
+	}
+	return Object.fromEntries(Object.entries(value));
+}
+
 // The hand-written shell pages (shell-*.yaml) are whole pages: rendered in a host that has a header-actions slot, as the shell does.
 const shellPages = fs
 	.readdirSync(viewsDir)
 	.filter(file => /^shell-.*\.yaml$/.test(file))
-	.map(file => [file, yaml.load(fs.readFileSync(path.join(viewsDir, file), 'utf8')) as Record<string, unknown>] as const);
+	.map(file => [file, asRecord(yaml.load(fs.readFileSync(path.join(viewsDir, file), 'utf8')))] as const);
 
 describe('the shell showcase pages render', () => {
 	it.each(shellPages)('%s', (_file, node) => {

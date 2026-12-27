@@ -1,12 +1,12 @@
 import { useCallback, useLayoutEffect, useMemo, useState, type RefObject } from 'react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { getErrorMessage } from '@dsl-ui/utils/errors.js';
 import { reportOnce } from '../dev/reportOnce.js';
 import { MENU_DEFAULT_REM, MENU_FIT_MAX_REM, MENU_FIT_MIN_REM, MENU_RESIZE_CONTENT_MIN_REM, MENU_RESIZE_MAX_SHARE, MENU_RESIZE_MIN_REM } from './shellMenuVariants.js';
 
 /** localStorage key of the width the user gave the `resizable` menu, in rem (for example `17.5`). */
 export const MENU_WIDTH_STORAGE_KEY = 'app-shell.menu-width';
 
-const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 // Hundredths of a rem are finer than anyone can drag; it keeps the stored value and the aria value readable.
 const hundredths = (rem: number): number => Math.round(rem * 100) / 100;
 
@@ -48,7 +48,7 @@ function readStoredRem(): number {
 	try {
 		raw = localStorage.getItem(MENU_WIDTH_STORAGE_KEY);
 	} catch (error) {
-		reportOnce(`[AppShell] Could not read the menu width from localStorage "${MENU_WIDTH_STORAGE_KEY}": ${errorText(error)}. The menu starts at ${MENU_DEFAULT_REM}rem.`, console.error);
+		reportOnce(`[AppShell] Could not read the menu width from localStorage "${MENU_WIDTH_STORAGE_KEY}": ${getErrorMessage(error)}. The menu starts at ${MENU_DEFAULT_REM}rem.`, console.error);
 		return MENU_DEFAULT_REM;
 	}
 	if (raw === null) {
@@ -116,7 +116,7 @@ export function useResizableMenuWidth(enabled: boolean): ResizableMenuWidth {
 		try {
 			localStorage.setItem(MENU_WIDTH_STORAGE_KEY, String(value));
 		} catch (error) {
-			console.error(`[AppShell] Could not remember the menu width in localStorage "${MENU_WIDTH_STORAGE_KEY}": ${errorText(error)}. It applies to this page only.`);
+			console.error(`[AppShell] Could not remember the menu width in localStorage "${MENU_WIDTH_STORAGE_KEY}": ${getErrorMessage(error)}. It applies to this page only.`);
 		}
 	}, [clamp]);
 	const reset = useCallback(() => {
@@ -124,7 +124,7 @@ export function useResizableMenuWidth(enabled: boolean): ResizableMenuWidth {
 		try {
 			localStorage.removeItem(MENU_WIDTH_STORAGE_KEY);
 		} catch (error) {
-			console.error(`[AppShell] Could not forget the menu width in localStorage "${MENU_WIDTH_STORAGE_KEY}": ${errorText(error)}. The width is back to ${MENU_DEFAULT_REM}rem for this page only.`);
+			console.error(`[AppShell] Could not forget the menu width in localStorage "${MENU_WIDTH_STORAGE_KEY}": ${getErrorMessage(error)}. The width is back to ${MENU_DEFAULT_REM}rem for this page only.`);
 		}
 	}, []);
 	return { rem: clamp(override ?? stored), min: bounds.min, max: bounds.max, clamp, move, commit, reset };
@@ -178,7 +178,9 @@ export function useFitMenuWidth(enabled: boolean, asideRef: RefObject<HTMLElemen
 		fonts?.addEventListener('loadingdone', measure);
 		let active = true;
 		void fonts?.ready.then(() => {
-			if (active) measure();
+			if (active) {
+				measure();
+			}
 		});
 		return () => {
 			active = false;

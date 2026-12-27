@@ -75,7 +75,7 @@ function getPresetRange(key: PresetKey, weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6)
 		case 'last-30':
 			return { from: subDays(today, 29), to: today };
 		case 'custom':
-			// Custom means "let the user pick manually" — no preset range
+			// Custom means "let the user pick manually": no preset range
 			return null;
 	}
 }
@@ -84,12 +84,20 @@ function getPresetRange(key: PresetKey, weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6)
 function formatRange(range: DateRange, customFormat: string | undefined, formatter: DateFormatter): string {
 	const { from, to } = range;
 	const show = (day: Date): string => (customFormat !== undefined ? format(day, customFormat) : formatDay(formatter, day));
-	if (!from && !to) return '';
-	if (from && !to) return show(from);
-	if (!from && to) return show(to);
+	if (!from && !to) {
+		return '';
+	}
+	if (from && !to) {
+		return show(from);
+	}
+	if (!from && to) {
+		return show(to);
+	}
 	// Both set
-	if (isEqual(from!, to!)) return show(from!);
-	return `${show(from!)} – ${show(to!)}`;
+	if (isEqual(from!, to!)) {
+		return show(from!);
+	}
+	return `${show(from!)} \u2013 ${show(to!)}`;
 }
 
 /**
@@ -132,9 +140,15 @@ export function DateRangePicker({
 	const rightMonth = addMonths(leftMonth, 1);
 
 	function isDateOutOfBounds(date: Date): boolean {
-		if (isDisabled?.(date)) return true;
-		if (minDate && isBefore(date, minDate)) return true;
-		if (maxDate && isAfter(date, maxDate)) return true;
+		if (isDisabled?.(date)) {
+			return true;
+		}
+		if (minDate && isBefore(date, minDate)) {
+			return true;
+		}
+		if (maxDate && isAfter(date, maxDate)) {
+			return true;
+		}
 		return false;
 	}
 
@@ -154,7 +168,9 @@ export function DateRangePicker({
 	}
 
 	function handleDateClick(date: Date) {
-		if (isDateOutOfBounds(date)) return;
+		if (isDateOutOfBounds(date)) {
+			return;
+		}
 
 		if (phase === 'from') {
 			// First click: set the 'from' anchor
@@ -201,7 +217,9 @@ export function DateRangePicker({
 	}
 
 	function handleOpenChange(next: boolean) {
-		if (!isControlled) setUncontrolledOpen(next);
+		if (!isControlled) {
+			setUncontrolledOpen(next);
+		}
 		onOpenChange?.(next);
 		if (!next) {
 			// Cancel pending selection on close
@@ -343,9 +361,13 @@ function CalendarPanel({
 	const { from, to } = displayRange;
 
 	function isInRange(date: Date): boolean {
-		if (!from || !to) return false;
+		if (!from || !to) {
+			return false;
+		}
 		// Avoid interval crash when from > to (shouldn't happen but guard anyway)
-		if (isAfter(from, to)) return false;
+		if (isAfter(from, to)) {
+			return false;
+		}
 		return isWithinInterval(date, { start: from, end: to });
 	}
 
@@ -444,6 +466,8 @@ function CalendarPanel({
 }
 
 function handleDateClick(date: Date, outOfBounds: boolean, onClick: (d: Date) => void) {
-	if (outOfBounds) return;
+	if (outOfBounds) {
+		return;
+	}
 	onClick(date);
 }

@@ -67,12 +67,22 @@ function columnsTemplate(columns: unknown): { template: string } | { problem: st
 	const tracks: string[] = [];
 	for (const [index, column] of columns.entries()) {
 		const where = `entry ${index}`;
-		if (column === null || typeof column !== 'object') return { problem: `${where} is not an object { min, max, unit? }.` };
+		if (column === null || typeof column !== 'object') {
+			return { problem: `${where} is not an object { min, max, unit? }.` };
+		}
 		const { min, max, unit = 'rem' } = column as Partial<HorizontalStackColumn>;
-		if (!Object.prototype.hasOwnProperty.call(COLUMN_UNITS, String(unit))) return { problem: `${where} has unit "${String(unit)}". Use rem or fr.` };
-		if (typeof min !== 'number' || !Number.isFinite(min) || min < 0) return { problem: `${where} has min ${String(min)}: a number of rem, 0 or more, is expected.` };
-		if (typeof max !== 'number' || !Number.isFinite(max) || max <= 0) return { problem: `${where} has max ${String(max)}: a number above 0 is expected.` };
-		if (unit === 'rem' && max < min) return { problem: `${where} has max ${max} below min ${min}.` };
+		if (!Object.prototype.hasOwnProperty.call(COLUMN_UNITS, String(unit))) {
+			return { problem: `${where} has unit "${String(unit)}". Use rem or fr.` };
+		}
+		if (typeof min !== 'number' || !Number.isFinite(min) || min < 0) {
+			return { problem: `${where} has min ${String(min)}: a number of rem, 0 or more, is expected.` };
+		}
+		if (typeof max !== 'number' || !Number.isFinite(max) || max <= 0) {
+			return { problem: `${where} has max ${String(max)}: a number above 0 is expected.` };
+		}
+		if (unit === 'rem' && max < min) {
+			return { problem: `${where} has max ${max} below min ${min}.` };
+		}
 		tracks.push(`minmax(${min}rem, ${max}${unit})`);
 	}
 	return { template: tracks.join(' ') };

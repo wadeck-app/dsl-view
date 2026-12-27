@@ -19,7 +19,7 @@ const FOCUS_RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:
  * A link around a shape inside an SVG chart, for a mark that opens an external page. A mark cannot hold an icon, so
  * the accessible name says that the page is external. It opens in a new tab with `noopener noreferrer`, like
  * `Link external`. For text, use `Link` with `external`.
- * Not in the YAML registry: it only exists inside an `<svg>` the caller draws.
+ * Not in the YAML registry: it only exists inside an an SVG element the caller draws.
  */
 export function ExternalSvgLink({ href, label, children }: ExternalSvgLinkProps) {
 	const target = usableLinkTarget(href, true, 'ExternalSvgLink');

@@ -89,7 +89,7 @@ function typeNodeToZod(typeNode: TypeNode, indent = ''): string | null {
 		}
 	}
 
-	// Parenthesized types: (T | U) — unwrap and recurse
+	// Parenthesized types: (T | U) - unwrap and recurse
 	if (kindName === 'ParenthesizedType') {
 		const paren = typeNode.asKind(SyntaxKind.ParenthesizedType);
 		if (paren) {
@@ -557,7 +557,7 @@ export function generateNodeSchemas(componentsDir: string): { output: string; co
 	}
 
 	const output = [
-		'// src/schemas/generated-node-schemas.ts — GENERATED from XxxProps interfaces by scripts/generate-node-schemas.ts, do not edit',
+		'// src/schemas/generated-node-schemas.ts - GENERATED from XxxProps interfaces by scripts/generate-node-schemas.ts, do not edit',
 		"import { z } from 'zod';",
 		'',
 		'// Directives every DSL node may carry (mirrors KNOWN_DSL_KEYS in dsl-renderer, a test keeps them in sync).',

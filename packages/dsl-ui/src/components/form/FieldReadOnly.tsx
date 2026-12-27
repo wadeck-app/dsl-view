@@ -33,12 +33,16 @@ export function FieldReadOnly({ label, description, helpText, value, mono = fals
 
 	function report(ok: boolean) {
 		if (toast) {
-			if (ok) toast.success('Copied to clipboard');
+			if (ok) {
+				toast.success('Copied to clipboard');
+			}
 			else toast.error('Failed to copy - please copy manually');
 			return;
 		}
 		setCopyState(ok ? 'copied' : 'failed');
-		if (resetTimer.current) clearTimeout(resetTimer.current);
+		if (resetTimer.current) {
+			clearTimeout(resetTimer.current);
+		}
 		resetTimer.current = setTimeout(() => setCopyState('idle'), 2000);
 	}
 

@@ -78,7 +78,7 @@ describe('Form', () => {
 		// The library "Create book" dialog crashed the whole page here: the clicked button reached the form as data and
 		// JSON.stringify choked on its circular React fiber.
 		const button = document.createElement('button');
-		(button as unknown as Record<string, unknown>)['__reactFiber$x'] = { stateNode: button };
+		Object.assign(button, { '__reactFiber$x': { stateNode: button } });
 
 		render(
 			<Form

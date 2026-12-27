@@ -21,7 +21,7 @@ describe('fakeHost.testkit.ts copies', () => {
 	it('are the same apart from the import header', () => {
 		expect(
 			body(own),
-			`packages/dsl-ui/src/fakeHost.testkit.ts drifted from packages/dsl-renderer/src/fakeHost.testkit.ts. Resync: copy the renderer file over this one, then restore this file's import header (the imports come from '../../dsl-renderer/dist/index.js' and the suppression comments above them) and its "Same file as" note.`
+			`packages/dsl-ui/src/fakeHost.testkit.ts drifted from packages/dsl-renderer/src/fakeHost.testkit.ts. Resync: copy the renderer file over this one, then restore this file's import header (the imports come from the dist index of dsl-renderer and the suppression comments above them) and its "Same file as" note.`
 		).toBe(body(renderer));
 	});
 });

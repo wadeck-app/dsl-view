@@ -114,8 +114,12 @@ const WRAP_CLASSES: Record<NonNullable<TextProps['wrap']>, string> = {
 // The class of an optional closed choice. Nothing (`undefined`, `null`) is no class; a value outside the list is reported once and
 // gives no class either, so a typo never shows up as a class called "undefined".
 function optionalClassFor(prop: string, value: unknown, map: Readonly<Record<string, string>>): string {
-	if (value === undefined || value === null) return '';
-	if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(map, value)) return map[value]!;
+	if (value === undefined || value === null) {
+		return '';
+	}
+	if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(map, value)) {
+		return map[value]!;
+	}
 	reportAuthoringMistake(`[Text] unknown ${prop} "${String(value)}": no ${prop} is applied. Allowed values: ${Object.keys(map).join(', ')}.`);
 	return '';
 }

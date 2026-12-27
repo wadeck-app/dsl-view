@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import * as publicApi from '../../index.js';
+import * as publicApi from '@dsl-ui/index.js';
 import { Icon } from './Icon.js';
 import { ICON_NAMES } from './iconByName.js';
 

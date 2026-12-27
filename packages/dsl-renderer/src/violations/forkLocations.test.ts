@@ -40,9 +40,9 @@ const business = (name: string) => `export function ${name}() { return null; }\n
 describe('isForkFile', () => {
 	it.each([
 		['/r/app-module-m/src/dsl-forks/A.tsx'],
-		['C:\\r\\app-module-m\\src\\dsl-forks\\A.tsx'],
+		[['C:', 'r', 'app-module-m', 'src', 'dsl-forks', 'A.tsx'].join('\\')],
 		['/r/app-module-m/src/dsl-components/forks/A.tsx'],
-		['C:\\r\\app-module-m\\src\\dsl-components\\forks\\A.tsx'],
+		[['C:', 'r', 'app-module-m', 'src', 'dsl-components', 'forks', 'A.tsx'].join('\\')],
 		['/r/dsl-lib-x/src/forks/A.tsx'],
 		['/r/app-module-m/src/dsl-forks/deep/er/A.ts'],
 	])('is true for %s', (file) => {

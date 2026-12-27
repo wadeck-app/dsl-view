@@ -68,7 +68,7 @@ export function FilterBar({
 			)}
 
 			{showClearAll && (
-				<Button variant="link" size="none" onClick={onClearAll} className="text-xs">
+				<Button variant="link" size="xs" onClick={onClearAll}>
 					Clear all
 				</Button>
 			)}

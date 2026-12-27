@@ -75,7 +75,9 @@ describe('ErrorBoundary', () => {
 	describe('resetKeys', () => {
 		// Throws only for the "bad" record, so changing the key to a good one must recover.
 		function Record({ id }: { id: string }): React.ReactElement {
-			if (id === 'bad') throw new Error('bad record');
+			if (id === 'bad') {
+				throw new Error('bad record');
+			}
 			return <p>record {id}</p>;
 		}
 

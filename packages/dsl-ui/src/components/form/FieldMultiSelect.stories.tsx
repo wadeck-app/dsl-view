@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
+import { Button } from '../controls/_Button.js';
 import { FieldMultiSelect } from './FieldMultiSelect.js';
 
 const meta: Meta<typeof FieldMultiSelect> = {
@@ -92,9 +93,7 @@ export const FormIntegration: Story = {
 						name="fruits"
 						required
 					/>
-					<button type="submit" className="px-4 py-2 bg-primary text-white rounded text-sm">
-						Submit
-					</button>
+					<Button type="submit">Submit</Button>
 				</form>
 				{submitted && (
 					<p className="mt-4 text-sm text-content">

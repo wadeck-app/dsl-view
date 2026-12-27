@@ -40,7 +40,7 @@ export const Default: Story = {
 				filters={filters}
 				onFilterChange={handleFilterChange}
 				onClearAll={handleClearAll}
-				placeholder="Search…"
+				placeholder={'Search\u2026'}
 			/>
 		);
 	},
@@ -73,7 +73,7 @@ export const WithActiveFilters: Story = {
 				filters={filters}
 				onFilterChange={handleFilterChange}
 				onClearAll={handleClearAll}
-				placeholder="Search…"
+				placeholder={'Search\u2026'}
 			/>
 		);
 	},
@@ -86,7 +86,7 @@ export const SearchOnly: Story = {
 			<FilterBar
 				search={search}
 				onSearchChange={setSearch}
-				placeholder="Search users…"
+				placeholder={'Search users\u2026'}
 			/>
 		);
 	},
@@ -122,7 +122,7 @@ export const FullAdminTable: Story = {
 					filters={filters}
 					onFilterChange={handleFilterChange}
 					onClearAll={handleClearAll}
-					placeholder="Search users, emails…"
+					placeholder={'Search users, emails\u2026'}
 				/>
 			</div>
 		);

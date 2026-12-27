@@ -61,7 +61,9 @@ export function useConfirmDialog({ title = 'Please confirm', confirmLabel = 'Con
 		<ConfirmDialog
 			open={pending !== null}
 			onOpenChange={open => {
-				if (!open) settle(false);
+				if (!open) {
+					settle(false);
+				}
 			}}
 			title={title}
 			message={pending?.message ?? ''}

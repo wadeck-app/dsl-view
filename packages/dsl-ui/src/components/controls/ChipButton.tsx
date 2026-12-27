@@ -34,7 +34,7 @@ export interface ChipButtonProps {
 	 * set of filters where the label already carries the meaning.
 	 *
 	 * 'strong' fills with the primary colour, for a grid where the selection IS the content and has
-	 * to be readable at a glance. The subtle active fill is `bg-gray-100`, which against a white
+	 * to be readable at a glance. The subtle active fill is the gray-100 fill, which against a white
 	 * surface is almost indistinguishable from unselected - fine for three filters, useless for
 	 * picking hours out of twenty-four.
 	 */

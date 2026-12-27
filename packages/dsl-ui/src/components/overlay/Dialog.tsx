@@ -127,17 +127,23 @@ export function Dialog({
 	const restoreOpenerFocus = useOpenerFocus(isOpen);
 
 	function setOpen(next: boolean) {
-		if (!isControlled) setUncontrolledOpen(next);
+		if (!isControlled) {
+			setUncontrolledOpen(next);
+		}
 		onOpenChange?.(next);
 	}
 
 	const [asking, setAsking] = useState(false);
 	const discardBarRef = useRef<HTMLDivElement>(null);
 	useEffect(() => {
-		if (!isOpen) setAsking(false);
+		if (!isOpen) {
+			setAsking(false);
+		}
 	}, [isOpen]);
 	useEffect(() => {
-		if (asking) discardBarRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+		if (asking) {
+			discardBarRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+		}
 	}, [asking]);
 
 	// A button that closes the dialog itself (Save) is a decision already made: it never asks.
@@ -156,7 +162,9 @@ export function Dialog({
 
 	// The same request for the buttons of the dialog (DialogCancel); a locked dialog refuses it like Escape does.
 	function requestClose() {
-		if (dismissible) handleDismiss();
+		if (dismissible) {
+			handleDismiss();
+		}
 	}
 
 	const sizeClass = SIZE_CLASSES[size] ?? SIZE_CLASSES['md'];
@@ -181,7 +189,9 @@ export function Dialog({
 							// Initial focus: what asks for it (data-autofocus, a field that took it itself), else the first control of the body, else the close button.
 							onOpenAutoFocus={event => {
 								event.preventDefault();
-								if (contentRef.current) focusInitialIn(contentRef.current, bodyRef.current);
+								if (contentRef.current) {
+									focusInitialIn(contentRef.current, bodyRef.current);
+								}
 							}}
 							onCloseAutoFocus={event => {
 								event.preventDefault();
@@ -196,7 +206,9 @@ export function Dialog({
 								}
 							}}
 							onPointerDownOutside={event => {
-								if (!dismissible) event.preventDefault();
+								if (!dismissible) {
+									event.preventDefault();
+								}
 							}}
 							// The dialog can sit inside a clickable ancestor in the React tree (the portal keeps React events bubbling).
 							onClick={e => e.stopPropagation()}

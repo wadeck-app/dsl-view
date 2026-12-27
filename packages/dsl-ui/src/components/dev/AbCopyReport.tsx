@@ -1,6 +1,7 @@
 import { Check, ClipboardCopy, TriangleAlert } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 
+import { getErrorMessage } from '@dsl-ui/utils/errors.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import type { AbTest } from './abTypes.js';
 
@@ -29,7 +30,8 @@ export function buildAbReport(shown: readonly AbTest[], hidden: readonly AbTest[
 type Feedback = { kind: 'idle' } | { kind: 'copied' } | { kind: 'failed'; reason: string };
 
 function describeFailure(error: unknown): string {
-	return error instanceof Error && error.message ? error.message : String(error);
+	const message = getErrorMessage(error);
+	return message === '' ? String(error) : message;
 }
 
 export function AbCopyReport({ shown, hidden }: { shown: readonly AbTest[]; hidden: readonly AbTest[] }): React.ReactElement {
@@ -58,10 +60,14 @@ export function AbCopyReport({ shown, hidden }: { shown: readonly AbTest[]; hidd
 		}
 		clipboard.writeText(text).then(
 			() => {
-				if (click === clicks.current) show({ kind: 'copied' });
+				if (click === clicks.current) {
+					show({ kind: 'copied' });
+				}
 			},
 			(error: unknown) => {
-				if (click === clicks.current) fail(describeFailure(error));
+				if (click === clicks.current) {
+					fail(describeFailure(error));
+				}
 			}
 		);
 	};

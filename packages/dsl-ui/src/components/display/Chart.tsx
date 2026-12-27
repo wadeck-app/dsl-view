@@ -103,7 +103,7 @@ function makeBarShape(
 		const value = row[s.key];
 		const bar = value === 0 && s.baseline === true
 			? <rect x={props.x} y={(props.y ?? 0) - BASELINE_HEIGHT} width={props.width} height={BASELINE_HEIGHT} fill={props.fill} />
-			: <Rectangle {...(props as Record<string, unknown>)} />;
+			: <Rectangle {...props} />;
 		const target: unknown = s.hrefKey !== undefined ? row[s.hrefKey] : s.href;
 		if (target === undefined || target === null || target === '') {
 			return bar;

@@ -1,56 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { HeaderActionsContext } from './_headerActionsContext.js';
 
-interface HeaderActionsContextValue {
-	// State, so the actions render as soon as the slot exists.
-	slot: HTMLElement | null;
-	// Set synchronously when the slot attaches: an effect of an actions component can tell "no slot at all" from "slot not rendered yet".
-	slotRef: React.MutableRefObject<HTMLElement | null>;
-	setSlot: (el: HTMLElement | null) => void;
-	// Number of contents currently portaled into the slot.
-	filledCount: number;
-	// Called by a content while it is mounted in the slot; returns the unregister.
-	register: () => () => void;
-}
-
-const HeaderActionsContext = createContext<HeaderActionsContextValue | null>(null);
-
-/** The host (the app shell) wraps the page once. It owns no markup. */
-export function HeaderActionsProvider({ children }: { children: React.ReactNode }) {
-	const [slot, setSlotState] = useState<HTMLElement | null>(null);
-	const slotRef = useRef<HTMLElement | null>(null);
-	const setSlot = useCallback((el: HTMLElement | null) => {
-		slotRef.current = el;
-		setSlotState(el);
-	}, []);
-	const [filledCount, setFilledCount] = useState(0);
-	const register = useCallback(() => {
-		setFilledCount(count => count + 1);
-		return () => setFilledCount(count => count - 1);
-	}, []);
-	const value = useMemo(() => ({ slot, slotRef, setSlot, filledCount, register }), [slot, setSlot, filledCount, register]);
-	return <HeaderActionsContext.Provider value={value}>{children}</HeaderActionsContext.Provider>;
-}
-
-export interface HeaderActionsSlotProps {
-	/** Placement is the host's: put it in the title row, and add `sticky`/`top-*` classes for the breadcrumb row. */
-	className?: string;
-}
-
-/** Rendered by the host where the page's header actions go (the title row). A flex row; one slot per provider. */
-export function HeaderActionsSlot({ className }: HeaderActionsSlotProps) {
-	const ctx = useContext(HeaderActionsContext);
-	const setSlot = ctx?.setSlot;
-	const attach = useCallback((el: HTMLDivElement | null) => setSlot?.(el), [setSlot]);
-	useEffect(() => {
-		if (!ctx) {
-			reportAuthoringMistake('[HeaderActionsSlot] no HeaderActionsProvider above it: the actions of a page cannot reach it. Wrap the shell in <HeaderActionsProvider>.');
-		}
-	}, [ctx]);
-	return <div ref={attach} data-testid="header-actions-slot" data-filled={ctx ? String(ctx.filledCount > 0) : 'false'} className={['flex items-center gap-2', className].filter(Boolean).join(' ')} />;
-}
+export { HeaderActionsProvider } from './_HeaderActionsProvider.js';
+export { HeaderActionsSlot } from './_HeaderActionsSlot.js';
+export type { HeaderActionsSlotProps } from './_HeaderActionsSlot.js';
 
 /** True while something is portaled into the slot, so the shell can hide its own crumb or change its row layout only then. False without a provider. */
 export function useHeaderActionsFilled(): boolean {

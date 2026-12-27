@@ -52,13 +52,22 @@ function getPanelPositionClasses(side: 'left' | 'right' | 'bottom', size: 'sm' |
 	return `bottom-0 left-0 right-0 ${classFor('Drawer', 'size', size, SIDE_HEIGHT_CLASSES, 'md')}`;
 }
 
+const HEADER_CLASS = 'flex items-center justify-between border-b border-border px-4 py-2.5 flex-shrink-0';
+const FOOTER_CLASS = 'flex items-center justify-end gap-3 border-t border-border px-4 py-3 flex-shrink-0';
+
 // Matches the `duration-300` of the panel and the backdrop: the Radix tree stays mounted that long after `open` turns false, so the panel slides out.
 const EXIT_MS = 300;
 
 function getTranslateClass(side: 'left' | 'right' | 'bottom', slidIn: boolean): string {
-	if (slidIn) return 'translate-x-0 translate-y-0';
-	if (side === 'right') return 'translate-x-full';
-	if (side === 'left') return '-translate-x-full';
+	if (slidIn) {
+		return 'translate-x-0 translate-y-0';
+	}
+	if (side === 'right') {
+		return 'translate-x-full';
+	}
+	if (side === 'left') {
+		return '-translate-x-full';
+	}
 	// bottom
 	return 'translate-y-full';
 }
@@ -111,7 +120,9 @@ export function Drawer({
 		<RadixDialog.Root
 			open={open}
 			onOpenChange={next => {
-				if (!next && open) onClose();
+				if (!next && open) {
+					onClose();
+				}
 			}}
 		>
 			{/* Mounted while it slides out, although Radix considers it closed */}
@@ -143,20 +154,26 @@ export function Drawer({
 					data-testid="drawer-panel"
 					onOpenAutoFocus={event => {
 						event.preventDefault();
-						if (contentRef.current) focusInitialIn(contentRef.current);
+						if (contentRef.current) {
+							focusInitialIn(contentRef.current);
+						}
 					}}
 					onCloseAutoFocus={event => {
 						event.preventDefault();
 						// Closed normally, the focus already went back when the panel started leaving; this is the unmount while still open.
-						if (open) restoreOpenerFocus();
+						if (open) {
+							restoreOpenerFocus();
+						}
 					}}
 					onEscapeKeyDown={event => {
-						if (open) handleModalEscape(event, contentRef.current, true);
+						if (open) {
+							handleModalEscape(event, contentRef.current, true);
+						}
 					}}
 					onClick={e => e.stopPropagation()}
 				>
 					{/* Header */}
-					<div className="flex items-center justify-between border-b border-border px-4 py-2.5 flex-shrink-0">
+					<div className={HEADER_CLASS}>
 						{title && (
 							<RadixDialog.Title className="text-base font-semibold text-content">{title}</RadixDialog.Title>
 						)}
@@ -179,7 +196,7 @@ export function Drawer({
 
 						{/* Footer */}
 						{footer && (
-							<div className="flex items-center justify-end gap-3 border-t border-border px-4 py-3 flex-shrink-0">
+							<div className={FOOTER_CLASS}>
 								{footer}
 							</div>
 						)}

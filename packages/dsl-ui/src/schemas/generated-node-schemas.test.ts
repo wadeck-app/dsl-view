@@ -17,12 +17,18 @@ function listComponentFiles(dir: string): string[] {
 // Returns the body of `export interface <name> { ... }` (brace-matched), or null.
 function interfaceBody(source: string, name: string): string | null {
 	const start = source.search(new RegExp(`export interface ${name}\\s*(<[^>]*>)?\\s*\\{`));
-	if (start === -1) return null;
+	if (start === -1) {
+		return null;
+	}
 	const open = source.indexOf('{', start);
 	let depth = 0;
 	for (let i = open; i < source.length; i++) {
-		if (source[i] === '{') depth++;
-		if (source[i] === '}' && --depth === 0) return source.slice(open + 1, i);
+		if (source[i] === '{') {
+			depth++;
+		}
+		if (source[i] === '}' && --depth === 0) {
+			return source.slice(open + 1, i);
+		}
 	}
 	return null;
 }
@@ -42,8 +48,12 @@ describe('generated node schemas vs the key the renderer reads', () => {
 		for (const [schemaName, schema] of schemas) {
 			const component = schemaName.replace(/NodeSchema$/, '');
 			const body = sources.map((s) => interfaceBody(s, `${component}Props`)).find((b) => b !== null);
-			if (!body) continue;
-			if (!/^\s*children\??:\s*(React\.)?ReactNode;/m.test(body)) continue;
+			if (!body) {
+				continue;
+			}
+			if (!/^\s*children\??:\s*(React\.)?ReactNode;/m.test(body)) {
+				continue;
+			}
 			checked++;
 			expect(Object.keys(schema.shape), `${schemaName}: the renderer reads this slot from \`items\``).toContain('items');
 			expect(Object.keys(schema.shape), `${schemaName}: \`children\` is not a DSL key here`).not.toContain('children');

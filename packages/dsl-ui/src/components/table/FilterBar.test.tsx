@@ -16,8 +16,8 @@ describe('FilterBar', () => {
 	});
 
 	it('search input has placeholder text when prop provided', () => {
-		render(<FilterBar search="" onSearchChange={vi.fn()} placeholder="Search items…" />);
-		expect(screen.getByPlaceholderText('Search items…')).toBeInTheDocument();
+		render(<FilterBar search="" onSearchChange={vi.fn()} placeholder={'Search items\u2026'} />);
+		expect(screen.getByPlaceholderText('Search items\u2026')).toBeInTheDocument();
 	});
 
 	it('renders filter chip labels', () => {

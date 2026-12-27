@@ -143,7 +143,7 @@ describe('layoutTreemap', () => {
 describe('fitTreemapLabel', () => {
 	it('keeps a label that fits, cuts one that does not, and empties it when nothing fits', () => {
 		expect(fitTreemapLabel('abc', 100)).toBe('abc');
-		expect(fitTreemapLabel('abcdefghijklmnop', 100)).toBe('abcdefghij…');
+		expect(fitTreemapLabel('abcdefghijklmnop', 100)).toBe('abcdefghij\u2026');
 		expect(fitTreemapLabel('abcdefghijklmnop', 30)).toBe('');
 	});
 	it('keeps a label whose length equals the room', () => {

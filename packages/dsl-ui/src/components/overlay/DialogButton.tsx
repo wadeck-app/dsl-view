@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { getErrorMessage } from '@dsl-ui/utils/errors.js';
 import { Button } from '../controls/_Button.js';
 import { useDialogClose } from './Dialog.js';
 
@@ -73,7 +74,7 @@ export function DialogButton({ label, variant = 'secondary', action, params, bod
 				}
 			})
 			.catch((error: unknown) => {
-				console.error(`[DialogButton] action "${action}" failed: ${error instanceof Error ? error.message : String(error)}`);
+				console.error(`[DialogButton] action "${action}" failed: ${getErrorMessage(error)}`);
 			})
 			.finally(() => setPending(false));
 	};

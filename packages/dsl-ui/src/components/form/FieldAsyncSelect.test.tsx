@@ -39,7 +39,7 @@ function makeLoad(opts: FieldAsyncSelectOption[] = mockOptions) {
  * Advance fake timers by `ms` and flush all async continuations.
  *
  * `vi.advanceTimersByTime(ms)` fires the debounce callback. The callback is
- * async — it calls `setIsLoading(true)` then awaits `loadOptions()`. React's
+ * async - it calls `setIsLoading(true)` then awaits `loadOptions()`. React's
  * scheduler uses its own internal `setTimeout(fn, 0)` to schedule re-renders.
  * With fake timers, that scheduler tick never fires unless we advance it too.
  * `vi.runAllTimersAsync()` runs all pending timers (debounce + React scheduler)
@@ -47,7 +47,7 @@ function makeLoad(opts: FieldAsyncSelectOption[] = mockOptions) {
  * state after this call.
  *
  * With Radix mocked (no positioning timers), `runAllTimersAsync()` terminates
- * quickly — no infinite scheduling loop.
+ * quickly - no infinite scheduling loop.
  */
 async function advanceAndFlush(ms: number) {
 	await act(async () => {
@@ -60,9 +60,9 @@ async function advanceAndFlush(ms: number) {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-// ── Rendering (synchronous) ────────────────────────────────────────────────────
+// ------ Rendering (synchronous) ----------
 
-describe('FieldAsyncSelect — rendering', () => {
+describe('FieldAsyncSelect - rendering', () => {
 	it('renders with label', () => {
 		render(
 			<FieldAsyncSelect label="Country" value={null} onChange={vi.fn()} loadOptions={makeLoad()} />,
@@ -165,9 +165,9 @@ describe('FieldAsyncSelect — rendering', () => {
 	});
 });
 
-// ── Debounce ───────────────────────────────────────────────────────────────────
+// ------ Debounce ----------
 
-describe('FieldAsyncSelect — debounce', () => {
+describe('FieldAsyncSelect - debounce', () => {
 	it('does NOT call loadOptions before the debounce delay', () => {
 		const load = makeLoad();
 		render(
@@ -222,9 +222,9 @@ describe('FieldAsyncSelect — debounce', () => {
 	});
 });
 
-// ── Loading state ──────────────────────────────────────────────────────────────
+// ------ Loading state ----------
 
-describe('FieldAsyncSelect — loading state', () => {
+describe('FieldAsyncSelect - loading state', () => {
 	it('shows loading spinner while fetching', async () => {
 		let resolveLoad!: (v: FieldAsyncSelectOption[]) => void;
 		const load = vi.fn().mockReturnValue(
@@ -245,7 +245,7 @@ describe('FieldAsyncSelect — loading state', () => {
 		// Fire the debounce (0ms). The async callback starts: setIsLoading(true) runs
 		// synchronously before the `await`, then suspends on the pending promise.
 		act(() => { vi.advanceTimersByTime(0); });
-		// setIsLoading(true) has been committed — spinner should be visible
+		// setIsLoading(true) has been committed - spinner should be visible
 		expect(screen.getByRole('status')).toBeInTheDocument();
 		// Resolve the promise and drain the resulting state updates
 		await act(async () => { resolveLoad([]); });
@@ -269,9 +269,9 @@ describe('FieldAsyncSelect — loading state', () => {
 	});
 });
 
-// ── Options display ────────────────────────────────────────────────────────────
+// ------ Options display ----------
 
-describe('FieldAsyncSelect — options display', () => {
+describe('FieldAsyncSelect - options display', () => {
 	it('shows options when loaded', async () => {
 		render(
 			<FieldAsyncSelect
@@ -307,9 +307,9 @@ describe('FieldAsyncSelect — options display', () => {
 	});
 });
 
-// ── Selection ──────────────────────────────────────────────────────────────────
+// ------ Selection ----------
 
-describe('FieldAsyncSelect — selection', () => {
+describe('FieldAsyncSelect - selection', () => {
 	it('calls onChange with the option value on click', async () => {
 		const onChange = vi.fn();
 		render(
@@ -360,9 +360,9 @@ describe('FieldAsyncSelect — selection', () => {
 	});
 });
 
-// ── Clear button ───────────────────────────────────────────────────────────────
+// ------ Clear button ----------
 
-describe('FieldAsyncSelect — clear button', () => {
+describe('FieldAsyncSelect - clear button', () => {
 	it('X button is not shown when value is null', () => {
 		render(
 			<FieldAsyncSelect label="Country" value={null} onChange={vi.fn()} loadOptions={makeLoad()} />,
@@ -395,9 +395,9 @@ describe('FieldAsyncSelect — clear button', () => {
 	});
 });
 
-// ── Keyboard navigation ────────────────────────────────────────────────────────
+// ------ Keyboard navigation ----------
 
-describe('FieldAsyncSelect — keyboard navigation', () => {
+describe('FieldAsyncSelect - keyboard navigation', () => {
 	it('ArrowDown opens dropdown when closed', () => {
 		render(
 			<FieldAsyncSelect
@@ -450,7 +450,7 @@ describe('FieldAsyncSelect — keyboard navigation', () => {
 	});
 });
 
-// ── Robustness: races, failures, focus ─────────────────────────────────────────
+// ------ Robustness: races, failures, focus ----------
 
 function deferred<T>() {
 	let resolve!: (v: T) => void;
@@ -460,7 +460,7 @@ function deferred<T>() {
 	return { promise, resolve };
 }
 
-describe('FieldAsyncSelect — late and failing answers', () => {
+describe('FieldAsyncSelect - late and failing answers', () => {
 	it('ignores the answer of a superseded request, and keeps the spinner until the latest one answers', async () => {
 		const first = deferred<FieldAsyncSelectOption[]>();
 		const second = deferred<FieldAsyncSelectOption[]>();
@@ -581,7 +581,7 @@ describe('FieldAsyncSelect — late and failing answers', () => {
 	});
 });
 
-describe('FieldAsyncSelect — focus, blur and keyboard details', () => {
+describe('FieldAsyncSelect - focus, blur and keyboard details', () => {
 	async function openWithOptions() {
 		const onChange = vi.fn();
 		render(

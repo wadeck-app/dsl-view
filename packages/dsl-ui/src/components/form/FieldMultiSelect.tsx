@@ -189,7 +189,7 @@ export function FieldMultiSelect({
 										onClick={clearAll}
 										className="ml-auto text-muted hover:text-danger focus:outline-none text-xs leading-none"
 									>
-										{/* @formatter:off */}✕{/* @formatter:on */}
+										{/* @formatter:off */}{'\u2715'}{/* @formatter:on */}
 									</button>
 								)}
 							</>
@@ -204,7 +204,9 @@ export function FieldMultiSelect({
 						onOpenAutoFocus={e => e.preventDefault()}
 						// The field is the anchor and toggles itself: a press on it must not also count as outside (it would close, then the click reopen).
 						onInteractOutside={e => {
-							if (e.target instanceof Node && containerRef.current?.contains(e.target)) e.preventDefault();
+							if (e.target instanceof Node && containerRef.current?.contains(e.target)) {
+								e.preventDefault();
+							}
 						}}
 						// Inside a dialog or drawer the list stays within its body: it flips above the field or shrinks and scrolls, and never covers the footer.
 						side={listSide}
@@ -247,7 +249,7 @@ export function FieldMultiSelect({
 												: 'border-border',
 										].join(' ')}
 									>
-										{isSelected && '✓'}
+										{isSelected && '\u2713'}
 									</span>
 									{opt.label}
 								</button>

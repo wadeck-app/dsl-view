@@ -75,7 +75,7 @@ export function parseDateSettings(raw: unknown): { settings: DateSettings; probl
 	if (typeof raw !== 'object' || Array.isArray(raw)) {
 		return { settings, problems: [`expected an object, got ${Array.isArray(raw) ? 'an array' : typeof raw}`] };
 	}
-	const given = raw as Record<string, unknown>;
+	const given = Object.fromEntries(Object.entries(raw));
 	for (const key of Object.keys(given)) {
 		if (!(key in DEFAULT_DATE_SETTINGS)) {
 			problems.push(`"${key}" is not a date setting (known: ${Object.keys(DEFAULT_DATE_SETTINGS).join(', ')})`);

@@ -260,7 +260,9 @@ export function FieldAutocomplete({
 							onMouseDown={e => e.preventDefault()}
 							// The input is the anchor, not a trigger: Radix would count a click on it as outside and close the list it just opened.
 							onInteractOutside={e => {
-								if (e.target instanceof Element && e.target.id === control.id) e.preventDefault();
+								if (e.target instanceof Element && e.target.id === control.id) {
+									e.preventDefault();
+								}
 							}}
 							className={LIST_CONTENT_CLASS}
 						>

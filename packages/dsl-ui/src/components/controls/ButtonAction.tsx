@@ -110,8 +110,12 @@ export function ButtonAction({ label, variant = 'primary', icon, iconOnly = fals
 	const hasTrailing = trailingIcon !== undefined && trailingIcon !== null;
 	const counted = countToDraw('ButtonAction', count);
 	React.useEffect(() => {
-		if (showOnlyIcon && hasTrailing) reportIconOnlyExtra('ButtonAction', label, 'trailingIcon');
-		if (showOnlyIcon && counted !== undefined) reportIconOnlyExtra('ButtonAction', label, 'count');
+		if (showOnlyIcon && hasTrailing) {
+			reportIconOnlyExtra('ButtonAction', label, 'trailingIcon');
+		}
+		if (showOnlyIcon && counted !== undefined) {
+			reportIconOnlyExtra('ButtonAction', label, 'count');
+		}
 	}, [showOnlyIcon, hasTrailing, counted, label]);
 	const trailing = showOnlyIcon ? undefined : trailingIconNode('ButtonAction', trailingIcon, 'h-4 w-4');
 	const drawnCount = showOnlyIcon ? undefined : counted;

@@ -61,7 +61,7 @@ export const CustomKeys: Story = {
 const DAY = 86_400_000;
 const start = Date.UTC(2026, 2, 2);
 const day = (n: number): number => start + n * DAY;
-const dayLabel = (value: number): string => new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const dayLabel = (value: number): string => new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(value));
 
 // Dates: the axis is a number, so give timestamps and write the labels yourself.
 export const DatesAsTimestamps: Story = {

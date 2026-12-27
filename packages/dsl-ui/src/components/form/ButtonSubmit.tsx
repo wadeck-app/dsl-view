@@ -52,7 +52,7 @@ export function ButtonSubmit({ label = 'Save', variant = 'primary', requireChang
 	const off = form.isPending || form.blocking === true || unchanged;
 	const reason = firstError ? (firstError.field ? `${firstError.field}: ${firstError.text}` : firstError.text) : unchanged ? 'No changes to save' : undefined;
 	const warnings = form.warnings ?? 0;
-	const text = warnings > 0 ? `${label} · ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}` : label;
+	const text = warnings > 0 ? `${label} \u00b7 ${warnings} ${warnings === 1 ? 'warning' : 'warnings'}` : label;
 	return (
 		<Button type="submit" variant={variant} size={size} disabled={off && !form.isPending} loading={form.isPending} loadingStyle={loadingStyle} disabledReason={off && !form.isPending ? reason : undefined}>
 			{text}

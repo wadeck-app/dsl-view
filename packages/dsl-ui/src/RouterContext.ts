@@ -9,6 +9,8 @@ export const RouterContext = createContext<RouterService | null>(null);
 
 export function useRouter(): RouterService {
 	const ctx = useContext(RouterContext);
-	if (!ctx) throw new Error('useRouter() requires RouterContext -- wrap your app in <RouterProvider>');
+	if (!ctx) {
+		throw new Error('useRouter() requires RouterContext -- wrap your app in <RouterProvider>');
+	}
 	return ctx;
 }

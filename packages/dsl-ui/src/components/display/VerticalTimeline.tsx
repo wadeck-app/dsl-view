@@ -100,9 +100,13 @@ const hasNode = (node: React.ReactNode): boolean => node !== null && node !== un
 // The statuses by step id, from whatever was authored (an odd list or status degrades to "todo"; the render reports it).
 function statusById(steps: unknown): Map<string, TimelineStatus> {
 	const map = new Map<string, TimelineStatus>();
-	if (!Array.isArray(steps)) return map;
+	if (!Array.isArray(steps)) {
+		return map;
+	}
 	for (const step of steps as Array<Partial<TimelineStep> | null>) {
-		if (step && typeof step.id === 'string') map.set(step.id, isStatus(step.status) ? step.status : 'todo');
+		if (step && typeof step.id === 'string') {
+			map.set(step.id, isStatus(step.status) ? step.status : 'todo');
+		}
 	}
 	return map;
 }
@@ -129,15 +133,23 @@ export function VerticalTimeline({ steps, ariaLabel = 'Steps', statusLabels, inf
 		const next = statusById(steps);
 		const before = previousStatuses.current;
 		previousStatuses.current = next;
-		if (!before || !Array.isArray(steps)) return;
+		if (!before || !Array.isArray(steps)) {
+			return;
+		}
 		const changes: string[] = [];
 		for (const step of steps as Array<Partial<TimelineStep> | null>) {
-			if (!step || typeof step.id !== 'string') continue;
+			if (!step || typeof step.id !== 'string') {
+				continue;
+			}
 			const was = before.get(step.id);
 			const now = next.get(step.id);
-			if (was !== undefined && now !== undefined && was !== now) changes.push(`${String(step.title ?? step.id)}: ${labels[now]}`);
+			if (was !== undefined && now !== undefined && was !== now) {
+				changes.push(`${String(step.title ?? step.id)}: ${labels[now]}`);
+			}
 		}
-		if (changes.length > 0) setAnnouncement(changes.join('. '));
+		if (changes.length > 0) {
+			setAnnouncement(changes.join('. '));
+		}
 		// `labels` is rebuilt every render and only read to word the announcement: a new list of steps is the trigger.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [steps, live]);
@@ -181,7 +193,9 @@ export function VerticalTimeline({ steps, ariaLabel = 'Steps', statusLabels, inf
 			})}
 		</ol>
 	);
-	if (!live) return list;
+	if (!live) {
+		return list;
+	}
 	return (
 		<>
 			{list}

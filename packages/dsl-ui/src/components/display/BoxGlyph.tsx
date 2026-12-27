@@ -88,7 +88,7 @@ function summary(stats: BoxStats, format: (v: number) => string, lead: string): 
 
 /**
  * A box-and-whisker glyph: the box is the middle half (25th to 75th percentile), the line inside is the median, the
- * whiskers run from the 10th to the 90th percentile. It goes inside an `<svg>`. The caller gives the scale and the
+ * whiskers run from the 10th to the 90th percentile. It goes inside an SVG drawing. The caller gives the scale and the
  * centre of the glyph on the other axis.
  *
  * Stats that are not finite numbers in order from `p10` to `p90` draw nothing and are reported once.

@@ -57,14 +57,14 @@ describe('DataTable expansion toggle accessibility', () => {
 	});
 
 	it('expandLabel and collapseLabel replace the names (translation)', () => {
-		render(<DataTable rows={rows} columns={cols} expansion={expansion} renderNode={renderNode} expandLabel="Afficher le detail" collapseLabel="Masquer le detail" />);
+		render(<DataTable rows={rows} columns={cols} expansion={expansion} renderNode={renderNode} expandLabel="Show detail" collapseLabel="Hide detail" />);
 
-		const toggle = screen.getAllByRole('button', { name: 'Afficher le detail' })[0]!;
+		const toggle = screen.getAllByRole('button', { name: 'Show detail' })[0]!;
 		fireEvent.click(toggle);
 
-		expect(toggle).toHaveAccessibleName('Masquer le detail');
+		expect(toggle).toHaveAccessibleName('Hide detail');
 		expect(screen.queryByRole('button', { name: 'Expand row' })).toBeNull();
-		expect(screen.getByRole('button', { name: 'Afficher le detail' })).toHaveAttribute('aria-expanded', 'false');
+		expect(screen.getByRole('button', { name: 'Show detail' })).toHaveAttribute('aria-expanded', 'false');
 	});
 
 	it('two tables on a page never share a panel id', () => {

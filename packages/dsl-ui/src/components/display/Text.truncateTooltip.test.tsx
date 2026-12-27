@@ -14,8 +14,8 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.unstubAllGlobals();
-	delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollWidth;
-	delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth;
+	Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth');
+	Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
 });
 
 describe('Text truncate tooltip', () => {

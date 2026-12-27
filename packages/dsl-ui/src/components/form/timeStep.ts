@@ -8,7 +8,9 @@ export interface HoursAndMinutes {
 // A step is a whole number of minutes (the grid the picker snaps to). Anything else cannot define a grid, so it is
 // reported and replaced by 1: silently stepping by 0 or NaN would leave the buttons doing nothing.
 export function normalizeMinuteStep(step: number): number {
-	if (Number.isInteger(step) && step >= 1) return step;
+	if (Number.isInteger(step) && step >= 1) {
+		return step;
+	}
 	reportAuthoringMistake(`[TimePicker] minuteStep must be a whole number of minutes (1 or more), got ${String(step)}: using 1.`);
 	return 1;
 }
@@ -17,7 +19,9 @@ export function normalizeMinuteStep(step: number): number {
 // from the last line of the hour it carries into the next hour at :00.
 export function stepMinutesUp({ hours, minutes }: HoursAndMinutes, step: number): HoursAndMinutes {
 	const next = (Math.floor(minutes / step) + 1) * step;
-	if (next >= 60) return { hours: (hours + 1) % 24, minutes: 0 };
+	if (next >= 60) {
+		return { hours: (hours + 1) % 24, minutes: 0 };
+	}
 	return { hours, minutes: next };
 }
 
@@ -26,6 +30,8 @@ export function stepMinutesUp({ hours, minutes }: HoursAndMinutes, step: number)
 export function stepMinutesDown({ hours, minutes }: HoursAndMinutes, step: number): HoursAndMinutes {
 	const onGrid = minutes % step === 0;
 	const prev = onGrid ? minutes - step : Math.floor(minutes / step) * step;
-	if (prev < 0) return { hours: (hours + 23) % 24, minutes: Math.floor(59 / step) * step };
+	if (prev < 0) {
+		return { hours: (hours + 23) % 24, minutes: Math.floor(59 / step) * step };
+	}
 	return { hours, minutes: prev };
 }

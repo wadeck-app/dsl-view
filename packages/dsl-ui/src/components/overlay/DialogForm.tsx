@@ -62,7 +62,9 @@ export function DialogForm({ title, visible, initialData, onClose, onSubmit, onS
 	}
 
 	function handleOpenChange(next: boolean) {
-		if (!next) close();
+		if (!next) {
+			close();
+		}
 	}
 
 	async function handleSubmit(data: Record<string, unknown>) {

@@ -182,7 +182,7 @@ describe('tailwind-preset opacity modifier', () => {
 describe('tailwind-preset font families', () => {
 	const families = (preset as unknown as { theme: { extend: { fontFamily: Record<string, string[]> } } }).theme.extend.fontFamily;
 
-	it('reads the sans family from --font-sans, with Inter then the system stack as the fallback', () => {
+	it('reads the body font family from its CSS variable, with Inter then the system stack as the fallback', () => {
 		expect(families['sans']).toEqual(['var(--font-sans, Inter)', 'ui-sans-serif', 'system-ui', 'sans-serif']);
 	});
 

@@ -1,11 +1,11 @@
 import React, { useLayoutEffect, useRef } from 'react';
 
-import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { reportAuthoringMistake, reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
 
-import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
-import { Tooltip } from '../overlay/Tooltip.js';
-import { Button, buttonClasses } from './_Button.js';
+import { usableLinkTarget } from '../navigation/AppLink.js';
+import { Button } from './_Button.js';
+import { ListRowLink } from './_ListRowLink.js';
+import { CURRENT_CLASS, dataAttributes, ROW_ATTRIBUTE, ROW_CLASS, SELECTED_CLASS, type RowLink } from './_listRowParts.js';
 
 export interface ListRowProps {
 	/**
@@ -71,27 +71,15 @@ export interface ListRowGroupProps {
 	divided?: boolean;
 }
 
-const ROW_ATTRIBUTE = 'data-dsl-list-row';
 const GROUP_ATTRIBUTE = 'data-dsl-list-row-group';
 const ROW_SELECTOR = `[${ROW_ATTRIBUTE}]`;
 const GROUP_SELECTOR = `[${GROUP_ATTRIBUTE}]`;
 
-// Geometry is the row's own (size none): the variant `chip` is geometry only, so every colour here is a token and none fights a variant.
-// A row is one line, left-aligned (the base centres), at least 32px high; the accent border keeps its width at rest so selecting a row
-// never moves its content. Selected is the primary tint, current only a bolder name.
 // @formatter:off
-const ROW_LAYOUT = 'w-full min-h-8 !justify-start text-left text-sm gap-2 px-3 py-1.5 border-l-2 border-transparent text-content';
-const ROW_CLASS = ROW_LAYOUT + ' hover:bg-muted-bg';
-// A link row that is off: no hover tint, the forbidden cursor, faded as an off button is.
-const ROW_OFF_CLASS = ROW_LAYOUT + ' cursor-not-allowed opacity-50';
 // Full class names, Tailwind reads source text. A bordered group clips, so the rows draw their keyboard ring inside it.
 const GROUP_BORDERED_CLASS = 'min-w-0 overflow-hidden rounded-md border border-border [&_[data-dsl-list-row]]:focus-visible:ring-inset [&_[data-dsl-list-row]]:focus-visible:ring-offset-0';
 const GROUP_DIVIDED_CLASS = 'divide-y divide-border';
-const SELECTED_CLASS = 'border-l-primary bg-primary-light hover:bg-primary-light';
-const CURRENT_CLASS = 'font-semibold';
 // @formatter:on
-
-const dataAttributes = (data: unknown) => validatedDataAttributes('ListRow', data);
 
 /**
  * One full-width row of a list (a branch, a session, an entry to pick): a button that holds rich content, left-aligned, with a hover tint,
@@ -150,11 +138,6 @@ export function ListRow({ children, selected, current, disabled, disabledReason,
 	);
 }
 
-interface RowLink {
-	target: string;
-	external: boolean;
-}
-
 // `to` wins over `href`. A target that cannot be used is reported by usableLinkTarget and the row stays a button.
 function linkOf(to: string | undefined, href: string | undefined): RowLink | undefined {
 	const hasTo = typeof to === 'string' && to !== '';
@@ -173,35 +156,6 @@ function linkOf(to: string | undefined, href: string | undefined): RowLink | und
 	return undefined;
 }
 
-type ListRowLinkProps = Pick<ListRowProps, 'children' | 'selected' | 'current' | 'disabled' | 'disabledReason' | 'autoFocus' | 'ariaLabel' | 'data'> & { link: RowLink; describedBy?: string };
-
-// The row as an anchor, with the look of the button row. An anchor has no `disabled` and no `aria-pressed`: off is a span with aria-disabled
-// (no destination, no focus, the reason in its tooltip), and selected and current both say aria-current.
-function ListRowLink({ link, children, selected, current, disabled, disabledReason, autoFocus, ariaLabel, describedBy, data }: ListRowLinkProps) {
-	const marks = {
-		...dataAttributes(data),
-		// What the row owns comes after the caller's data, so a data key cannot take it over.
-		...{ [ROW_ATTRIBUTE]: '' },
-		'data-autofocus': autoFocus ? '' : undefined,
-		'aria-current': selected || current ? ('true' as const) : undefined,
-		'aria-label': ariaLabel,
-		'aria-describedby': describedBy,
-	};
-	const look = [selected ? SELECTED_CLASS : '', current ? CURRENT_CLASS : ''];
-	if (disabled) {
-		const off = (
-			<span {...marks} aria-disabled="true" className={buttonClasses('chip', 'none', [ROW_OFF_CLASS, ...look].filter(Boolean).join(' '))}>
-				{children}
-			</span>
-		);
-		return disabledReason !== undefined && disabledReason.trim() !== '' ? <Tooltip content={disabledReason} className="w-full">{off}</Tooltip> : off;
-	}
-	return (
-		<AppLink {...marks} href={link.target} external={link.external} className={buttonClasses('chip', 'none', [ROW_CLASS, ...look].filter(Boolean).join(' '))}>
-			{children}
-		</AppLink>
-	);
-}
 
 // Rows are buttons or links: a button is off with `disabled`, a link row with `aria-disabled`.
 function isOff(row: HTMLElement): boolean {

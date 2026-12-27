@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { ComponentRegistryEntry } from './ComponentRegistry.js';
 import { createRegistry } from './ComponentRegistry.js';
+import { getErrorMessage } from './errors.js';
 import { fakeHost } from './fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { NotifierProvider } from './notifier.js';
@@ -31,7 +32,7 @@ const ProbeEntry: ComponentRegistryEntry = {
 					onClick={() =>
 						void handler?.({ id: 'p1' }).then(
 							value => setOutcome(`resolved:${JSON.stringify(value ?? null)}`),
-							(error: unknown) => setOutcome(`rejected:${error instanceof Error ? error.message : String(error)}`)
+							(error: unknown) => setOutcome(`rejected:${getErrorMessage(error)}`)
 						)
 					}
 				>

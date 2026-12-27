@@ -22,8 +22,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-	delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollWidth;
-	delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth;
+	Reflect.deleteProperty(HTMLElement.prototype, 'scrollWidth');
+	Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
 });
 
 describe('Text with inline Text children', () => {

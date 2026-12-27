@@ -149,7 +149,7 @@ export function fakeHost(fetcher: TestFetcher): FakeHost {
 			}
 			if (call.kind === 'row') {
 				// Row first, then route, then query string.
-				const values = collectValues(call, call.row as Record<string, unknown>, true);
+				const values = collectValues(call, call.row, true);
 				const url = fill(template, values, { encode: true, onMissing: key => missing(call.name, template, key) });
 				return fetcher(url, { id: String(call.row?.['id'] ?? '') }, call.body, undefined);
 			}

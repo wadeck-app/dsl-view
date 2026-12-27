@@ -54,7 +54,7 @@ export function ImageLightbox({ items, index, onIndexChange }: ImageLightboxProp
 	const several = items.length > 1;
 	const counter = `${index + 1} / ${items.length}`;
 	// The name is the caption when there is one; the counter joins it when the list has several images.
-	const caption = current.name !== undefined ? (several ? `${current.name} · ${counter}` : current.name) : several ? counter : current.alt;
+	const caption = current.name !== undefined ? (several ? `${current.name} \u00b7 ${counter}` : current.name) : several ? counter : current.alt;
 	return (
 		<RadixDialog.Root open onOpenChange={next => { if (!next) onIndexChange(null); }}>
 			<RadixDialog.Portal>

@@ -5,18 +5,33 @@ import type { FieldControlProps } from './FieldWrapper.js';
 import { usesTwelveHourClock, useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import { normalizeMinuteStep, stepMinutesDown, stepMinutesUp } from './timeStep.js';
 
+// Full class names: Tailwind reads the source text.
+const PRESET_CLASS = 'px-2 py-1 rounded bg-muted-bg text-content text-sm font-medium hover:bg-primary hover:text-on-primary transition-colors';
+
+// Full class names: Tailwind reads the source text.
+const TIME_CELL_CLASS = 'w-12 h-10 flex items-center justify-center text-xl font-mono font-semibold text-content bg-muted-bg rounded cursor-default select-none focus:outline-none focus:ring-2 focus:ring-primary';
+
+// Full class names: Tailwind reads the source text.
+const FOOTER_BUTTON_CLASS = 'w-full py-2 text-sm text-primary hover:bg-muted-bg rounded transition-colors font-medium';
+
 const triggerClass =
 	'block w-full rounded border border-border bg-surface text-content px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed text-left';
 
 const PANEL_CLASS = 'z-50 bg-surface border border-border rounded shadow-md p-4 w-56';
 
 function parseTime(value: string | null): { hours: number; minutes: number } | null {
-	if (!value) return null;
+	if (!value) {
+		return null;
+	}
 	const match = value.match(/^(\d{1,2}):(\d{2})$/);
-	if (!match) return null;
+	if (!match) {
+		return null;
+	}
 	const hours = parseInt(match[1], 10);
 	const minutes = parseInt(match[2], 10);
-	if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+	if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+		return null;
+	}
 	return { hours, minutes };
 }
 
@@ -26,7 +41,9 @@ function formatTimeValue(hours: number, minutes: number): string {
 
 function formatDisplayTime(value: string | null, is12Hour: boolean): string {
 	const parsed = parseTime(value);
-	if (!parsed) return '';
+	if (!parsed) {
+		return '';
+	}
 	const { hours, minutes } = parsed;
 	if (is12Hour) {
 		const period = hours >= 12 ? 'PM' : 'AM';
@@ -75,7 +92,9 @@ export function TimePicker({
 	const open = isControlled ? controlledOpen : uncontrolledOpen;
 
 	function handleOpenChange(next: boolean) {
-		if (!isControlled) setUncontrolledOpen(next);
+		if (!isControlled) {
+			setUncontrolledOpen(next);
+		}
 		onOpenChange?.(next);
 	}
 	const minuteSpinRef = useRef<HTMLDivElement>(null);
@@ -93,10 +112,10 @@ export function TimePicker({
 
 	function incrementHours() {
 		if (is12Hour) {
-			// In 12h mode: 1→2→...→11→12→1, preserving AM/PM
+			// In 12h mode: 1 -> 2 -> ... -> 11 -> 12 -> 1, preserving AM/PM
 			const h12 = hours % 12 === 0 ? 12 : hours % 12;
 			const nextH12 = h12 === 12 ? 1 : h12 + 1;
-			// PM block: hours 12–23; AM block: hours 0–11
+			// PM block: hours 12-23; AM block: hours 0-11
 			const newHours = hours >= 12
 				? (nextH12 === 12 ? 12 : nextH12 + 12)
 				: (nextH12 === 12 ? 0 : nextH12);
@@ -108,7 +127,7 @@ export function TimePicker({
 
 	function decrementHours() {
 		if (is12Hour) {
-			// In 12h mode: 1→12→11→...→2→1, preserving AM/PM
+			// In 12h mode: 1 -> 12 -> 11 -> ... -> 2 -> 1, preserving AM/PM
 			const h12 = hours % 12 === 0 ? 12 : hours % 12;
 			const prevH12 = h12 === 1 ? 12 : h12 - 1;
 			const newHours = hours >= 12
@@ -209,7 +228,7 @@ export function TimePicker({
 											minuteSpinRef.current?.focus();
 										}
 									}}
-									className="w-12 h-10 flex items-center justify-center text-xl font-mono font-semibold text-content bg-muted-bg rounded cursor-default select-none focus:outline-none focus:ring-2 focus:ring-primary"
+									className={TIME_CELL_CLASS}
 								>
 									{String(displayHours).padStart(2, '0')}
 								</div>
@@ -250,7 +269,7 @@ export function TimePicker({
 										if (e.key === 'ArrowUp') { e.preventDefault(); incrementMinutes(); }
 										else if (e.key === 'ArrowDown') { e.preventDefault(); decrementMinutes(); }
 									}}
-									className="w-12 h-10 flex items-center justify-center text-xl font-mono font-semibold text-content bg-muted-bg rounded cursor-default select-none focus:outline-none focus:ring-2 focus:ring-primary"
+									className={TIME_CELL_CLASS}
 								>
 									{String(minutes).padStart(2, '0')}
 								</div>
@@ -270,7 +289,7 @@ export function TimePicker({
 								<button
 									type="button"
 									onClick={togglePeriod}
-									className="px-2 py-1 rounded bg-muted-bg text-content text-sm font-medium hover:bg-primary hover:text-on-primary transition-colors"
+									className={PRESET_CLASS}
 									aria-label={`Toggle period, currently ${period}`}
 									aria-pressed={period === 'PM'}
 								>
@@ -283,7 +302,7 @@ export function TimePicker({
 						<button
 							type="button"
 							onClick={handleNow}
-							className="w-full py-2 text-sm text-primary hover:bg-muted-bg rounded transition-colors font-medium"
+							className={FOOTER_BUTTON_CLASS}
 						>
 							Now
 						</button>

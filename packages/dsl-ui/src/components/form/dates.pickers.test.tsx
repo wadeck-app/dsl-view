@@ -114,15 +114,15 @@ describe('DateRangePicker follows the date settings', () => {
 
 	it('writes the range in English day-first by default, with Monday first and spelled-out day names', () => {
 		render(<DateRangePicker value={RANGE} onChange={vi.fn()} open />);
-		expect(screen.getByRole('button', { name: /10 Jan 2024 – 20 Jan 2024/ })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /10 Jan 2024 \u2013 20 Jan 2024/ })).toBeInTheDocument();
 		expect(screen.getAllByRole('button', { name: '12 January 2024' }).length).toBeGreaterThan(0);
 		expect(weekdayHeaders()).toEqual(['M', 'T', 'W', 'T', 'F', 'S', 'S']);
 	});
 
 	it('uses the language of the settings for the heading, the day names and the trigger', () => {
 		withDates({ locale: 'fr-FR' }, <DateRangePicker value={RANGE} onChange={vi.fn()} open />);
-		expect(screen.getByRole('button', { name: /10 janv\. 2024 – 20 janv\. 2024/ })).toBeInTheDocument();
-		expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['janvier 2024', 'février 2024']);
+		expect(screen.getByRole('button', { name: /10 janv\. 2024 \u2013 20 janv\. 2024/ })).toBeInTheDocument();
+		expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['janvier 2024', 'f\u00e9vrier 2024']);
 		expect(screen.getAllByRole('button', { name: '12 janvier 2024' }).length).toBeGreaterThan(0);
 	});
 
@@ -143,7 +143,7 @@ describe('DateRangePicker follows the date settings', () => {
 
 	it('an explicit dateFormat still decides the trigger text', () => {
 		withDates({ locale: 'fr-FR' }, <DateRangePicker value={RANGE} onChange={vi.fn()} dateFormat="yyyy-MM-dd" />);
-		expect(screen.getByRole('button', { name: /2024-01-10 – 2024-01-20/ })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /2024-01-10 \u2013 2024-01-20/ })).toBeInTheDocument();
 	});
 });
 

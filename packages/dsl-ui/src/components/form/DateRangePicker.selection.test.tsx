@@ -185,7 +185,7 @@ describe('DateRangePicker trigger and clear control', () => {
 	it('uses an en dash between the two ends of a multi-day range', () => {
 		render(<DateRangePicker value={JAN_2024} onChange={vi.fn()} />);
 
-		expect(screen.getByRole('button', { name: 'Jan 10, 2024 – Jan 20, 2024' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Jan 10, 2024 \u2013 Jan 20, 2024' })).toBeInTheDocument();
 	});
 });
 

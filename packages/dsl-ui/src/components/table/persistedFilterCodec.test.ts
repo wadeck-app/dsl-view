@@ -63,7 +63,7 @@ describe('round trip', () => {
 		['a percent', '50%'],
 		['an encoded-looking text', '%2C'],
 		['the escape of a percent', '%252C'],
-		['spaces and unicode', 'été  ☃'],
+		['spaces and unicode', '\u00e9t\u00e9  \u2603'],
 	])('a single value with %s comes back identical', (_label, value) => {
 		expect(decodeFilterValue(encodeFilterValue(value))).toBe(value);
 	});

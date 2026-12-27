@@ -2,6 +2,11 @@
 import type { ModuleContext } from '@wadeck-app/app-core-sdk';
 import { AssetStore, ReservationStore, StoreError, type AssetInput, type ReservationInput } from './store.js';
 
+// The text of a thrown value: the message of an Error, otherwise the value as text.
+function getErrorMessage(thrown: unknown): string {
+  return thrown instanceof Error ? thrown.message : String(thrown);
+}
+
 interface Reply {
   code(status: number): Reply;
   send(body: unknown): unknown;
@@ -15,7 +20,7 @@ export default function setup(ctx: ModuleContext): void {
   // The demo store answers in microseconds, so a button that waits for it would flash and its wait animation could never be seen.
   // Writes take this long, like a real backend would.
   const WRITE_LATENCY_MS = 900;
-  const slow = (): Promise<void> => new Promise(resolve => setTimeout(resolve, WRITE_LATENCY_MS));
+  const slow = (): Promise<void> => new Promise(resolve => ctx.setTimeout(resolve, WRITE_LATENCY_MS));
 
   // A store refusal becomes its HTTP status and a message the page shows as is; anything else is a bug and rethrown.
   function guarded(reply: Reply, run: () => unknown): unknown {
@@ -23,7 +28,7 @@ export default function setup(ctx: ModuleContext): void {
       return reply.send(run());
     } catch (error) {
       if (error instanceof StoreError) {
-        return reply.code(error.httpStatus).send({ error: error.message });
+        return reply.code(error.httpStatus).send({ error: getErrorMessage(error) });
       }
       throw error;
     }
@@ -65,11 +70,11 @@ export default function setup(ctx: ModuleContext): void {
   });
   // The wait of the "Button waits" page: long enough to watch every wait effect.
   ctx.registerRoute('POST', '/wait', async (_req, reply) => {
-    await new Promise(resolve => setTimeout(resolve, 4000));
+    await new Promise(resolve => ctx.setTimeout(resolve, 4000));
     return reply.send({ done: true });
   });
   ctx.registerRoute('GET', '/slow', async (_req, reply) => {
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    await new Promise(resolve => ctx.setTimeout(resolve, 3000));
     return reply.send({ done: true });
   });
 
