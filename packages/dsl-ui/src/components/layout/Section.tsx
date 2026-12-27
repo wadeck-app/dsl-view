@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
+import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 
 import { ActionsScale } from './_SectionActionsScale.js';
 import { resolveIconProp } from '../display/iconByName.js';

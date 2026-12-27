@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { compositeOver, contrastRatio, parseCssColor, type Rgba } from '@dsl-ui/utils/contrast.js';
+import { compositeOver, contrastRatio, parseCssColor, type Rgba } from '@dsl-ui/utils/colors/contrast.js';
 
 export interface NativeControlGuardProps {
 	/** Off by default: a host passes its own development flag, so a production bundle does no scanning. */

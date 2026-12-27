@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
+import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { isNestedInteractive } from '@dsl-ui/utils/nestedInteractive.js';
 import { stickyShellBarClasses } from '@dsl-ui/utils/stickyShellBar.js';

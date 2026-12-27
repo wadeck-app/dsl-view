@@ -4,7 +4,7 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FILL_CLASSES } from '@dsl-ui/utils/fillClasses.js';
+import { FILL_CLASSES } from '@dsl-ui/utils/colors/fillClasses.js';
 import { ColumnHelpers, DataTable } from './DataTable.js';
 
 type Row = { id: string; name: string };

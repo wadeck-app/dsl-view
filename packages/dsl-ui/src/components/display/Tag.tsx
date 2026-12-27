@@ -2,7 +2,7 @@ import React from 'react';
 import { X } from 'lucide-react';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
-import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
+import { hueVariables, usableHue } from '@dsl-ui/utils/colors/hueColors.js';
 
 export interface TagProps {
     label: string;

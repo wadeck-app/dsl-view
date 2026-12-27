@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NativeControlGuard } from './NativeControlGuard.js';
-import { contrastRatio, parseCssColor } from '@dsl-ui/utils/contrast.js';
+import { contrastRatio, parseCssColor } from '@dsl-ui/utils/colors/contrast.js';
 
 describe('contrast helpers', () => {
 	it('parses rgb, rgba and color(srgb) notations', () => {

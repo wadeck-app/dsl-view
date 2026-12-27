@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { hueVariables } from '@dsl-ui/utils/hueColors.js';
+import { hueVariables } from '@dsl-ui/utils/colors/hueColors.js';
 import { Tag } from './Tag.js';
 
 const spyError = () => vi.spyOn(console, 'error').mockImplementation(() => undefined);

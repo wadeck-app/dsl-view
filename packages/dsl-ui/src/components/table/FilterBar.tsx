@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { type ChipColor } from '@dsl-ui/utils/chipColors.js';
+import { type ChipColor } from '@dsl-ui/utils/colors/chipColors.js';
 import { Button } from '../controls/_Button.js';
 import { ChipButton } from '../controls/ChipButton.js';
 import { SearchBar } from './SearchBar.js';

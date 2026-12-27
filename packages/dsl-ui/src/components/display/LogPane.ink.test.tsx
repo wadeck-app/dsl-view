@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { TEXT_TONE_CLASSES } from '@dsl-ui/utils/toneClasses.js';
+import { TEXT_TONE_CLASSES } from '@dsl-ui/utils/colors/toneClasses.js';
 import { LogPane } from './LogPane.js';
 
 const texts = (): HTMLElement[] => Array.from(screen.getByRole('log').querySelectorAll<HTMLElement>('[data-log-line] .whitespace-pre'));

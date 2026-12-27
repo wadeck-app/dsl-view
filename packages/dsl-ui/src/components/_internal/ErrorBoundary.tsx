@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { warnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
+import { warnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 
 export interface ErrorBoundaryProps {
 	children: React.ReactNode;

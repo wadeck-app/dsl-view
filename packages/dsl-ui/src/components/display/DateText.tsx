@@ -3,7 +3,7 @@ import React from 'react';
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import type { DatePart, DateStyle } from '@dsl-ui/dates/dateFormatter.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
-import { TEXT_TONE_CLASSES } from '@dsl-ui/utils/toneClasses.js';
+import { TEXT_TONE_CLASSES } from '@dsl-ui/utils/colors/toneClasses.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 

@@ -37,7 +37,7 @@ import { isNestedInteractive } from '@dsl-ui/utils/nestedInteractive.js';
 import { RouterContext } from '@dsl-ui/RouterContext.js';
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { fillTemplate, fillTextTemplate } from '@dsl-ui/utils/templatedPath.js';
-import { fillClasses } from '@dsl-ui/utils/fillClasses.js';
+import { fillClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { useOverflowsY } from '@dsl-ui/utils/useOverflowsY.js';
 import { useScrollEdges } from '@dsl-ui/utils/useScrollEdges.js';

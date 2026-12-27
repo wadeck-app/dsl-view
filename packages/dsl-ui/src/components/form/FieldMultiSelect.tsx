@@ -2,7 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown } from 'lucide-react';
 
-import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
+import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 
 import { LIST_CONTENT_CLASS, modalBodyOf, useListSide } from './_listParts.js';
 

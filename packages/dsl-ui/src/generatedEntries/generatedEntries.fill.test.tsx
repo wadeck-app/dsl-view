@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { FILL_CLASSES } from '@dsl-ui/utils/fillClasses.js';
+import { FILL_CLASSES } from '@dsl-ui/utils/colors/fillClasses.js';
 
 // The element is not focusable (plain text): the card opens after a pointer rest, as for a sighted mouse user.
 function pointerRest(element: Element): HTMLElement {

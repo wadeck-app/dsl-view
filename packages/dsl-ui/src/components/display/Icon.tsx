@@ -2,7 +2,7 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
-import { TEXT_TONE_CLASSES, type TextTone } from '@dsl-ui/utils/toneClasses.js';
+import { TEXT_TONE_CLASSES, type TextTone } from '@dsl-ui/utils/colors/toneClasses.js';
 import { iconComponentByName } from './iconByName.js';
 
 export interface IconProps {

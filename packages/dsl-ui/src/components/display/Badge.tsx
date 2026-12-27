@@ -1,16 +1,16 @@
 import React from 'react';
 import { LoaderCircle, X } from 'lucide-react';
 
-import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
+import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 
-import { HUE_TINT_CLASSES, type ChipColor } from '@dsl-ui/utils/chipColors.js';
+import { HUE_TINT_CLASSES, type ChipColor } from '@dsl-ui/utils/colors/chipColors.js';
 import { iconByName } from './iconByName.js';
 import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
 import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
-import { hueVariables, usableHue } from '@dsl-ui/utils/hueColors.js';
+import { hueVariables, usableHue } from '@dsl-ui/utils/colors/hueColors.js';
 import { LoadingRing, LOADING_BUTTON_CLASS, useVisualLoading } from '../controls/buttonLoading.js';
 
 /**

@@ -4,7 +4,7 @@ import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { textOf } from '@dsl-ui/utils/stackSemantics.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
-import { type ChipColor, CHIP_COLOR_CLASSES, DEFAULT_CHIP_COLORS } from '@dsl-ui/utils/chipColors.js';
+import { type ChipColor, CHIP_COLOR_CLASSES, DEFAULT_CHIP_COLORS } from '@dsl-ui/utils/colors/chipColors.js';
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';
 import { buttonRef, countBadgeNode, countToDraw, expandedAttribute, fullWidthOption, popupAttribute, trailingIconNode } from './buttonExtras.js';

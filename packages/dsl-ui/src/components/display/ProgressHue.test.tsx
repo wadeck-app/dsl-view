@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { hueVariables } from '@dsl-ui/utils/hueColors.js';
+import { hueVariables } from '@dsl-ui/utils/colors/hueColors.js';
 import { Progress } from './Progress.js';
 
 const fillOf = (el: Element) => (el as HTMLElement).style.getPropertyValue('--hue-fill');

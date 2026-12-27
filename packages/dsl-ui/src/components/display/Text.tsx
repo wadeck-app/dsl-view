@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
-import { TEXT_TONE_CLASSES } from '@dsl-ui/utils/toneClasses.js';
+import { TEXT_TONE_CLASSES } from '@dsl-ui/utils/colors/toneClasses.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { renderInlineCode } from './inlineCode.js';
 

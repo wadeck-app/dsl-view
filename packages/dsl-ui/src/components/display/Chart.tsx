@@ -20,7 +20,7 @@ import type { ChartXFormat, ChartYFormat } from './chartFormat.js';
 import { AppLink } from '../navigation/AppLink.js';
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { fillClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
+import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 import { linkTargetProblem } from '@dsl-ui/utils/linkTarget.js';
 
 // What a `fill` chart keeps when its parent gives it no usable height (a ResponsiveContainer measuring 0 draws nothing).

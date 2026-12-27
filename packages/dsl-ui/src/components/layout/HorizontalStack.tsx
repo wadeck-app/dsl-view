@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fillClasses, fillItemClasses, joinClasses } from '@dsl-ui/utils/fillClasses.js';
+import { fillClasses, fillItemClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
 import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';

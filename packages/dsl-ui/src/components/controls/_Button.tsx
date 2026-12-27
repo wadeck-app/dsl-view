@@ -5,7 +5,7 @@ import { LOADING_BUTTON_CLASS, LoadingRing, useVisualLoading, withoutDisabledLoo
 import type { LoadingStyle } from './buttonLoading.js';
 import { DEFAULT_LOADING_STYLE } from './buttonLoading.js';
 
-import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
+import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 
 import { Tooltip } from '../overlay/Tooltip.js';
 import { resolveLockedSize, useButtonContext } from './buttonContext.js';

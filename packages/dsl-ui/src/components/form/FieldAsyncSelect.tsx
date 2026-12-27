@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 
 import { isModalInitialFocus } from '@dsl-ui/utils/focusTrap.js';
-import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/onSolidToken.js';
+import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 
 import { Spinner } from '../display/Spinner.js';
 import { LIST_CONTENT_CLASS, ListChevron, modalBodyOf, useListSide } from './_listParts.js';
