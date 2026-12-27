@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
-import { Button } from '../controls/buttons/_Button.js';
-import { DeleteButton } from '../controls/buttons/DeleteButton.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
+import { DeleteButton } from '@dsl-ui/components/controls/buttons/DeleteButton.js';
 import { TableRowActions } from './TableRowActions.js';
 
 const meta: Meta<typeof TableRowActions> = {

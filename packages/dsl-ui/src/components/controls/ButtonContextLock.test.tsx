@@ -6,9 +6,9 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
-import { ActionBar } from '../layout/ActionBar.js';
-import { CardActions } from '../layout/CardActions.js';
-import { DialogFooter } from '../layout/DialogFooter.js';
+import { ActionBar } from '../layout/actions/ActionBar.js';
+import { CardActions } from '../layout/actions/CardActions.js';
+import { DialogFooter } from '../layout/actions/DialogFooter.js';
 import { ActionButton } from './buttons/ActionButton.js';
 import { ButtonAction } from './buttons/ButtonAction.js';
 import { ButtonContext } from './buttons/buttonContext.js';
