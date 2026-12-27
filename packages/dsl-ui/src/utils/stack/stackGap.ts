@@ -1,4 +1,4 @@
-import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 // One gap per axis, with the values of `gap` (`gap-3`...): a wrapping row with wide columns and tight rows. Full class names: Tailwind reads source text.
 // @formatter:off

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import * as publicApi from '../index.js';
-import * as diagnostics from '../utils/devDiagnostics.js';
+import * as diagnostics from '../utils/diagnostics/devDiagnostics.js';
 
 // A module component reports an authoring mistake the way dsl-ui does (development only, silent in production) instead of keeping its own warn helper.
 describe('authoring report exports', () => {

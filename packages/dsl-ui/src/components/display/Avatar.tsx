@@ -2,7 +2,7 @@ import * as RadixAvatar from '@radix-ui/react-avatar';
 import React from 'react';
 
 import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 export interface AvatarProps {
     src?: string;

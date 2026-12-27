@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 export interface SurfaceLevelProps {
 	/** Depth of the container: 0 is the surface itself, 4 the deepest. Everything inside it that is `bg-surface` (headers, buttons, footers, inputs) follows. A literal union: the page compiler rejects any other value. @default 1 */

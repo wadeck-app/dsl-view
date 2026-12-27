@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { CHART_EMPTY_STATE } from './_chartStates.js';
 import { ChartFrame, useChartHover } from './ChartFrame.js';
 import { Skeleton } from './Skeleton.js';

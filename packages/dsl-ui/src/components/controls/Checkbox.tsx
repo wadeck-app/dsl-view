@@ -2,7 +2,7 @@ import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { Square, SquareCheck, SquareMinus } from 'lucide-react';
 import React, { useId, useRef } from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 /** What `onChange` receives: the click that toggled the box, with the new state on `target.checked` (the shape of a native change event, which the previous input-based box gave). */
 export interface CheckboxChangeEvent {

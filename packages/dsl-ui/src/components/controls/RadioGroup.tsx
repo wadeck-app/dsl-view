@@ -1,7 +1,7 @@
 import { Circle, CircleDot } from 'lucide-react';
 import React, { useId } from 'react';
 import * as RadixRadioGroup from '@radix-ui/react-radio-group';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 

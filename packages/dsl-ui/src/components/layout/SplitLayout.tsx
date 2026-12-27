@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 type SideWidth = 'narrow' | 'normal' | 'wide';
 type StickyTop = 'top-0' | 'top-4' | 'top-16' | 'top-32' | 'shell-bar';

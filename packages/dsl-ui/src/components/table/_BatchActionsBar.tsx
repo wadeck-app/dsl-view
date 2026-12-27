@@ -2,7 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import React from 'react';
 import * as Popover from '@radix-ui/react-popover';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { Button } from '../controls/_Button.js';
 import type { DataTableProps } from './DataTable.js';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { lockedIconSize, useButtonContext } from './buttonContext.js';
 import { Button } from './_Button.js';
 import type { ButtonProps } from './_Button.js';

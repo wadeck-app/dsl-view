@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { Button } from '../controls/_Button.js';
 import { useFormContext, isBlocking } from './Form.js';
 

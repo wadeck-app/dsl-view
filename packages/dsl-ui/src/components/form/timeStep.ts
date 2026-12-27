@@ -1,4 +1,4 @@
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 export interface HoursAndMinutes {
 	hours: number;

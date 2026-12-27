@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { ButtonAction } from '../controls/ButtonAction.js';
 import { IconButton } from '../controls/IconButton.js';
 import { HorizontalStack } from '../layout/HorizontalStack.js';

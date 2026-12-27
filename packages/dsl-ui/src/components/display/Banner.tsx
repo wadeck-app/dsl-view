@@ -3,8 +3,8 @@ import { ChevronDown, Info, TriangleAlert } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 
 import { IconButton } from '../controls/IconButton.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { classFor, warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 /** Same names as `Badge.variant` and `Notice.variant`, limited to the ones a banner needs. */
 export type BannerVariant = 'danger' | 'warning' | 'info';

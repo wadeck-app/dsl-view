@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { APP_SHELL_BAR_HEIGHT, APP_SHELL_BAR_HEIGHT_VAR, APP_SHELL_MENU_WIDTH_VAR } from './shellMenuWidth.js';
 import { MENU_FIXED_WIDTH, MENU_ICONS_ONLY_BELOW_REM, type ShellMenuVariant } from './shellMenuVariants.js';
 import { isFixedWidthVariant, menuFitKey, MENU_VARIANTS, ShellSideMenu } from './ShellSideMenu.js';

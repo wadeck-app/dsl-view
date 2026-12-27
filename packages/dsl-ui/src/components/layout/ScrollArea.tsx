@@ -1,9 +1,9 @@
 import React from 'react';
 
 import { fillClasses } from '@dsl-ui/utils/colors/fillClasses.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { dataAttributesOf } from '@dsl-ui/utils/stack/stackSemantics.js';
-import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 export interface ScrollAreaProps {
 	children: React.ReactNode;

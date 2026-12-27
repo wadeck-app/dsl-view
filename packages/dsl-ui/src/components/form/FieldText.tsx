@@ -1,9 +1,9 @@
 import React from 'react';
 
 import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { booleanOf } from '@dsl-ui/utils/stack/stackSemantics.js';
-import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 import { Tooltip } from '../overlay/Tooltip.js';
 import { FIELD_LOOK_CLASS, FIELD_LOOK_INVALID_CLASS, resolveFieldLook } from './fieldLook.js';

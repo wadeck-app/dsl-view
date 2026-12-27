@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringError } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { show } from './sparkline.js';
 
 export interface KeyValueItem {

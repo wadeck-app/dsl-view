@@ -2,7 +2,7 @@ import { RefreshCw } from 'lucide-react';
 import React from 'react';
 
 import { Tooltip } from '../overlay/Tooltip.js';
-import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringError } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 const refreshButtonClass =
 	'flex items-center gap-1 rounded border border-border bg-surface px-2 py-0.5 text-xs leading-4 text-muted hover:text-content disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer';

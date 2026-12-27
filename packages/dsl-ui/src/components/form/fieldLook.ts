@@ -1,5 +1,5 @@
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 // The look of a text control, shared by FieldText and FieldTextarea so the two cannot drift. Full class names: Tailwind reads source text.
 //   field   - the bordered, filled control with a primary ring on focus (the default)

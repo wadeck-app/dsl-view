@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 interface TitleClaim {
 	title: string;

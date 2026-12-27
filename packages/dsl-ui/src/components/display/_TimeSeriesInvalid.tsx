@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 const ALERT_CLASS = 'rounded-lg border border-danger bg-danger-bg px-2.5 py-1 text-xs text-danger-text';
 

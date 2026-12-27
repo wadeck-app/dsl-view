@@ -1,4 +1,4 @@
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 // A DSL node can carry any string where a component expects one of a few classes. The typed unions do not stop it at
 // runtime and the unknown class silently styles nothing, so say once per value what the allowed values are. The

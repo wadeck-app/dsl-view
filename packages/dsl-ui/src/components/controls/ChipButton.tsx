@@ -1,9 +1,9 @@
 import React from 'react';
 
 import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
-import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor, warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { type ChipColor, CHIP_COLOR_CLASSES, DEFAULT_CHIP_COLORS } from '@dsl-ui/utils/colors/chipColors.js';
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';

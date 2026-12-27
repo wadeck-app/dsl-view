@@ -2,8 +2,8 @@ import React from 'react';
 
 import { iconByName } from '../display/iconByName.js';
 import { Button } from './_Button.js';
-import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { getErrorMessage } from '@dsl-ui/utils/errors.js';
+import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { getErrorMessage } from '@dsl-ui/utils/diagnostics/errors.js';
 
 export interface ActionButtonProps {
 	/**

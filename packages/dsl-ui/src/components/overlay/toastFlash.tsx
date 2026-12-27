@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef } from 'react';
 import { ToastContext } from './Toast.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 /**
  * A toast that survives a full page load: the "flash message" pattern. A full navigation (`window.location.href = ...`, a form

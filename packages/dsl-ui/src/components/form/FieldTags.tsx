@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 
-import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { isModalInitialFocus } from '@dsl-ui/utils/dom/focusTrap.js';
 import { useTagSuggestions } from './tagSuggestions/useTagSuggestions.js';
 import { ListChevron } from './_listParts.js';

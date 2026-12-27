@@ -1,5 +1,5 @@
 import React from 'react';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 // Semantic content-width steps, from narrowest to widest. Raw Tailwind
 // classes must never appear in DSL YAML - pages select one of these names.

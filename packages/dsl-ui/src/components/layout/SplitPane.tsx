@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { ResizeHandle } from './ResizeHandle.js';
 
 /** The least the user can give the first pane, in px. */

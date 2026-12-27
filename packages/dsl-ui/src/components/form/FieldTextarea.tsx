@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { booleanOf, dataAttributesOf, usableRef } from '@dsl-ui/utils/stack/stackSemantics.js';
 import { FIELD_LOOK_CLASS, FIELD_LOOK_INVALID_CLASS, resolveFieldLook } from './fieldLook.js';
 import type { FieldLook } from './fieldLook.js';

@@ -1,7 +1,7 @@
 import type React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 // The semantics both stacks share: the element, the role, the accessible name, the id and the data attributes. One place, so
 // VerticalStack and HorizontalStack never drift apart.

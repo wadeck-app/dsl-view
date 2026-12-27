@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 /**
  * Horizontal grid lines from `x1` to `x2` with the label of each, right-aligned at `labelX`. `y` maps a tick to its

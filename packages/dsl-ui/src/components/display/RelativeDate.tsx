@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import { getDefaultDateFormatter } from '@dsl-ui/dates/DateFormatContext.js';
 import type { DateFormatter } from '@dsl-ui/dates/dateFormatter.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 import { Tooltip } from '../overlay/Tooltip.js';
 

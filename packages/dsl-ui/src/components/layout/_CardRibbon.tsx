@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { BADGE_SUBTLE_CLASSES } from '../display/Badge.js';
 import type { BadgeVariant } from '../display/Badge.js';
 import { resolveIconProp } from '../display/iconByName.js';

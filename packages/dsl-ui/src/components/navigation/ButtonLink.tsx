@@ -4,7 +4,7 @@ import { buttonClasses } from '../controls/_Button.js';
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { AppLink } from './AppLink.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 export interface ButtonLinkProps {
 	/** Route to navigate to. */

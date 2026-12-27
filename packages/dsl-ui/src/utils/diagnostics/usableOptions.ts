@@ -1,4 +1,4 @@
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 /**
  * The entries of a `{ value, label }` option list a component can really show. An entry that is not a map or has

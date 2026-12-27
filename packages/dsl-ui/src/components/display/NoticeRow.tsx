@@ -9,8 +9,8 @@ import { bannerIconOf } from './Banner.js';
 import type { BannerVariant } from './Banner.js';
 import { CodeBlock } from './CodeBlock.js';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 export interface NoticeRowAction {
 	/** Visible text of the button. */

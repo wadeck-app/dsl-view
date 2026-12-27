@@ -3,8 +3,8 @@ import { ChevronDown } from 'lucide-react';
 import * as Popover from '@radix-ui/react-popover';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { Badge } from '../display/Badge.js';
 import { portalHost } from '../display/_tooltipCard.js';
 import type { FieldSelectOption } from '../form/FieldSelect.js';

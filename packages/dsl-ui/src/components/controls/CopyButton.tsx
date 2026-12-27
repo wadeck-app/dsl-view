@@ -5,7 +5,7 @@ import { iconByName } from '../display/iconByName.js';
 import { ButtonAction } from './ButtonAction.js';
 import { IconButton } from './IconButton.js';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 const DEFAULT_RESET_AFTER_MS = 2000;
 const NO_CLIPBOARD_REASON =

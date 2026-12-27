@@ -5,8 +5,8 @@ import { AlertCardHeader } from './_AlertCardHeader.js';
 import { Progress } from './Progress.js';
 import type { ProgressVariant } from './Progress.js';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 /** Severity of a notice: the names of `Banner.variant` plus `success`. */
 export type AlertTone = 'info' | 'success' | 'warning' | 'danger';

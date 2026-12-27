@@ -1,7 +1,7 @@
 import { Check, ClipboardCopy, TriangleAlert } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 
-import { getErrorMessage } from '@dsl-ui/utils/errors.js';
+import { getErrorMessage } from '@dsl-ui/utils/diagnostics/errors.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import type { AbTest } from './abTypes.js';
 

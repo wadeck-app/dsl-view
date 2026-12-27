@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Dialog } from './Dialog.js';
 import { DialogButton } from './DialogButton.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 /**
  * Extension of dsl-ui's `useConfirmDialog`: the same promise API, plus rich messages and a one-button notice, behind ONE

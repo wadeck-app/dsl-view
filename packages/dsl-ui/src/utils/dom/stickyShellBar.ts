@@ -1,4 +1,4 @@
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 // Written out in full, Tailwind reads source text. `top-shell-bar` is `var(--app-shell-bar-height, 0px)` (tailwind-preset.js): under the AppShell bar,
 // at the top of the page without one. z-10 is above the page content and below the bar (z-30) and every overlay (z-50).

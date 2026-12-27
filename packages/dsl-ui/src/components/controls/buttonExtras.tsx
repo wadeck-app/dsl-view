@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { booleanOf, usableRef } from '@dsl-ui/utils/stack/stackSemantics.js';
 
 import { Badge } from '../display/Badge.js';

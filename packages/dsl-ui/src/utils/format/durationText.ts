@@ -18,7 +18,7 @@
  * caller's text, silently.
  */
 
-import { reportAuthoringMistake, reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake, reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 /** What the formatters of a duration answer when the number cannot be read. */
 export const UNKNOWN_TEXT = 'unknown';

@@ -9,8 +9,8 @@ import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js
 
 import { Tooltip } from '../overlay/Tooltip.js';
 import { resolveLockedSize, useButtonContext } from './buttonContext.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'danger-outline' | 'neutral' | 'success' | 'ghost' | 'link' | 'chip';
 type Size = 'xs' | 'sm' | 'md' | 'icon' | 'icon-field' | 'icon-sm' | 'icon-xs' | 'none';

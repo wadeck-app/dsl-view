@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 export interface UseElementWidthOptions {
 	/** The width returned until the element is measured (first render, no layout, server render). Default 0. */

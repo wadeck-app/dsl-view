@@ -1,5 +1,5 @@
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 // Inner space of a stack, from the spacing scale of the other layout components (sm 8px, md 12px, lg 16px). Full class names: Tailwind reads source text.
 // @formatter:off

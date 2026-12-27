@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 // `process` is not typed in this package and is replaced statically by every bundler (and defined by Node).
 declare const process: { env: { NODE_ENV?: string } };

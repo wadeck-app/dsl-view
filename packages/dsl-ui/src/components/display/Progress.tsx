@@ -1,7 +1,7 @@
 import * as RadixProgress from '@radix-ui/react-progress';
 import React from 'react';
-import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringError } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/colors/hueColors.js';
 
 export type ProgressVariant = 'default' | 'success' | 'danger' | 'warning' | 'muted';

@@ -2,7 +2,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 import { IconButton } from '../controls/IconButton.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 const inputClass =

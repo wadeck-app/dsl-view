@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 import { rankTags, tagCounts, uniqueTags, type RankedTag } from './rankTags.js';
 

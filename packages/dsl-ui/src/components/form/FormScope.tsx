@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 export interface FormScopeProps {
 	/** The id a submit button names with its `form` prop (`ButtonAction type="submit" form="..."`), so the button can sit outside the scope: in the footer of a `Dialog`. */

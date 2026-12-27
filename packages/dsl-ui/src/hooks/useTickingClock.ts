@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 /** Options of {@link useTickingClock}. */
 export interface UseTickingClockOptions {

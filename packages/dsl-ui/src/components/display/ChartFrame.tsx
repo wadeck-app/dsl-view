@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { ChartTip, type ChartTipData } from './_ChartTip.js';
 
 /** The column under the pointer or the focus, and the tooltip that follows it. One per chart. */

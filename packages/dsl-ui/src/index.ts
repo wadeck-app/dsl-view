@@ -11,7 +11,7 @@ export * from './components/table/index.js';
 
 export * from './dates/index.js';
 // Development-only reports (silent in production), for a module component that wants to report an authoring mistake the way dsl-ui does.
-export { reportAuthoringMistake, reportAuthoringError } from './utils/devDiagnostics.js';
+export { reportAuthoringMistake, reportAuthoringError } from './utils/diagnostics/devDiagnostics.js';
 export { RouterContext } from './RouterContext.js';
 export { HOST_CONTEXTS } from './hostContexts.js';
 export type { HostContext } from './hostContexts.js';

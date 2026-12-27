@@ -1,4 +1,4 @@
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 // Written out in full, Tailwind reads source text. The element stays in the layout, in the DOM and in the tab order: only its opacity changes.
 // It shows when the pointer is over, or the focus is inside, the nearest ancestor marked `group`, and when the focus is inside the element itself.

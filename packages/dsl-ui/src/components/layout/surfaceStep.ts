@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 /** The custom property theme.css reads for the depth of one surface level (`--color-surface-N` is the surface darkened by N of these steps). */
 export const SURFACE_STEP_VARIABLE = '--surface-step';

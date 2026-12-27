@@ -1,6 +1,6 @@
 import type React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { ICON_NAMES, iconByName, unknownIconAdvice } from './iconByName.js';
 
 /**

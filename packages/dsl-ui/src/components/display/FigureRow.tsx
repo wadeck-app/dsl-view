@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
 import { TrendMark } from './_TrendMark.js';
 import { SparklineView } from './SparklineView.js';

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { resolveIconProp } from './iconByName.js';
 import type { PageHeaderProps } from './PageHeader.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 // Each layout renders only some of the props. Dropping the others silently hides authoring mistakes, so say so once.
 function warnIgnored(layout: string, ignored: string[]): void {

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { chartMarkProps } from './ChartFrame.js';
 
 /** The summary of a distribution: the box is the middle half, the whiskers run from `p10` to `p90`. */

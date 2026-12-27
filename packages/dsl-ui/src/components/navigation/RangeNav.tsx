@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { Button } from '../controls/_Button.js';
 import { PrevNextBar } from './_PrevNextBar.js';
 

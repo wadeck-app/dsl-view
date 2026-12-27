@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import React from 'react';
 import ReactDOM from 'react-dom';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { ButtonContext, useProvideButtonContext } from '../controls/buttonContext.js';
 import { Button } from '../controls/_Button.js';
 import { IconButton } from '../controls/IconButton.js';

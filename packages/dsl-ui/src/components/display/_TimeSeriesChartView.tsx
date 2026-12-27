@@ -2,7 +2,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Area, CartesianGrid, ComposedChart, Customized, Line, ReferenceArea, ReferenceLine, XAxis, YAxis } from 'recharts';
 
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 import { TimeSeriesBars } from './_TimeSeriesBars.js';
 import { TimeSeriesLegend } from './_TimeSeriesLegend.js';

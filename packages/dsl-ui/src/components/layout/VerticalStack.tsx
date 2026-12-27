@@ -8,7 +8,7 @@ import { dimmedAttribute } from '@dsl-ui/utils/stack/stackDimmed.js';
 import { stackRevealClasses } from '@dsl-ui/utils/stack/stackReveal.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/colors/hueColors.js';
 import { stickyShellBarClasses } from '@dsl-ui/utils/dom/stickyShellBar.js';
-import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 type TailwindGap = 'gap-0' | 'gap-0.5' | 'gap-1' | 'gap-1.5' | 'gap-2' | 'gap-2.5' | 'gap-3' | 'gap-4' | 'gap-5' | 'gap-6' | 'gap-7' | 'gap-8' | 'gap-9' | 'gap-10' | 'gap-12' | 'gap-16';
 

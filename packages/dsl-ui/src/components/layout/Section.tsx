@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 
 import { ActionsScale } from './_SectionActionsScale.js';

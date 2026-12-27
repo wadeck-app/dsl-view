@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { HeaderActionsContext } from './_headerActionsContext.js';
 
 export { HeaderActionsProvider } from './_HeaderActionsProvider.js';

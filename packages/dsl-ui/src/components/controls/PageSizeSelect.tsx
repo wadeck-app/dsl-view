@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 const selectClass =
 	'rounded border border-border bg-surface px-2 py-1 text-sm text-content cursor-pointer';

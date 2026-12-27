@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringError } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 /** The custom properties a hue writes on an element. */
 export const HUE_VARIABLES = ['--hue-tint', '--hue-ink', '--hue-fill'] as const;

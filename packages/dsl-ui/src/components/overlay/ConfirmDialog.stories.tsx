@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
-import { getErrorMessage } from '@dsl-ui/utils/errors.js';
+import { getErrorMessage } from '@dsl-ui/utils/diagnostics/errors.js';
 import { Button } from '../controls/_Button.js';
 import { ConfirmDialog } from './ConfirmDialog.js';
 

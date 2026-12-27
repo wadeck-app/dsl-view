@@ -95,7 +95,7 @@ import {
 	Wrench,
 } from 'lucide-react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 // The icons a YAML view may name (`icon: external-link`). YAML cannot pass a React node, so this is the
 // whole vocabulary: add an entry here when a view needs another icon.

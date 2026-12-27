@@ -1,5 +1,5 @@
 import React, { useEffect, type RefObject } from 'react';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import type { ShellLinkProps, ShellMenu } from './AppShell.js';
 import { MENU_FIXED_WIDTH, MENU_VARIANT_AB_OPTIONS, type ShellMenuVariant } from './shellMenuVariants.js';
 import type { ResizableMenuWidth } from './useMenuWidth.js';

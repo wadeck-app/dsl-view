@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
 import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
-import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { Button } from '../controls/_Button.js';
 
 // @formatter:off

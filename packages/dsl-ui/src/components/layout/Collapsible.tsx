@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { dataAttributesOf, textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import * as RadixCollapsible from '@radix-ui/react-collapsible';
 import { Tooltip } from '../overlay/Tooltip.js';

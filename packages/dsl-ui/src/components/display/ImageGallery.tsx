@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 
 import { UrlParamContext } from '@dsl-ui/context/UrlParamContext.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { ImageThumbnail } from './_ImageThumbnail.js';
 import { ImageLightbox } from './_ImageLightbox.js';
 

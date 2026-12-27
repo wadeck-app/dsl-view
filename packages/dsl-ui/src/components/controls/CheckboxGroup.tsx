@@ -1,6 +1,6 @@
 import React from 'react';
 import { Checkbox } from './Checkbox.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 export interface CheckboxOption {
 	value: string;

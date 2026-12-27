@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { ChartSwatch, type SwatchDash, type SwatchShape } from './_ChartSwatch.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 

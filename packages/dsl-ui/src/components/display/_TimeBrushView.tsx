@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { Surface } from 'recharts';
 
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 import { Button } from '../controls/_Button.js';
 import { formatBrushDate } from './timeSeriesFormat.js';

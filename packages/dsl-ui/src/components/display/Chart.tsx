@@ -19,7 +19,7 @@ import { FloatingTip } from './_ChartTip.js';
 import type { ChartXFormat, ChartYFormat } from './chartFormat.js';
 import { AppLink } from '../navigation/AppLink.js';
 import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 import { linkTargetProblem } from '@dsl-ui/utils/format/linkTarget.js';
 

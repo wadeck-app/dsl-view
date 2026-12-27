@@ -1,10 +1,10 @@
 import React from 'react';
 
 import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { isNestedInteractive } from '@dsl-ui/utils/dom/nestedInteractive.js';
 import { stickyShellBarClasses } from '@dsl-ui/utils/dom/stickyShellBar.js';
-import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
+import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 import type { IconComponent, IconName } from '../display/iconByName.js';
 import { CardRibbonRow } from './_CardRibbon.js';

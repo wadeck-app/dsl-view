@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import type { ShellBadgeIcon, ShellBadgeTone, ShellItem } from './AppShell.js';
 

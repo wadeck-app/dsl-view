@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import React from 'react';
 
-import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
+import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 import { Button } from '../controls/_Button.js';
 import { RadioSwatches } from './_RadioSwatches.js';
