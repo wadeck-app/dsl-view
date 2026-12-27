@@ -28,7 +28,7 @@ describe('isDevelopment', () => {
 	// browser under `vite dev` it was always false and every dev diagnostic was silent. The source must read the exact
 	// expression bundlers replace.
 	it('reads process.env.NODE_ENV directly, without a typeof guard (the form bundlers replace)', () => {
-		const source = readFileSync(path.resolve(process.cwd(), 'src/engine/devMode.ts'), 'utf8');
+		const source = readFileSync(path.resolve(process.cwd(), 'src/engine/warnings/devMode.ts'), 'utf8');
 		const code = source
 			.split('\n')
 			.filter((line) => !line.trim().startsWith('//'))
