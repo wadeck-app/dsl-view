@@ -3,10 +3,10 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import type { TestFetcher } from './fakeHost.testkit.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import type { TestFetcher } from '../fakeHost.testkit.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 // A header button wired like the shipped pages: `onClick: $ctx.<action>`. The click handler receives the React

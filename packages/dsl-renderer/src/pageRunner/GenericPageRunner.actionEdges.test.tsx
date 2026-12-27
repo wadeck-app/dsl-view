@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
-import type { ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import type { ComponentRegistryEntry, RegistryRenderProps } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 // violations-suppress-start: react/no-raw-button test stand-in for the generated Form / DataTable entries; dsl-renderer cannot import dsl-ui's Button

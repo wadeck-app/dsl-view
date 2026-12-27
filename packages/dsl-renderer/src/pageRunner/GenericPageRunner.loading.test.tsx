@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import { resolveExpressionValue } from './engine/DslRenderer.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import { resolveExpressionValue } from '../engine/DslRenderer.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { NotifierProvider } from './notifier.js';
+import { NotifierProvider } from '../notifier.js';
 
 // Stand-in for a table whose `loading` follows the page (@ctxDefault $initialLoading), like the generated DataTable entry:
 // loading -> a loading message, never the empty message; loaded and empty -> the empty message.

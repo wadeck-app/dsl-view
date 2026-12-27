@@ -3,11 +3,11 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { renderChildren, resolveExpressionsDeep } from './engine/DslRenderer.js';
+import { renderChildren, resolveExpressionsDeep } from '../engine/DslRenderer.js';
 
 // Stand-in for a page-level button (dsl-ui's ActionButton): like its generated entry it resolves `params` and `body`
 // deeply and calls ctx.onAction(action, params, { body }) without awaiting. `Show` prints what the page can read.

@@ -3,14 +3,14 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import React from 'react';
 
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
-import type { CompiledDslArtifact } from './compiledDslArtifact.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import { COMPILED_DSL_FORMAT_VERSION } from '../compiledDslArtifact.js';
+import type { CompiledDslArtifact } from '../compiledDslArtifact.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { fakeHost } from './fakeHost.testkit.js';
-import { renderChildren } from './engine/DslRenderer.js';
-import { computeRegistryFingerprint } from './registryHash.js';
+import { fakeHost } from '../fakeHost.testkit.js';
+import { renderChildren } from '../engine/DslRenderer.js';
+import { computeRegistryFingerprint } from '../registryHash.js';
 
 // ---------------------------------------------------------------------------
 // Minimal test registry

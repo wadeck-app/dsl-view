@@ -6,9 +6,9 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
-import { createRegistry } from './ComponentRegistry.js';
-import { resolveExpressionValue } from './engine/DslRenderer.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import { resolveExpressionValue } from '../engine/DslRenderer.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 const registry = createRegistry([

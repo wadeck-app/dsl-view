@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import React from 'react';
 
-import type { ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
+import type { ComponentRegistryEntry, RegistryRenderProps } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import type { SourceEmitter, SourceType, SourceTypes } from './sourceTypes.js';
+import type { SourceEmitter, SourceType, SourceTypes } from '../sourceTypes.js';
 
 // A stand-in for a page component: prints what a real one would read from the page context.
 // The page context of the last render, for a test that calls `$refresh` itself and waits for its promise.

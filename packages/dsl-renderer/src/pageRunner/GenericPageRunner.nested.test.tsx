@@ -3,10 +3,10 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
+import type { ComponentRegistryEntry, RegistryRenderProps } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import type { SourceEmitter, SourceType, SourceTypes } from './sourceTypes.js';
+import type { SourceEmitter, SourceType, SourceTypes } from '../sourceTypes.js';
 
 // Can a page runner run INSIDE another one (a view contributed to a slot that declares its own $sources)? Asked by app-core-owner for
 // task-owner's contributed views. The runner is a plain React component with its own context, so it should: this pins what the host relies on.

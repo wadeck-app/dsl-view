@@ -3,10 +3,10 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
+import type { ComponentRegistryEntry, RegistryRenderProps } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import type { SourceEmitter, SourceType } from './sourceTypes.js';
+import type { SourceEmitter, SourceType } from '../sourceTypes.js';
 
 // A host that republishes a component library hands the page a NEW registry object. The page must show the new components without
 // restarting its sources (asked by app-core-owner: a module republish reloaded every source of the page).

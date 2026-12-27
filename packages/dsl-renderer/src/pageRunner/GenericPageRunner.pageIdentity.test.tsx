@@ -3,13 +3,13 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import type { CompiledDslArtifact } from './compiledDslArtifact.js';
-import { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import type { CompiledDslArtifact } from '../compiledDslArtifact.js';
+import { COMPILED_DSL_FORMAT_VERSION } from '../compiledDslArtifact.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { computeRegistryFingerprint } from './registryHash.js';
+import { computeRegistryFingerprint } from '../registryHash.js';
 
 // violations-suppress-start: react/no-raw-button test stand-in for a registry entry; dsl-renderer cannot import dsl-ui's Button
 // Shows the page's $vars.search (undefined when the page declares no such var), the output published by the

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
-import { createRegistry } from './ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 const registry = createRegistry([]);

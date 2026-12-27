@@ -3,13 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
-import type { ComponentRegistryEntry, RegistryRenderProps } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import type { ActionCall, ActionType, ActionTypes } from './actionTypes.js';
+import type { ComponentRegistryEntry, RegistryRenderProps } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import type { ActionCall, ActionType, ActionTypes } from '../actionTypes.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { findUnknownKeys } from './build/unknownKeys.js';
-import { queryProblems } from './dslKeys.js';
-import { getErrorMessage } from './errors.js';
+import { findUnknownKeys } from '../build/unknownKeys.js';
+import { queryProblems } from '../dslKeys.js';
+import { getErrorMessage } from '../errors.js';
 
 // violations-suppress-start: react/no-raw-button test stand-in; dsl-renderer cannot import dsl-ui's Button
 function Probe({ ctx }: RegistryRenderProps) {

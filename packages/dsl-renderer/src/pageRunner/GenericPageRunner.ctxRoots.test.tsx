@@ -3,14 +3,14 @@ import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import type { CompiledDslArtifact } from './compiledDslArtifact.js';
-import { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
-import { renderChildren, resolveExpressionValue } from './engine/DslRenderer.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import type { CompiledDslArtifact } from '../compiledDslArtifact.js';
+import { COMPILED_DSL_FORMAT_VERSION } from '../compiledDslArtifact.js';
+import { renderChildren, resolveExpressionValue } from '../engine/DslRenderer.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { computeRegistryFingerprint } from './registryHash.js';
+import { computeRegistryFingerprint } from '../registryHash.js';
 
 // Resolves its `value` with the REAL resolveExpressionValue (not a re-implementation) and prints it.
 // violations-suppress-start: react/no-raw-button test stand-in for a registry entry; dsl-renderer cannot import dsl-ui's Button

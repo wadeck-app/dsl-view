@@ -3,11 +3,11 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { renderChildren, resolveExpressionsDeep } from './engine/DslRenderer.js';
+import { renderChildren, resolveExpressionsDeep } from '../engine/DslRenderer.js';
 
 // The "validate then push" page of the queue module, built from the page-level pieces:
 //  - `$vars: { payload: $sources.event.exampleText }` seeds an editable variable from a source value,

@@ -6,8 +6,8 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createRegistry } from './ComponentRegistry.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 
 const seen: unknown[] = [];

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRegistry } from '../ComponentRegistry.js';
 import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
 import { fakeHost, type TestFetcher } from '../fakeHost.testkit.js';
-import { GenericPageRunner } from '../GenericPageRunner.js';
+import { GenericPageRunner } from '../pageRunner/GenericPageRunner.js';
 
 // End-to-end check that ExtensionSlot works through the real $sources pipeline
 // (a typed source -> sourceData -> ctx), not just with items injected directly into ctx.

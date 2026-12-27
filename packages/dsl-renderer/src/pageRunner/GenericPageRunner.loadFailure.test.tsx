@@ -3,13 +3,13 @@ import React from 'react';
 import { MemoryRouter, useSearchParams } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import { resolveExpressionValue } from './engine/DslRenderer.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import { resolveExpressionValue } from '../engine/DslRenderer.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { NotifierProvider } from './notifier.js';
-import { notifyFailure } from './pageRunner/pageRunnerUtils.js';
+import { NotifierProvider } from '../notifier.js';
+import { notifyFailure } from './pageRunnerUtils.js';
 
 // `shouldNotifyLoadFailure` decides whether a failed `$sources` load raises the "Could not load the data" notification.
 // Every path that raises it is tested separately (initial load, poll tick, URL-param refetch, `$refresh`), and the reload started by an action (`reloadSources`) goes through the same path. Whatever the host answers,

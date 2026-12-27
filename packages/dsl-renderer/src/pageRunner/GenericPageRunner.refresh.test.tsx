@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
-import { createRegistry } from './ComponentRegistry.js';
-import { renderChildren, resolveExpressionValue } from './engine/DslRenderer.js';
-import { fakeHost } from './fakeHost.testkit.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import { renderChildren, resolveExpressionValue } from '../engine/DslRenderer.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { NotifierProvider } from './notifier.js';
+import { NotifierProvider } from '../notifier.js';
 
 // Stand-ins shaped like the generated entries: RefreshButton.onRefresh defaults to ctx.$refresh (@ctxDefault),
 // Rows shows what each source returned and whether the page is mid-refetch ($refreshing).

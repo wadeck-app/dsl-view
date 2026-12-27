@@ -22,7 +22,7 @@ import type { ActionTypes } from '../actionTypes.js';
 import { isTypedAction } from '../actionTypes.js';
 import { brainsRemovedProblem, queryProblems } from '../dslKeys.js';
 import { useVars } from './useVars.js';
-import type { GenericPageRunnerProps } from '../GenericPageRunner.js';
+import type { GenericPageRunnerProps } from './GenericPageRunner.js';
 import { SuspenseFallbackNotConfiguredWarning } from './SuspenseFallbackNotConfiguredWarning.js';
 
 // Read as the exact expression bundlers replace (see engine/devMode.ts).

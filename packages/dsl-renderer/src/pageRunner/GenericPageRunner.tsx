@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
-import type { CompiledDslArtifact } from './compiledDslArtifact.js';
-import type { ComponentRegistry } from './ComponentRegistry.js';
-import { PageRunner } from './pageRunner/PageRunner.js';
-import type { ShouldNotifyLoadFailure } from './pageRunner/loadFailureNotice.js';
-import type { ActionErrorInfo } from './pageRunner/pageRunnerUtils.js';
-import type { SourceTypes } from './sourceTypes.js';
-import type { ActionTypes } from './actionTypes.js';
+import type { CompiledDslArtifact } from '../compiledDslArtifact.js';
+import type { ComponentRegistry } from '../ComponentRegistry.js';
+import { PageRunner } from './PageRunner.js';
+import type { ShouldNotifyLoadFailure } from './loadFailureNotice.js';
+import type { ActionErrorInfo } from './pageRunnerUtils.js';
+import type { SourceTypes } from '../sourceTypes.js';
+import type { ActionTypes } from '../actionTypes.js';
 
 export interface GenericPageRunnerProps {
 	/** Raw YAML source. Required unless `compiled` is passed instead. */
