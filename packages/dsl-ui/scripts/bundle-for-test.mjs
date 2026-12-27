@@ -12,7 +12,7 @@ if (nodeEnv !== 'production' && nodeEnv !== 'development') {
 	throw new Error(`bundle-for-test: first argument must be "production" or "development", got ${JSON.stringify(nodeEnv)}`);
 }
 if (modules.length === 0) {
-	throw new Error('bundle-for-test: pass at least one module path relative to src, e.g. components/layout/HorizontalStack.js');
+	throw new Error('bundle-for-test: pass at least one module path relative to src, e.g. components/layout/stacks/HorizontalStack.js');
 }
 
 const here = path.dirname(fileURLToPath(import.meta.url));

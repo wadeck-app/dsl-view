@@ -1137,6 +1137,21 @@ export const ActionBarNodeSchema = baseNode.extend({
 	className: z.string().optional(),
 });
 
+export const CardActionsNodeSchema = baseNode.extend({
+	items: dsl(z.array(z.unknown())).optional(),
+	className: z.string().optional(),
+});
+
+export const DialogFooterNodeSchema = baseNode.extend({
+	items: dsl(z.array(z.unknown())).optional(),
+	className: z.string().optional(),
+});
+
+export const TableRowActionsNodeSchema = baseNode.extend({
+	items: dsl(z.array(z.unknown())).optional(),
+	className: z.string().optional(),
+});
+
 export const CardNodeSchema = baseNode.extend({
 	items: dsl(z.array(z.unknown())).optional(),
 	className: z.string().optional(),
@@ -1157,9 +1172,38 @@ export const CardNodeSchema = baseNode.extend({
 	maxHeight: dsl(z.enum(['viewport', 'viewport-3/4', 'viewport-1/2'])).optional(),
 });
 
-export const CardActionsNodeSchema = baseNode.extend({
-	items: dsl(z.array(z.unknown())).optional(),
+const StatTileTrendSchema = z.object({
+	value: z.number(),
+	direction: z.enum(['up', 'down', 'neutral']),
+	label: z.string().optional(),
+});
+
+export const StatTileNodeSchema = baseNode.extend({
+	label: z.string(),
+	value: dsl(z.union([z.string(), z.number()])),
+	trend: dsl(StatTileTrendSchema).optional(),
+	icon: dsl(z.array(z.unknown())).optional(),
+	loading: dsl(z.boolean()).optional(),
 	className: z.string().optional(),
+	href: z.string().optional(),
+	external: dsl(z.boolean()).optional(),
+	nowrap: dsl(z.boolean()).default(false),
+	compact: dsl(z.boolean()).default(false),
+	fill: dsl(z.boolean()).default(false),
+});
+
+export const SurfaceLevelNodeSchema = baseNode.extend({
+	level: dsl(z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)])).default(1),
+	className: z.string().optional(),
+	items: dsl(z.array(z.unknown())).optional(),
+});
+
+export const ThemeScopeNodeSchema = baseNode.extend({
+	theme: dsl(z.enum(['light', 'dark'])),
+	surface: dsl(z.enum(['page', 'panel', 'none'])).optional(),
+	tokens: dsl(z.record(z.string(), z.string())).optional(),
+	className: z.string().optional(),
+	items: dsl(z.array(z.unknown())).optional(),
 });
 
 export const CollapsibleNodeSchema = baseNode.extend({
@@ -1179,9 +1223,69 @@ export const CollapsibleNodeSchema = baseNode.extend({
 	items: dsl(z.array(z.unknown())).optional(),
 });
 
-export const DialogFooterNodeSchema = baseNode.extend({
+export const PageContentNodeSchema = baseNode.extend({
+	sections: dsl(z.array(z.unknown())).optional(),
+	maxWidth: dsl(z.enum(['sm', 'md', 'lg', 'xl', '2xl', 'full'])).default('xl'),
+});
+
+export const PageSectionNodeSchema = baseNode.extend({
+	title: z.string(),
+	actions: dsl(z.array(z.unknown())).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	className: z.string().optional(),
+});
+
+export const SectionNodeSchema = baseNode.extend({
+	id: z.string().optional(),
+	title: z.string().optional(),
+	level: dsl(z.union([z.literal(2), z.literal(3)])).default(2),
+	hint: z.string().optional(),
+	icon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
+	count: dsl(z.union([z.number(), z.string()])).optional(),
+	actions: dsl(z.array(z.unknown())).optional(),
+	fill: dsl(z.boolean()).default(false),
+	boxed: dsl(z.boolean()).default(false),
+	items: dsl(z.array(z.unknown())).optional(),
+});
+
+export const NavBarNodeSchema = baseNode.extend({
+	items: dsl(z.array(z.unknown())).optional(),
+	className: z.string().optional(),
+});
+
+export const ScrollAreaNodeSchema = baseNode.extend({
+	items: dsl(z.array(z.unknown())).optional(),
+	scheme: dsl(z.enum(['auto', 'dark', 'light'])).optional(),
+	axis: dsl(z.enum(['vertical', 'horizontal', 'both'])).optional(),
+	fill: dsl(z.boolean()).default(false),
+	ariaLabel: z.string().optional(),
+	focusable: dsl(z.boolean()).default(false),
+	maxHeight: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
+	padding: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
+	className: z.string().optional(),
+});
+
+export const SplitLayoutNodeSchema = baseNode.extend({
+	main: dsl(z.array(z.unknown())).optional(),
+	side: dsl(z.array(z.unknown())).optional(),
+	sidePosition: dsl(z.enum(['right', 'left'])).optional(),
+	sideWidth: dsl(z.enum(['narrow', 'normal', 'wide'])).optional(),
+	sticky: dsl(z.boolean()).optional(),
+	stickyTop: dsl(z.enum(['top-0', 'top-4', 'top-16', 'top-32', 'shell-bar'])).optional(),
+	gap: z.unknown().optional(),
+	sideFirstWhenStacked: dsl(z.boolean()).optional(),
+});
+
+export const SplitPaneNodeSchema = baseNode.extend({
+	list: dsl(z.array(z.unknown())).optional(),
+	detail: dsl(z.array(z.unknown())).optional(),
+	detailOpen: dsl(z.boolean()),
+	storageKey: z.string(),
+	defaultShare: dsl(z.number()).optional(),
+	maxShare: dsl(z.number()).optional(),
+	separatorLabel: z.string().optional(),
+	listLabel: z.string().optional(),
+	detailLabel: z.string().optional(),
 });
 
 export const DividerNodeSchema = baseNode.extend({
@@ -1228,110 +1332,6 @@ export const HorizontalStackNodeSchema = baseNode.extend({
 	'aria-describedby': z.string().optional(),
 	items: dsl(z.array(z.unknown())).optional(),
 	itemSizes: dsl(z.array(z.enum(['fixed', 'flex', 'auto', 'shrink', 'end']).optional())).optional(),
-});
-
-export const NavBarNodeSchema = baseNode.extend({
-	items: dsl(z.array(z.unknown())).optional(),
-	className: z.string().optional(),
-});
-
-export const PageContentNodeSchema = baseNode.extend({
-	sections: dsl(z.array(z.unknown())).optional(),
-	maxWidth: dsl(z.enum(['sm', 'md', 'lg', 'xl', '2xl', 'full'])).default('xl'),
-});
-
-export const PageSectionNodeSchema = baseNode.extend({
-	title: z.string(),
-	actions: dsl(z.array(z.unknown())).optional(),
-	items: dsl(z.array(z.unknown())).optional(),
-	className: z.string().optional(),
-});
-
-export const ScrollAreaNodeSchema = baseNode.extend({
-	items: dsl(z.array(z.unknown())).optional(),
-	scheme: dsl(z.enum(['auto', 'dark', 'light'])).optional(),
-	axis: dsl(z.enum(['vertical', 'horizontal', 'both'])).optional(),
-	fill: dsl(z.boolean()).default(false),
-	ariaLabel: z.string().optional(),
-	focusable: dsl(z.boolean()).default(false),
-	maxHeight: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
-	padding: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
-	className: z.string().optional(),
-});
-
-export const SectionNodeSchema = baseNode.extend({
-	id: z.string().optional(),
-	title: z.string().optional(),
-	level: dsl(z.union([z.literal(2), z.literal(3)])).default(2),
-	hint: z.string().optional(),
-	icon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
-	count: dsl(z.union([z.number(), z.string()])).optional(),
-	actions: dsl(z.array(z.unknown())).optional(),
-	fill: dsl(z.boolean()).default(false),
-	boxed: dsl(z.boolean()).default(false),
-	items: dsl(z.array(z.unknown())).optional(),
-});
-
-export const SplitLayoutNodeSchema = baseNode.extend({
-	main: dsl(z.array(z.unknown())).optional(),
-	side: dsl(z.array(z.unknown())).optional(),
-	sidePosition: dsl(z.enum(['right', 'left'])).optional(),
-	sideWidth: dsl(z.enum(['narrow', 'normal', 'wide'])).optional(),
-	sticky: dsl(z.boolean()).optional(),
-	stickyTop: dsl(z.enum(['top-0', 'top-4', 'top-16', 'top-32', 'shell-bar'])).optional(),
-	gap: z.unknown().optional(),
-	sideFirstWhenStacked: dsl(z.boolean()).optional(),
-});
-
-export const SplitPaneNodeSchema = baseNode.extend({
-	list: dsl(z.array(z.unknown())).optional(),
-	detail: dsl(z.array(z.unknown())).optional(),
-	detailOpen: dsl(z.boolean()),
-	storageKey: z.string(),
-	defaultShare: dsl(z.number()).optional(),
-	maxShare: dsl(z.number()).optional(),
-	separatorLabel: z.string().optional(),
-	listLabel: z.string().optional(),
-	detailLabel: z.string().optional(),
-});
-
-const StatTileTrendSchema = z.object({
-	value: z.number(),
-	direction: z.enum(['up', 'down', 'neutral']),
-	label: z.string().optional(),
-});
-
-export const StatTileNodeSchema = baseNode.extend({
-	label: z.string(),
-	value: dsl(z.union([z.string(), z.number()])),
-	trend: dsl(StatTileTrendSchema).optional(),
-	icon: dsl(z.array(z.unknown())).optional(),
-	loading: dsl(z.boolean()).optional(),
-	className: z.string().optional(),
-	href: z.string().optional(),
-	external: dsl(z.boolean()).optional(),
-	nowrap: dsl(z.boolean()).default(false),
-	compact: dsl(z.boolean()).default(false),
-	fill: dsl(z.boolean()).default(false),
-});
-
-export const SurfaceLevelNodeSchema = baseNode.extend({
-	level: dsl(z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)])).default(1),
-	className: z.string().optional(),
-	items: dsl(z.array(z.unknown())).optional(),
-});
-
-export const TableRowActionsNodeSchema = baseNode.extend({
-	items: dsl(z.array(z.unknown())).optional(),
-	className: z.string().optional(),
-});
-
-export const ThemeScopeNodeSchema = baseNode.extend({
-	theme: dsl(z.enum(['light', 'dark'])),
-	surface: dsl(z.enum(['page', 'panel', 'none'])).optional(),
-	tokens: dsl(z.record(z.string(), z.string())).optional(),
-	className: z.string().optional(),
-	items: dsl(z.array(z.unknown())).optional(),
 });
 
 export const VerticalStackNodeSchema = baseNode.extend({

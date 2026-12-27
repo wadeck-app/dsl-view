@@ -15,6 +15,6 @@ describe('legacy layout/PageHeader.js path', () => {
 		const messages = warn.mock.calls.map((c) => String(c[0]));
 		expect(messages).toHaveLength(1);
 		expect(messages[0]).toContain('layout/PageHeader.js');
-		expect(messages[0]).toContain('layout/PageSection.js');
+		expect(messages[0]).toContain('layout/sections/PageSection.js');
 	});
 });
