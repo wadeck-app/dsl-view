@@ -5,15 +5,15 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
-import { resetReportedMessages } from '../dev/reportOnce.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 
-import { TimeBrush } from './timeseries/TimeBrush.js';
-import { TimeSeriesChart } from './timeseries/TimeSeriesChart.js';
-import { DAY_MS, MIN_SPAN_MS } from './timeseries/timeSeriesMath.js';
-import type { TimeWindow } from './timeseries/timeSeriesMath.js';
-import { initialWindowProblem, parseInitialWindow } from './timeseries/timeSeriesProps.js';
-import { createSyncStore, TimeSeriesSyncProvider, useSyncWindow } from './timeseries/timeSeriesSync.js';
-import type { SyncedWindow, SyncStore } from './timeseries/timeSeriesSync.js';
+import { TimeBrush } from './TimeBrush.js';
+import { TimeSeriesChart } from './TimeSeriesChart.js';
+import { DAY_MS, MIN_SPAN_MS } from './timeSeriesMath.js';
+import type { TimeWindow } from './timeSeriesMath.js';
+import { initialWindowProblem, parseInitialWindow } from './timeSeriesProps.js';
+import { createSyncStore, TimeSeriesSyncProvider, useSyncWindow } from './timeSeriesSync.js';
+import type { SyncedWindow, SyncStore } from './timeSeriesSync.js';
 
 const D = DAY_MS;
 const EXTENT: TimeWindow = [0, 100 * D];
