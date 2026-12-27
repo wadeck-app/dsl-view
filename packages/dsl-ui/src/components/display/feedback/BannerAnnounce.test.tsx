@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Banner } from './feedback/Banner.js';
+import { Banner } from './Banner.js';
 
 describe('Banner ariaLabel and announce', () => {
 	it('ariaLabel names the banner', () => {

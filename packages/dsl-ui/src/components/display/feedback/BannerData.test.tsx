@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Banner } from './feedback/Banner.js';
+import { Banner } from './Banner.js';
 
 describe('Banner data', () => {
 	it('writes the data attributes on the banner so a host finds it again', () => {

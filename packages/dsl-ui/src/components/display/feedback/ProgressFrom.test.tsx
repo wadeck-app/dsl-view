@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Progress } from './feedback/Progress.js';
+import { Progress } from './Progress.js';
 
 // A bar that covers a span of the total (a step that ran from 20 to 60 of a 100 s run): `from` is where the filled part starts, `value` where it ends.
 describe('Progress from', () => {

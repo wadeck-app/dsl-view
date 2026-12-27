@@ -2,7 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Banner } from './feedback/Banner.js';
+import { Banner } from './Banner.js';
 
 describe('Banner details', () => {
 	it('without details there is no info button', () => {
