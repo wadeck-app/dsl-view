@@ -1,4 +1,4 @@
-import { isTypedAction } from '../actionTypes.js';
+import { isTypedAction } from '../hostTypes/actionTypes.js';
 import { getErrorMessage } from '../errors.js';
 import type { Notify } from '../feedback/notifier.js';
 

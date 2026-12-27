@@ -1,10 +1,10 @@
 // React-free DSL key constants, shared by the runtime renderer and the Node-only build tooling
 // (src/build/unknownKeys.ts, src/build/dslCompiler.ts) so a CLI can import them without React.
 
-import { ENGINE_ACTION_KEYS, isTypedAction } from '../actionTypes.js';
-import type { ActionTypeDescriptor } from '../actionTypes.js';
-import { ENGINE_SOURCE_KEYS, isTypedSource } from '../sourceTypes.js';
-import type { SourceTypeDescriptor } from '../sourceTypes.js';
+import { ENGINE_ACTION_KEYS, isTypedAction } from '../hostTypes/actionTypes.js';
+import type { ActionTypeDescriptor } from '../hostTypes/actionTypes.js';
+import { ENGINE_SOURCE_KEYS, isTypedSource } from '../hostTypes/sourceTypes.js';
+import type { SourceTypeDescriptor } from '../hostTypes/sourceTypes.js';
 
 // Directives the renderer understands on any node. Anything else starting with `$` is an authoring mistake.
 export const KNOWN_DSL_KEYS = new Set(['$if', '$context', '$route', '$extends', '$type', '$id']);

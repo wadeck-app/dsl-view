@@ -4,8 +4,8 @@
 // `$type: http`, a `$queries` entry by its `$type: get`. A test that only needs "something answers a request" registers this fake and gets a
 // `fetcher` it can script and inspect. The URL grammar here is the small subset the tests use (`{name}` placeholders), not a model of a real host.
 
-import type { ActionType, ActionTypes } from './actionTypes.js';
-import type { SourceType, SourceTypes } from './sourceTypes.js';
+import type { ActionType, ActionTypes } from './hostTypes/actionTypes.js';
+import type { SourceType, SourceTypes } from './hostTypes/sourceTypes.js';
 
 export type TestFetcher = (url: string, params?: Record<string, string>, body?: unknown, headers?: Record<string, string>) => Promise<unknown>;
 

@@ -6,8 +6,8 @@ import type { ComponentRegistry } from '../ComponentRegistry.js';
 import { PageRunner } from './PageRunner.js';
 import type { ShouldNotifyLoadFailure } from './loadFailureNotice.js';
 import type { ActionErrorInfo } from './pageRunnerUtils.js';
-import type { SourceTypes } from '../sourceTypes.js';
-import type { ActionTypes } from '../actionTypes.js';
+import type { SourceTypes } from '../hostTypes/sourceTypes.js';
+import type { ActionTypes } from '../hostTypes/actionTypes.js';
 
 export interface GenericPageRunnerProps {
 	/** Raw YAML source. Required unless `compiled` is passed instead. */

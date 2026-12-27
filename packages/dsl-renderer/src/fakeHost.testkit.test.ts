@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeHost } from './fakeHost.testkit.js';
-import type { SourceEmitter } from './sourceTypes.js';
+import type { SourceEmitter } from './hostTypes/sourceTypes.js';
 
 // The kit stands in for a host: a request it cannot build is a source error (a real host answers {ok:false}), never an exception out of `subscribe`
 // (which runs from an effect, and from a timer when the source polls).

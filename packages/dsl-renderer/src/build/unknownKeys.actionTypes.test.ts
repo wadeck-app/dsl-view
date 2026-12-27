@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ActionTypeDescriptor } from '../actionTypes.js';
+import type { ActionTypeDescriptor } from '../hostTypes/actionTypes.js';
 import { findUnknownKeys } from './unknownKeys.js';
 
 const manifest = { Label: { knownKeys: ['label'] } };

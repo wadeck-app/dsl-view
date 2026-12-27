@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ActionTypeDescriptor } from '../actionTypes.js';
-import type { SourceTypeDescriptor } from '../sourceTypes.js';
+import type { ActionTypeDescriptor } from '../hostTypes/actionTypes.js';
+import type { SourceTypeDescriptor } from '../hostTypes/sourceTypes.js';
 import { findUnknownKeys } from './unknownKeys.js';
 
 // `reloadSources: [name]` is read at run time only to warn in development; a typo reloads nothing. The static check says it in CI.

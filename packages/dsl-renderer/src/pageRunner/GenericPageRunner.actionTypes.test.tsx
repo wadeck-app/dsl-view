@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
-import type { ActionCall, ActionType, ActionTypes, RunHandler } from '../actionTypes.js';
+import type { ActionCall, ActionType, ActionTypes, RunHandler } from '../hostTypes/actionTypes.js';
 import type { ComponentRegistryEntry, RegistryRenderProps } from '../ComponentRegistry.js';
 import { createRegistry } from '../ComponentRegistry.js';
 import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import type { SourceTypes } from '../sourceTypes.js';
+import type { SourceTypes } from '../hostTypes/sourceTypes.js';
 import { getErrorMessage } from '../errors.js';
 
 type Handler = (payload?: unknown) => Promise<unknown>;

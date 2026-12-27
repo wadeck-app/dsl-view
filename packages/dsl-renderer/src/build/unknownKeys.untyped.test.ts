@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { createRegistry } from '../ComponentRegistry.js';
-import type { ActionTypeDescriptor } from '../actionTypes.js';
-import type { SourceTypeDescriptor } from '../sourceTypes.js';
+import type { ActionTypeDescriptor } from '../hostTypes/actionTypes.js';
+import type { SourceTypeDescriptor } from '../hostTypes/sourceTypes.js';
 import { compileDslDocument } from './dslCompiler.js';
 import { findUnknownKeys } from './unknownKeys.js';
 

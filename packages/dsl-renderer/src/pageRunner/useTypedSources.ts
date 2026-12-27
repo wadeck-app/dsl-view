@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 
 import { devError } from '../engine/devMode.js';
 import { pageSourceProblems, sourceProblems, untypedSourceProblem } from '../validation/dslKeys.js';
-import { isTypedSource } from '../sourceTypes.js';
-import type { SourceEmitter, SourceType, SourceTypes } from '../sourceTypes.js';
+import { isTypedSource } from '../hostTypes/sourceTypes.js';
+import type { SourceEmitter, SourceType, SourceTypes } from '../hostTypes/sourceTypes.js';
 import { getErrorMessage } from '../errors.js';
 import { toSourceError } from './loadFailureNotice.js';
 import type { LoadFailureTrigger, SourceError } from './loadFailureNotice.js';

@@ -4,7 +4,7 @@ import path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildPageTypesFile, pageTypesGenerator } from './pageTypesGenerator.js';
-import type { SourceTypeDescriptor } from '../sourceTypes.js';
+import type { SourceTypeDescriptor } from '../hostTypes/sourceTypes.js';
 
 let appRoot: string;
 const pagesDir = () => path.join(appRoot, 'src', 'dsl', 'pages');

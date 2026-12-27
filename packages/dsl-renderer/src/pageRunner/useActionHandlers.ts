@@ -2,8 +2,8 @@ import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { devError, devWarn } from '../engine/devMode.js';
 
-import { isTypedAction } from '../actionTypes.js';
-import type { ActionCall, ActionTypes, RunHandler } from '../actionTypes.js';
+import { isTypedAction } from '../hostTypes/actionTypes.js';
+import type { ActionCall, ActionTypes, RunHandler } from '../hostTypes/actionTypes.js';
 import { KNOWN_ACTION_KEYS, typedActionProblems, untypedActionUrlProblem, untypedQueryProblem } from '../validation/dslKeys.js';
 import { getErrorMessage } from '../errors.js';
 import type { Confirm } from '../feedback/confirm.js';

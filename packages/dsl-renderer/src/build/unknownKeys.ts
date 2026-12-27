@@ -5,9 +5,9 @@ import { brainsRemovedProblem, EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL
 import type { ItemKeysSpec, MapSlotSpec } from '../validation/dslKeys.js';
 import { checkItemKeys, checkNodeKeys, suggestKey } from '../validation/nodeKeyCheck.js';
 import { findInvalidNodeProps } from '../validation/nodePropIssues.js';
-import type { ActionTypeDescriptor } from '../actionTypes.js';
-import { isTypedAction } from '../actionTypes.js';
-import type { SourceTypeDescriptor } from '../sourceTypes.js';
+import type { ActionTypeDescriptor } from '../hostTypes/actionTypes.js';
+import { isTypedAction } from '../hostTypes/actionTypes.js';
+import type { SourceTypeDescriptor } from '../hostTypes/sourceTypes.js';
 
 /**
  * Knobs of the placement checks. `placement`: how a child in a slot that does not take it is reported, `error` (default, blocks) or

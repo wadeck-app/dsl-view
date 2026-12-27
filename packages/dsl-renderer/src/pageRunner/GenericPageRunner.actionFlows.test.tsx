@@ -5,7 +5,7 @@ import React from 'react';
 
 import type { ComponentRegistryEntry, RegistryRenderProps } from '../ComponentRegistry.js';
 import { createRegistry } from '../ComponentRegistry.js';
-import type { ActionCall, ActionType, ActionTypes } from '../actionTypes.js';
+import type { ActionCall, ActionType, ActionTypes } from '../hostTypes/actionTypes.js';
 import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 

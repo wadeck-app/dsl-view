@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { SourceTypeDescriptor } from '../sourceTypes.js';
+import type { SourceTypeDescriptor } from '../hostTypes/sourceTypes.js';
 import { findUnknownKeys } from './unknownKeys.js';
 
 const manifest = { Label: { knownKeys: ['label'] } };
