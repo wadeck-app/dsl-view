@@ -24,6 +24,14 @@ describe('DialogForm', () => {
 		expect(screen.queryByRole('dialog')).toBeNull();
 	});
 
+	it('right-aligns the Save and Cancel buttons like the footer of the other dialogs', () => {
+		renderDialog();
+		const actions = screen.getByTestId('dialog-form-actions');
+		expect(actions).toHaveClass('justify-end');
+		expect(actions).toContainElement(screen.getByRole('button', { name: /save/i }));
+		expect(actions).toContainElement(screen.getByRole('button', { name: /cancel/i }));
+	});
+
 	it('shows the title and the fields when visible', () => {
 		renderDialog();
 		expect(screen.getByRole('dialog', { name: 'New item' })).toBeInTheDocument();

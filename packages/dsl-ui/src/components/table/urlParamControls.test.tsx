@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { UrlParamContext } from '@dsl-ui/context/UrlParamContext.js';
 import type { UrlParamService } from '@dsl-ui/context/UrlParamContext.js';
-import { CompactSelect } from '../controls/CompactSelect.js';
+import { CompactSelect } from '../controls/selects/CompactSelect.js';
 import { SearchBar } from './SearchBar.js';
 
 // A page filters a $sources entry with `$urlParam.<key>`; these controls are what write that key.

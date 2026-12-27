@@ -5,7 +5,7 @@ import { CompactSelect } from './CompactSelect.js';
 import { PageSizeSelect } from './PageSizeSelect.js';
 
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { RouterProvider } from '../navigation/RouterProvider.js';
+import { RouterProvider } from '@dsl-ui/components/navigation/RouterProvider.js';
 
 const meta: Meta<typeof CompactSelect> = {
 	title: 'Controls/CompactSelect',

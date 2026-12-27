@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider as ReactRouterProvider } from 'react-router-dom';
 
 import { CompactSelect, type CompactSelectProps } from './CompactSelect.js';
-import { RouterProvider } from '../navigation/RouterProvider.js';
+import { RouterProvider } from '@dsl-ui/components/navigation/RouterProvider.js';
 
 /*
  * `storageKey` remembers the choice of a URL-backed select in localStorage (raw option value, under exactly that key).

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UrlParamContext } from '@dsl-ui/context/UrlParamContext.js';
 import type { UrlParamService } from '@dsl-ui/context/UrlParamContext.js';
-import { resetReportedMessages } from '../dev/reportOnce.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 import { CompactMultiSelect } from './CompactMultiSelect.js';
 
 /*

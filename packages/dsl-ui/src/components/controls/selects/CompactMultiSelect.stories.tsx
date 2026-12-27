@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { SearchBar } from '../table/SearchBar.js';
+import { SearchBar } from '@dsl-ui/components/table/SearchBar.js';
 import { CompactMultiSelect } from './CompactMultiSelect.js';
 import { CompactSelect } from './CompactSelect.js';
 

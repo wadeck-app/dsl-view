@@ -2,7 +2,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CompactSelect } from './CompactSelect.js';
+import { CompactSelect } from './selects/CompactSelect.js';
 
 const OPTIONS = [{ value: 'a', label: 'A' }];
 

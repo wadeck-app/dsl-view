@@ -2,7 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { FieldSelect } from '../form/FieldSelect.js';
+import { FieldSelect } from '@dsl-ui/components/form/FieldSelect.js';
 import { CompactSelect } from './CompactSelect.js';
 
 const options = [

@@ -5,13 +5,13 @@ import * as Popover from '@radix-ui/react-popover';
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
-import { Badge } from '../display/Badge.js';
-import { portalHost } from '../display/_tooltipCard.js';
-import type { FieldSelectOption } from '../form/FieldSelect.js';
-import { SearchBar } from '../table/SearchBar.js';
+import { Badge } from '@dsl-ui/components/display/Badge.js';
+import { portalHost } from '@dsl-ui/components/display/_tooltipCard.js';
+import type { FieldSelectOption } from '@dsl-ui/components/form/FieldSelect.js';
+import { SearchBar } from '@dsl-ui/components/table/SearchBar.js';
 import { COMPACT_CHEVRON_BASE, COMPACT_CONTROL_BASE, COMPACT_CONTROL_SIZES } from './_compactControl.js';
-import { Button } from './buttons/_Button.js';
-import { Checkbox } from './Checkbox.js';
+import { Button } from '../buttons/_Button.js';
+import { Checkbox } from '../Checkbox.js';
 
 // The popover card: the look of the other floating lists (border, surface, shadow), as wide as the trigger at least, scrolling past 15rem.
 const LIST_CLASS = 'z-50 flex max-h-60 min-w-[var(--radix-popover-trigger-width)] flex-col gap-1 overflow-y-auto rounded border border-border bg-surface p-2 text-sm text-content shadow-md';

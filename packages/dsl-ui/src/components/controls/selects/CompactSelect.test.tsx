@@ -7,7 +7,7 @@ import { CompactSelect } from './CompactSelect.js';
 import { createMemoryRouter, RouterProvider as ReactRouterProvider } from 'react-router-dom';
 import { UrlParamContext } from '@dsl-ui/context/UrlParamContext.js';
 import type { UrlParamService } from '@dsl-ui/context/UrlParamContext.js';
-import { RouterProvider } from '../navigation/RouterProvider.js';
+import { RouterProvider } from '@dsl-ui/components/navigation/RouterProvider.js';
 
 /*
  * The gap this fills: a toolbar needs a select with no visible label, and neither existing one fits.

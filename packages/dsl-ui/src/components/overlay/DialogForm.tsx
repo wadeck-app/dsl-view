@@ -82,10 +82,11 @@ export function DialogForm({ title, visible, initialData, onClose, onSubmit, onS
 			<Form
 				fields={fields}
 				actions={
-					<>
+					// Right-aligned like the footer of Dialog and ConfirmDialog (Form's own action row starts at the left).
+					<div className="flex w-full flex-wrap items-center justify-end gap-3" data-testid="dialog-form-actions">
 						<ButtonSave />
 						<ButtonCancel onCancel={() => handleOpenChange(false)} />
-					</>
+					</div>
 				}
 				initialData={prefill}
 				onSubmit={handleSubmit}

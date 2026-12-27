@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Rocket } from 'lucide-react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { PageSizeSelect } from './controls/PageSizeSelect.js';
+import { PageSizeSelect } from './controls/selects/PageSizeSelect.js';
 import { PageHeader } from './display/PageHeader.js';
 import { FieldAutocomplete } from './form/FieldAutocomplete.js';
 import { SearchBar } from './table/SearchBar.js';

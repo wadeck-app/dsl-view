@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { booleanOf } from '@dsl-ui/utils/stack/stackSemantics.js';
-import { SelectTrailingIcon } from '../controls/_SelectTrailingIcon.js';
+import { SelectTrailingIcon } from '../controls/selects/_SelectTrailingIcon.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 // pr-9 reserves the chevron's column. A native select draws its own arrow inside the box,

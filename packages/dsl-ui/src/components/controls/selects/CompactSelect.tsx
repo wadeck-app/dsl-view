@@ -2,9 +2,9 @@ import React from 'react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import type { FieldSelectOption } from '../form/FieldSelect.js';
+import type { FieldSelectOption } from '@dsl-ui/components/form/FieldSelect.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { COMPACT_CHEVRON_BASE, COMPACT_CONTROL_BASE, COMPACT_CONTROL_SIZES } from './_compactControl.js';
 import { useStoredUrlChoice } from './useStoredUrlChoice.js';
 import { booleanOf } from '@dsl-ui/utils/stack/stackSemantics.js';

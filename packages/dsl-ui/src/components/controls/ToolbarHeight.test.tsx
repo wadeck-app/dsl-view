@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from './buttons/_Button.js';
 import { ChipButton } from './buttons/ChipButton.js';
-import { CompactSelect } from './CompactSelect.js';
+import { CompactSelect } from './selects/CompactSelect.js';
 import { RefreshButton } from './buttons/RefreshButton.js';
 import { SearchBar } from '../table/SearchBar.js';
 
