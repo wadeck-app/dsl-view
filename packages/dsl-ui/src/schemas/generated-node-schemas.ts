@@ -63,38 +63,6 @@ export const ButtonActionNodeSchema = baseNode.extend({
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
-const CheckboxChangeEventSchema = z.object({
-	target: z.object({
-		checked: z.boolean(),
-		name: z.string().optional(),
-		value: z.string().optional(),
-	}),
-	currentTarget: z.unknown(),
-	nativeEvent: z.unknown(),
-});
-
-export const CheckboxNodeSchema = baseNode.extend({
-	label: z.string().optional(),
-	checked: dsl(z.boolean()).optional(),
-	defaultChecked: dsl(z.boolean()).optional(),
-	indeterminate: dsl(z.boolean()).default(false),
-	isolate: dsl(z.boolean()).default(false),
-	ref: z.unknown().optional(),
-});
-
-const CheckboxOptionSchema = z.object({
-	value: z.string(),
-	label: z.string(),
-	disabled: z.boolean().optional(),
-});
-
-export const CheckboxGroupNodeSchema = baseNode.extend({
-	bind: z.string().optional(),
-	options: dsl(z.array(CheckboxOptionSchema)),
-	label: z.string().optional(),
-	orientation: dsl(z.enum(['vertical', 'horizontal'])).optional(),
-});
-
 export const ChipButtonNodeSchema = baseNode.extend({
 	active: dsl(z.boolean()).optional(),
 	color: z.unknown().optional(),
@@ -120,6 +88,58 @@ export const ChipButtonNodeSchema = baseNode.extend({
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
+export const CopyButtonNodeSchema = baseNode.extend({
+	text: z.string(),
+	label: z.string().default('Copy'),
+	copiedLabel: z.string().default('Copied'),
+	resetAfterMs: dsl(z.number()).default(2000),
+	failureLabel: z.string().default('Copy failed'),
+	iconOnly: dsl(z.boolean()).optional(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).default('sm'),
+});
+
+export const IconButtonNodeSchema = baseNode.extend({
+	icon: dsl(z.array(z.unknown())).optional(),
+	'aria-label': z.string(),
+	size: dsl(z.enum(['icon', 'icon-field', 'icon-sm', 'icon-xs'])).optional(),
+	tooltip: dsl(z.union([z.string(), z.literal(false)])).optional(),
+	badge: dsl(z.union([z.number(), z.string()])).optional(),
+	count: dsl(z.number()).optional(),
+	pressed: dsl(z.boolean()).optional(),
+});
+
+export const RefreshButtonNodeSchema = baseNode.extend({
+	loading: dsl(z.boolean()).optional(),
+	source: z.string().optional(),
+	label: z.string().default('Refresh'),
+	disabled: dsl(z.boolean()).optional(),
+	disabledReason: z.string().optional(),
+});
+
+export const TextButtonNodeSchema = baseNode.extend({
+	label: z.string().optional(),
+	items: dsl(z.array(z.unknown())).optional(),
+	ariaLabel: z.string().optional(),
+	fullWidth: dsl(z.boolean()).optional(),
+	disabled: dsl(z.boolean()).optional(),
+	disabledReason: z.string().optional(),
+	hoverIcon: z.string().optional(),
+	ariaExpanded: dsl(z.boolean()).optional(),
+	ariaControls: z.string().optional(),
+	popup: dsl(z.enum(['menu', 'dialog', 'listbox', 'tree', 'grid'])).optional(),
+	elementRef: z.unknown().optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
+});
+
+export const ToggleButtonNodeSchema = baseNode.extend({
+	bind: z.string().optional(),
+	label: z.string(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
+	disabled: dsl(z.boolean()).optional(),
+	disabledReason: z.string().optional(),
+	'aria-describedby': z.string().optional(),
+});
+
 const ColorOptionSchema = z.object({
 	value: z.string(),
 	label: z.string(),
@@ -134,6 +154,30 @@ export const ColorPickerNodeSchema = baseNode.extend({
 	radio: dsl(z.boolean()).default(false),
 	labels: dsl(z.boolean()).default(false),
 	hideLabel: dsl(z.boolean()).default(false),
+});
+
+export const SliderNodeSchema = baseNode.extend({
+	bind: z.string().optional(),
+	min: dsl(z.number()).optional(),
+	max: dsl(z.number()).optional(),
+	step: dsl(z.number()).optional(),
+	disabled: dsl(z.boolean()).optional(),
+	label: z.string().optional(),
+	showValue: dsl(z.boolean()).optional(),
+});
+
+export const ListRowNodeSchema = baseNode.extend({
+	items: dsl(z.array(z.unknown())).optional(),
+	selected: dsl(z.boolean()).optional(),
+	current: dsl(z.boolean()).optional(),
+	disabled: dsl(z.boolean()).optional(),
+	disabledReason: z.string().optional(),
+	'aria-describedby': z.string().optional(),
+	to: z.string().optional(),
+	href: z.string().optional(),
+	autoFocus: dsl(z.boolean()).optional(),
+	ariaLabel: z.string().optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
 });
 
 const CompactMultiSelectOptionSchema = z.object({
@@ -175,51 +219,77 @@ export const CompactSelectNodeSchema = baseNode.extend({
 	storageKey: z.string().optional(),
 });
 
-export const CopyButtonNodeSchema = baseNode.extend({
-	text: z.string(),
-	label: z.string().default('Copy'),
-	copiedLabel: z.string().default('Copied'),
-	resetAfterMs: dsl(z.number()).default(2000),
-	failureLabel: z.string().default('Copy failed'),
-	iconOnly: dsl(z.boolean()).optional(),
-	size: dsl(z.enum(['xs', 'sm', 'md'])).default('sm'),
-});
-
-export const IconButtonNodeSchema = baseNode.extend({
-	icon: dsl(z.array(z.unknown())).optional(),
-	'aria-label': z.string(),
-	size: dsl(z.enum(['icon', 'icon-field', 'icon-sm', 'icon-xs'])).optional(),
-	tooltip: dsl(z.union([z.string(), z.literal(false)])).optional(),
-	badge: dsl(z.union([z.number(), z.string()])).optional(),
-	count: dsl(z.number()).optional(),
-	pressed: dsl(z.boolean()).optional(),
-});
-
-export const ListRowNodeSchema = baseNode.extend({
-	items: dsl(z.array(z.unknown())).optional(),
-	selected: dsl(z.boolean()).optional(),
-	current: dsl(z.boolean()).optional(),
-	disabled: dsl(z.boolean()).optional(),
-	disabledReason: z.string().optional(),
-	'aria-describedby': z.string().optional(),
-	to: z.string().optional(),
-	href: z.string().optional(),
-	autoFocus: dsl(z.boolean()).optional(),
-	ariaLabel: z.string().optional(),
-	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
-});
-
-export const LiveToggleNodeSchema = baseNode.extend({
-	live: dsl(z.boolean()).optional(),
-	urlParam: z.string().optional(),
-});
-
 export const PageSizeSelectNodeSchema = baseNode.extend({
 	urlParam: z.string().optional(),
 	resetUrlParams: dsl(z.array(z.string())).optional(),
 	value: dsl(z.number()).optional(),
 	options: dsl(z.array(z.number())),
 	default: dsl(z.number()).optional(),
+});
+
+const SegmentedControlOptionSchema = z.object({
+	value: z.string(),
+	label: z.string(),
+	icon: z.string().optional(),
+	iconOnly: z.boolean().optional(),
+	tooltip: z.string().optional(),
+});
+
+export const SegmentedControlNodeSchema = baseNode.extend({
+	bind: z.string().optional(),
+	options: dsl(z.array(SegmentedControlOptionSchema)),
+	ariaLabel: z.string(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
+	disabled: dsl(z.boolean()).optional(),
+});
+
+const ThemeOptionSchema = z.object({
+	value: z.string(),
+	label: z.string(),
+	icon: z.string(),
+});
+
+export const ThemePickerNodeSchema = baseNode.extend({
+	bind: z.string().optional(),
+	label: z.string(),
+	options: dsl(z.array(ThemeOptionSchema)),
+});
+
+const CheckboxChangeEventSchema = z.object({
+	target: z.object({
+		checked: z.boolean(),
+		name: z.string().optional(),
+		value: z.string().optional(),
+	}),
+	currentTarget: z.unknown(),
+	nativeEvent: z.unknown(),
+});
+
+export const CheckboxNodeSchema = baseNode.extend({
+	label: z.string().optional(),
+	checked: dsl(z.boolean()).optional(),
+	defaultChecked: dsl(z.boolean()).optional(),
+	indeterminate: dsl(z.boolean()).default(false),
+	isolate: dsl(z.boolean()).default(false),
+	ref: z.unknown().optional(),
+});
+
+const CheckboxOptionSchema = z.object({
+	value: z.string(),
+	label: z.string(),
+	disabled: z.boolean().optional(),
+});
+
+export const CheckboxGroupNodeSchema = baseNode.extend({
+	bind: z.string().optional(),
+	options: dsl(z.array(CheckboxOptionSchema)),
+	label: z.string().optional(),
+	orientation: dsl(z.enum(['vertical', 'horizontal'])).optional(),
+});
+
+export const LiveToggleNodeSchema = baseNode.extend({
+	live: dsl(z.boolean()).optional(),
+	urlParam: z.string().optional(),
 });
 
 export const RadioNodeSchema = baseNode.extend({
@@ -243,81 +313,11 @@ export const RadioGroupNodeSchema = baseNode.extend({
 	orientation: dsl(z.enum(['vertical', 'horizontal'])).optional(),
 });
 
-export const RefreshButtonNodeSchema = baseNode.extend({
-	loading: dsl(z.boolean()).optional(),
-	source: z.string().optional(),
-	label: z.string().default('Refresh'),
-	disabled: dsl(z.boolean()).optional(),
-	disabledReason: z.string().optional(),
-});
-
-const SegmentedControlOptionSchema = z.object({
-	value: z.string(),
-	label: z.string(),
-	icon: z.string().optional(),
-	iconOnly: z.boolean().optional(),
-	tooltip: z.string().optional(),
-});
-
-export const SegmentedControlNodeSchema = baseNode.extend({
-	bind: z.string().optional(),
-	options: dsl(z.array(SegmentedControlOptionSchema)),
-	ariaLabel: z.string(),
-	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
-	disabled: dsl(z.boolean()).optional(),
-});
-
-export const SliderNodeSchema = baseNode.extend({
-	bind: z.string().optional(),
-	min: dsl(z.number()).optional(),
-	max: dsl(z.number()).optional(),
-	step: dsl(z.number()).optional(),
-	disabled: dsl(z.boolean()).optional(),
-	label: z.string().optional(),
-	showValue: dsl(z.boolean()).optional(),
-});
-
 export const SwitchNodeSchema = baseNode.extend({
 	bind: z.string().optional(),
 	label: z.string().optional(),
 	disabled: dsl(z.boolean()).optional(),
 	size: dsl(z.enum(['sm', 'md'])).optional(),
-	'aria-describedby': z.string().optional(),
-});
-
-export const TextButtonNodeSchema = baseNode.extend({
-	label: z.string().optional(),
-	items: dsl(z.array(z.unknown())).optional(),
-	ariaLabel: z.string().optional(),
-	fullWidth: dsl(z.boolean()).optional(),
-	disabled: dsl(z.boolean()).optional(),
-	disabledReason: z.string().optional(),
-	hoverIcon: z.string().optional(),
-	ariaExpanded: dsl(z.boolean()).optional(),
-	ariaControls: z.string().optional(),
-	popup: dsl(z.enum(['menu', 'dialog', 'listbox', 'tree', 'grid'])).optional(),
-	elementRef: z.unknown().optional(),
-	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
-});
-
-const ThemeOptionSchema = z.object({
-	value: z.string(),
-	label: z.string(),
-	icon: z.string(),
-});
-
-export const ThemePickerNodeSchema = baseNode.extend({
-	bind: z.string().optional(),
-	label: z.string(),
-	options: dsl(z.array(ThemeOptionSchema)),
-});
-
-export const ToggleButtonNodeSchema = baseNode.extend({
-	bind: z.string().optional(),
-	label: z.string(),
-	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
-	disabled: dsl(z.boolean()).optional(),
-	disabledReason: z.string().optional(),
 	'aria-describedby': z.string().optional(),
 });
 
