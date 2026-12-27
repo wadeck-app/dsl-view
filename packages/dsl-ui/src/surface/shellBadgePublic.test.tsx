@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { ItemBadge, labelWithBadge, resolveShellBadge, shellBadgeCount } from './index.js';
+import { ItemBadge, labelWithBadge, resolveShellBadge, shellBadgeCount } from '../index.js';
 
 describe('ShellItem.badge renderer is public', () => {
 	it('exports the component and its helpers from the package entry', () => {

@@ -3,7 +3,7 @@
 // category of at least one component of the library.
 import { describe, expect, it } from 'vitest';
 
-import manifest from './known-keys.json' with { type: 'json' };
+import manifest from '../known-keys.json' with { type: 'json' };
 
 type Entry = { category?: string; tags?: string[]; allowedChildren?: Record<string, string[]> };
 const entries = manifest as unknown as Record<string, Entry>;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import manifest from './known-keys.json' with { type: 'json' };
+import manifest from '../known-keys.json' with { type: 'json' };
 
 // The static icon check (findUnknownIcons) only looks at the props the manifest lists under `iconProps`. A component that takes an icon NAME from a
 // YAML page and loses its `@iconProp` tag would stop being checked in silence: this list pins the ones that exist.

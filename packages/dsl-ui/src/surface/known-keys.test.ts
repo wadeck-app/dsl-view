@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import manifest from './known-keys.json' with { type: 'json' };
+import manifest from '../known-keys.json' with { type: 'json' };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // Workspace build of the renderer (see scripts/generate-known-keys.ts for why not node_modules).

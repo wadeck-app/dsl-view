@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import * as publicApi from './index.js';
+import * as publicApi from '../index.js';
 
 /**
  * Every component annotated for the registry has to be reachable from the package entry.
