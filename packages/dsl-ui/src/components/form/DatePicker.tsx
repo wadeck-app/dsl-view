@@ -6,7 +6,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { addMonths, format, isAfter, isBefore, isEqual, isSameMonth, isSameYear, isToday, parse, startOfMonth, subMonths } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { FieldControlProps } from './FieldWrapper.js';
-import { validDateFormat } from '@dsl-ui/utils/validDateFormat.js';
+import { validDateFormat } from '@dsl-ui/utils/format/validDateFormat.js';
 
 // Full class names: Tailwind reads the source text.
 const FOOTER_BUTTON_CLASS = 'w-full py-2 text-sm text-primary hover:bg-muted-bg rounded transition-colors font-medium';

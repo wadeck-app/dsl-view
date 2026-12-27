@@ -2,7 +2,7 @@ import React from 'react';
 import { Link as RouterLink, useInRouterContext } from 'react-router-dom';
 
 import { reportOnce } from '../dev/reportOnce.js';
-import { linkTargetProblem } from '@dsl-ui/utils/linkTarget.js';
+import { linkTargetProblem } from '@dsl-ui/utils/format/linkTarget.js';
 
 export interface AppLinkProps {
 	href: string;

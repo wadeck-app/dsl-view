@@ -1,6 +1,6 @@
 import { getDefaultDateFormatter } from '@dsl-ui/dates/DateFormatContext.js';
 import type { DateFormatter } from '@dsl-ui/dates/dateFormatter.js';
-import { formatBytes } from '@dsl-ui/utils/formatBytes.js';
+import { formatBytes } from '@dsl-ui/utils/format/formatBytes.js';
 
 export type ChartYFormat = 'bytes' | 'number';
 export type ChartXFormat = 'date' | 'time' | 'datetime';

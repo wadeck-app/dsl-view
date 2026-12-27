@@ -4,7 +4,7 @@ import { ChipButton } from '../controls/ChipButton.js';
 import { IconButton } from '../controls/IconButton.js';
 import { SearchBar } from '../table/SearchBar.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { stripAnsi } from '@dsl-ui/utils/stripAnsi.js';
+import { stripAnsi } from '@dsl-ui/utils/format/stripAnsi.js';
 import { dataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { TEXT_TONE_CLASSES, type TextTone } from '@dsl-ui/utils/colors/toneClasses.js';

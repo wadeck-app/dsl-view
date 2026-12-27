@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 import { LogPane, type LogPaneProps } from './LogPane.js';
-import * as stripAnsiModule from '@dsl-ui/utils/stripAnsi.js';
+import * as stripAnsiModule from '@dsl-ui/utils/format/stripAnsi.js';
 import { linkifyLine } from './linkifyLine.js';
 
 /*
