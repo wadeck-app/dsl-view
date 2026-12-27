@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Collapsible } from './sections/Collapsible.js';
+import { Collapsible } from './Collapsible.js';
 
 // A section that a link jumps to (#step-3): it has an id and keeps clear of the sticky bar of the shell when scrolled to.
 describe('Collapsible id', () => {

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Section } from './sections/Section.js';
+import { Section } from './Section.js';
 
 describe('Section boxed', () => {
 	it('is a plain group by default: no border, no fill', () => {
