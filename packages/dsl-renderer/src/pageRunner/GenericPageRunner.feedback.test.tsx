@@ -7,8 +7,8 @@ import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
 import { createRegistry } from '../ComponentRegistry.js';
 import { fakeHost, type TestFetcher } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { NotifierProvider, useNotifier } from '../notifier.js';
-import type { Notification } from '../notifier.js';
+import { NotifierProvider, useNotifier } from '../feedback/notifier.js';
+import type { Notification } from '../feedback/notifier.js';
 
 // violations-suppress-start: react/no-raw-button test stand-ins for registry entries; dsl-renderer cannot import dsl-ui's Button
 // Stand-in for the generated DataTable / Form entries: calls ctx.onAction / ctx.onBatchAction like DataTable

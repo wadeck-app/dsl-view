@@ -8,7 +8,7 @@ import { createRegistry } from '../ComponentRegistry.js';
 import { getErrorMessage } from '../errors.js';
 import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { NotifierProvider } from '../notifier.js';
+import { NotifierProvider } from '../feedback/notifier.js';
 import { useQuery } from '../useQuery.js';
 
 // The untyped url form was removed (`name: GET /x`, `{ url }` without `$type`) and so was `$brains`. Each is a LOUD error at run time: the entry does

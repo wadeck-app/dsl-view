@@ -8,7 +8,7 @@ import { createRegistry } from '../ComponentRegistry.js';
 import { resolveExpressionValue } from '../engine/DslRenderer.js';
 import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { NotifierProvider } from '../notifier.js';
+import { NotifierProvider } from '../feedback/notifier.js';
 import { notifyFailure } from './pageRunnerUtils.js';
 
 // `shouldNotifyLoadFailure` decides whether a failed `$sources` load raises the "Could not load the data" notification.

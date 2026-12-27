@@ -1,6 +1,6 @@
 import { devError, devWarn } from '../engine/devMode.js';
 import { getErrorMessage } from '../errors.js';
-import type { Notify } from '../notifier.js';
+import type { Notify } from '../feedback/notifier.js';
 import { errorStatus, notifyLoadFailure } from './pageRunnerUtils.js';
 
 declare const process: { env: { NODE_ENV?: string } };

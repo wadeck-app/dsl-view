@@ -5,7 +5,7 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ConfirmProvider } from '../confirm.js';
+import { ConfirmProvider } from '../feedback/confirm.js';
 import { createRegistry } from '../ComponentRegistry.js';
 import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';

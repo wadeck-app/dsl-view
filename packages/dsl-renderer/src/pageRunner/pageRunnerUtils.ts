@@ -1,6 +1,6 @@
 import { isTypedAction } from '../actionTypes.js';
 import { getErrorMessage } from '../errors.js';
-import type { Notify } from '../notifier.js';
+import type { Notify } from '../feedback/notifier.js';
 
 export interface ActionSpec {
 	/** Only meaningful on a typed entry (the host's type reads it). An UNTYPED entry with a `url` is rejected: write `$type: http` (or the host's type). */

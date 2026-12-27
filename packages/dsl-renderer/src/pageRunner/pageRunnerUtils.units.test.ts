@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Notification } from '../notifier.js';
+import type { Notification } from '../feedback/notifier.js';
 import { normalizeAction, notifyFailure, notifyLoadFailure, notifySuccess, resolveParamValue } from './pageRunnerUtils.js';
 
 describe('normalizeAction', () => {
