@@ -113,7 +113,7 @@ describe('ChipButton without active', () => {
 
 describe('Collapsible header and controlled open', () => {
 	it('shows a header made of several elements in the toggle row, and is controlled by open', async () => {
-		const { Collapsible } = await import('./layout/Collapsible.js');
+		const { Collapsible } = await import('./layout/sections/Collapsible.js');
 		const onOpenChange = vi.fn();
 		const { rerender } = render(
 			<Collapsible header={<><svg data-testid="ic" /><b>name</b><i>chip</i></>} open={false} onOpenChange={onOpenChange}>

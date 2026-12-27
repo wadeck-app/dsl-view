@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 // @ts-expect-error - plain JS preset, no type declarations
-import preset from '../../../tailwind-preset.js';
+import preset from '../../../../tailwind-preset.js';
 import { Collapsible } from './Collapsible.js';
 
 // The strip is the contract of `panel`: the toggle row and `trailing` share ONE element carrying these tokens.

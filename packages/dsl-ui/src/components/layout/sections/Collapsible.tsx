@@ -4,7 +4,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { dataAttributesOf, textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import * as RadixCollapsible from '@radix-ui/react-collapsible';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { ChevronDown } from 'lucide-react';
 
 export interface CollapsibleProps {

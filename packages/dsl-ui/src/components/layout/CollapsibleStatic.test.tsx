@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Collapsible } from './Collapsible.js';
+import { Collapsible } from './sections/Collapsible.js';
 
 // A list of rows where some have details and some do not: the ones without keep the room of the chevron so the titles line up, and are not buttons.
 describe('Collapsible expandable=false', () => {

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HorizontalStack } from './HorizontalStack.js';
-import { PageContent } from './PageContent.js';
+import { PageContent } from './sections/PageContent.js';
 import { VerticalStack } from './VerticalStack.js';
 
 afterEach(() => {

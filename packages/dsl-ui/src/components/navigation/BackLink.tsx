@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { MAX_WIDTH_CLASSES, type PageContentMaxWidth } from '../layout/PageContent.js';
+import { MAX_WIDTH_CLASSES, type PageContentMaxWidth } from '../layout/sections/PageContent.js';
 
 export interface BackLinkProps {
 	/** Target path. Defaults to one path segment up from the current location. */

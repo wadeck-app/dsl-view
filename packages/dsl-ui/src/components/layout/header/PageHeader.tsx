@@ -1,8 +1,8 @@
 import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { PageSection as RealPageSection } from '../PageSection.js';
-import type { PageSectionProps } from '../PageSection.js';
+import { PageSection as RealPageSection } from '../sections/PageSection.js';
+import type { PageSectionProps } from '../sections/PageSection.js';
 
 export type { PageSectionProps };
 

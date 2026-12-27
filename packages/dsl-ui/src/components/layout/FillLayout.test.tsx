@@ -8,7 +8,7 @@ import { FILL_CLASSES } from '@dsl-ui/utils/colors/fillClasses.js';
 import { Card } from './cards/Card.js';
 import { HorizontalStack } from './HorizontalStack.js';
 import { ScrollArea } from './split/ScrollArea.js';
-import { Section } from './Section.js';
+import { Section } from './sections/Section.js';
 import { StatTile } from './cards/StatTile.js';
 import { VerticalStack } from './VerticalStack.js';
 

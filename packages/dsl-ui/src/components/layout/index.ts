@@ -1,14 +1,14 @@
 // violations-suppress: ts/no-barrel-index published package barrel - intentional
 // violations-suppress-start: ts/no-export-star published package barrel uses export* intentionally
 export * from './actions/ActionBar.js';
-export * from './Collapsible.js';
+export * from './sections/Collapsible.js';
 export * from './Divider.js';
 export * from './split/ResizeHandle.js';
 export * from './split/SplitPane.js';
 export * from './header/HeaderActions.js';
 export * from './HorizontalStack.js';
-export * from './PageContent.js';
-export * from './Section.js';
+export * from './sections/PageContent.js';
+export * from './sections/Section.js';
 export * from './split/SplitLayout.js';
 export * from './VerticalStack.js';
 export * from './cards/Card.js';
@@ -17,7 +17,7 @@ export * from './shell/NavBar.js';
 export * from './actions/TableRowActions.js';
 export * from './actions/CardActions.js';
 export * from './actions/DialogFooter.js';
-export * from './PageSection.js';
+export * from './sections/PageSection.js';
 export * from './split/ScrollArea.js';
 export * from './scopes/ThemeScope.js';
 export * from './Portal.js';
