@@ -60,7 +60,7 @@ describe('heatShade', () => {
 
 // The ink of a cell is text-content whatever the shade, so the darkest shade must keep it readable in every hue and theme.
 describe('contrast of the cell text on the darkest shade', () => {
-	const css = readFileSync(resolve(__dirname, '@dsl-ui/theme.css'), 'utf8');
+	const css = readFileSync(resolve(__dirname, '../../../theme.css'), 'utf8');
 	const bodyOf = (selector: RegExp): string => {
 		const match = selector.exec(css);
 		if (!match) {

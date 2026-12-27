@@ -153,7 +153,7 @@ describe('fitTreemapLabel', () => {
 
 // The ink is text-content over the colour tinted onto the surface: every palette colour must keep it readable in both themes.
 describe('contrast of the box text on the tinted palette colours', () => {
-	const css = readFileSync(resolve(__dirname, '@dsl-ui/theme.css'), 'utf8');
+	const css = readFileSync(resolve(__dirname, '../../../theme.css'), 'utf8');
 	const bodyOf = (selector: RegExp): string => {
 		const match = selector.exec(css);
 		if (!match) {

@@ -15,7 +15,8 @@ const SOURCES = [
 	'_TimeSeriesTooltip.tsx',
 	'_TimeSeriesBars.tsx',
 	'_TimeSeriesInvalid.tsx',
-	'_ChartSwatch.tsx',
+	// The colour swatch lives with the other chart parts.
+	'../charts/_ChartSwatch.tsx',
 	'timeSeriesMath.ts',
 	'timeSeriesFormat.ts',
 	'timeSeriesProps.ts',
@@ -55,7 +56,8 @@ describe.each(SOURCES)('%s', file => {
 
 describe('the list is complete', () => {
 	it('every non-test source of this feature is checked', () => {
-		const present = fs.readdirSync(here).filter(name => /^(_?TimeSeries|_?TimeBrush|_ChartSwatch|timeSeries)/.test(name) && !/\.(test|stories)\./.test(name));
+		const present = fs.readdirSync(here).filter(name => /^(_?TimeSeries|_?TimeBrush|timeSeries)/.test(name) && !/\.(test|stories)\./.test(name));
+		present.push('../charts/_ChartSwatch.tsx');
 		expect(present.sort()).toStrictEqual([...SOURCES].sort());
 	});
 });
