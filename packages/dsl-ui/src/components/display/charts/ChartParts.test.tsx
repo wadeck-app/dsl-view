@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resetReportedMessages } from '../dev/reportOnce.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 import { ChartAxisText, ChartHitArea, ChartHoverBand, ChartLegend, ChartSvg, ChartYGrid } from './ChartParts.js';
 
 beforeEach(() => resetReportedMessages());

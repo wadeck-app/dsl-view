@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 import { FigureRow } from './FigureRow.js';
-import { SparklineView, type SparklineViewProps } from './SparklineView.js';
+import { SparklineView, type SparklineViewProps } from './charts/SparklineView.js';
 
 // The shape of registry.robustness.test.tsx, at component level: that sweep renders every registry component through the
 // generated entries (real DslRenderer, schemas, coerceProp), which needs dsl-view's own build. This one feeds the same

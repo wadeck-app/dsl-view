@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
-import { resetReportedMessages } from '../dev/reportOnce.js';
-import type { BadgeVariant } from './Badge.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
+import type { BadgeVariant } from '../Badge.js';
 import { HEAT_GRID_HUES, HEAT_MAX_SHADE, HeatGrid, heatShade, type HeatGridData, type HeatGridHeader, type HeatGridHue } from './HeatGrid.js';
 
 beforeEach(() => resetReportedMessages());
@@ -60,7 +60,7 @@ describe('heatShade', () => {
 
 // The ink of a cell is text-content whatever the shade, so the darkest shade must keep it readable in every hue and theme.
 describe('contrast of the cell text on the darkest shade', () => {
-	const css = readFileSync(resolve(__dirname, '../../theme.css'), 'utf8');
+	const css = readFileSync(resolve(__dirname, '@dsl-ui/theme.css'), 'utf8');
 	const bodyOf = (selector: RegExp): string => {
 		const match = selector.exec(css);
 		if (!match) {

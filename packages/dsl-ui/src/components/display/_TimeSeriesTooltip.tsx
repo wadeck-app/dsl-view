@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ChartSwatch } from './_ChartSwatch.js';
+import { ChartSwatch } from './charts/_ChartSwatch.js';
 import { TOOLTIP_CARD } from './_tooltipCard.js';
 import { numberAt } from './timeSeriesMath.js';
 import type { SeriesSettings } from './timeSeriesProps.js';

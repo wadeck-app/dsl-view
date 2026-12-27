@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
-import { Chart } from '../components/display/Chart.js';
+import { Chart } from '../components/display/charts/Chart.js';
 import { DateText } from '../components/display/DateText.js';
 import { RelativeDate } from '../components/display/RelativeDate.js';
 import { DatePicker } from '../components/form/dates/DatePicker.js';

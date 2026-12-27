@@ -5,7 +5,7 @@ import { useElementWidth } from '@dsl-ui/hooks/useElementWidth.js';
 import { CHART_EMPTY_STATE } from './_chartStates.js';
 import { seriesColor } from './chartFormat.js';
 import { ChartFrame, useChartHover } from './ChartFrame.js';
-import { Skeleton } from './Skeleton.js';
+import { Skeleton } from '../Skeleton.js';
 import { ChartSvg } from './_ChartSvg.js';
 
 /**

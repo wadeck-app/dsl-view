@@ -3,7 +3,7 @@ import React from 'react';
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { CHART_EMPTY_STATE } from './_chartStates.js';
 import { ChartFrame, useChartHover } from './ChartFrame.js';
-import { Skeleton } from './Skeleton.js';
+import { Skeleton } from '../Skeleton.js';
 
 // A literal union on purpose (the schema generator reads each file alone); HeatGrid.test checks every name is a Badge variant.
 export type HeatGridHue = 'primary' | 'success' | 'warning' | 'danger';

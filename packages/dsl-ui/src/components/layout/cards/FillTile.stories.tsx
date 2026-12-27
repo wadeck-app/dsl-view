@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
-import { Chart } from '@dsl-ui/components/display/Chart.js';
+import { Chart } from '@dsl-ui/components/display/charts/Chart.js';
 import { Card } from './Card.js';
 import { HorizontalStack } from '../stacks/HorizontalStack.js';
 import { ScrollArea } from '../split/ScrollArea.js';

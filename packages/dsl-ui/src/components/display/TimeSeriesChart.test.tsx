@@ -8,7 +8,7 @@ import { createDateFormatter } from '@dsl-ui/dates/dateFormatter.js';
 import { DEFAULT_DATE_SETTINGS } from '@dsl-ui/dates/dateSettings.js';
 import type { DateSettings } from '@dsl-ui/dates/dateSettings.js';
 
-import { CHART_PALETTE } from './chartFormat.js';
+import { CHART_PALETTE } from './charts/chartFormat.js';
 import { TimeSeriesChart } from './TimeSeriesChart.js';
 import type { TimeSeriesChartProps } from './TimeSeriesChart.js';
 import { DAY_MS } from './timeSeriesMath.js';

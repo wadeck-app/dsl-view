@@ -2,7 +2,7 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { ChartSwatch, type SwatchDash, type SwatchShape } from './_ChartSwatch.js';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 
 /** One entry of a `ChartLegend`: a marker and its words. */
 export interface ChartLegendEntry {

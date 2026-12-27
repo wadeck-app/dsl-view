@@ -2,7 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { FLOATING_TOOLTIP, portalHost } from './_tooltipCard.js';
+import { FLOATING_TOOLTIP, portalHost } from '../_tooltipCard.js';
 import { bridgeY, layoutSpark, nearestIndex, placeTooltip, pointAnnouncement, pointsProblem, pointText, SPARK_H, SPARK_W, stepIndex, xOf, type Size, type SparkPoint } from './sparkline.js';
 
 export type { SparkPoint } from './sparkline.js';

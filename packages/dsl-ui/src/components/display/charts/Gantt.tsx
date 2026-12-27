@@ -2,13 +2,13 @@ import React from 'react';
 
 import { reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { useElementWidth } from '@dsl-ui/hooks/useElementWidth.js';
-import { Button } from '../controls/buttons/_Button.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
 import { CHART_CARD, CHART_EMPTY_STATE } from './_chartStates.js';
 import { seriesColor } from './chartFormat.js';
 import { ChartFrame, chartMarkProps, useChartHover } from './ChartFrame.js';
 import { ChartAxisText, ChartHitArea, ChartHoverBand, ChartSvg } from './ChartParts.js';
-import { iconComponentByName } from './iconByName.js';
-import { Skeleton } from './Skeleton.js';
+import { iconComponentByName } from '../iconByName.js';
+import { Skeleton } from '../Skeleton.js';
 
 /**
  * One bar of a Gantt: a span on the shared axis, on the row named `row`. A row can hold several bars.

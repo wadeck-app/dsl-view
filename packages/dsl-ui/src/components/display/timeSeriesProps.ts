@@ -1,5 +1,5 @@
 import { getErrorMessage } from '@dsl-ui/utils/errors.js';
-import { seriesColor } from './chartFormat.js';
+import { seriesColor } from './charts/chartFormat.js';
 import type { TimeWindow, XFormat } from './timeSeriesMath.js';
 
 // What TimeSeriesChart and TimeBrush do with the props they receive. The props of a DSL node are whatever the author or the

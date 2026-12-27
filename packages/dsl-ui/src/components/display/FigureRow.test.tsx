@@ -5,7 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FigureRow, type Figure, type FigureRowProps } from './FigureRow.js';
-import type { SparkPoint } from './sparkline.js';
+import type { SparkPoint } from './charts/sparkline.js';
 
 // jsdom has no PointerEvent: without one fireEvent.pointer* sends a plain Event with no clientX or pointerType.
 // Same stand-in as AppShellMenu.test.tsx, plus pointerType; unstubGlobals (vitest.config.ts) restores the global.

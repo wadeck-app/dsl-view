@@ -3,8 +3,8 @@ import React from 'react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
 import { TrendMark } from './_TrendMark.js';
-import { SparklineView } from './SparklineView.js';
-import { pointsFromValues, pointsProblem, show, sparkValuesProblem, type SparkPoint } from './sparkline.js';
+import { SparklineView } from './charts/SparklineView.js';
+import { pointsFromValues, pointsProblem, show, sparkValuesProblem, type SparkPoint } from './charts/sparkline.js';
 
 export interface FigureTrend {
 	/** 'none' = no direction known (shown as a dash). Never coloured good or bad: the component does not know the goal of a figure. */

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { FloatingTip } from './_FloatingTip.js';
+import { FloatingTip } from '../_FloatingTip.js';
 
 export { FloatingTip };
 
