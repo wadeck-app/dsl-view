@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resetReportedMessages } from '../dev/reportOnce.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 import { HeaderActions, HeaderActionsProvider, HeaderActionsSlot } from './HeaderActions.js';
 
 beforeEach(() => resetReportedMessages());

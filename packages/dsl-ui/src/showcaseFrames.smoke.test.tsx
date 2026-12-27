@@ -10,7 +10,7 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { HeaderActionsProvider, HeaderActionsSlot } from './components/layout/HeaderActions.js';
+import { HeaderActionsProvider, HeaderActionsSlot } from './components/layout/header/HeaderActions.js';
 import { RouterProvider } from './components/navigation/RouterProvider.js';
 import { ToastProvider } from './components/overlay/Toast.js';
 

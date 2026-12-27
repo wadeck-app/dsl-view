@@ -5,7 +5,7 @@ export * from './Collapsible.js';
 export * from './Divider.js';
 export * from './split/ResizeHandle.js';
 export * from './split/SplitPane.js';
-export * from './HeaderActions.js';
+export * from './header/HeaderActions.js';
 export * from './HorizontalStack.js';
 export * from './PageContent.js';
 export * from './Section.js';

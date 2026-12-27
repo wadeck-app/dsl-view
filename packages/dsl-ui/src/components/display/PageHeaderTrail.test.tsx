@@ -6,7 +6,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
-import { HeaderActions, HeaderActionsProvider, HeaderActionsSlot, useHeaderActionsFilled } from '../layout/HeaderActions.js';
+import { HeaderActions, HeaderActionsProvider, HeaderActionsSlot, useHeaderActionsFilled } from '../layout/header/HeaderActions.js';
 import { PageHeader } from './PageHeader.js';
 
 beforeEach(() => resetReportedMessages());
