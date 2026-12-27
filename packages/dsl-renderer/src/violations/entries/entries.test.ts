@@ -5,8 +5,8 @@ import { forkBudget, forkContract, noDuplicateOfDslUi, noStylingInBusiness } fro
 import { rule as forkBudgetRule } from './forkBudget.js';
 import { rule as componentSizeRule } from './componentSize.js';
 import { rule as componentHasStoryRule } from './componentHasStory.js';
-import { rule as noGlueRule } from './noGlueInBusiness.js';
-import { rule as noGlueViaHelperRule } from './noGlueViaHelper.js';
+import { rule as noGlueRule } from './glue/noGlueInBusiness.js';
+import { rule as noGlueViaHelperRule } from './glue/noGlueViaHelper.js';
 import { rule as noCssScopeRule } from './noCssScope.js';
 import { rule as experimentExpiryRule } from './experimentExpiry.js';
 import { rule as experimentActiveRule } from './experimentActive.js';
