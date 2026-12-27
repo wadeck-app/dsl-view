@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { TimePicker } from '../TimePicker.js';
+import { TimePicker } from '../dates/TimePicker.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 export interface FieldTimeProps {

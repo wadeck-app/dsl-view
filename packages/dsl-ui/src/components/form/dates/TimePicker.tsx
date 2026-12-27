@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, ChevronUp, Clock } from 'lucide-react';
-import type { FieldControlProps } from './fields/FieldWrapper.js';
+import type { FieldControlProps } from '../fields/FieldWrapper.js';
 import { usesTwelveHourClock, useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import { normalizeMinuteStep, stepMinutesDown, stepMinutesUp } from './timeStep.js';
 

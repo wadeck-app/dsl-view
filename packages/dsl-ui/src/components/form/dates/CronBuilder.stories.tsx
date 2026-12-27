@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { CronBuilder } from './CronBuilder.js';
-import { FieldText } from './fields/FieldText.js';
+import { FieldText } from '../fields/FieldText.js';
 
 const meta: Meta<typeof CronBuilder> = {
 	title: 'Form/CronBuilder',

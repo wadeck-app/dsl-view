@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { DatePicker } from '../DatePicker.js';
+import { DatePicker } from '../dates/DatePicker.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 export interface FieldDateProps {

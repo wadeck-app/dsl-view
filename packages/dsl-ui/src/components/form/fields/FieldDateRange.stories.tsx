@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { FieldDateRange } from './FieldDateRange.js';
-import type { DateRange } from '../DateRangePicker.js';
+import type { DateRange } from '../dates/DateRangePicker.js';
 
 const meta: Meta<typeof FieldDateRange> = {
 	title: 'Form/FieldDateRange',

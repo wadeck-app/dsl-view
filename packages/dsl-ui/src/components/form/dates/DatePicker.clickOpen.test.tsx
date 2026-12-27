@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { FieldDate } from './fields/FieldDate.js';
+import { FieldDate } from '../fields/FieldDate.js';
 
 function Harness() {
 	const [value, setValue] = useState<Date | null>(null);

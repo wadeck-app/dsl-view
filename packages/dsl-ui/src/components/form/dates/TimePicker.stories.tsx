@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { TimePicker } from './TimePicker.js';
-import { FieldTime } from './fields/FieldTime.js';
+import { FieldTime } from '../fields/FieldTime.js';
 
 const meta: Meta<typeof TimePicker> = {
 	title: 'Form/TimePicker',

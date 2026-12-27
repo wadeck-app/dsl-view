@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { DateRangePicker, type DateRange } from '../DateRangePicker.js';
+import { DateRangePicker, type DateRange } from '../dates/DateRangePicker.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 export interface FieldDateRangeProps {

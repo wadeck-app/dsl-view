@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Eye } from 'lucide-react';
 
-import { DateRangePicker, type DateRange } from '../components/form/DateRangePicker.js';
+import { DateRangePicker, type DateRange } from '../components/form/dates/DateRangePicker.js';
 import { Drawer } from '../components/overlay/Drawer.js';
 import { DataTable, ColumnHelpers, type TableColumn } from '../components/table/DataTable.js';
 import { Pagination } from '../components/table/Pagination.js';

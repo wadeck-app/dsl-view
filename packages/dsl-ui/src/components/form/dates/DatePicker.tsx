@@ -5,7 +5,7 @@ import { useDateFormat } from '@dsl-ui/dates/DateFormatContext.js';
 import * as Popover from '@radix-ui/react-popover';
 import { addMonths, format, isAfter, isBefore, isEqual, isSameMonth, isSameYear, isToday, parse, startOfMonth, subMonths } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { FieldControlProps } from './fields/FieldWrapper.js';
+import type { FieldControlProps } from '../fields/FieldWrapper.js';
 import { validDateFormat } from '@dsl-ui/utils/format/validDateFormat.js';
 
 // Full class names: Tailwind reads the source text.
