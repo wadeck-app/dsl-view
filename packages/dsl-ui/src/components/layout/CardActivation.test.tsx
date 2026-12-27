@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Card } from './Card.js';
+import { Card } from './cards/Card.js';
 
 function renderCard(onClick: () => void) {
 	return render(

@@ -9,7 +9,7 @@ import { Avatar } from './display/Avatar.js';
 import { Badge } from './display/Badge.js';
 import { Progress } from './display/Progress.js';
 import { Tag } from './display/Tag.js';
-import { Card } from './layout/Card.js';
+import { Card } from './layout/cards/Card.js';
 import { Link } from './navigation/Link.js';
 import { Drawer } from './overlay/Drawer.js';
 

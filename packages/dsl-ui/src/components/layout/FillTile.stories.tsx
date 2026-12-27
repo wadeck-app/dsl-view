@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 import { Chart } from '../display/Chart.js';
-import { Card } from './Card.js';
+import { Card } from './cards/Card.js';
 import { HorizontalStack } from './HorizontalStack.js';
 import { ScrollArea } from './split/ScrollArea.js';
-import { StatTile } from './StatTile.js';
+import { StatTile } from './cards/StatTile.js';
 import { VerticalStack } from './VerticalStack.js';
 
 const meta: Meta = {

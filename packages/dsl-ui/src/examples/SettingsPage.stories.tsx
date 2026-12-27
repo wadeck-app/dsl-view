@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../components/controls/buttons/_Button.js';
 import { Breadcrumb } from '../components/navigation/Breadcrumb.js';
 import { Tabs } from '../components/navigation/Tabs.js';
-import { Card } from '../components/layout/Card.js';
+import { Card } from '../components/layout/cards/Card.js';
 import { CardActions } from '../components/layout/actions/CardActions.js';
 import { PageHeader } from '../components/display/PageHeader.js';
 import { FieldText } from '../components/form/fields/FieldText.js';

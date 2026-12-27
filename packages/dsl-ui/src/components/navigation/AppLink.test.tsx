@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppLink, usableLinkTarget } from './AppLink.js';
 import { Badge } from '../display/Badge.js';
-import { StatTile } from '../layout/StatTile.js';
+import { StatTile } from '../layout/cards/StatTile.js';
 
 function Where() {
 	const loc = useLocation();

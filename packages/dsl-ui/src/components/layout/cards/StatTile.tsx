@@ -1,8 +1,8 @@
 import React from 'react';
-import { Skeleton } from '../display/Skeleton.js';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Skeleton } from '@dsl-ui/components/display/Skeleton.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
-import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
+import { AppLink, usableLinkTarget } from '@dsl-ui/components/navigation/AppLink.js';
 
 export interface StatTileTrend {
     value: number;

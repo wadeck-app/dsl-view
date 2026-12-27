@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
-import { Badge } from '../display/Badge.js';
+import { Badge } from '@dsl-ui/components/display/Badge.js';
 import { Card } from './Card.js';
 
 const meta: Meta<typeof Card> = {

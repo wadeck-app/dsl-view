@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { StatTile } from '../layout/StatTile.js';
+import { StatTile } from '../layout/cards/StatTile.js';
 import { ThemeScope } from '../layout/ThemeScope.js';
 import { FigureRow, type Figure } from './FigureRow.js';
 import { SparklineView } from './SparklineView.js';

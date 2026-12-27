@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error - plain JS preset, no type declarations
 import preset from '../../../tailwind-preset.js';
-import { Card } from './Card.js';
+import { Card } from './cards/Card.js';
 import { ScrollArea } from './split/ScrollArea.js';
 
 const body = (container: HTMLElement) => container.querySelector('[data-testid="child"]')!.parentElement as HTMLElement;
