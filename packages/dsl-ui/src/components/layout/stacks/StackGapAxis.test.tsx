@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { HorizontalStack } from './stacks/HorizontalStack.js';
-import { VerticalStack } from './stacks/VerticalStack.js';
+import { HorizontalStack } from './HorizontalStack.js';
+import { VerticalStack } from './VerticalStack.js';
 
 // A wrapping row with wide columns and tight rows (gapX 12, gapY 5 in the machine app): one prop per axis, the values of `gap`.
 describe('stack gapX and gapY', () => {

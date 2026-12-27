@@ -1,8 +1,8 @@
 import { createRef } from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { HorizontalStack } from './stacks/HorizontalStack.js';
-import { VerticalStack } from './stacks/VerticalStack.js';
+import { HorizontalStack } from './HorizontalStack.js';
+import { VerticalStack } from './VerticalStack.js';
 
 // Code that measures a stack (a width observer, a scroll lookup) needs its element.
 describe('stack elementRef', () => {

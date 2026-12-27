@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 
-import { HorizontalStack } from './stacks/HorizontalStack.js';
-import { VerticalStack } from './stacks/VerticalStack.js';
+import { HorizontalStack } from './HorizontalStack.js';
+import { VerticalStack } from './VerticalStack.js';
 
 beforeEach(() => {
 	resetReportedMessages();

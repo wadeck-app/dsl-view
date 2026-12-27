@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Tooltip } from '../overlay/Tooltip.js';
-import { HorizontalStack } from './stacks/HorizontalStack.js';
-import { VerticalStack } from './stacks/VerticalStack.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
+import { HorizontalStack } from './HorizontalStack.js';
+import { VerticalStack } from './VerticalStack.js';
 
 describe('a Tooltip around a stack', () => {
 	it.each([

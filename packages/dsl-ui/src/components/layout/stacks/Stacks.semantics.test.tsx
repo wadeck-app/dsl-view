@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { HorizontalStack } from './stacks/HorizontalStack.js';
-import { VerticalStack } from './stacks/VerticalStack.js';
+import { HorizontalStack } from './HorizontalStack.js';
+import { VerticalStack } from './VerticalStack.js';
 
 afterEach(() => {
 	vi.restoreAllMocks();
