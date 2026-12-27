@@ -1,4 +1,4 @@
-// Test kit, never published (excluded from the build, see tsconfig.json): a stand-in for a host's source and action types.
+// Test kit: a stand-in for a host's source and action types. Published as `@wadeck-app/dsl-renderer/testkit` so a package that tests against the renderer imports it instead of copying it.
 //
 // dsl-renderer owns no request code any more: a `$sources` entry is read by the host's `$type: http`, an `$actions` entry is sent by the host's
 // `$type: http`, a `$queries` entry by its `$type: get`. A test that only needs "something answers a request" registers this fake and gets a

@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DataTable } from './DataTable.js';
 import type { TableColumn } from './DataTable.js';
-import { fakeHost } from '@dsl-ui/fakeHost.testkit.js';
+import { fakeHost } from '@wadeck-app/dsl-renderer/testkit';
 
 type Row = Record<string, unknown>;
 type Deferred = { promise: Promise<unknown>; resolve: (v: unknown) => void; reject: (e: Error) => void };

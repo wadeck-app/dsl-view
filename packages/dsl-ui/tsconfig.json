@@ -10,7 +10,8 @@
 		"types": ["@testing-library/jest-dom"],
 		"paths": {
 			"@dsl-ui/*": ["./src/*"],
-			"@dsl-renderer/*": ["../dsl-renderer/src/*"]
+			"@dsl-renderer/*": ["../dsl-renderer/src/*"],
+			"@wadeck-app/dsl-renderer/testkit": ["../dsl-renderer/dist/fakeHost.testkit.d.ts"]
 		}
 	},
 	"references": [

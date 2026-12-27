@@ -29,6 +29,8 @@ export default defineConfig({
 	resolve: {
 		alias: [
 			{ find: '@dsl-ui', replacement: path.resolve(__dirname, './src') },
+			// dsl-ui's own node_modules holds a published dsl-renderer without the testkit: the tests take the workspace build.
+			{ find: '@wadeck-app/dsl-renderer/testkit', replacement: path.resolve(__dirname, '../dsl-renderer/dist/fakeHost.testkit.js') },
 			{ find: '@dsl-renderer', replacement: path.resolve(__dirname, '../dsl-renderer/src') },
 			// Stub @floating-ui/react-dom with a synchronous implementation for tests.
 			// The real useFloating calls computePosition() (async) then ReactDOM.flushSync(setState),

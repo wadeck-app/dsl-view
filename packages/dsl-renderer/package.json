@@ -39,6 +39,10 @@
 			"import": "./dist/build/routesGenerator.js",
 			"types": "./dist/build/routesGenerator.d.ts"
 		},
+		"./testkit": {
+			"import": "./dist/fakeHost.testkit.js",
+			"types": "./dist/fakeHost.testkit.d.ts"
+		},
 		"./build/urlNormalizer": {
 			"import": "./dist/build/urlNormalizer.js",
 			"types": "./dist/build/urlNormalizer.d.ts"
