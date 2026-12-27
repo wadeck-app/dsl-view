@@ -750,6 +750,19 @@ describe('entriesGenerator Vite plugin', () => {
 		expect(text).toContain("from '../../../dsl-renderer/src/engine/DslRenderer.js'");
 	});
 
+	it('writes a README.md next to entries.tsx, and leaves it untouched when its content is unchanged', () => {
+		const { plugin, output } = setup({ withRenderer: true });
+		(plugin.buildStart as unknown as Hook)();
+		const readme = path.join(path.dirname(output), 'README.md');
+		expect(fs.readFileSync(readme, 'utf-8')).toContain('never edit or move');
+		expect(fs.readFileSync(readme, 'utf-8')).toContain('`entries.tsx`');
+		const before = fs.statSync(readme).mtimeMs;
+		fs.utimesSync(readme, new Date(1000), new Date(1000));
+		(plugin.buildStart as unknown as Hook)();
+		expect(fs.statSync(readme).mtimeMs).toBe(1000);
+		expect(before).not.toBe(1000);
+	});
+
 	it('imports by package name when it runs as an installed package (no dsl-renderer next to it)', () => {
 		const { plugin, output } = setup({ withRenderer: false });
 		(plugin.buildStart as unknown as Hook)();

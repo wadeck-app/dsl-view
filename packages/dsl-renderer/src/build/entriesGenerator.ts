@@ -1341,6 +1341,16 @@ export interface EntriesGeneratorOptions {
 	monorepoRoot?: string;
 }
 
+// The folder of a generated file documents itself (a folder without a README is refused by the layout rules, and agents cannot write in a generated folder).
+export const ENTRIES_README = [
+	'# generated',
+	'',
+	'Written by `entriesGenerator` (`@wadeck-app/dsl-renderer`) at every build and dev-server start; never edit or move.',
+	'',
+	'- `entries.tsx`: the table of dsl-ui components offered to module views, with their imports and prop coercions.',
+	'',
+].join('\n');
+
 export function entriesGenerator(options: EntriesGeneratorOptions = {}): Plugin {
 	let appRoot = '';
 	let outputPath = '';
@@ -1355,6 +1365,7 @@ export function entriesGenerator(options: EntriesGeneratorOptions = {}): Plugin 
 		const content = buildEntriesFile(appRoot, watchDirs, undefined, buildOptions);
 		fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 		writeIfChanged(outputPath, content);
+		writeIfChanged(path.join(path.dirname(outputPath), 'README.md'), ENTRIES_README);
 	}
 
 	return {
