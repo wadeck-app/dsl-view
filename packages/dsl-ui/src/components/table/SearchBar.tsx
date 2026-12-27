@@ -8,12 +8,12 @@ import { Button } from '../controls/buttons/_Button.js';
 
 // @formatter:off
 // 'sm' matches ChipButton's geometry (py-0.5 text-xs, 12px icon) for mixed toolbars.
-// 'md' matches DateRangePicker's trigger height (py-1.5 + text-sm + border) for toolbars
-// that mix a SearchBar with a DateRangePicker or other Field-level control.
+// 'md' is 38px (py-2 + text-sm + border): the height of a md Button and of the Field* controls and DateRangePicker trigger,
+// so a SearchBar beside a text button or a date range aligns without any override.
 const SIZE_CLASSES = {
 	md: {
 		icon: 'h-3.5 w-3.5',
-		input: 'px-2 py-1.5 pl-7 text-sm',
+		input: 'px-2 py-2 pl-7 text-sm',
 	},
 	sm: {
 		icon: 'h-3 w-3',

@@ -62,7 +62,7 @@ describe('PageHeader icon', () => {
 describe('SearchBar size', () => {
 	it.each([['large'], ['']])('uses the default (md) geometry for the unknown size %j and lists the allowed ones', (size) => {
 		render(<SearchBar value="" onChange={() => {}} size={size as never} />);
-		expect(screen.getByRole('searchbox')).toHaveClass('px-2', 'py-1.5', 'pl-7', 'text-sm');
+		expect(screen.getByRole('searchbox')).toHaveClass('px-2', 'py-2', 'pl-7', 'text-sm');
 		expect(warn).toHaveBeenCalledTimes(1);
 		expect(String(warn.mock.calls[0]?.[0])).toContain(size === '' ? 'unknown size ""' : 'unknown size "large"');
 		expect(String(warn.mock.calls[0]?.[0])).toContain('Allowed values: md, sm');

@@ -160,13 +160,13 @@ describe('SearchBar', () => {
 		});
 	});
 
-	// 'md' matches DateRangePicker's trigger height (py-1.5).
-	it('defaults to the DateRangePicker-matching geometry (14px icon, py-1.5 text-sm input)', () => {
+	// 'md' matches md Button and Field height (38px, py-2).
+	it('defaults to the md Button geometry (14px icon, py-2 text-sm input)', () => {
 		render(<SearchBar value="" onChange={() => {}} />);
 		const icon = screen.getByRole('search').querySelector('svg');
 		expect(icon).toHaveClass('h-3.5', 'w-3.5');
 		const input = screen.getByRole('searchbox');
-		expect(input).toHaveClass('py-1.5', 'text-sm');
+		expect(input).toHaveClass('py-2', 'text-sm');
 	});
 
 	// The prop FilterBar relies on to match ChipButton's scale.
