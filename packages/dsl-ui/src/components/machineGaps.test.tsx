@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ButtonAction } from './controls/buttons/ButtonAction.js';
 import { Text } from './display/text/Text.js';
-import { Progress } from './display/Progress.js';
+import { Progress } from './display/feedback/Progress.js';
 import { Dialog } from './overlay/Dialog.js';
 import { FieldReadOnly } from './form/fields/FieldReadOnly.js';
 import { DataTable } from './table/DataTable.js';

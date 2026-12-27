@@ -23,7 +23,7 @@ import { Button } from '../controls/buttons/_Button.js';
 import { IconButton } from '../controls/buttons/IconButton.js';
 import { Checkbox } from '../controls/toggles/Checkbox.js';
 import { Badge } from '../display/Badge.js';
-import { Skeleton } from '../display/Skeleton.js';
+import { Skeleton } from '../display/feedback/Skeleton.js';
 import { BADGE_VARIANTS } from '../display/Badge.js';
 import type { BadgeVariant } from '../display/Badge.js';
 import { iconByName } from '../display/icons/iconByName.js';

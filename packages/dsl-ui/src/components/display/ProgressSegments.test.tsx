@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Progress } from './Progress.js';
+import { Progress } from './feedback/Progress.js';
 
 // A bar that splits one total into several outcomes (running, failed, waiting, done): one stacked bar, in segments, with the words read aloud.
 describe('Progress segments', () => {

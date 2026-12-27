@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Progress } from './Progress.js';
+import { Progress } from './feedback/Progress.js';
 
 // The label is shown above the bar; a screen reader must hear it as the NAME of the progressbar, not only as loose text next to it.
 describe('Progress label names the bar', () => {

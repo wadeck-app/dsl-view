@@ -8,8 +8,8 @@ import { Checkbox } from '@dsl-ui/components/controls/toggles/Checkbox.js';
 import { FieldSelect } from '@dsl-ui/components/form/fields/FieldSelect.js';
 import { FieldText } from '@dsl-ui/components/form/fields/FieldText.js';
 import { Badge } from '@dsl-ui/components/display/Badge.js';
-import { Progress } from '@dsl-ui/components/display/Progress.js';
-import { Skeleton } from '@dsl-ui/components/display/Skeleton.js';
+import { Progress } from '@dsl-ui/components/display/feedback/Progress.js';
+import { Skeleton } from '@dsl-ui/components/display/feedback/Skeleton.js';
 
 const meta: Meta<typeof ThemeScope> = {
 	title: 'Layout/ThemeScope',

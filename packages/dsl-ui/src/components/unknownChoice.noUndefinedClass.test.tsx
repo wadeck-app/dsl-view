@@ -7,7 +7,7 @@ import { CheckboxGroup } from './controls/toggles/CheckboxGroup.js';
 import { RadioGroup } from './controls/toggles/RadioGroup.js';
 import { Avatar } from './display/images/Avatar.js';
 import { Badge } from './display/Badge.js';
-import { Progress } from './display/Progress.js';
+import { Progress } from './display/feedback/Progress.js';
 import { Tag } from './display/Tag.js';
 import { Card } from './layout/cards/Card.js';
 import { Link } from './navigation/Link.js';

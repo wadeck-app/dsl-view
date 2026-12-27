@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { useOverflowsY } from '@dsl-ui/utils/dom/useOverflowsY.js';
-import type { BadgeVariant } from './Badge.js';
+import type { BadgeVariant } from '../Badge.js';
 
 // @formatter:off
 // The subtle pairs of Badge, so a view can swap a Badge for a Notice (same `label` and `variant`).

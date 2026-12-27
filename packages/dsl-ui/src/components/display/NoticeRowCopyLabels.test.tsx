@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { NoticeRow } from './NoticeRow.js';
+import { NoticeRow } from './feedback/NoticeRow.js';
 
 afterEach(() => {
 	vi.unstubAllGlobals();

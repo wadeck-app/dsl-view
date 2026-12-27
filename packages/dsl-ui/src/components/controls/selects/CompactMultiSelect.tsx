@@ -6,7 +6,7 @@ import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { Badge } from '@dsl-ui/components/display/Badge.js';
-import { portalHost } from '@dsl-ui/components/display/_tooltipCard.js';
+import { portalHost } from '@dsl-ui/components/display/feedback/_tooltipCard.js';
 import type { FieldSelectOption } from '@dsl-ui/components/form/fields/FieldSelect.js';
 import { SearchBar } from '@dsl-ui/components/table/SearchBar.js';
 import { COMPACT_CHEVRON_BASE, COMPACT_CONTROL_BASE, COMPACT_CONTROL_SIZES } from './_compactControl.js';

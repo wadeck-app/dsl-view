@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Badge } from './Badge.js';
-import { Banner } from './Banner.js';
-import { Notice } from './Notice.js';
-import { NoticeRow } from './NoticeRow.js';
+import { Banner } from './feedback/Banner.js';
+import { Notice } from './feedback/Notice.js';
+import { NoticeRow } from './feedback/NoticeRow.js';
 
 // The meaning of a variant is observable without reading a class: tests of an app assert on data-variant.
 describe('data-variant on the variant components', () => {

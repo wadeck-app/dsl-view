@@ -2,7 +2,7 @@ import { dataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { ChevronDown, Info, TriangleAlert } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 
-import { IconButton } from '../controls/buttons/IconButton.js';
+import { IconButton } from '@dsl-ui/components/controls/buttons/IconButton.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 

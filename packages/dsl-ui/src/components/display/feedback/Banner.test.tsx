@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import type { BadgeVariant } from './Badge.js';
+import type { BadgeVariant } from '../Badge.js';
 import { Banner } from './Banner.js';
 import type { BannerVariant } from './Banner.js';
 

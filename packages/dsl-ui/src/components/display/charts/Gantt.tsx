@@ -8,7 +8,7 @@ import { seriesColor } from './chartFormat.js';
 import { ChartFrame, chartMarkProps, useChartHover } from './ChartFrame.js';
 import { ChartAxisText, ChartHitArea, ChartHoverBand, ChartSvg } from './ChartParts.js';
 import { iconComponentByName } from '../icons/iconByName.js';
-import { Skeleton } from '../Skeleton.js';
+import { Skeleton } from '../feedback/Skeleton.js';
 
 /**
  * One bar of a Gantt: a span on the shared axis, on the row named `row`. A row can hold several bars.

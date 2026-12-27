@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Circle, CircleHelp, Minus, X } from 'lucide-react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { InfoTip } from './InfoTip.js';
+import { InfoTip } from './feedback/InfoTip.js';
 import { renderInlineCode } from './text/inlineCode.js';
 
 /**

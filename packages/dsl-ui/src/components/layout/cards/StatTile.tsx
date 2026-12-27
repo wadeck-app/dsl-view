@@ -1,5 +1,5 @@
 import React from 'react';
-import { Skeleton } from '@dsl-ui/components/display/Skeleton.js';
+import { Skeleton } from '@dsl-ui/components/display/feedback/Skeleton.js';
 import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 import { AppLink, usableLinkTarget } from '@dsl-ui/components/navigation/AppLink.js';

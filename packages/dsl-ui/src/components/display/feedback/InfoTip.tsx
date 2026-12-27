@@ -1,6 +1,6 @@
 import React from 'react';
 import { Info } from 'lucide-react';
-import { IconButton } from '../controls/buttons/IconButton.js';
+import { IconButton } from '@dsl-ui/components/controls/buttons/IconButton.js';
 
 export interface InfoTipProps {
 	/** Accessible name of the button, e.g. "About: Storage". */

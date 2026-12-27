@@ -2,12 +2,12 @@ import { X } from 'lucide-react';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 
-import { ButtonAction } from '../controls/buttons/ButtonAction.js';
-import { CopyButton } from '../controls/buttons/CopyButton.js';
-import { IconButton } from '../controls/buttons/IconButton.js';
+import { ButtonAction } from '@dsl-ui/components/controls/buttons/ButtonAction.js';
+import { CopyButton } from '@dsl-ui/components/controls/buttons/CopyButton.js';
+import { IconButton } from '@dsl-ui/components/controls/buttons/IconButton.js';
 import { bannerIconOf } from './Banner.js';
 import type { BannerVariant } from './Banner.js';
-import { CodeBlock } from './text/CodeBlock.js';
+import { CodeBlock } from '../text/CodeBlock.js';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
