@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ButtonAction } from './controls/buttons/ButtonAction.js';
 import { IconButton } from './controls/buttons/IconButton.js';
-import { FieldText } from './form/FieldText.js';
+import { FieldText } from './form/fields/FieldText.js';
 import { AppLink } from './navigation/AppLink.js';
 import { SearchBar } from './table/SearchBar.js';
 

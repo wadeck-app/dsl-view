@@ -10,7 +10,7 @@ import { buildCalendarGrid } from './calendarUtils.js';
 import { formatDay, formatDayLong, formatDayNumber, formatMonthTitle, noonOfDay, parseDay } from './calendarFormat.js';
 import { DatePicker } from './DatePicker.js';
 import { DateRangePicker } from './DateRangePicker.js';
-import { FieldDateTime } from './FieldDateTime.js';
+import { FieldDateTime } from './fields/FieldDateTime.js';
 import { TimePicker } from './TimePicker.js';
 
 // Local-time constructors on purpose: the pickers work on local calendar days, so these hold in any machine time zone.

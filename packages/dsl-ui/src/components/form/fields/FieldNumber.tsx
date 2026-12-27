@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Checkbox } from '../controls/toggles/Checkbox.js';
+import { Checkbox } from '@dsl-ui/components/controls/toggles/Checkbox.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 const narrowInputClass =

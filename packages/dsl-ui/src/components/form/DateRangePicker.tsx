@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import type { FieldControlProps } from './FieldWrapper.js';
+import type { FieldControlProps } from './fields/FieldWrapper.js';
 import { validDateFormat } from '@dsl-ui/utils/format/validDateFormat.js';
 import { buildCalendarGrid } from './calendarUtils.js';
 import { formatDay, formatDayLong, formatDayNumber, formatMonthTitle } from './calendarFormat.js';

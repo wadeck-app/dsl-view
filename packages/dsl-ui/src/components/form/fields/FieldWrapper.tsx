@@ -1,6 +1,6 @@
 import React, { useEffect, useId } from 'react';
 
-import { useFormContext } from './Form.js';
+import { useFormContext } from '../Form.js';
 
 /** Props a field must spread onto its control so the label and ARIA state reach it. */
 export interface FieldControlProps {

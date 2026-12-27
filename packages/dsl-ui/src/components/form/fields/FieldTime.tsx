@@ -1,22 +1,20 @@
 import React from 'react';
 
-import { DatePicker } from './DatePicker.js';
+import { TimePicker } from '../TimePicker.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
-export interface FieldDateProps {
+export interface FieldTimeProps {
 	label: string;
 	description?: string;
 	/** Small muted text under the field (a format, a hint). It describes the control (aria-describedby). `description` sits above the field. */
 	helpText?: string;
-	value: Date | null;
-	onChange: (date: Date | null) => void;
-	/** Function to determine if a date is disabled. Return true to disable. */
-	isDateDisabled?: (date: Date) => boolean;
-	minDate?: Date;
-	maxDate?: Date;
+	value: string | null;
+	onChange: (value: string | null) => void;
+	is12Hour?: boolean;
+	/** Increment step for minutes (default 1) */
+	minuteStep?: number;
 	placeholder?: string;
 	disabled?: boolean;
-	dateFormat?: string;
 	/** Marks the field required. Handled by FieldWrapper. */
 	required?: boolean;
 	/** Validation message. Handled by FieldWrapper. */
@@ -25,35 +23,31 @@ export interface FieldDateProps {
 
 /**
  * @registryCategory atomic
- * @registryTags field date
+ * @registryTags field time
  * @registryBind formData onChange
  */
-export function FieldDate({
+export function FieldTime({
 	label,
 	description,
 	helpText,
 	value,
 	onChange,
-	isDateDisabled,
-	minDate,
-	maxDate,
+	is12Hour,
+	minuteStep,
 	placeholder,
 	disabled,
-	dateFormat,
 	required,
 	error,
-}: FieldDateProps) {
+}: FieldTimeProps) {
 	return (
 		<FieldWrapper empty={!value} label={label} description={description} helpText={helpText} required={required} error={error}>
-			<DatePicker
+			<TimePicker
 				value={value}
 				onChange={onChange}
-				isDateDisabled={isDateDisabled}
-				minDate={minDate}
-				maxDate={maxDate}
+				is12Hour={is12Hour}
+				minuteStep={minuteStep}
 				placeholder={placeholder}
 				disabled={disabled}
-				dateFormat={dateFormat}
 			/>
 		</FieldWrapper>
 	);

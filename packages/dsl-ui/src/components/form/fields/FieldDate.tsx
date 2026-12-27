@@ -1,17 +1,17 @@
 import React from 'react';
 
-import { DateRangePicker, type DateRange } from './DateRangePicker.js';
+import { DatePicker } from '../DatePicker.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
-export interface FieldDateRangeProps {
+export interface FieldDateProps {
 	label: string;
 	description?: string;
 	/** Small muted text under the field (a format, a hint). It describes the control (aria-describedby). `description` sits above the field. */
 	helpText?: string;
-	value: DateRange;
-	onChange: (range: DateRange) => void;
+	value: Date | null;
+	onChange: (date: Date | null) => void;
 	/** Function to determine if a date is disabled. Return true to disable. */
-	isDisabled?: (date: Date) => boolean;
+	isDateDisabled?: (date: Date) => boolean;
 	minDate?: Date;
 	maxDate?: Date;
 	placeholder?: string;
@@ -25,16 +25,16 @@ export interface FieldDateRangeProps {
 
 /**
  * @registryCategory atomic
- * @registryTags field date range
+ * @registryTags field date
  * @registryBind formData onChange
  */
-export function FieldDateRange({
+export function FieldDate({
 	label,
 	description,
 	helpText,
 	value,
 	onChange,
-	isDisabled,
+	isDateDisabled,
 	minDate,
 	maxDate,
 	placeholder,
@@ -42,13 +42,13 @@ export function FieldDateRange({
 	dateFormat,
 	required,
 	error,
-}: FieldDateRangeProps) {
+}: FieldDateProps) {
 	return (
-		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error}>
-			<DateRangePicker
+		<FieldWrapper empty={!value} label={label} description={description} helpText={helpText} required={required} error={error}>
+			<DatePicker
 				value={value}
 				onChange={onChange}
-				isDisabled={isDisabled}
+				isDateDisabled={isDateDisabled}
 				minDate={minDate}
 				maxDate={maxDate}
 				placeholder={placeholder}

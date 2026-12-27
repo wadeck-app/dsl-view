@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
-import { DatePicker } from './DatePicker.js';
-import { TimePicker } from './TimePicker.js';
+import { DatePicker } from '../DatePicker.js';
+import { TimePicker } from '../TimePicker.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 export interface FieldDateTimeProps {

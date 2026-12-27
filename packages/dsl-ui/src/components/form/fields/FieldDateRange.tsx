@@ -1,20 +1,22 @@
 import React from 'react';
 
-import { TimePicker } from './TimePicker.js';
+import { DateRangePicker, type DateRange } from '../DateRangePicker.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
-export interface FieldTimeProps {
+export interface FieldDateRangeProps {
 	label: string;
 	description?: string;
 	/** Small muted text under the field (a format, a hint). It describes the control (aria-describedby). `description` sits above the field. */
 	helpText?: string;
-	value: string | null;
-	onChange: (value: string | null) => void;
-	is12Hour?: boolean;
-	/** Increment step for minutes (default 1) */
-	minuteStep?: number;
+	value: DateRange;
+	onChange: (range: DateRange) => void;
+	/** Function to determine if a date is disabled. Return true to disable. */
+	isDisabled?: (date: Date) => boolean;
+	minDate?: Date;
+	maxDate?: Date;
 	placeholder?: string;
 	disabled?: boolean;
+	dateFormat?: string;
 	/** Marks the field required. Handled by FieldWrapper. */
 	required?: boolean;
 	/** Validation message. Handled by FieldWrapper. */
@@ -23,31 +25,35 @@ export interface FieldTimeProps {
 
 /**
  * @registryCategory atomic
- * @registryTags field time
+ * @registryTags field date range
  * @registryBind formData onChange
  */
-export function FieldTime({
+export function FieldDateRange({
 	label,
 	description,
 	helpText,
 	value,
 	onChange,
-	is12Hour,
-	minuteStep,
+	isDisabled,
+	minDate,
+	maxDate,
 	placeholder,
 	disabled,
+	dateFormat,
 	required,
 	error,
-}: FieldTimeProps) {
+}: FieldDateRangeProps) {
 	return (
-		<FieldWrapper empty={!value} label={label} description={description} helpText={helpText} required={required} error={error}>
-			<TimePicker
+		<FieldWrapper label={label} description={description} helpText={helpText} required={required} error={error}>
+			<DateRangePicker
 				value={value}
 				onChange={onChange}
-				is12Hour={is12Hour}
-				minuteStep={minuteStep}
+				isDisabled={isDisabled}
+				minDate={minDate}
+				maxDate={maxDate}
 				placeholder={placeholder}
 				disabled={disabled}
+				dateFormat={dateFormat}
 			/>
 		</FieldWrapper>
 	);

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { Button } from '../controls/buttons/_Button.js';
-import { Dialog } from '../overlay/Dialog.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
+import { Dialog } from '@dsl-ui/components/overlay/Dialog.js';
 import { FieldAsyncSelect } from './FieldAsyncSelect.js';
 import { FieldAutocomplete } from './FieldAutocomplete.js';
 import { FieldMultiSelect } from './FieldMultiSelect.js';

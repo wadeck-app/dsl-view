@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { Button } from '../controls/buttons/_Button.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
 import { FieldMultiSelect } from './FieldMultiSelect.js';
 
 const meta: Meta<typeof FieldMultiSelect> = {

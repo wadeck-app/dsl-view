@@ -6,8 +6,8 @@ import { FieldDate } from './FieldDate.js';
 import { FieldTime } from './FieldTime.js';
 import { FieldDateRange } from './FieldDateRange.js';
 import { FieldText } from './FieldText.js';
-import { DatePicker } from './DatePicker.js';
-import { TimePicker } from './TimePicker.js';
+import { DatePicker } from '../DatePicker.js';
+import { TimePicker } from '../TimePicker.js';
 
 /*
  * FieldWrapper renders `<label htmlFor={id}>` and cloneElement's `{id, aria-*}` onto its first child.

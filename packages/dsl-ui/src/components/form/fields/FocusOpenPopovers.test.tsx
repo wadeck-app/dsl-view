@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { FieldAutocomplete } from './FieldAutocomplete.js';
 import { FieldAsyncSelect } from './FieldAsyncSelect.js';
-import { TimePicker } from './TimePicker.js';
+import { TimePicker } from '../TimePicker.js';
 
 const options = [
 	{ value: 'a', label: 'Alpha' },

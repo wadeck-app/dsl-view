@@ -5,7 +5,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics
 import { booleanOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { FIELD_LOOK_CLASS, FIELD_LOOK_INVALID_CLASS, resolveFieldLook } from './fieldLook.js';
 import { FieldWrapper } from './FieldWrapper.js';
 

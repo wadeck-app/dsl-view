@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MockToastProvider, mockToast } from '../test-utils.js';
+import { MockToastProvider, mockToast } from '@dsl-ui/components/test-utils.js';
 import { FieldReadOnly } from './FieldReadOnly.js';
 
 function renderField(props: React.ComponentProps<typeof FieldReadOnly>) {

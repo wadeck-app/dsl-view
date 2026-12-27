@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { addDays, subDays } from 'date-fns';
 
 import { DateRangePicker, type DateRange } from './DateRangePicker.js';
-import { FieldDateRange } from './FieldDateRange.js';
+import { FieldDateRange } from './fields/FieldDateRange.js';
 
 const meta: Meta<typeof DateRangePicker> = {
 	title: 'Form/DateRangePicker',

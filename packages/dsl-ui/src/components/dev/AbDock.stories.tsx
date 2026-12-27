@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 
 import { useState } from 'react';
 
-import { FieldText } from '../form/FieldText.js';
+import { FieldText } from '../form/fields/FieldText.js';
 import { AbDock } from './AbDock.js';
 import { useAbTest } from './useAbTest.js';
 

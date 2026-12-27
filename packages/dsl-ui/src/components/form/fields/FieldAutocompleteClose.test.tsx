@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { Dialog } from '../overlay/Dialog.js';
+import { Dialog } from '@dsl-ui/components/overlay/Dialog.js';
 import { FieldAutocomplete } from './FieldAutocomplete.js';
 
 const OPTIONS = [

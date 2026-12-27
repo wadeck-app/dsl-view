@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PageSizeSelect } from './controls/selects/PageSizeSelect.js';
 import { PageHeader } from './display/PageHeader.js';
-import { FieldAutocomplete } from './form/FieldAutocomplete.js';
+import { FieldAutocomplete } from './form/fields/FieldAutocomplete.js';
 import { SearchBar } from './table/SearchBar.js';
 
 // What a YAML author or a half-loaded source can hand to a prop (see registry.robustness.test.tsx for the sweep that

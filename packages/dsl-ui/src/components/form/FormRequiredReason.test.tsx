@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ButtonSave } from './ButtonSave.js';
 import { ButtonSubmit } from './ButtonSubmit.js';
-import { FieldText } from './FieldText.js';
+import { FieldText } from './fields/FieldText.js';
 import { Form } from './Form.js';
 
 function Harness({ button, required = true }: { button: 'save' | 'submit'; required?: boolean }) {

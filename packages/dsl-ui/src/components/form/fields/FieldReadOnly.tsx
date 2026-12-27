@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 
-import { ToastContext } from '../overlay/Toast.js';
-import { Button } from '../controls/buttons/_Button.js';
+import { ToastContext } from '@dsl-ui/components/overlay/Toast.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 // @formatter:off

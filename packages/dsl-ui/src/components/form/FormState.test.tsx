@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
 import { ButtonSubmit } from './ButtonSubmit.js';
-import { FieldWrapper } from './FieldWrapper.js';
+import { FieldWrapper } from './fields/FieldWrapper.js';
 import { Form, type FormMessage } from './Form.js';
 import { FormMessages } from './FormMessages.js';
 
