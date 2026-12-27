@@ -1,4 +1,4 @@
-import { getErrorMessage } from '@dsl-ui/utils/diagnostics/errors.js';
+import { getErrorMessage } from '@dsl-ui/utils/errors.js';
 import { seriesColor } from './chartFormat.js';
 import type { TimeWindow, XFormat } from './timeSeriesMath.js';
 

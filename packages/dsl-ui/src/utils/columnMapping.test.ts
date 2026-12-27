@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createDateFormatter } from '@dsl-ui/dates/dateFormatter.js';
 import { DEFAULT_DATE_SETTINGS } from '@dsl-ui/dates/dateSettings.js';
 import { resolveColumn, resolveColumns } from './columnMapping.js';
-import type { TableColumn } from '../../components/table/DataTable.js';
+import type { TableColumn } from '../components/table/DataTable.js';
 
 /**
  * The resolved column minus `render`, which is a function and so not worth comparing structurally.

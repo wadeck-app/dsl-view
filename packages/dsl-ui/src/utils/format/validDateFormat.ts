@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 
-import { getErrorMessage } from '@dsl-ui/utils/diagnostics/errors.js';
+import { getErrorMessage } from '@dsl-ui/utils/errors.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 // A fixed date: only whether date-fns accepts the format matters, never what it prints.

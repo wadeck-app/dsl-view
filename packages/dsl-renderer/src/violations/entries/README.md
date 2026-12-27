@@ -1,6 +1,6 @@
 # violations/entries
 
-One file per rule, each re-exporting a single rule of `../rules.ts` as `rule` so the `violations` runner can load it by file.
+One file per rule, each re-exporting a single rule of `../rules.ts` as `rule` so the `violations` runner can load it by file. Kept flat: the published subpath (`@wadeck-app/dsl-renderer/violations/<rule>`) comes from `package.json` exports, and a subfolder would need a `../../` import (banned by `ts/no-deep-relative`).
 
 - `componentHasStory.ts`, `componentSize.ts`, `noLookPinningTests.ts`: component quality rules.
 - `experimentActive.ts`, `experimentExpiry.ts`, `experimentUndeclared.ts`: dated `@experiment` declarations.

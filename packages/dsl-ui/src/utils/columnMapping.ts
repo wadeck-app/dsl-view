@@ -1,5 +1,5 @@
-import { ColumnHelpers } from '../../components/table/DataTable.js';
-import type { TableColumn } from '../../components/table/DataTable.js';
+import { ColumnHelpers } from '../components/table/DataTable.js';
+import type { TableColumn } from '../components/table/DataTable.js';
 
 /**
  * The `format` values a DataTable YAML column can declare, dispatched here to the matching

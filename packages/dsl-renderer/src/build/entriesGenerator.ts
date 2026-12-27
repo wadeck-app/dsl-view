@@ -1154,7 +1154,7 @@ function buildEntriesFileImpl(
 		: `../../../dsl-renderer/src/ComponentRegistry.js`;
 	const lazyBoundaryImport = options?.usePackageImports
 		? `@wadeck-app/dsl-renderer`
-		: `../../../dsl-renderer/src/engine/LazyBoundary.js`;
+		: `../../../dsl-renderer/src/engine/boundaries/LazyBoundary.js`;
 
 	const hasLazyComponent = allDiscovered.some(c => c.lazy);
 	if (hasLazyComponent) {

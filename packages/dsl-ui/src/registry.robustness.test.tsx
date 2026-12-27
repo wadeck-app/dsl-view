@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { resetCoercionWarnings } from '../../dsl-renderer/dist/engine/coerceProp.js';
-import { resetInvalidPropWarnings } from '../../dsl-renderer/dist/engine/warnInvalidNodeProps.js';
+import { resetInvalidPropWarnings } from '../../dsl-renderer/dist/engine/warnings/warnInvalidNodeProps.js';
 import { RouterProvider } from '@dsl-ui/components/navigation/RouterProvider.js';
 import * as nodeSchemas from '@dsl-ui/schemas/generated-node-schemas.js';
 import { ToastProvider } from '@dsl-ui/components/overlay/Toast.js';

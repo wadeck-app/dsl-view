@@ -46,68 +46,68 @@
 			"default": "./dist/violations/publicApi.js"
 		},
 		"./violations/no-styling-in-business": {
-			"types": "./dist/violations/entries/styling/noStylingInBusiness.d.ts",
-			"default": "./dist/violations/entries/styling/noStylingInBusiness.js"
+			"types": "./dist/violations/entries/noStylingInBusiness.d.ts",
+			"default": "./dist/violations/entries/noStylingInBusiness.js"
 		},
 		"./violations/fork-contract": {
-			"types": "./dist/violations/entries/fork/forkContract.d.ts",
-			"default": "./dist/violations/entries/fork/forkContract.js"
+			"types": "./dist/violations/entries/forkContract.d.ts",
+			"default": "./dist/violations/entries/forkContract.js"
 		},
 		"./violations/no-duplicate-of-dsl-ui": {
-			"types": "./dist/violations/entries/fork/noDuplicateOfDslUi.d.ts",
-			"default": "./dist/violations/entries/fork/noDuplicateOfDslUi.js"
+			"types": "./dist/violations/entries/noDuplicateOfDslUi.d.ts",
+			"default": "./dist/violations/entries/noDuplicateOfDslUi.js"
 		},
 		"./violations/fork-budget": {
-			"types": "./dist/violations/entries/fork/forkBudget.d.ts",
-			"default": "./dist/violations/entries/fork/forkBudget.js"
+			"types": "./dist/violations/entries/forkBudget.d.ts",
+			"default": "./dist/violations/entries/forkBudget.js"
 		},
 		"./violations/fork-native-controls": {
-			"types": "./dist/violations/entries/fork/forkNativeControls.d.ts",
-			"default": "./dist/violations/entries/fork/forkNativeControls.js"
+			"types": "./dist/violations/entries/forkNativeControls.d.ts",
+			"default": "./dist/violations/entries/forkNativeControls.js"
 		},
 		"./violations/fork-draws-something": {
-			"types": "./dist/violations/entries/fork/forkDrawsSomething.d.ts",
-			"default": "./dist/violations/entries/fork/forkDrawsSomething.js"
+			"types": "./dist/violations/entries/forkDrawsSomething.d.ts",
+			"default": "./dist/violations/entries/forkDrawsSomething.js"
 		},
 		"./violations/no-handwritten-css": {
-			"types": "./dist/violations/entries/styling/noHandwrittenCss.d.ts",
-			"default": "./dist/violations/entries/styling/noHandwrittenCss.js"
+			"types": "./dist/violations/entries/noHandwrittenCss.d.ts",
+			"default": "./dist/violations/entries/noHandwrittenCss.js"
 		},
 		"./violations/no-look-pinning-tests": {
-			"types": "./dist/violations/entries/styling/noLookPinningTests.d.ts",
-			"default": "./dist/violations/entries/styling/noLookPinningTests.js"
+			"types": "./dist/violations/entries/noLookPinningTests.d.ts",
+			"default": "./dist/violations/entries/noLookPinningTests.js"
 		},
 		"./violations/component-size": {
-			"types": "./dist/violations/entries/component/componentSize.d.ts",
-			"default": "./dist/violations/entries/component/componentSize.js"
+			"types": "./dist/violations/entries/componentSize.d.ts",
+			"default": "./dist/violations/entries/componentSize.js"
 		},
 		"./violations/no-glue-in-business": {
-			"types": "./dist/violations/entries/glue/noGlueInBusiness.d.ts",
-			"default": "./dist/violations/entries/glue/noGlueInBusiness.js"
+			"types": "./dist/violations/entries/noGlueInBusiness.d.ts",
+			"default": "./dist/violations/entries/noGlueInBusiness.js"
 		},
 		"./violations/no-glue-via-helper": {
-			"types": "./dist/violations/entries/glue/noGlueViaHelper.d.ts",
-			"default": "./dist/violations/entries/glue/noGlueViaHelper.js"
+			"types": "./dist/violations/entries/noGlueViaHelper.d.ts",
+			"default": "./dist/violations/entries/noGlueViaHelper.js"
 		},
 		"./violations/no-css-scope": {
-			"types": "./dist/violations/entries/styling/noCssScope.d.ts",
-			"default": "./dist/violations/entries/styling/noCssScope.js"
+			"types": "./dist/violations/entries/noCssScope.d.ts",
+			"default": "./dist/violations/entries/noCssScope.js"
 		},
 		"./violations/experiment-expiry": {
-			"types": "./dist/violations/entries/experiment/experimentExpiry.d.ts",
-			"default": "./dist/violations/entries/experiment/experimentExpiry.js"
+			"types": "./dist/violations/entries/experimentExpiry.d.ts",
+			"default": "./dist/violations/entries/experimentExpiry.js"
 		},
 		"./violations/experiment-active": {
-			"types": "./dist/violations/entries/experiment/experimentActive.d.ts",
-			"default": "./dist/violations/entries/experiment/experimentActive.js"
+			"types": "./dist/violations/entries/experimentActive.d.ts",
+			"default": "./dist/violations/entries/experimentActive.js"
 		},
 		"./violations/experiment-undeclared": {
-			"types": "./dist/violations/entries/experiment/experimentUndeclared.d.ts",
-			"default": "./dist/violations/entries/experiment/experimentUndeclared.js"
+			"types": "./dist/violations/entries/experimentUndeclared.d.ts",
+			"default": "./dist/violations/entries/experimentUndeclared.js"
 		},
 		"./violations/component-has-story": {
-			"types": "./dist/violations/entries/component/componentHasStory.d.ts",
-			"default": "./dist/violations/entries/component/componentHasStory.js"
+			"types": "./dist/violations/entries/componentHasStory.d.ts",
+			"default": "./dist/violations/entries/componentHasStory.js"
 		},
 		"./build/adapters/ZodContractAdapter": {
 			"import": "./dist/build/adapters/ZodContractAdapter.js",
