@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import * as rules from '../rules.js';
 import { forkBudget, forkContract, noDuplicateOfDslUi, noStylingInBusiness } from '../rules.js';
-import { rule as forkBudgetRule } from './forkBudget.js';
+import { rule as forkBudgetRule } from './fork/forkBudget.js';
 import { rule as componentSizeRule } from './componentSize.js';
 import { rule as componentHasStoryRule } from './componentHasStory.js';
 import { rule as noGlueRule } from './glue/noGlueInBusiness.js';
@@ -13,10 +13,10 @@ import { rule as experimentActiveRule } from './experimentActive.js';
 import { rule as experimentUndeclaredRule } from './experimentUndeclared.js';
 import { rule as noLookPinningTestsRule } from './noLookPinningTests.js';
 import { rule as noHandwrittenCssRule } from './noHandwrittenCss.js';
-import { rule as forkDrawsSomethingRule } from './forkDrawsSomething.js';
-import { rule as forkNativeControlsRule } from './forkNativeControls.js';
-import { rule as forkContractRule } from './forkContract.js';
-import { rule as noDuplicateRule } from './noDuplicateOfDslUi.js';
+import { rule as forkDrawsSomethingRule } from './fork/forkDrawsSomething.js';
+import { rule as forkNativeControlsRule } from './fork/forkNativeControls.js';
+import { rule as forkContractRule } from './fork/forkContract.js';
+import { rule as noDuplicateRule } from './fork/noDuplicateOfDslUi.js';
 import { rule as noStylingRule } from './noStylingInBusiness.js';
 
 /*
