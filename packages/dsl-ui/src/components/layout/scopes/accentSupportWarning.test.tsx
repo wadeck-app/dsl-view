@@ -19,7 +19,7 @@ describe('accent support warning', () => {
 
 	it('AccentScope warns when it applies a color the browser cannot evaluate', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { AccentScope } = await import('./scopes/AccentScope.js');
+		const { AccentScope } = await import('./AccentScope.js');
 		render(
 			<AccentScope color="#0284c7">
 				<p>x</p>
@@ -31,7 +31,7 @@ describe('accent support warning', () => {
 
 	it('AccentScope stays silent without a color: nothing is applied, nothing can be unsupported', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { AccentScope } = await import('./scopes/AccentScope.js');
+		const { AccentScope } = await import('./AccentScope.js');
 		render(
 			<AccentScope color={undefined}>
 				<p>x</p>
@@ -42,7 +42,7 @@ describe('accent support warning', () => {
 
 	it('useRootAccent warns when it applies a color the browser cannot evaluate', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { useRootAccent } = await import('./scopes/useRootAccent.js');
+		const { useRootAccent } = await import('./useRootAccent.js');
 		function Probe({ color }: { color: string | undefined }) {
 			useRootAccent(color);
 			return null;
@@ -54,7 +54,7 @@ describe('accent support warning', () => {
 
 	it('useRootAccent stays silent without a color', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { useRootAccent } = await import('./scopes/useRootAccent.js');
+		const { useRootAccent } = await import('./useRootAccent.js');
 		function Probe({ color }: { color: string | undefined }) {
 			useRootAccent(color);
 			return null;
@@ -76,7 +76,7 @@ describe('accent support warning: relative colours', () => {
 		vi.stubEnv('NODE_ENV', 'development');
 		vi.stubGlobal('CSS', { supports: (_property: string, value: string) => !value.includes('from ') });
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { warnIfAccentUnsupported } = await import('./scopes/accent.js');
+		const { warnIfAccentUnsupported } = await import('./accent.js');
 		warnIfAccentUnsupported();
 		expect(warn).toHaveBeenCalledTimes(1);
 		expect(String(warn.mock.calls[0]![0])).toContain('relative');
