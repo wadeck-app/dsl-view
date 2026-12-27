@@ -15,7 +15,7 @@ import { reportLoadFailure } from './loadFailureNotice.js';
 import type { LoadFailureTrigger, ShouldNotifyLoadFailure } from './loadFailureNotice.js';
 import type { ActionErrorInfo, PageSpec } from './pageRunnerUtils.js';
 import { mergeQueriesIntoActions } from './pageRunnerUtils.js';
-import { computeRegistryFingerprint } from '../registryHash.js';
+import { computeRegistryFingerprint } from '../registry/registryHash.js';
 import { useTypedSources } from './useTypedSources.js';
 import type { SourceTypes } from '../sourceTypes.js';
 import type { ActionTypes } from '../actionTypes.js';

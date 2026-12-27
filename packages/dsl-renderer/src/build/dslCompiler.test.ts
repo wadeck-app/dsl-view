@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 import { createRegistry } from '../ComponentRegistry.js';
 import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
-import { computeRegistryFingerprint } from '../registryHash.js';
+import { computeRegistryFingerprint } from '../registry/registryHash.js';
 import { compileDslDocument, compileDslPagesDir, COMPILED_DSL_FORMAT_VERSION } from './dslCompiler.js';
 
 const Label: ComponentRegistryEntry = {

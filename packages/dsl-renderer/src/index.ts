@@ -12,8 +12,8 @@ export type { ComponentRegistry, ComponentRegistryEntry, RegistryRenderProps } f
 export { GenericPageRunner } from './pageRunner/GenericPageRunner.js';
 export { ConfirmProvider, useConfirm } from './feedback/confirm.js';
 export type { Confirm, ConfirmProviderProps } from './feedback/confirm.js';
-export { UnknownComponentProvider } from './unknownComponent.js';
-export type { RenderUnknownComponent, UnknownComponentProviderProps } from './unknownComponent.js';
+export { UnknownComponentProvider } from './registry/unknownComponent.js';
+export type { RenderUnknownComponent, UnknownComponentProviderProps } from './registry/unknownComponent.js';
 export { NotifierProvider, useNotifier } from './feedback/notifier.js';
 export type { Notification, Notify, NotifierProviderProps } from './feedback/notifier.js';
 export type { GenericPageRunnerProps } from './pageRunner/GenericPageRunner.js';
@@ -21,7 +21,7 @@ export type { ActionErrorInfo, ActionSpec } from './pageRunner/pageRunnerUtils.j
 export { useQuery } from './useQuery.js';
 export type { QueryRunner, QueryState, UseQueryOptions } from './useQuery.js';
 export type { LoadFailure, LoadFailureTrigger, ShouldNotifyLoadFailure, SourceError } from './pageRunner/loadFailureNotice.js';
-export { computeRegistryFingerprint } from './registryHash.js';
+export { computeRegistryFingerprint } from './registry/registryHash.js';
 export { COMPILED_DSL_FORMAT_VERSION } from './compiledDslArtifact.js';
 export type { CompiledDslArtifact, CompiledDslDiagnostic } from './compiledDslArtifact.js';
 

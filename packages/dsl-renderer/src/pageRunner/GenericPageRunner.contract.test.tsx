@@ -9,7 +9,7 @@ import type { CompiledDslArtifact } from '../compiledDslArtifact.js';
 import { COMPILED_DSL_FORMAT_VERSION } from '../compiledDslArtifact.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { NotifierProvider } from '../feedback/notifier.js';
-import { computeRegistryFingerprint } from '../registryHash.js';
+import { computeRegistryFingerprint } from '../registry/registryHash.js';
 
 // violations-suppress-start: react/no-raw-button test stand-in for a registry entry; dsl-renderer cannot import dsl-ui's Button
 const ProbeEntry: ComponentRegistryEntry = {

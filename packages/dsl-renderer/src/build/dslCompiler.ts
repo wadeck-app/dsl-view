@@ -5,7 +5,7 @@ import { load as parseYaml } from 'js-yaml';
 import type { ComponentRegistry } from '../ComponentRegistry.js';
 import type { CompiledDslArtifact, CompiledDslDiagnostic } from '../compiledDslArtifact.js';
 import { COMPILED_DSL_FORMAT_VERSION } from '../compiledDslArtifact.js';
-import { computeRegistryFingerprint } from '../registryHash.js';
+import { computeRegistryFingerprint } from '../registry/registryHash.js';
 import { findUnknownKeys } from './unknownKeys.js';
 import type { PlacementOptions } from './unknownKeys.js';
 

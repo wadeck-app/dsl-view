@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
 import { createRegistry } from '../ComponentRegistry.js';
-import { UnknownComponentProvider } from '../unknownComponent.js';
+import { UnknownComponentProvider } from '../registry/unknownComponent.js';
 import { DslRenderer } from './DslRenderer.js';
 
 const entry = (name: string, testId: string): ComponentRegistryEntry => ({ name, category: 'atomic', tags: [], render: () => <p data-testid={testId}>{name}</p> });

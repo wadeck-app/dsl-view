@@ -1,4 +1,4 @@
-import type { ComponentRegistry } from './ComponentRegistry.js';
+import type { ComponentRegistry } from '../ComponentRegistry.js';
 
 // Isomorphic (no fs/path/url): this must stay importable from the browser bundle,
 // since GenericPageRunner.tsx calls it at runtime to detect a stale compiled artifact.

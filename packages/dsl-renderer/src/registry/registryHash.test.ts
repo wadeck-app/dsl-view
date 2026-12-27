@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { createRegistry } from './ComponentRegistry.js';
-import type { ComponentRegistryEntry } from './ComponentRegistry.js';
+import { createRegistry } from '../ComponentRegistry.js';
+import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
 import { computeRegistryFingerprint } from './registryHash.js';
 
 const Label: ComponentRegistryEntry = {

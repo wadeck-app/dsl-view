@@ -10,7 +10,7 @@ import { COMPILED_DSL_FORMAT_VERSION } from '../compiledDslArtifact.js';
 import { renderChildren, resolveExpressionValue } from '../engine/DslRenderer.js';
 import { fakeHost } from '../fakeHost.testkit.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
-import { computeRegistryFingerprint } from '../registryHash.js';
+import { computeRegistryFingerprint } from '../registry/registryHash.js';
 
 // Resolves its `value` with the REAL resolveExpressionValue (not a re-implementation) and prints it.
 // violations-suppress-start: react/no-raw-button test stand-in for a registry entry; dsl-renderer cannot import dsl-ui's Button

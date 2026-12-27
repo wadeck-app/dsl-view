@@ -10,7 +10,7 @@ import type { CompiledDslArtifact } from '../compiledDslArtifact.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { fakeHost } from '../fakeHost.testkit.js';
 import { renderChildren } from '../engine/DslRenderer.js';
-import { computeRegistryFingerprint } from '../registryHash.js';
+import { computeRegistryFingerprint } from '../registry/registryHash.js';
 
 // ---------------------------------------------------------------------------
 // Minimal test registry
