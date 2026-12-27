@@ -151,7 +151,7 @@ describe('generated node schemas accept nodes as authored in YAML', () => {
 	});
 
 	it('declares exactly the directives the renderer knows (KNOWN_DSL_KEYS in dsl-renderer)', async () => {
-		const dslKeysPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../dsl-renderer/dist/dslKeys.js');
+		const dslKeysPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../dsl-renderer/dist/validation/dslKeys.js');
 		if (!fs.existsSync(dslKeysPath)) {
 			throw new Error(`dsl-renderer is not built (${dslKeysPath} missing): run \`npm run build\` in packages/dsl-renderer first.`);
 		}

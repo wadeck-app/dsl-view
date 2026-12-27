@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 // The user-level skill `dsl-view-consumer` (owned by claude-owner) points to these sections by name. Renaming one breaks it silently,
 // so the names are pinned: when this fails, update the skill with claude-owner in the same change.
-const ROOT = resolve(__dirname, '../../..');
+const ROOT = resolve(__dirname, '../../../..');
 
 const ANCHORS: ReadonlyArray<{ file: string; heading: string }> = [
 	{ file: '.claude/docs/dsl-renderer-consumer-reference.md', heading: '### The three layers of an app' },

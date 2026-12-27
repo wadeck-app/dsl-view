@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { ActionCall, ActionType } from '../../dsl-renderer/dist/actionTypes.js';
+import type { ActionCall, ActionType } from '../../dsl-renderer/dist/hostTypes/actionTypes.js';
 import { fakeHost } from './fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
