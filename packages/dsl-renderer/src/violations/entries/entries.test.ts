@@ -8,9 +8,9 @@ import { rule as componentHasStoryRule } from './component/componentHasStory.js'
 import { rule as noGlueRule } from './glue/noGlueInBusiness.js';
 import { rule as noGlueViaHelperRule } from './glue/noGlueViaHelper.js';
 import { rule as noCssScopeRule } from './styling/noCssScope.js';
-import { rule as experimentExpiryRule } from './experimentExpiry.js';
-import { rule as experimentActiveRule } from './experimentActive.js';
-import { rule as experimentUndeclaredRule } from './experimentUndeclared.js';
+import { rule as experimentExpiryRule } from './experiment/experimentExpiry.js';
+import { rule as experimentActiveRule } from './experiment/experimentActive.js';
+import { rule as experimentUndeclaredRule } from './experiment/experimentUndeclared.js';
 import { rule as noLookPinningTestsRule } from './styling/noLookPinningTests.js';
 import { rule as noHandwrittenCssRule } from './styling/noHandwrittenCss.js';
 import { rule as forkDrawsSomethingRule } from './fork/forkDrawsSomething.js';
