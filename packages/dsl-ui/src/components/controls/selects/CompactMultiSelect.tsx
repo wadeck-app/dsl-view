@@ -5,7 +5,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
-import { Badge } from '@dsl-ui/components/display/Badge.js';
+import { Badge } from '@dsl-ui/components/display/labels/Badge.js';
 import { portalHost } from '@dsl-ui/components/display/feedback/_tooltipCard.js';
 import type { FieldSelectOption } from '@dsl-ui/components/form/fields/FieldSelect.js';
 import { SearchBar } from '@dsl-ui/components/table/SearchBar.js';

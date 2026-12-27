@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Badge } from './Badge.js';
-import { resetReportedMessages } from '../dev/reportOnce.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 
 describe('Badge', () => {
     it('renders label', () => {

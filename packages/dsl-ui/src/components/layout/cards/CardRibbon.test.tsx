@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
-import type { BadgeVariant } from '@dsl-ui/components/display/Badge.js';
+import type { BadgeVariant } from '@dsl-ui/components/display/labels/Badge.js';
 import { ribbonColourClasses } from './_CardRibbon.js';
 import { Card } from './Card.js';
 

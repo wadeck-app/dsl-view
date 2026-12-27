@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Badge } from '@dsl-ui/components/display/Badge.js';
+import { Badge } from '@dsl-ui/components/display/labels/Badge.js';
 import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
 import { warnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 

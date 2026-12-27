@@ -2,8 +2,8 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
-import { BADGE_SUBTLE_CLASSES } from '@dsl-ui/components/display/Badge.js';
-import type { BadgeVariant } from '@dsl-ui/components/display/Badge.js';
+import { BADGE_SUBTLE_CLASSES } from '@dsl-ui/components/display/labels/Badge.js';
+import type { BadgeVariant } from '@dsl-ui/components/display/labels/Badge.js';
 import { resolveIconProp } from '@dsl-ui/components/display/icons/iconByName.js';
 import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import type { IconComponent, IconName } from '@dsl-ui/components/display/icons/iconByName.js';

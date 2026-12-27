@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 
 import { Button } from '../controls/buttons/_Button.js';
-import { Badge } from '../display/Badge.js';
+import { Badge } from '../display/labels/Badge.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';

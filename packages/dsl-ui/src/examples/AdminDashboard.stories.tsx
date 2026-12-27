@@ -7,7 +7,7 @@ import { Drawer } from '../components/overlay/Drawer.js';
 import { DataTable, ColumnHelpers, type TableColumn } from '../components/table/DataTable.js';
 import { Pagination } from '../components/table/Pagination.js';
 import { SearchBar } from '../components/table/SearchBar.js';
-import { Badge } from '../components/display/Badge.js';
+import { Badge } from '../components/display/labels/Badge.js';
 import { PageHeader } from '../components/display/header/PageHeader.js';
 import { PageContent } from '../components/layout/sections/PageContent.js';
 import { Section } from '../components/layout/sections/Section.js';

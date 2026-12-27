@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowDown, ArrowRight, ArrowUp, Minus } from 'lucide-react';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 
 export interface TrendMarkProps {
 	direction: 'up' | 'down' | 'flat' | 'none';

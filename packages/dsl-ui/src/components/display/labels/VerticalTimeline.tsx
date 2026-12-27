@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Circle, CircleHelp, Minus, X } from 'lucide-react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { InfoTip } from './feedback/InfoTip.js';
-import { renderInlineCode } from './text/inlineCode.js';
+import { InfoTip } from '../feedback/InfoTip.js';
+import { renderInlineCode } from '../text/inlineCode.js';
 
 /**
  * The one list of statuses: the type, the validation and the "allowed values" message all derive from it.

@@ -22,10 +22,10 @@ import React, { createContext, useCallback, useContext, useEffect, useId, useMem
 import { Button } from '../controls/buttons/_Button.js';
 import { IconButton } from '../controls/buttons/IconButton.js';
 import { Checkbox } from '../controls/toggles/Checkbox.js';
-import { Badge } from '../display/Badge.js';
+import { Badge } from '../display/labels/Badge.js';
 import { Skeleton } from '../display/feedback/Skeleton.js';
-import { BADGE_VARIANTS } from '../display/Badge.js';
-import type { BadgeVariant } from '../display/Badge.js';
+import { BADGE_VARIANTS } from '../display/labels/Badge.js';
+import type { BadgeVariant } from '../display/labels/Badge.js';
 import { iconByName } from '../display/icons/iconByName.js';
 import { AppLink } from '../navigation/AppLink.js';
 import { Tooltip } from '../overlay/Tooltip.js';

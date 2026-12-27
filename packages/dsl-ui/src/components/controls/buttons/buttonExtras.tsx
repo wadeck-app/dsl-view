@@ -3,7 +3,7 @@ import React from 'react';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { booleanOf, usableRef } from '@dsl-ui/utils/stack/stackSemantics.js';
 
-import { Badge } from '@dsl-ui/components/display/Badge.js';
+import { Badge } from '@dsl-ui/components/display/labels/Badge.js';
 import { iconByName } from '@dsl-ui/components/display/icons/iconByName.js';
 
 // What ButtonAction and ChipButton share beyond the look: a popup hint, a trailing icon, a count, an element ref. One place, so the two buttons

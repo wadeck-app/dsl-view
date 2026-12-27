@@ -2,7 +2,7 @@ import { act, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Badge } from './Badge.js';
+import { Badge } from './labels/Badge.js';
 
 const root = (container: HTMLElement) => container.firstChild as HTMLElement;
 const ring = (el: HTMLElement) => el.querySelector('[data-loading-ring]');

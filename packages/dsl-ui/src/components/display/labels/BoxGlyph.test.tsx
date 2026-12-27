@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resetReportedMessages } from '../dev/reportOnce.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 import { BoxGlyph, boxStatsProblem, boxZones, type BoxStats } from './BoxGlyph.js';
 
 const stats: BoxStats = { p10: 10, p25: 25, median: 50, p75: 75, p90: 90 };

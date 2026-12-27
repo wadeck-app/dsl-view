@@ -7,7 +7,7 @@ import { ChipButton } from '@dsl-ui/components/controls/buttons/ChipButton.js';
 import { Checkbox } from '@dsl-ui/components/controls/toggles/Checkbox.js';
 import { FieldSelect } from '@dsl-ui/components/form/fields/FieldSelect.js';
 import { FieldText } from '@dsl-ui/components/form/fields/FieldText.js';
-import { Badge } from '@dsl-ui/components/display/Badge.js';
+import { Badge } from '@dsl-ui/components/display/labels/Badge.js';
 import { Progress } from '@dsl-ui/components/display/feedback/Progress.js';
 import { Skeleton } from '@dsl-ui/components/display/feedback/Skeleton.js';
 

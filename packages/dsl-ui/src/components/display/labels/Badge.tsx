@@ -4,14 +4,14 @@ import { LoaderCircle, X } from 'lucide-react';
 import { useWarnMissingOnSolidToken } from '@dsl-ui/utils/colors/onSolidToken.js';
 
 import { HUE_TINT_CLASSES, type ChipColor } from '@dsl-ui/utils/colors/chipColors.js';
-import { iconByName } from './icons/iconByName.js';
-import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { iconByName } from '../icons/iconByName.js';
+import { AppLink, usableLinkTarget } from '@dsl-ui/components/navigation/AppLink.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { reportAuthoringError } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { dataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/colors/hueColors.js';
-import { LoadingRing, LOADING_BUTTON_CLASS, useVisualLoading } from '../controls/buttons/buttonLoading.js';
+import { LoadingRing, LOADING_BUTTON_CLASS, useVisualLoading } from '@dsl-ui/components/controls/buttons/buttonLoading.js';
 
 /**
  * The one list of variant names, as a literal union (the schema generator reads this form, a derived type becomes `unknown` and loses the check).

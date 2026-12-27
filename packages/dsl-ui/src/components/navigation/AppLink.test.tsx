@@ -4,7 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppLink, usableLinkTarget } from './AppLink.js';
-import { Badge } from '../display/Badge.js';
+import { Badge } from '../display/labels/Badge.js';
 import { StatTile } from '../layout/cards/StatTile.js';
 
 function Where() {

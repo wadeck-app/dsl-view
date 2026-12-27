@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { StatTile } from '../layout/cards/StatTile.js';
-import { ThemeScope } from '../layout/scopes/ThemeScope.js';
+import { StatTile } from '@dsl-ui/components/layout/cards/StatTile.js';
+import { ThemeScope } from '@dsl-ui/components/layout/scopes/ThemeScope.js';
 import { FigureRow, type Figure } from './FigureRow.js';
-import { SparklineView } from './charts/SparklineView.js';
-import type { SparkPoint } from './charts/sparkline.js';
+import { SparklineView } from '../charts/SparklineView.js';
+import type { SparkPoint } from '../charts/sparkline.js';
 
 // 14 points, oldest first. `measured: false` is a gap; text/detail are what the data owner wants the tooltip to say.
 function series(values: Array<number | null>, unit: string): SparkPoint[] {

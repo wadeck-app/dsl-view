@@ -3,7 +3,7 @@ import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics
 import { lockedIconSize, useButtonContext } from './buttonContext.js';
 import { Button } from './_Button.js';
 import type { ButtonProps } from './_Button.js';
-import { Badge } from '@dsl-ui/components/display/Badge.js';
+import { Badge } from '@dsl-ui/components/display/labels/Badge.js';
 import { renderIconProp } from '@dsl-ui/components/display/icons/renderIconProp.js';
 import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 

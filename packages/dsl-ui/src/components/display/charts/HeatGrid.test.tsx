@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
-import type { BadgeVariant } from '../Badge.js';
+import type { BadgeVariant } from '../labels/Badge.js';
 import { HEAT_GRID_HUES, HEAT_MAX_SHADE, HeatGrid, heatShade, type HeatGridData, type HeatGridHeader, type HeatGridHue } from './HeatGrid.js';
 
 beforeEach(() => resetReportedMessages());

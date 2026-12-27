@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
 import { useElementWidth } from '@dsl-ui/hooks/useElementWidth.js';
-import { BoxGlyph } from '../BoxGlyph.js';
+import { BoxGlyph } from '../labels/BoxGlyph.js';
 import { CHART_PALETTE } from './chartFormat.js';
 import { ChartFrame, chartMarkProps, useChartHover } from './ChartFrame.js';
 import { ChartAxisText, ChartHitArea, ChartHoverBand, ChartLegend, ChartSvg, ChartYGrid } from './ChartParts.js';
