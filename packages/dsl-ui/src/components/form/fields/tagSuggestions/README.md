@@ -1,4 +1,4 @@
-# components/form/tagSuggestions
+# components/form/fields/tagSuggestions
 
 Tag suggestions for the `suggestions` of `FieldTags`.
 

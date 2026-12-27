@@ -782,6 +782,28 @@ export const VerticalTimelineNodeSchema = baseNode.extend({
 	live: dsl(z.boolean()).default(false),
 });
 
+const FormMessageSchema = z.object({
+	severity: z.enum(['info', 'warning', 'error']),
+	text: z.string(),
+	field: z.string().optional(),
+	blocks: z.boolean().optional(),
+});
+
+export const FormNodeSchema = baseNode.extend({
+	fields: dsl(z.array(z.unknown())).optional(),
+	actions: dsl(z.array(z.unknown())).optional(),
+	initialData: dsl(z.record(z.string(), z.unknown())).optional(),
+	messages: dsl(z.array(FormMessageSchema)).optional(),
+});
+
+export const FormMessagesNodeSchema = baseNode.extend({
+	className: z.string().optional(),
+});
+
+export const UnsavedBadgeNodeSchema = baseNode.extend({
+	hasChanges: dsl(z.boolean()).optional(),
+});
+
 export const ButtonCancelNodeSchema = baseNode.extend({
 	label: z.string().optional(),
 	disabled: dsl(z.boolean()).optional(),
@@ -830,6 +852,15 @@ export const DateRangePickerNodeSchema = baseNode.extend({
 	maxDate: z.unknown().optional(),
 	placeholder: z.string().optional(),
 	dateFormat: z.string().optional(),
+	open: dsl(z.boolean()).optional(),
+});
+
+export const TimePickerNodeSchema = baseNode.extend({
+	bind: z.string().optional(),
+	is12Hour: dsl(z.boolean()).optional(),
+	minuteStep: dsl(z.number()).optional(),
+	disabled: dsl(z.boolean()).optional(),
+	placeholder: z.string().optional(),
 	open: dsl(z.boolean()).optional(),
 });
 
@@ -1098,37 +1129,6 @@ export const FieldWrapperNodeSchema = baseNode.extend({
 	id: z.string().optional(),
 	hideLabel: dsl(z.boolean()).optional(),
 	items: dsl(z.array(z.unknown())).optional(),
-});
-
-const FormMessageSchema = z.object({
-	severity: z.enum(['info', 'warning', 'error']),
-	text: z.string(),
-	field: z.string().optional(),
-	blocks: z.boolean().optional(),
-});
-
-export const FormNodeSchema = baseNode.extend({
-	fields: dsl(z.array(z.unknown())).optional(),
-	actions: dsl(z.array(z.unknown())).optional(),
-	initialData: dsl(z.record(z.string(), z.unknown())).optional(),
-	messages: dsl(z.array(FormMessageSchema)).optional(),
-});
-
-export const FormMessagesNodeSchema = baseNode.extend({
-	className: z.string().optional(),
-});
-
-export const TimePickerNodeSchema = baseNode.extend({
-	bind: z.string().optional(),
-	is12Hour: dsl(z.boolean()).optional(),
-	minuteStep: dsl(z.number()).optional(),
-	disabled: dsl(z.boolean()).optional(),
-	placeholder: z.string().optional(),
-	open: dsl(z.boolean()).optional(),
-});
-
-export const UnsavedBadgeNodeSchema = baseNode.extend({
-	hasChanges: dsl(z.boolean()).optional(),
 });
 
 export const ActionBarNodeSchema = baseNode.extend({

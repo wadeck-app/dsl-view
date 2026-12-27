@@ -8,7 +8,7 @@
 		"src/utils/format/formatBytes.ts",
 		"src/components/display/chartFormat.ts",
 		"src/components/table/persistedFilterCodec.ts",
-		"src/components/form/timeStep.ts",
+		"src/components/form/dates/timeStep.ts",
 		"src/components/display/initials.ts",
 		"src/utils/colors/chipColors.ts",
 		"src/utils/format/columnMapping.ts",

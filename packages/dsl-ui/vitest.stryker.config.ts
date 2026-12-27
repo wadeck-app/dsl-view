@@ -26,7 +26,7 @@ export default defineConfig({
 			'src/components/display/initials.test.ts',
 			'src/components/display/iconByName.test.tsx',
 			'src/components/table/persistedFilterCodec.test.ts',
-			'src/components/form/timeStep.test.ts',
+			'src/components/form/dates/timeStep.test.ts',
 		],
 		// Coverage is measured by Stryker itself.
 		coverage: { enabled: false },

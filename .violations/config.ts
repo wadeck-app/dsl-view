@@ -12,7 +12,7 @@ export default {
     // Test files use raw HTML elements as minimal fixtures — not production UI
     // Stories draw minimal triggers around the component they show. ListChevron (the chevron of the list fields) and the tree node are the primitives themselves: they need
     // tabIndex -1, a mousedown that keeps the focus, no Button chrome; <Button> would change their DOM and look.
-    'react/no-raw-button': { $exclude: ['**/*.test.tsx', '**/*.test.ts', '**/*.stories.tsx', 'packages/dsl-ui/src/components/form/_listParts.tsx', 'packages/dsl-ui/src/components/navigation/TreeNodeItem.tsx'] },
+    'react/no-raw-button': { $exclude: ['**/*.test.tsx', '**/*.test.ts', '**/*.stories.tsx', 'packages/dsl-ui/src/components/form/fields/_listParts.tsx', 'packages/dsl-ui/src/components/navigation/TreeNodeItem.tsx'] },
     'react/no-raw-input':  { $exclude: ['**/*.test.tsx', '**/*.test.ts', '**/*.stories.tsx'] },
     // Test/story files may use inline SVGs as fixtures (rule fix in source, pending package release)
     // _ChartSvg is the one wrapper that holds the chart <svg> (it is the dedicated SVG component the rule asks for).
@@ -59,7 +59,7 @@ export default {
       $exclude: [
         'packages/dsl-ui/src/components/controls/rows/ListRow.tsx',
         'packages/dsl-ui/src/components/display/NoticeRow.tsx',
-        'packages/dsl-ui/src/components/form/DateRangePicker.tsx',
+        'packages/dsl-ui/src/components/form/dates/DateRangePicker.tsx',
       ],
     },
     // Tests that mock a Radix popover or toggle an inner runner from outside need a context created in the test.
