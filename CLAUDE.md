@@ -65,3 +65,7 @@ Pitfall: `violations test` rewrites a quoted relative `.js` path literal (a `./`
 | `.claude/product-vision.md` | Roadmap: JSON Schema direction, pluggable ContractAdapter |
 | `.claude/threat-model.md` | Silent failure risks and guardrail threats |
 | `.claude/docs/test-writing-lessons.md` | Pre-commit checklist for tests, from the mutation-testing campaigns (read before writing tests) |
+
+## Where new code goes
+
+`CODEMAP.md` (project root) maps each concept to its folder; every folder has a `README.md` listing its files. A new file lands in the folder of its category and is added to that folder's README (and to `CODEMAP.md` when it is a new concept or entry point) in the same commit. Never add a file at the root of a package `src`. A dsl-ui component file path is public (consumers import `dist/components/<category>/<File>.js`): never move or rename one.
