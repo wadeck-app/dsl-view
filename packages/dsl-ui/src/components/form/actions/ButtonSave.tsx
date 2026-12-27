@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { Button } from '../controls/buttons/_Button.js';
-import { isBlocking, useFormContext } from './Form.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
+import { isBlocking, useFormContext } from '../Form.js';
 
 export interface ButtonSaveProps {
 	label?: string;

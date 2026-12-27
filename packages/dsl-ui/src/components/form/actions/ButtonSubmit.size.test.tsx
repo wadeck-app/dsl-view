@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ButtonSubmit } from './ButtonSubmit.js';
-import { Form } from './Form.js';
+import { Form } from '../Form.js';
 
 /* A submit button in a tight row (next to a field) takes the scale of the controls around it, like ButtonAction does. */
 describe('ButtonSubmit size', () => {

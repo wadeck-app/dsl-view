@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ButtonCancel } from './ButtonCancel.js';
-import { ButtonSave } from './ButtonSave.js';
+import { ButtonCancel } from './actions/ButtonCancel.js';
+import { ButtonSave } from './actions/ButtonSave.js';
 import { Form, useFormContext } from './Form.js';
 import { UnsavedBadge } from './UnsavedBadge.js';
 

@@ -2,10 +2,10 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ActionButton } from '../controls/buttons/ActionButton.js';
+import { ActionButton } from '@dsl-ui/components/controls/buttons/ActionButton.js';
 import { ButtonSave } from './ButtonSave.js';
 import { ButtonSubmit } from './ButtonSubmit.js';
-import { Form } from './Form.js';
+import { Form } from '../Form.js';
 
 describe('ButtonSave while saving', () => {
 	it('keeps its label with an animated style, and is busy', () => {

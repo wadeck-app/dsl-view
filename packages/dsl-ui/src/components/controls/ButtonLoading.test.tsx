@@ -202,7 +202,7 @@ describe('cursor while waiting', () => {
 
 // The three registered buttons restate the union in their own file (the schema generator reads each file alone), so the lists are compared here.
 describe('the registered buttons list every loading style', () => {
-	it.each(['buttons/ActionButton.tsx', '../form/ButtonSave.tsx', '../form/ButtonSubmit.tsx'])('%s', file => {
+	it.each(['buttons/ActionButton.tsx', '../form/actions/ButtonSave', '../form/actions/ButtonSubmit'])('%s', file => {
 		const source = readFileSync(resolve(__dirname, file), 'utf8');
 		const union = /loadingStyle\?: ([^;]+);/.exec(source)![1]!.split('|').map(part => part.trim().replace(/'/g, ''));
 		expect(union).toStrictEqual([...LOADING_STYLES]);

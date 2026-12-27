@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
 
-import { ButtonCancel } from '../form/ButtonCancel.js';
+import { ButtonCancel } from '../form/actions/ButtonCancel.js';
 import { ButtonLink } from '../navigation/ButtonLink.js';
 import { ChipButton } from './buttons/ChipButton.js';
 import { RefreshButton } from './buttons/RefreshButton.js';

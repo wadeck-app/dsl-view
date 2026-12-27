@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetReportedMessages } from '../dev/reportOnce.js';
-import { ButtonSubmit } from './ButtonSubmit.js';
+import { ButtonSubmit } from './actions/ButtonSubmit.js';
 import { FieldWrapper } from './fields/FieldWrapper.js';
 import { Form, type FormMessage } from './Form.js';
 import { FormMessages } from './FormMessages.js';

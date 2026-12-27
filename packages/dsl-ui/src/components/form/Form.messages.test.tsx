@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ButtonSubmit } from './ButtonSubmit.js';
+import { ButtonSubmit } from './actions/ButtonSubmit.js';
 import { Form } from './Form.js';
 import { FormMessages } from './FormMessages.js';
 

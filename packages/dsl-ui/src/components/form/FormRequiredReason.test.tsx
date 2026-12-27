@@ -3,8 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ButtonSave } from './ButtonSave.js';
-import { ButtonSubmit } from './ButtonSubmit.js';
+import { ButtonSave } from './actions/ButtonSave.js';
+import { ButtonSubmit } from './actions/ButtonSubmit.js';
 import { FieldText } from './fields/FieldText.js';
 import { Form } from './Form.js';
 

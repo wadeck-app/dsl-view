@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ButtonSave } from './ButtonSave.js';
-import { Form } from './Form.js';
+import { Form } from '../Form.js';
 
 describe('ButtonSave', () => {
 	it('renders "Save" by default', () => {

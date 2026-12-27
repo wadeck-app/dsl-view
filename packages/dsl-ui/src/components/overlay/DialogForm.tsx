@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { ButtonCancel } from '../form/ButtonCancel.js';
-import { ButtonSave } from '../form/ButtonSave.js';
+import { ButtonCancel } from '../form/actions/ButtonCancel.js';
+import { ButtonSave } from '../form/actions/ButtonSave.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
 import { Form } from '../form/Form.js';
