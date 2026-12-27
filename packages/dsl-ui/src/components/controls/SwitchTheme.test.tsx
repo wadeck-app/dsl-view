@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Switch } from './Switch.js';
+import { Switch } from './toggles/Switch.js';
 
 const icon = () => screen.getByRole('switch').querySelector('svg') as SVGElement;
 

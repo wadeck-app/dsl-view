@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { RadioGroup } from './RadioGroup.js';
+import { RadioGroup } from './toggles/RadioGroup.js';
 
 const OPTIONS = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
 

@@ -11,7 +11,7 @@ import type { FieldSelectOption } from '@dsl-ui/components/form/FieldSelect.js';
 import { SearchBar } from '@dsl-ui/components/table/SearchBar.js';
 import { COMPACT_CHEVRON_BASE, COMPACT_CONTROL_BASE, COMPACT_CONTROL_SIZES } from './_compactControl.js';
 import { Button } from '../buttons/_Button.js';
-import { Checkbox } from '../Checkbox.js';
+import { Checkbox } from '../toggles/Checkbox.js';
 
 // The popover card: the look of the other floating lists (border, surface, shadow), as wide as the trigger at least, scrolling past 15rem.
 const LIST_CLASS = 'z-50 flex max-h-60 min-w-[var(--radix-popover-trigger-width)] flex-col gap-1 overflow-y-auto rounded border border-border bg-surface p-2 text-sm text-content shadow-md';

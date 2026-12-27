@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { Tooltip } from '../overlay/Tooltip.js';
 import { ButtonAction } from './buttons/ButtonAction.js';
-import { Switch } from './Switch.js';
+import { Switch } from './toggles/Switch.js';
 import { ToggleButton } from './buttons/ToggleButton.js';
 
 // A Tooltip points its single child at the card with aria-describedby: a control that drops the prop loses the description for a screen reader.

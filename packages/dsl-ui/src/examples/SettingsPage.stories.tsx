@@ -8,7 +8,7 @@ import { Card } from '../components/layout/Card.js';
 import { CardActions } from '../components/layout/CardActions.js';
 import { PageHeader } from '../components/display/PageHeader.js';
 import { FieldText } from '../components/form/FieldText.js';
-import { Switch } from '../components/controls/Switch.js';
+import { Switch } from '../components/controls/toggles/Switch.js';
 
 // Realistic settings page composed from real dsl-ui components, so a size
 // regression in any one of them is visible here even if it looks fine alone.

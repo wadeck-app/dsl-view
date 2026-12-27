@@ -4,7 +4,7 @@ import { ThemeScope } from './ThemeScope.js';
 import { ScrollArea } from './ScrollArea.js';
 import { Button } from '../controls/buttons/_Button.js';
 import { ChipButton } from '../controls/buttons/ChipButton.js';
-import { Checkbox } from '../controls/Checkbox.js';
+import { Checkbox } from '../controls/toggles/Checkbox.js';
 import { FieldSelect } from '../form/FieldSelect.js';
 import { FieldText } from '../form/FieldText.js';
 import { Badge } from '../display/Badge.js';

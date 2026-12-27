@@ -3,8 +3,8 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
-import { Button } from './buttons/_Button.js';
-import type { ColorOption } from './ColorPicker.js';
+import { Button } from '../buttons/_Button.js';
+import type { ColorOption } from '../ColorPicker.js';
 
 // A plain colour only: a value that is not one is reported and not written into the style.
 const PLAIN_COLOR = /^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9a-z\s.,%/-]+\)|var\(--[a-z0-9-]+(,\s*(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9a-z\s.,%/-]+\)))?\))$/i;

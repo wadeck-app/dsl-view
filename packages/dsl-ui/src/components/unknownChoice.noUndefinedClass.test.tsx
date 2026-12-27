@@ -3,8 +3,8 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Button } from './controls/buttons/_Button.js';
-import { CheckboxGroup } from './controls/CheckboxGroup.js';
-import { RadioGroup } from './controls/RadioGroup.js';
+import { CheckboxGroup } from './controls/toggles/CheckboxGroup.js';
+import { RadioGroup } from './controls/toggles/RadioGroup.js';
 import { Avatar } from './display/Avatar.js';
 import { Badge } from './display/Badge.js';
 import { Progress } from './display/Progress.js';

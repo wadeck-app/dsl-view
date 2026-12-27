@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Checkbox } from '../controls/Checkbox.js';
+import { Checkbox } from '../controls/toggles/Checkbox.js';
 import { FieldWrapper } from './FieldWrapper.js';
 
 const narrowInputClass =

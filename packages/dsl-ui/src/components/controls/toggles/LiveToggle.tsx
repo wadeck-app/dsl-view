@@ -2,7 +2,7 @@ import { Pause, Play } from 'lucide-react';
 import React from 'react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 
 export interface LiveToggleProps {
 	/** Whether live refresh is on. Controlled mode, together with `onChange`; ignored when `urlParam` is set. */

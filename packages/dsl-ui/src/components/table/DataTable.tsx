@@ -21,7 +21,7 @@ import React, { createContext, useCallback, useContext, useEffect, useId, useMem
 
 import { Button } from '../controls/buttons/_Button.js';
 import { IconButton } from '../controls/buttons/IconButton.js';
-import { Checkbox } from '../controls/Checkbox.js';
+import { Checkbox } from '../controls/toggles/Checkbox.js';
 import { Badge } from '../display/Badge.js';
 import { Skeleton } from '../display/Skeleton.js';
 import { BADGE_VARIANTS } from '../display/Badge.js';
