@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { CodeBlock } from './text/CodeBlock.js';
+import { CodeBlock } from './CodeBlock.js';
 
 describe('CodeBlock copyLabel and tone', () => {
 	it('copyLabel names the copy button (visible text and accessible name)', () => {

@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { KeyValueList } from './text/KeyValueList.js';
+import { KeyValueList } from './KeyValueList.js';
 
 describe('KeyValueList node', () => {
 	it('shows a component as the value, with the text value left out', () => {

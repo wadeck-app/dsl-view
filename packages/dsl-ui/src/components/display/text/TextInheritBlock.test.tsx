@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Text } from './text/Text.js';
+import { Text } from './Text.js';
 
 describe('Text tone inherit', () => {
 	it('takes the colour of the surrounding text', () => {
