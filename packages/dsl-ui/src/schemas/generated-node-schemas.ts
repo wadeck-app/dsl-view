@@ -334,55 +334,6 @@ export const AbTestNodeSchema = baseNode.extend({
 	variants: dsl(z.record(z.string(), AbVariantSpecSchema)),
 });
 
-export const AlertCardNodeSchema = baseNode.extend({
-	tone: dsl(z.enum(['info', 'success', 'warning', 'danger'])).optional(),
-	title: z.string(),
-	meta: z.string().optional(),
-	closeLabel: z.string().optional(),
-	severityLabel: z.string().optional(),
-	progress: dsl(z.number()).optional(),
-	progressLabel: z.string().optional(),
-	items: dsl(z.array(z.unknown())).optional(),
-});
-
-export const AvatarNodeSchema = baseNode.extend({
-	src: z.string().optional(),
-	alt: z.string().optional(),
-	fallback: z.string().optional(),
-	size: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
-});
-
-export const BadgeNodeSchema = baseNode.extend({
-	label: dsl(z.union([z.string(), z.number()])),
-	variant: dsl(z.enum(['default', 'primary', 'success', 'warning', 'danger', 'info'])).optional(),
-	hue: dsl(z.union([z.unknown(), z.number()])).optional(),
-	dashed: dsl(z.boolean()).optional(),
-	loading: dsl(z.boolean()).optional(),
-	loadingStyle: dsl(z.enum(['orbit', 'spinner'])).optional(),
-	icon: z.string().optional(),
-	ariaLabel: z.string().optional(),
-	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
-	tone: dsl(z.enum(['solid', 'subtle'])).optional(),
-	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
-	href: z.string().optional(),
-	external: dsl(z.boolean()).optional(),
-	removeLabel: z.string().optional(),
-	title: z.string().optional(),
-	focusable: dsl(z.boolean()).optional(),
-});
-
-export const BannerNodeSchema = baseNode.extend({
-	variant: dsl(z.enum(['danger', 'warning', 'info'])).optional(),
-	ariaLabel: z.string().optional(),
-	announce: z.unknown().optional(),
-	items: dsl(z.array(z.unknown())).optional(),
-	action: dsl(z.array(z.unknown())).optional(),
-	details: dsl(z.array(z.unknown())).optional(),
-	detailsLabel: z.string().default('Show details'),
-	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
-	overlay: dsl(z.boolean()).default(false),
-});
-
 const ChartSeriesConfigSchema = z.object({
 	key: z.string(),
 	name: z.string(),
@@ -418,31 +369,161 @@ export const ChartNodeSchema = baseNode.extend({
 	series: dsl(z.array(ChartSeriesConfigSchema)),
 });
 
-export const CodeBlockNodeSchema = baseNode.extend({
-	text: z.string(),
-	wrap: dsl(z.boolean()).default(false),
-	copyable: dsl(z.boolean()).default(true),
-	maxHeight: z.string().optional(),
-	maxChars: dsl(z.number()).optional(),
-	maxLines: dsl(z.number()).optional(),
-	copyLabel: z.string().default('Copy'),
-	tone: dsl(z.literal('danger')).optional(),
-	copyPlacement: dsl(z.enum(['top', 'end'])).optional(),
-	ariaLabel: z.string().default('Code block'),
+export const SparklineViewNodeSchema = baseNode.extend({
+	points: dsl(z.array(z.unknown())),
+	ariaLabel: z.string(),
+	className: z.string().optional(),
 });
 
-export const DateTextNodeSchema = baseNode.extend({
-	value: dsl(z.union([z.unknown(), z.string(), z.number()])),
-	dateStyle: z.unknown().optional(),
-	part: z.unknown().optional(),
-	relative: dsl(z.boolean()).optional(),
-	milliseconds: dsl(z.boolean()).optional(),
-	tone: dsl(z.enum(['default', 'muted', 'danger', 'success', 'warning', 'info'])).optional(),
-	size: dsl(z.enum(['xs', 'sm', 'base', 'lg'])).optional(),
+export const AlertCardNodeSchema = baseNode.extend({
+	tone: dsl(z.enum(['info', 'success', 'warning', 'danger'])).optional(),
+	title: z.string(),
+	meta: z.string().optional(),
+	closeLabel: z.string().optional(),
+	severityLabel: z.string().optional(),
+	progress: dsl(z.number()).optional(),
+	progressLabel: z.string().optional(),
+	items: dsl(z.array(z.unknown())).optional(),
+});
+
+export const BannerNodeSchema = baseNode.extend({
+	variant: dsl(z.enum(['danger', 'warning', 'info'])).optional(),
+	ariaLabel: z.string().optional(),
+	announce: z.unknown().optional(),
+	items: dsl(z.array(z.unknown())).optional(),
+	action: dsl(z.array(z.unknown())).optional(),
+	details: dsl(z.array(z.unknown())).optional(),
+	detailsLabel: z.string().default('Show details'),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
+	overlay: dsl(z.boolean()).default(false),
 });
 
 export const FetchSpinnerNodeSchema = baseNode.extend({
 	loading: dsl(z.boolean()),
+});
+
+export const NoticeNodeSchema = baseNode.extend({
+	label: z.string(),
+	variant: z.unknown().optional(),
+	showMoreLabel: z.string().optional(),
+	showLessLabel: z.string().optional(),
+	maxLines: dsl(z.number()).optional(),
+});
+
+const NoticeRowActionSchema = z.object({
+	label: z.string(),
+});
+
+export const NoticeRowNodeSchema = baseNode.extend({
+	variant: z.unknown().optional(),
+	summary: z.string(),
+	details: z.string(),
+	command: z.string().optional(),
+	copyLabel: z.string().optional(),
+	copiedLabel: z.string().optional(),
+	failureLabel: z.string().optional(),
+	action: dsl(NoticeRowActionSchema).optional(),
+	dismissLabel: z.string().optional(),
+});
+
+const ProgressSegmentSchema = z.object({
+	value: z.number(),
+	variant: z.enum(['default', 'success', 'danger', 'warning', 'muted']).optional(),
+	hue: z.number().optional(),
+	label: z.string().optional(),
+});
+
+export const ProgressNodeSchema = baseNode.extend({
+	value: dsl(z.number()).optional(),
+	max: dsl(z.number()).optional(),
+	from: dsl(z.number()).optional(),
+	variant: dsl(z.enum(['default', 'success', 'danger', 'warning', 'muted'])).optional(),
+	hue: dsl(z.number()).optional(),
+	segments: dsl(z.array(ProgressSegmentSchema)).optional(),
+	label: z.string().optional(),
+	showValue: dsl(z.boolean()).optional(),
+	size: dsl(z.enum(['sm', 'md'])).optional(),
+	layout: dsl(z.enum(['stacked', 'inline'])).optional(),
+	valueLabel: z.string().optional(),
+});
+
+export const SkeletonNodeSchema = baseNode.extend({
+	width: z.string().optional(),
+	height: z.string().optional(),
+	variant: dsl(z.enum(['line', 'circle', 'block'])).optional(),
+	count: dsl(z.number()).optional(),
+	decorative: dsl(z.boolean()).optional(),
+});
+
+export const SpinnerNodeSchema = baseNode.extend({
+	size: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
+	label: z.string().optional(),
+});
+
+export const PageHeaderNodeSchema = baseNode.extend({
+	title: z.string(),
+	subtitle: z.string().optional(),
+	icon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
+	headerActions: dsl(z.array(z.unknown())).optional(),
+	size: dsl(z.enum(['default', 'sm'])).optional(),
+	level: dsl(z.union([z.literal(1), z.literal(2)])).default(2),
+	placement: dsl(z.enum(['page', 'trail'])).optional(),
+});
+
+export const IconNodeSchema = baseNode.extend({
+	name: z.string(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
+	label: z.string().optional(),
+	invisible: dsl(z.boolean()).optional(),
+	tone: z.unknown().optional(),
+	spin: dsl(z.boolean()).optional(),
+});
+
+export const AvatarNodeSchema = baseNode.extend({
+	src: z.string().optional(),
+	alt: z.string().optional(),
+	fallback: z.string().optional(),
+	size: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
+});
+
+export const ImageNodeSchema = baseNode.extend({
+	src: z.string(),
+	alt: z.string(),
+	height: dsl(z.number()).optional(),
+	fit: dsl(z.enum(['cover', 'contain'])).default('contain'),
+	enlargeable: dsl(z.boolean()).default(false),
+});
+
+const ImageGalleryItemSchema = z.object({
+	src: z.string(),
+	alt: z.string(),
+	name: z.string().optional(),
+});
+
+export const ImageGalleryNodeSchema = baseNode.extend({
+	label: z.string(),
+	items: dsl(z.array(ImageGalleryItemSchema)),
+	thumbnailHeight: dsl(z.number()).default(96),
+	urlParam: z.string().optional(),
+});
+
+export const BadgeNodeSchema = baseNode.extend({
+	label: dsl(z.union([z.string(), z.number()])),
+	variant: dsl(z.enum(['default', 'primary', 'success', 'warning', 'danger', 'info'])).optional(),
+	hue: dsl(z.union([z.unknown(), z.number()])).optional(),
+	dashed: dsl(z.boolean()).optional(),
+	loading: dsl(z.boolean()).optional(),
+	loadingStyle: dsl(z.enum(['orbit', 'spinner'])).optional(),
+	icon: z.string().optional(),
+	ariaLabel: z.string().optional(),
+	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
+	tone: dsl(z.enum(['solid', 'subtle'])).optional(),
+	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
+	href: z.string().optional(),
+	external: dsl(z.boolean()).optional(),
+	removeLabel: z.string().optional(),
+	title: z.string().optional(),
+	focusable: dsl(z.boolean()).optional(),
 });
 
 const FigureTrendSchema = z.object({
@@ -466,41 +547,65 @@ export const FigureRowNodeSchema = baseNode.extend({
 	items: dsl(z.array(FigureSchema)),
 });
 
+export const TagNodeSchema = baseNode.extend({
+	label: z.string(),
+	color: dsl(z.enum(['default', 'blue', 'green', 'red', 'yellow', 'purple'])).optional(),
+	hue: dsl(z.number()).optional(),
+	dashed: dsl(z.boolean()).optional(),
+});
+
+export const ThresholdValueNodeSchema = baseNode.extend({
+	value: dsl(z.union([z.string(), z.number()])).nullable().optional(),
+	limit: dsl(z.number()).nullable().optional(),
+	exceeded: dsl(z.boolean()).optional(),
+	label: z.string().optional(),
+	title: z.string().optional(),
+});
+
+const TimelineStepSchema = z.object({
+	id: z.string(),
+	title: z.string(),
+	titleContent: z.array(z.unknown()).optional(),
+	status: z.unknown(),
+	description: z.string().optional(),
+	info: z.string().optional(),
+});
+
+export const VerticalTimelineNodeSchema = baseNode.extend({
+	steps: z.unknown(),
+	ariaLabel: z.string().optional(),
+	statusLabels: z.unknown().optional(),
+	live: dsl(z.boolean()).default(false),
+});
+
+export const CodeBlockNodeSchema = baseNode.extend({
+	text: z.string(),
+	wrap: dsl(z.boolean()).default(false),
+	copyable: dsl(z.boolean()).default(true),
+	maxHeight: z.string().optional(),
+	maxChars: dsl(z.number()).optional(),
+	maxLines: dsl(z.number()).optional(),
+	copyLabel: z.string().default('Copy'),
+	tone: dsl(z.literal('danger')).optional(),
+	copyPlacement: dsl(z.enum(['top', 'end'])).optional(),
+	ariaLabel: z.string().default('Code block'),
+});
+
+export const DateTextNodeSchema = baseNode.extend({
+	value: dsl(z.union([z.unknown(), z.string(), z.number()])),
+	dateStyle: z.unknown().optional(),
+	part: z.unknown().optional(),
+	relative: dsl(z.boolean()).optional(),
+	milliseconds: dsl(z.boolean()).optional(),
+	tone: dsl(z.enum(['default', 'muted', 'danger', 'success', 'warning', 'info'])).optional(),
+	size: dsl(z.enum(['xs', 'sm', 'base', 'lg'])).optional(),
+});
+
 export const HighlightedTextNodeSchema = baseNode.extend({
 	text: z.string(),
 	query: z.string().optional(),
 	caseSensitive: dsl(z.boolean()).optional(),
 	activeMatch: dsl(z.number()).optional(),
-});
-
-export const IconNodeSchema = baseNode.extend({
-	name: z.string(),
-	size: dsl(z.enum(['xs', 'sm', 'md'])).optional(),
-	label: z.string().optional(),
-	invisible: dsl(z.boolean()).optional(),
-	tone: z.unknown().optional(),
-	spin: dsl(z.boolean()).optional(),
-});
-
-export const ImageNodeSchema = baseNode.extend({
-	src: z.string(),
-	alt: z.string(),
-	height: dsl(z.number()).optional(),
-	fit: dsl(z.enum(['cover', 'contain'])).default('contain'),
-	enlargeable: dsl(z.boolean()).default(false),
-});
-
-const ImageGalleryItemSchema = z.object({
-	src: z.string(),
-	alt: z.string(),
-	name: z.string().optional(),
-});
-
-export const ImageGalleryNodeSchema = baseNode.extend({
-	label: z.string(),
-	items: dsl(z.array(ImageGalleryItemSchema)),
-	thumbnailHeight: dsl(z.number()).default(96),
-	urlParam: z.string().optional(),
 });
 
 export const JsonViewerNodeSchema = baseNode.extend({
@@ -565,93 +670,12 @@ export const MarkdownNodeSchema = baseNode.extend({
 	breaks: dsl(z.boolean()).default(false),
 });
 
-export const NoticeNodeSchema = baseNode.extend({
-	label: z.string(),
-	variant: z.unknown().optional(),
-	showMoreLabel: z.string().optional(),
-	showLessLabel: z.string().optional(),
-	maxLines: dsl(z.number()).optional(),
-});
-
-const NoticeRowActionSchema = z.object({
-	label: z.string(),
-});
-
-export const NoticeRowNodeSchema = baseNode.extend({
-	variant: z.unknown().optional(),
-	summary: z.string(),
-	details: z.string(),
-	command: z.string().optional(),
-	copyLabel: z.string().optional(),
-	copiedLabel: z.string().optional(),
-	failureLabel: z.string().optional(),
-	action: dsl(NoticeRowActionSchema).optional(),
-	dismissLabel: z.string().optional(),
-});
-
-export const PageHeaderNodeSchema = baseNode.extend({
-	title: z.string(),
-	subtitle: z.string().optional(),
-	icon: dsl(z.union([z.unknown(), z.unknown()])).optional(),
-	headerActions: dsl(z.array(z.unknown())).optional(),
-	size: dsl(z.enum(['default', 'sm'])).optional(),
-	level: dsl(z.union([z.literal(1), z.literal(2)])).default(2),
-	placement: dsl(z.enum(['page', 'trail'])).optional(),
-});
-
-const ProgressSegmentSchema = z.object({
-	value: z.number(),
-	variant: z.enum(['default', 'success', 'danger', 'warning', 'muted']).optional(),
-	hue: z.number().optional(),
-	label: z.string().optional(),
-});
-
-export const ProgressNodeSchema = baseNode.extend({
-	value: dsl(z.number()).optional(),
-	max: dsl(z.number()).optional(),
-	from: dsl(z.number()).optional(),
-	variant: dsl(z.enum(['default', 'success', 'danger', 'warning', 'muted'])).optional(),
-	hue: dsl(z.number()).optional(),
-	segments: dsl(z.array(ProgressSegmentSchema)).optional(),
-	label: z.string().optional(),
-	showValue: dsl(z.boolean()).optional(),
-	size: dsl(z.enum(['sm', 'md'])).optional(),
-	layout: dsl(z.enum(['stacked', 'inline'])).optional(),
-	valueLabel: z.string().optional(),
-});
-
 export const RelativeDateNodeSchema = baseNode.extend({
 	date: dsl(z.union([z.unknown(), z.string(), z.number()])),
 	className: z.string().optional(),
 	live: dsl(z.boolean()).default(true),
 	tooltip: dsl(z.boolean()).default(true),
 	format: z.string().optional(),
-});
-
-export const SkeletonNodeSchema = baseNode.extend({
-	width: z.string().optional(),
-	height: z.string().optional(),
-	variant: dsl(z.enum(['line', 'circle', 'block'])).optional(),
-	count: dsl(z.number()).optional(),
-	decorative: dsl(z.boolean()).optional(),
-});
-
-export const SparklineViewNodeSchema = baseNode.extend({
-	points: dsl(z.array(z.unknown())),
-	ariaLabel: z.string(),
-	className: z.string().optional(),
-});
-
-export const SpinnerNodeSchema = baseNode.extend({
-	size: dsl(z.enum(['sm', 'md', 'lg'])).optional(),
-	label: z.string().optional(),
-});
-
-export const TagNodeSchema = baseNode.extend({
-	label: z.string(),
-	color: dsl(z.enum(['default', 'blue', 'green', 'red', 'yellow', 'purple'])).optional(),
-	hue: dsl(z.number()).optional(),
-	dashed: dsl(z.boolean()).optional(),
 });
 
 export const TextNodeSchema = baseNode.extend({
@@ -676,14 +700,6 @@ export const TextNodeSchema = baseNode.extend({
 	focusable: dsl(z.boolean()).optional(),
 	block: dsl(z.boolean()).optional(),
 	data: dsl(z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))).optional(),
-});
-
-export const ThresholdValueNodeSchema = baseNode.extend({
-	value: dsl(z.union([z.string(), z.number()])).nullable().optional(),
-	limit: dsl(z.number()).nullable().optional(),
-	exceeded: dsl(z.boolean()).optional(),
-	label: z.string().optional(),
-	title: z.string().optional(),
 });
 
 export const TimeBrushNodeSchema = baseNode.extend({
@@ -764,22 +780,6 @@ export const TimeSeriesChartNodeSchema = baseNode.extend({
 	yRightDecimals: dsl(z.number()).default(1),
 	yRightIncludeZero: dsl(z.boolean()).optional(),
 	yRightAxisWidth: dsl(z.number()).default(56),
-});
-
-const TimelineStepSchema = z.object({
-	id: z.string(),
-	title: z.string(),
-	titleContent: z.array(z.unknown()).optional(),
-	status: z.unknown(),
-	description: z.string().optional(),
-	info: z.string().optional(),
-});
-
-export const VerticalTimelineNodeSchema = baseNode.extend({
-	steps: z.unknown(),
-	ariaLabel: z.string().optional(),
-	statusLabels: z.unknown().optional(),
-	live: dsl(z.boolean()).default(false),
 });
 
 const FormMessageSchema = z.object({

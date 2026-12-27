@@ -6,15 +6,15 @@
 		"src/utils/format/templatedPath.ts",
 		"src/utils/format/linkTarget.ts",
 		"src/utils/format/formatBytes.ts",
-		"src/components/display/chartFormat.ts",
+		"src/components/display/charts/chartFormat.ts",
 		"src/components/table/persistedFilterCodec.ts",
 		"src/components/form/dates/timeStep.ts",
-		"src/components/display/initials.ts",
+		"src/components/display/images/initials.ts",
 		"src/utils/colors/chipColors.ts",
 		"src/utils/format/columnMapping.ts",
 		"src/utils/format/formatDate.ts",
 		"src/utils/resolveIcon.ts",
-		"src/components/display/iconByName.tsx"
+		"src/components/display/icons/iconByName.tsx"
 	],
 	"concurrency": 1,
 	"coverageAnalysis": "perTest",

@@ -210,7 +210,7 @@ export interface DataTableColumnSpec {
 	/** Shows the value as a Badge: map of cell value to badge variant (default | primary | success | warning | danger | info). Values not in the map stay plain text. */
 	badge?: Record<string, string>;
 	/**
-	 * With `badge`: an icon inside the badge, by cell value (`{ failed: alert-triangle, completed: check }`, icon names of display/iconByName).
+	 * With `badge`: an icon inside the badge, by cell value (`{ failed: alert-triangle, completed: check }`, icon names of display/icons/iconByName).
 	 * A value without an entry gets a badge without icon; a value that `badge` does not map stays plain text, icon or not.
 	 */
 	badgeIcon?: Record<string, string>;
@@ -246,7 +246,7 @@ export interface DataTableLinkColumnSpec {
 	to: string;
 	/** Accessible name and tooltip of the icon-only link. */
 	label?: string;
-	/** Icon name from the vocabulary of display/iconByName (external-link by default). */
+	/** Icon name from the vocabulary of display/icons/iconByName (external-link by default). */
 	icon?: string;
 	/** `start` puts the link right after the expansion chevron (before the data columns), `end` (default) keeps its place in the list. */
 	position?: 'start' | 'end';
@@ -267,7 +267,7 @@ export interface DataTableActionItemSpec {
 	/** Why the button is off for a row (its tooltip). Default "Not available for this row". */
 	disabledReason?: string;
 	/**
-	 * Icon name (rocket, rotate-ccw, play, trash, archive, send, pencil, ...: the vocabulary of display/iconByName).
+	 * Icon name (rocket, rotate-ccw, play, trash, archive, send, pencil, ...: the vocabulary of display/icons/iconByName).
 	 * The button becomes icon-only; `label` stays its accessible name and tooltip.
 	 */
 	icon?: string;

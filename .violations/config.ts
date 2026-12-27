@@ -16,7 +16,7 @@ export default {
     'react/no-raw-input':  { $exclude: ['**/*.test.tsx', '**/*.test.ts', '**/*.stories.tsx'] },
     // Test/story files may use inline SVGs as fixtures (rule fix in source, pending package release)
     // _ChartSvg is the one wrapper that holds the chart <svg> (it is the dedicated SVG component the rule asks for).
-    'react/no-inline-svg': { $exclude: ['**/*.test.tsx', '**/*.stories.tsx', 'packages/dsl-ui/src/components/display/_ChartSvg.tsx'] },
+    'react/no-inline-svg': { $exclude: ['**/*.test.tsx', '**/*.stories.tsx', 'packages/dsl-ui/src/components/display/charts/_ChartSvg.tsx'] },
     // dsl-renderer engine processes DSL node shapes as unknown at runtime — casts are unavoidable
     'ts/no-unsafe-type-cast': { $exclude: ['packages/dsl-renderer/**'] },
     // A component annotated for the registry that no barrel re-exports cannot be imported at
@@ -46,8 +46,8 @@ export default {
       $exclude: [
         'packages/dsl-ui/src/components/controls/buttons/ButtonFile.tsx',
         'packages/dsl-ui/src/components/controls/buttons/IconButton.tsx',
-        'packages/dsl-ui/src/components/display/DateText.tsx',
-        'packages/dsl-ui/src/components/display/RelativeDate.tsx',
+        'packages/dsl-ui/src/components/display/text/DateText.tsx',
+        'packages/dsl-ui/src/components/display/text/RelativeDate.tsx',
         'packages/dsl-ui/src/components/layout/sections/Section.tsx',
         'packages/dsl-ui/src/dates/dateFormatter.ts',
         // Fixture source code fed to the schema generator.
@@ -58,7 +58,7 @@ export default {
     'ts/no-inline-subcomponent': {
       $exclude: [
         'packages/dsl-ui/src/components/controls/rows/ListRow.tsx',
-        'packages/dsl-ui/src/components/display/NoticeRow.tsx',
+        'packages/dsl-ui/src/components/display/feedback/NoticeRow.tsx',
         'packages/dsl-ui/src/components/form/dates/DateRangePicker.tsx',
       ],
     },

@@ -9,8 +9,8 @@ import { describe, expect, it } from 'vitest';
 const script = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../scripts/bundle-for-test.mjs');
 
 const MODULES = [
-	'components/display/DateText.js',
-	'components/display/RelativeDate.js',
+	'components/display/text/DateText.js',
+	'components/display/text/RelativeDate.js',
 	'components/table/DataTable.js',
 	'dates/DateFormatContext.js',
 ];
