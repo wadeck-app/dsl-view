@@ -15,7 +15,7 @@ export * from './buttons/ButtonFile.js';
 export * from './selects/CompactMultiSelect.js';
 export * from './selects/CompactSelect.js';
 export * from './buttons/IconButton.js';
-export * from './ListRow.js';
+export * from './rows/ListRow.js';
 export * from './toggles/LiveToggle.js';
 export * from './selects/PageSizeSelect.js';
 export * from './toggles/Radio.js';

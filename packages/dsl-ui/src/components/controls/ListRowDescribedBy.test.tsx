@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 
 import { Tooltip } from '../overlay/Tooltip.js';
-import { ListRow, ListRowGroup } from './ListRow.js';
+import { ListRow, ListRowGroup } from './rows/ListRow.js';
 
 // A Tooltip around a row points it at the card with aria-describedby: a row that drops the prop loses the description for a screen reader.
 describe('ListRow aria-describedby', () => {

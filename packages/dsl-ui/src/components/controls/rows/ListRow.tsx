@@ -2,8 +2,8 @@ import React, { useLayoutEffect, useRef } from 'react';
 
 import { reportAuthoringMistake, reportAuthoringMistakeByKey } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
-import { usableLinkTarget } from '../navigation/AppLink.js';
-import { Button } from './buttons/_Button.js';
+import { usableLinkTarget } from '@dsl-ui/components/navigation/AppLink.js';
+import { Button } from '../buttons/_Button.js';
 import { ListRowLink } from './_ListRowLink.js';
 import { CURRENT_CLASS, dataAttributes, ROW_ATTRIBUTE, ROW_CLASS, SELECTED_CLASS, type RowLink } from './_listRowParts.js';
 

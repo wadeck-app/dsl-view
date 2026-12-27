@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ListRow, ListRowGroup } from './ListRow.js';
+import { ListRow, ListRowGroup } from './rows/ListRow.js';
 
 /*
  * A row that is a link: `to` (in-app, through AppLink) or `href` (external). Same look as the button row; `aria-current` replaces
