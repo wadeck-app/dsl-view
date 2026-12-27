@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_SURFACE_STEP, READABLE_SURFACE_STEP } from '../components/layout/surfaceStep.js';
+import { DEFAULT_SURFACE_STEP, READABLE_SURFACE_STEP } from '../components/layout/scopes/surfaceStep.js';
 
 // @ts-expect-error - plain JS preset, no type declarations
 import preset from '../../tailwind-preset.js';

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ThemeScope } from '../layout/ThemeScope.js';
+import { ThemeScope } from '../layout/scopes/ThemeScope.js';
 import { SparklineView } from './SparklineView.js';
 import type { SparkPoint } from './sparkline.js';
 

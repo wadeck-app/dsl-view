@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { AccentScope } from './AccentScope.js';
 import { ThemeScope } from './ThemeScope.js';
-import { Button } from '../controls/buttons/_Button.js';
-import { Badge } from '../display/Badge.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
+import { Badge } from '@dsl-ui/components/display/Badge.js';
 
 const meta: Meta<typeof AccentScope> = {
 	title: 'Layout/AccentScope',

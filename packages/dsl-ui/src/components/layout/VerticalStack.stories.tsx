@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { ThemeScope } from './ThemeScope.js';
+import { ThemeScope } from './scopes/ThemeScope.js';
 import { VerticalStack } from './VerticalStack.js';
 
 const meta: Meta<typeof VerticalStack> = {

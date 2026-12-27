@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { ThemeScope } from '../layout/ThemeScope.js';
+import { ThemeScope } from '../layout/scopes/ThemeScope.js';
 import { Chart } from './Chart.js';
 
 const meta: Meta<typeof Chart> = {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { ButtonAction } from '../controls/buttons/ButtonAction.js';
-import { ThemeScope } from '../layout/ThemeScope.js';
+import { ThemeScope } from '../layout/scopes/ThemeScope.js';
 import { useConfirmNotifyDialog } from './useConfirmNotifyDialog.js';
 
 /** One `dialog` element behind both `confirm` (a promise of yes or no) and `notify` (a one-button notice). */

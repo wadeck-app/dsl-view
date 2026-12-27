@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { ButtonAction } from '../controls/buttons/ButtonAction.js';
-import { ThemeScope } from '../layout/ThemeScope.js';
+import { ThemeScope } from '../layout/scopes/ThemeScope.js';
 import { ToastProvider } from './Toast.js';
 import { ToastFlashHost, flash, type ToastFlashKind } from './toastFlash.js';
 

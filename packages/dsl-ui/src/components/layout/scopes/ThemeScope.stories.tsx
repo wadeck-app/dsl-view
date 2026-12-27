@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 import { ThemeScope } from './ThemeScope.js';
-import { ScrollArea } from './split/ScrollArea.js';
-import { Button } from '../controls/buttons/_Button.js';
-import { ChipButton } from '../controls/buttons/ChipButton.js';
-import { Checkbox } from '../controls/toggles/Checkbox.js';
-import { FieldSelect } from '../form/fields/FieldSelect.js';
-import { FieldText } from '../form/fields/FieldText.js';
-import { Badge } from '../display/Badge.js';
-import { Progress } from '../display/Progress.js';
-import { Skeleton } from '../display/Skeleton.js';
+import { ScrollArea } from '../split/ScrollArea.js';
+import { Button } from '@dsl-ui/components/controls/buttons/_Button.js';
+import { ChipButton } from '@dsl-ui/components/controls/buttons/ChipButton.js';
+import { Checkbox } from '@dsl-ui/components/controls/toggles/Checkbox.js';
+import { FieldSelect } from '@dsl-ui/components/form/fields/FieldSelect.js';
+import { FieldText } from '@dsl-ui/components/form/fields/FieldText.js';
+import { Badge } from '@dsl-ui/components/display/Badge.js';
+import { Progress } from '@dsl-ui/components/display/Progress.js';
+import { Skeleton } from '@dsl-ui/components/display/Skeleton.js';
 
 const meta: Meta<typeof ThemeScope> = {
 	title: 'Layout/ThemeScope',

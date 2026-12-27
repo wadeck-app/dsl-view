@@ -1,4 +1,4 @@
-import { isDev } from '../dev/isDev.js';
+import { isDev } from '@dsl-ui/components/dev/isDev.js';
 
 /** The accent family of the theme (theme.css defines them per theme: `:root` / `.light` for light, `.dark` for dark). */
 export const ACCENT_VARIABLES = ['--color-primary', '--color-primary-solid', '--color-primary-solid-hover', '--color-primary-light', '--color-primary-ink', '--color-on-primary'] as const;

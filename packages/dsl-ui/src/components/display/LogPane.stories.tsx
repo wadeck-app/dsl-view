@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { ButtonAction } from '../controls/buttons/ButtonAction.js';
-import { ThemeScope } from '../layout/ThemeScope.js';
+import { ThemeScope } from '../layout/scopes/ThemeScope.js';
 import { SearchBar } from '../table/SearchBar.js';
 import { linkifyLine } from './linkifyLine.js';
 import { LogPane, type LogPaneLine } from './LogPane.js';

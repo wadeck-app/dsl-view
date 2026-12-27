@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '../controls/buttons/_Button.js';
 import { FieldText } from '../form/fields/FieldText.js';
 import { HorizontalStack } from './HorizontalStack.js';
-import { ThemeScope } from './ThemeScope.js';
+import { ThemeScope } from './scopes/ThemeScope.js';
 
 /**
  */

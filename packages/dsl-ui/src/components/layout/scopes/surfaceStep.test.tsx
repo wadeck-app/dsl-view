@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resetReportedMessages } from '../dev/reportOnce.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
 import { clampSurfaceStep, DEFAULT_SURFACE_STEP, MAX_SURFACE_STEP, READABLE_SURFACE_STEP, surfaceStepVariables, useRootSurfaceStep } from './surfaceStep.js';
 
 beforeEach(() => {

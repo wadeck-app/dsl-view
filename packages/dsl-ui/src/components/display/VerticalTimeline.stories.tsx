@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type React from 'react';
-import { ThemeScope } from '../layout/ThemeScope.js';
+import { ThemeScope } from '../layout/scopes/ThemeScope.js';
 import { Badge } from './Badge.js';
 import { VerticalTimeline, type TimelineStep } from './VerticalTimeline.js';
 
