@@ -5,9 +5,9 @@ import { Folder } from 'lucide-react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resetReportedMessages } from '../dev/reportOnce.js';
-import { HeaderActions, HeaderActionsProvider, HeaderActionsSlot, useHeaderActionsFilled } from '../layout/header/HeaderActions.js';
-import { PageHeader } from './header/PageHeader.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
+import { HeaderActions, HeaderActionsProvider, HeaderActionsSlot, useHeaderActionsFilled } from '@dsl-ui/components/layout/header/HeaderActions.js';
+import { PageHeader } from './PageHeader.js';
 
 beforeEach(() => resetReportedMessages());
 afterEach(() => vi.restoreAllMocks());
