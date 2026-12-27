@@ -1,4 +1,4 @@
-import type { CompiledDslDiagnostic } from './compiledDslArtifact.js';
+import type { CompiledDslDiagnostic } from '../compiledDslArtifact.js';
 import type { ItemKeysSpec } from './dslKeys.js';
 
 // Pure and React-free: the single implementation of "is this authored key one the component reads?", shared by the

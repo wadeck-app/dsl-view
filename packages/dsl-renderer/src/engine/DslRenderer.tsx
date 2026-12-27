@@ -1,7 +1,7 @@
 import React from 'react';
 
 import type { ComponentRegistry } from '../ComponentRegistry.js';
-import { EXTENSION_SLOT_TYPE, KNOWN_DSL_KEYS, omitNavKeys } from '../dslKeys.js';
+import { EXTENSION_SLOT_TYPE, KNOWN_DSL_KEYS, omitNavKeys } from '../validation/dslKeys.js';
 import { evaluateOperatorExpression } from '../expression.js';
 import { UnknownComponentContext } from '../registry/unknownComponent.js';
 import { IssueList } from './IssueList.js';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { checkItemKeys } from './nodeKeyCheck.js';
-import type { CompiledDslDiagnostic } from './compiledDslArtifact.js';
+import type { CompiledDslDiagnostic } from '../compiledDslArtifact.js';
 import type { ItemKeysSpec } from './dslKeys.js';
 
 // Found by the first Stryker campaign: the severity of the item diagnostics and the way an item's `type` selects its

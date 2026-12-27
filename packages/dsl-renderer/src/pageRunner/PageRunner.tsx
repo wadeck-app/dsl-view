@@ -20,7 +20,7 @@ import { useTypedSources } from './useTypedSources.js';
 import type { SourceTypes } from '../sourceTypes.js';
 import type { ActionTypes } from '../actionTypes.js';
 import { isTypedAction } from '../actionTypes.js';
-import { brainsRemovedProblem, queryProblems } from '../dslKeys.js';
+import { brainsRemovedProblem, queryProblems } from '../validation/dslKeys.js';
 import { useVars } from './useVars.js';
 import type { GenericPageRunnerProps } from './GenericPageRunner.js';
 import { SuspenseFallbackNotConfiguredWarning } from './SuspenseFallbackNotConfiguredWarning.js';

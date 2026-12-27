@@ -1,10 +1,10 @@
 import type { z } from 'zod';
 
 import type { CompiledDslDiagnostic } from '../compiledDslArtifact.js';
-import { brainsRemovedProblem, EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, pageSourceProblems, queryProblems, sourceProblems, typedActionProblems, untypedActionUrlProblem } from '../dslKeys.js';
-import type { ItemKeysSpec, MapSlotSpec } from '../dslKeys.js';
-import { checkItemKeys, checkNodeKeys, suggestKey } from '../nodeKeyCheck.js';
-import { findInvalidNodeProps } from '../nodePropIssues.js';
+import { brainsRemovedProblem, EXTENSION_SLOT_TYPE, KNOWN_ACTION_KEYS, KNOWN_DSL_KEYS, omitNavKeys, pageSourceProblems, queryProblems, sourceProblems, typedActionProblems, untypedActionUrlProblem } from '../validation/dslKeys.js';
+import type { ItemKeysSpec, MapSlotSpec } from '../validation/dslKeys.js';
+import { checkItemKeys, checkNodeKeys, suggestKey } from '../validation/nodeKeyCheck.js';
+import { findInvalidNodeProps } from '../validation/nodePropIssues.js';
 import type { ActionTypeDescriptor } from '../actionTypes.js';
 import { isTypedAction } from '../actionTypes.js';
 import type { SourceTypeDescriptor } from '../sourceTypes.js';

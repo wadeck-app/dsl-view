@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CompiledDslDiagnostic } from './compiledDslArtifact.js';
+import type { CompiledDslDiagnostic } from '../compiledDslArtifact.js';
 import { checkItemKeys, checkNodeKeys, editDistance, suggestKey } from './nodeKeyCheck.js';
 
 describe('editDistance', () => {

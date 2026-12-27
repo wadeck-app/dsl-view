@@ -8,7 +8,7 @@ import { createRegistry } from '../ComponentRegistry.js';
 import type { ActionCall, ActionType, ActionTypes } from '../actionTypes.js';
 import { GenericPageRunner } from './GenericPageRunner.js';
 import { findUnknownKeys } from '../build/unknownKeys.js';
-import { queryProblems } from '../dslKeys.js';
+import { queryProblems } from '../validation/dslKeys.js';
 import { getErrorMessage } from '../errors.js';
 
 // violations-suppress-start: react/no-raw-button test stand-in; dsl-renderer cannot import dsl-ui's Button

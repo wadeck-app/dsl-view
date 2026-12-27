@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
 import { devError } from '../engine/devMode.js';
-import { pageSourceProblems, sourceProblems, untypedSourceProblem } from '../dslKeys.js';
+import { pageSourceProblems, sourceProblems, untypedSourceProblem } from '../validation/dslKeys.js';
 import { isTypedSource } from '../sourceTypes.js';
 import type { SourceEmitter, SourceType, SourceTypes } from '../sourceTypes.js';
 import { getErrorMessage } from '../errors.js';

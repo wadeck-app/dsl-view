@@ -4,7 +4,7 @@ import { devError, devWarn } from '../engine/devMode.js';
 
 import { isTypedAction } from '../actionTypes.js';
 import type { ActionCall, ActionTypes, RunHandler } from '../actionTypes.js';
-import { KNOWN_ACTION_KEYS, typedActionProblems, untypedActionUrlProblem, untypedQueryProblem } from '../dslKeys.js';
+import { KNOWN_ACTION_KEYS, typedActionProblems, untypedActionUrlProblem, untypedQueryProblem } from '../validation/dslKeys.js';
 import { getErrorMessage } from '../errors.js';
 import type { Confirm } from '../feedback/confirm.js';
 import type { Notify } from '../feedback/notifier.js';

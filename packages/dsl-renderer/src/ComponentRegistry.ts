@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { z } from 'zod';
 
-import type { ItemKeysSpec, MapSlotSpec } from './dslKeys.js';
+import type { ItemKeysSpec, MapSlotSpec } from './validation/dslKeys.js';
 
 export interface RegistryRenderProps {
 	node: Record<string, unknown>;

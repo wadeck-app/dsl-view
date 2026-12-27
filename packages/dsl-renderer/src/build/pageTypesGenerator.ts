@@ -4,7 +4,7 @@ import { load as parseYaml } from 'js-yaml';
 import type { Plugin } from 'vite';
 import { readDslConfig } from './dslConfig.js';
 import { isPathInside } from './pathUtils.js';
-import { untypedSourceProblem } from '../dslKeys.js';
+import { untypedSourceProblem } from '../validation/dslKeys.js';
 import { isTypedSource } from '../sourceTypes.js';
 import type { SourceTypeDescriptor, TypeExpression } from '../sourceTypes.js';
 import { isTypedAction } from '../actionTypes.js';

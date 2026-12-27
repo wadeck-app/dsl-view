@@ -26,8 +26,8 @@ import { isPathInside } from './pathUtils.js';
 import { buildKnownKeysManifest } from './unknownKeys.js';
 import type { DslKeysManifest } from './unknownKeys.js';
 import type { PropKind } from '../engine/coerceProp.js';
-import { EXTENSION_SLOT_TYPE } from '../dslKeys.js';
-import type { ItemKeysSpec, MapSlotSpec } from '../dslKeys.js';
+import { EXTENSION_SLOT_TYPE } from '../validation/dslKeys.js';
+import type { ItemKeysSpec, MapSlotSpec } from '../validation/dslKeys.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
