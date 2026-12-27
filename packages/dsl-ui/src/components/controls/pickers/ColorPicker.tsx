@@ -3,8 +3,8 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
-import { Button } from './buttons/_Button.js';
-import { RadioSwatches } from './toggles/_RadioSwatches.js';
+import { Button } from '../buttons/_Button.js';
+import { RadioSwatches } from '../toggles/_RadioSwatches.js';
 
 export interface ColorOption {
 	value: string;
