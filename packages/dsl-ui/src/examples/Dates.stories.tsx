@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
 import { Chart } from '../components/display/charts/Chart.js';
-import { DateText } from '../components/display/DateText.js';
-import { RelativeDate } from '../components/display/RelativeDate.js';
+import { DateText } from '../components/display/text/DateText.js';
+import { RelativeDate } from '../components/display/text/RelativeDate.js';
 import { DatePicker } from '../components/form/dates/DatePicker.js';
 import { TimePicker } from '../components/form/dates/TimePicker.js';
 import { DataTable } from '../components/table/DataTable.js';

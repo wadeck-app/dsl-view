@@ -5,7 +5,7 @@ import { getDefaultDateFormatter } from '@dsl-ui/dates/DateFormatContext.js';
 import type { DateFormatter } from '@dsl-ui/dates/dateFormatter.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 
 export interface RelativeDateProps {
 	date: Date | string | number;

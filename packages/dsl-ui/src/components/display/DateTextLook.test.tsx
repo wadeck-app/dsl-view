@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DateText } from './DateText.js';
+import { DateText } from './text/DateText.js';
 
 const AT = Date.UTC(2026, 9, 24, 18, 38, 5, 123);
 

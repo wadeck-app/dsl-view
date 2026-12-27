@@ -5,7 +5,7 @@ import { ButtonAction } from '@dsl-ui/components/controls/buttons/ButtonAction.j
 import { IconButton } from '@dsl-ui/components/controls/buttons/IconButton.js';
 import { HorizontalStack } from '@dsl-ui/components/layout/stacks/HorizontalStack.js';
 import { VerticalStack } from '@dsl-ui/components/layout/stacks/VerticalStack.js';
-import { Text } from '@dsl-ui/components/display/Text.js';
+import { Text } from '@dsl-ui/components/display/text/Text.js';
 import { FieldText } from './FieldText.js';
 
 export interface KeyValueRow {

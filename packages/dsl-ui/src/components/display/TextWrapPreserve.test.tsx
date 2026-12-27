@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Text } from './Text.js';
+import { Text } from './text/Text.js';
 
 afterEach(() => {
 	vi.restoreAllMocks();

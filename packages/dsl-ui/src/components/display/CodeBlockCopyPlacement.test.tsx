@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { CodeBlock } from './CodeBlock.js';
+import { CodeBlock } from './text/CodeBlock.js';
 
 const position = (a: Node, b: Node) => a.compareDocumentPosition(b);
 

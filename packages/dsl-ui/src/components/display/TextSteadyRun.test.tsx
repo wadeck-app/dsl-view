@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { Text } from './Text.js';
+import { Text } from './text/Text.js';
 
 // A word that changes (a delivery state, a count) must not move what sits next to it, and a run that carries a tooltip must be reachable by keyboard.
 describe('Text steady run', () => {

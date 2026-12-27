@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-import { reportOnce } from '../dev/reportOnce.js';
+import { reportOnce } from '@dsl-ui/components/dev/reportOnce.js';
 import { codeTextOf, MarkdownCodeBlock } from './MarkdownCodeBlock.js';
 import { maxCharsOf, truncateText } from './_truncateText.js';
 

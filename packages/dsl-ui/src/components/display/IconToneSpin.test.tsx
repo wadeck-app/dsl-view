@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Icon } from './Icon.js';
-import { Text } from './Text.js';
+import { Text } from './text/Text.js';
 
 // A status icon (running, done, failed) takes its colour from the same tone names as Text, and a running one turns: no module draws its own.
 describe('Icon tone and spin', () => {

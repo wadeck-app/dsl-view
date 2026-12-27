@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { dataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
-import { Badge } from './Badge.js';
+import { Badge } from '../Badge.js';
 import { Text } from './Text.js';
 
 describe('Text data', () => {

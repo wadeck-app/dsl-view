@@ -5,7 +5,7 @@ import type { DatePart, DateStyle } from '@dsl-ui/dates/dateFormatter.js';
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { TEXT_TONE_CLASSES } from '@dsl-ui/utils/colors/toneClasses.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 
 export interface DateTextProps {
 	/** The moment to show: a Date, epoch milliseconds, or ISO 8601 text. Empty or missing renders nothing. */

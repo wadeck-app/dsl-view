@@ -4,7 +4,7 @@ import { reportAuthoringError, reportAuthoringMistake } from '@dsl-ui/utils/diag
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 import { dataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { TEXT_TONE_CLASSES } from '@dsl-ui/utils/colors/toneClasses.js';
-import { Tooltip } from '../overlay/Tooltip.js';
+import { Tooltip } from '@dsl-ui/components/overlay/Tooltip.js';
 import { renderInlineCode } from './inlineCode.js';
 
 export interface TextProps {

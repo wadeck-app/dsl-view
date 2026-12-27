@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Text } from './Text.js';
+import { Text } from './text/Text.js';
 import { Icon } from './Icon.js';
 
 describe('Text italic and tone info', () => {

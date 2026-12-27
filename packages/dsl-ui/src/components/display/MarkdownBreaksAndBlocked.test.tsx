@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Markdown } from './Markdown.js';
+import { Markdown } from './text/Markdown.js';
 
 describe('Markdown breaks', () => {
 	it('collapses a single newline into a space by default (standard markdown)', () => {

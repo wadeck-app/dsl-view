@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ColumnHelpers, DataTable } from '../table/DataTable.js';
+import { ColumnHelpers, DataTable } from '@dsl-ui/components/table/DataTable.js';
 import { Markdown } from './Markdown.js';
 
 // reportOnce remembers messages for the whole module lifetime: every test that asserts a console.error needs a distinct text.

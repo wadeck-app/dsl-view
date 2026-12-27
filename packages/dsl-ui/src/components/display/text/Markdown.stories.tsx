@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
-import { ColumnHelpers, DataTable } from '../table/DataTable.js';
+import { ColumnHelpers, DataTable } from '@dsl-ui/components/table/DataTable.js';
 import { Markdown } from './Markdown.js';
 
 const SAMPLE = `# Rendered prompt

@@ -7,7 +7,7 @@ import { CopyButton } from '../controls/buttons/CopyButton.js';
 import { IconButton } from '../controls/buttons/IconButton.js';
 import { bannerIconOf } from './Banner.js';
 import type { BannerVariant } from './Banner.js';
-import { CodeBlock } from './CodeBlock.js';
+import { CodeBlock } from './text/CodeBlock.js';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';

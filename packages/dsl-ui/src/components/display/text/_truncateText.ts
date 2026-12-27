@@ -1,4 +1,4 @@
-import { reportOnce } from '../dev/reportOnce.js';
+import { reportOnce } from '@dsl-ui/components/dev/reportOnce.js';
 
 /**
  * Validates a `maxChars` prop: a positive whole number is returned, `undefined` means "no limit", anything else is

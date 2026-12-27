@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Text } from './Text.js';
+import { Text } from './text/Text.js';
 
 // A text only a screen reader reads (a status or an error announced without a visible line).
 describe('Text visuallyHidden', () => {
