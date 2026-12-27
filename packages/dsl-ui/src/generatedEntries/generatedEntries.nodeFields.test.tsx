@@ -34,7 +34,7 @@ describe('generated entries for array props whose items carry DSL nodes', () => 
 		fs.writeFileSync(entriesPath, content);
 
 		const { allEntries } = await import(/* @vite-ignore */ entriesPath);
-		const { createRegistry, DslRenderer } = await import('../../dsl-renderer/dist/index.js');
+		const { createRegistry, DslRenderer } = await import('../../../dsl-renderer/dist/index.js');
 		const registry = createRegistry(allEntries);
 
 		const node = {
@@ -56,7 +56,7 @@ describe('generated entries for array props whose items carry DSL nodes', () => 
 	it('leaves a step without items alone (the component decides what an empty step shows)', async () => {
 		const entriesPath = path.join(appRoot, 'src/generated/entries.tsx');
 		const { allEntries } = await import(/* @vite-ignore */ entriesPath);
-		const { createRegistry, DslRenderer } = await import('../../dsl-renderer/dist/index.js');
+		const { createRegistry, DslRenderer } = await import('../../../dsl-renderer/dist/index.js');
 		const registry = createRegistry(allEntries);
 
 		render(<DslRenderer node={{ $type: 'Stepper', steps: [{ label: 'Only step' }] }} registry={registry} ctx={{}} />);

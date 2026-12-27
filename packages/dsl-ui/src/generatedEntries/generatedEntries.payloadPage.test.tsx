@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { fakeHost } from './fakeHost.testkit.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(here, '../..');
@@ -20,8 +20,8 @@ const appRoot = path.join(packagesDir, '__entries-payloadpage-app');
 
 type Fetcher = (url: string, params?: Record<string, string>, body?: unknown, headers?: Record<string, string>) => Promise<unknown>;
 
-let GenericPageRunner: typeof import('../../dsl-renderer/dist/index.js').GenericPageRunner;
-let registry: ReturnType<typeof import('../../dsl-renderer/dist/index.js').createRegistry>;
+let GenericPageRunner: typeof import('../../../dsl-renderer/dist/index.js').GenericPageRunner;
+let registry: ReturnType<typeof import('../../../dsl-renderer/dist/index.js').createRegistry>;
 
 beforeAll(async () => {
 	if (!fs.existsSync(generatorPath)) {
@@ -38,7 +38,7 @@ beforeAll(async () => {
 	fs.mkdirSync(path.dirname(entriesPath), { recursive: true });
 	fs.writeFileSync(entriesPath, content);
 	const { allEntries } = await import(/* @vite-ignore */ entriesPath);
-	const renderer = await import('../../dsl-renderer/dist/index.js');
+	const renderer = await import('../../../dsl-renderer/dist/index.js');
 	GenericPageRunner = renderer.GenericPageRunner;
 	registry = renderer.createRegistry(allEntries);
 	// Generating entries for four component folders takes a while under a loaded machine.

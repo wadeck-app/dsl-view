@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React from 'react';
-import { UrlParamContext } from './context/UrlParamContext.js';
+import { UrlParamContext } from '../context/UrlParamContext.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -15,7 +15,7 @@ const generatorPath = path.resolve(packagesDir, 'dsl-renderer/dist/build/entries
 const appRoot = path.join(packagesDir, '__entries-searchbar-bind-app');
 
 // The built renderer, typed by what it exports (the test imports its dist, as generatedEntries.remount does).
-type Renderer = typeof import('../../dsl-renderer/dist/index.js');
+type Renderer = typeof import('../../../dsl-renderer/dist/index.js');
 let registry: ReturnType<Renderer['createRegistry']>;
 let DslRenderer: Renderer['DslRenderer'];
 let resetBoundEntryReports: Renderer['resetBoundEntryReports'];
@@ -30,7 +30,7 @@ beforeAll(async () => {
 	fs.mkdirSync(path.dirname(entriesPath), { recursive: true });
 	fs.writeFileSync(entriesPath, content);
 	const { allEntries } = await import(/* @vite-ignore */ entriesPath);
-	const renderer = await import('../../dsl-renderer/dist/index.js');
+	const renderer = await import('../../../dsl-renderer/dist/index.js');
 	registry = renderer.createRegistry(allEntries);
 	DslRenderer = renderer.DslRenderer;
 	resetBoundEntryReports = renderer.resetBoundEntryReports;

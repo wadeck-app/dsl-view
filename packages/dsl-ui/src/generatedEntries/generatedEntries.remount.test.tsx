@@ -33,7 +33,7 @@ describe('generated bind-pattern entries', () => {
 		fs.writeFileSync(entriesPath, content);
 
 		const { allEntries } = await import(/* @vite-ignore */ entriesPath);
-		const { createRegistry, DslRenderer } = await import('../../dsl-renderer/dist/index.js');
+		const { createRegistry, DslRenderer } = await import('../../../dsl-renderer/dist/index.js');
 		const registry = createRegistry(allEntries);
 
 		function Host() {

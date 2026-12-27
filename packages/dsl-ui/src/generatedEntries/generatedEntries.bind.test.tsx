@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { fakeHost } from './fakeHost.testkit.js';
+import { fakeHost } from '../fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(here, '../..');
@@ -15,7 +15,7 @@ const generatorPath = path.resolve(packagesDir, 'dsl-renderer/dist/build/entries
 const appRoot = path.join(packagesDir, '__entries-bind-app');
 
 // The built renderer, typed by what it exports (the test imports its dist, as generatedEntries.remount does).
-type Renderer = typeof import('../../dsl-renderer/dist/index.js');
+type Renderer = typeof import('../../../dsl-renderer/dist/index.js');
 let registry: ReturnType<Renderer['createRegistry']>;
 let DslRenderer: Renderer['DslRenderer'];
 
@@ -29,7 +29,7 @@ beforeAll(async () => {
 	fs.mkdirSync(path.dirname(entriesPath), { recursive: true });
 	fs.writeFileSync(entriesPath, content);
 	const { allEntries } = await import(/* @vite-ignore */ entriesPath);
-	const renderer = await import('../../dsl-renderer/dist/index.js');
+	const renderer = await import('../../../dsl-renderer/dist/index.js');
 	registry = renderer.createRegistry(allEntries);
 	DslRenderer = renderer.DslRenderer;
 	// Generating entries for the form components takes a while under a loaded machine.
@@ -131,7 +131,7 @@ describe('a bound field outside a Form is bound to the page variables', () => {
 // source once, and typing is not lost to a reload of that source.
 describe('a bound field on a page, seeded from a source', () => {
 	it('shows the source text, keeps the typed text across a reload, and the field element is never replaced', async () => {
-		const renderer = await import('../../dsl-renderer/dist/index.js');
+		const renderer = await import('../../../dsl-renderer/dist/index.js');
 		const { MemoryRouter } = await import('react-router-dom');
 		const state = { exampleText: '{"a":1}' };
 		const fetcher = vi.fn(async () => ({ exampleText: state.exampleText }));

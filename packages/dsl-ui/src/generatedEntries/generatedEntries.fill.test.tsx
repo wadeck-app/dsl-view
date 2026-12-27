@@ -32,8 +32,8 @@ const packagesDir = path.resolve(here, '../..');
 const generatorPath = path.resolve(packagesDir, 'dsl-renderer/dist/build/entriesGenerator.js');
 const appRoot = path.join(packagesDir, '__entries-fill-app');
 
-let DslRenderer: typeof import('../../dsl-renderer/dist/index.js').DslRenderer;
-let registry: ReturnType<typeof import('../../dsl-renderer/dist/index.js').createRegistry>;
+let DslRenderer: typeof import('../../../dsl-renderer/dist/index.js').DslRenderer;
+let registry: ReturnType<typeof import('../../../dsl-renderer/dist/index.js').createRegistry>;
 
 beforeAll(async () => {
 	if (!fs.existsSync(generatorPath)) {
@@ -48,7 +48,7 @@ beforeAll(async () => {
 	fs.mkdirSync(path.dirname(entriesPath), { recursive: true });
 	fs.writeFileSync(entriesPath, content);
 	const { allEntries } = await import(/* @vite-ignore */ entriesPath);
-	const renderer = await import('../../dsl-renderer/dist/index.js');
+	const renderer = await import('../../../dsl-renderer/dist/index.js');
 	DslRenderer = renderer.DslRenderer;
 	registry = renderer.createRegistry(allEntries);
 }, 300_000);
