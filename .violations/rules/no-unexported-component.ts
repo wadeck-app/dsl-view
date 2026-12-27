@@ -14,6 +14,9 @@ import path from 'node:path'
  * A test in the package asserts the same thing at the package entry. This rule catches it at
  * the file that introduced it, and reports the exact barrel line to add.
  *
+ * The barrel is the nearest index.ts at or above the component's folder, so a category folder may group its
+ * components in subfolders (controls/buttons/ActionButton.tsx is listed as './buttons/ActionButton.js' in controls/index.ts).
+ *
  * Files prefixed with _ are internal building blocks by convention and are skipped.
  */
 
@@ -27,6 +30,19 @@ function exportedComponents(src: string): string[] {
     ...[...src.matchAll(/^export function (\w+)/gm)].map(m => m[1]!),
     ...[...src.matchAll(/^export const (\w+)\s*[:=]/gm)].map(m => m[1]!),
   ]
+}
+
+/** The index.ts next to the file, else the nearest one above it; the file's own folder when there is none. */
+function nearestBarrel(file: string): string {
+  const own = path.join(path.dirname(file), 'index.ts')
+  let dir = path.dirname(file)
+  while (path.basename(path.dirname(dir)) !== 'components' && path.dirname(dir) !== dir) {
+    if (fs.existsSync(path.join(dir, 'index.ts'))) {
+      return path.join(dir, 'index.ts')
+    }
+    dir = path.dirname(dir)
+  }
+  return fs.existsSync(path.join(dir, 'index.ts')) ? path.join(dir, 'index.ts') : own
 }
 
 export const rule: Rule = {
@@ -54,7 +70,7 @@ export const rule: Rule = {
         continue
       }
 
-      const barrel = path.join(path.dirname(file), 'index.ts')
+      const barrel = nearestBarrel(file)
       let barrelSrc: string
       try {
         barrelSrc = fs.readFileSync(barrel, 'utf8')
@@ -68,7 +84,7 @@ export const rule: Rule = {
         continue
       }
 
-      const stem = base.replace(/\.tsx$/, '')
+      const stem = path.relative(path.dirname(barrel), file).split(path.sep).join('/').replace(/\.tsx$/, '')
       // Built by concatenation: `violations test` rewrites a quoted './<x>.js' literal as an import
       // specifier even inside a template string, which turned this into a file:// URL.
       const specifier = '.' + '/' + stem + '.js'
@@ -80,7 +96,7 @@ export const rule: Rule = {
         violations.push({
           file,
           line: 1,
-          message: `${named} is annotated for the registry but not re-exported: add "export * from '${specifier}';" to ${path.basename(path.dirname(file))}/index.ts, or consumers cannot import it.`,
+          message: `${named} is annotated for the registry but not re-exported: add "export * from '${specifier}';" to ${path.basename(path.dirname(barrel))}/index.ts, or consumers cannot import it.`,
         })
       }
     }

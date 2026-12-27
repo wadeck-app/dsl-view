@@ -100,4 +100,21 @@ describe('dsl-ui/no-unexported-component', () => {
     assert.equal(found.length, 1)
     assert.match(found[0]!.message, /does not exist/)
   })
+
+  it('accepts a component in a subfolder that the folder barrel re-exports with the subfolder path', async () => {
+    write('grouped/index.ts', "export * from './sub/Widget.js';\n")
+    const file = write('grouped/sub/Widget.tsx', `${ANNOTATION}\nexport function Widget() { return null }\n`)
+
+    assert.equal((await rule.check([file])).length, 0)
+  })
+
+  it('reports a component in a subfolder that the folder barrel lists without the subfolder', async () => {
+    write('grouped2/index.ts', "export * from './Widget.js';\n")
+    const file = write('grouped2/sub/Widget.tsx', `${ANNOTATION}\nexport function Widget() { return null }\n`)
+
+    const found = await rule.check([file])
+
+    assert.equal(found.length, 1)
+    assert.match(found[0]!.message, /export \* from '\.\/sub\/Widget\.js'/)
+  })
 })

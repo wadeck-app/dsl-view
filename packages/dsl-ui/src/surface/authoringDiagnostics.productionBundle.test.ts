@@ -20,7 +20,7 @@ const MODULES = [
 	'components/controls/buttons/ActionButton.js',
 	'components/controls/buttons/ButtonAction.js',
 	'components/controls/buttons/RefreshButton.js',
-	'components/controls/CompactSelect.js',
+	'components/controls/selects/CompactSelect.js',
 	'components/display/FigureRow.js',
 	'components/display/SparklineView.js',
 	'components/display/TimeSeriesChart.js',

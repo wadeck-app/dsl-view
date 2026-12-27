@@ -44,8 +44,8 @@ export default {
     // Public prop and data types that deliberately accept free text (a badge count or text, a date given as text, a Section heading id): closing them to literals would break consumers.
     'ts/no-union-with-string': {
       $exclude: [
-        'packages/dsl-ui/src/components/controls/ButtonFile.tsx',
-        'packages/dsl-ui/src/components/controls/IconButton.tsx',
+        'packages/dsl-ui/src/components/controls/buttons/ButtonFile.tsx',
+        'packages/dsl-ui/src/components/controls/buttons/IconButton.tsx',
         'packages/dsl-ui/src/components/display/DateText.tsx',
         'packages/dsl-ui/src/components/display/RelativeDate.tsx',
         'packages/dsl-ui/src/components/layout/Section.tsx',
@@ -57,7 +57,7 @@ export default {
     // One file is the public unit of several registry components (ListRow + ListRowGroup, NoticeRow + NoticeList) or one component and its private calendar: splitting changes the exports or the DOM.
     'ts/no-inline-subcomponent': {
       $exclude: [
-        'packages/dsl-ui/src/components/controls/ListRow.tsx',
+        'packages/dsl-ui/src/components/controls/rows/ListRow.tsx',
         'packages/dsl-ui/src/components/display/NoticeRow.tsx',
         'packages/dsl-ui/src/components/form/DateRangePicker.tsx',
       ],
@@ -71,7 +71,7 @@ export default {
       $exclude: [
         'packages/dsl-ui/src/generatedEntries/generatedEntries.actionButton.test.tsx',
         'packages/dsl-ui/src/registry.robustness.test.tsx',
-        'packages/dsl-ui/src/components/controls/ChipButton.tone.test.tsx',
+        'packages/dsl-ui/src/components/controls/buttons/ChipButton.tone.test.tsx',
         'packages/dsl-ui/src/components/layout/CardScrollRadius.test.tsx',
         'packages/dsl-ui/src/components/layout/Collapsible.look.test.tsx',
         'packages/dsl-ui/src/theme/hoverOverlay.test.ts',
@@ -82,7 +82,7 @@ export default {
     },
     // Tests assert the palette classes a hue emits; the swatches ARE the raw colours; TreeView.stories draws sample status colours.
     'tailwind/no-raw-color-class': {
-      $exclude: ['**/*.test.tsx', 'packages/dsl-ui/src/components/controls/_RadioSwatches.tsx', 'packages/dsl-ui/src/components/navigation/TreeView.stories.tsx'],
+      $exclude: ['**/*.test.tsx', 'packages/dsl-ui/src/components/controls/toggles/_RadioSwatches.tsx', 'packages/dsl-ui/src/components/navigation/TreeView.stories.tsx'],
     },
     // The test of the Button itself passes a className to prove the override.
     'tailwind/no-button-classname-style-override': { $exclude: ['**/*.test.tsx'] },
