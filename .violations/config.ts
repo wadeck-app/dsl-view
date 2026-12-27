@@ -36,6 +36,9 @@ export default {
     // @wadeck-app/app-core-sdk installed here. The module is validated by `app-core-cli check` instead
     // (see packages/app-module-showcase/README.md); installing the SDK for one rule is a separate decision.
     '@wadeck-app/app-core-sdk/violations': { $severity: false },
+    // dsl-ui depends on the PUBLISHED dsl-renderer on purpose (commit 2466f5d: internal deps use the `latest` dist-tag, so a build never depends on an unpublished 0.1.0).
+    // npm therefore installs the registry copy next to the workspace one; removing it would only be undone by the next install.
+    'shared/no-workspace-shadow': { $exclude: ['package.json'] },
     // An app-module backend entry must be named src/backend/index.ts (app-core's fixed layout), not a barrel.
     'ts/no-barrel-index': { $exclude: ['packages/app-module-showcase/src/backend/index.ts', 'packages/dsl-lib-showcase/src/index.ts'] },
     // Public prop and data types that deliberately accept free text (a badge count or text, a date given as text, a Section heading id): closing them to literals would break consumers.
