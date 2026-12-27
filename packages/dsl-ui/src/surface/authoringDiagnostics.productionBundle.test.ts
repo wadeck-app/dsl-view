@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 // bundle must not carry their message strings, and a production console must not print them. This bundles the
 // components that report them the way a consumer app does and looks for a marker string of each message. Each marker
 // also has to be found in a development bundle, otherwise the test would pass for the wrong reason (a renamed message).
-const script = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/bundle-for-test.mjs');
+const script = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../scripts/bundle-for-test.mjs');
 
 const MODULES = [
 	'components/layout/HorizontalStack.js',

@@ -7,7 +7,7 @@ import { DEFAULT_SURFACE_STEP, READABLE_SURFACE_STEP } from '../components/layou
 // @ts-expect-error - plain JS preset, no type declarations
 import preset from '../../tailwind-preset.js';
 
-const css = readFileSync(resolve(__dirname, 'theme.css'), 'utf8');
+const css = readFileSync(resolve(__dirname, '../theme.css'), 'utf8');
 const LEVELS = [0, 1, 2, 3, 4] as const;
 
 /** The declarations of the first rule whose selector list matches `selector`. */

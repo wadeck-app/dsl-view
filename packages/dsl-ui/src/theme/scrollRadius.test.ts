@@ -9,7 +9,7 @@ import preset from '../../tailwind-preset.js';
 
 // DSL-98: the scrollbar track is inset by the radius of the scroll container, not by a fixed amount (0.375rem was judged badly made).
 // The radius reaches the pseudo-element through a custom property that every `rounded-*` utility sets next to `border-radius`.
-const css = readFileSync(resolve(__dirname, 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readFileSync(resolve(__dirname, '../theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
 async function utilities(classes: string): Promise<string> {
 	const result = await postcss([tailwindcss({ presets: [preset], content: [{ raw: `<div class="${classes}"></div>` }] })]).process('@tailwind utilities;', { from: undefined });

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error - plain JS preset, no type declarations
 import preset from '../../tailwind-preset.js';
 
-const SRC = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
+const SRC = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const DEFINED = new Set(Object.keys((preset as { theme: { extend: { colors: Record<string, string> } } }).theme.extend.colors));
 // First segments of the theme's colour names: a utility starting with one of these is meant to be a theme colour.
 const THEME_HEADS = new Set([...DEFINED].map(name => name.split('-')[0]!));

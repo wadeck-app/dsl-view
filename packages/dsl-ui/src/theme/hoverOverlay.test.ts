@@ -7,7 +7,7 @@ import preset from '../../tailwind-preset.js';
 
 // DSL-95: the hover fill of a ghost button was `muted-bg`, the same colour as the hover tint of a row, so it vanished on a hovered row.
 // The fill must be a translucent veil of the current text colour, which stays visible over any surface, tint and theme.
-const css = readFileSync(resolve(__dirname, 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readFileSync(resolve(__dirname, '../theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
 describe('hover-overlay colour', () => {
 	it('is a Tailwind colour that reads the token', () => {

@@ -74,6 +74,10 @@ export default {
         'packages/dsl-ui/src/components/controls/ChipButton.tone.test.tsx',
         'packages/dsl-ui/src/components/layout/CardScrollRadius.test.tsx',
         'packages/dsl-ui/src/components/layout/Collapsible.look.test.tsx',
+        'packages/dsl-ui/src/theme/hoverOverlay.test.ts',
+        'packages/dsl-ui/src/theme/scrollRadius.test.ts',
+        'packages/dsl-ui/src/theme/surfaceLevels.test.ts',
+        'packages/dsl-ui/src/theme/themeTokensDefined.test.ts',
       ],
     },
     // Tests assert the palette classes a hue emits; the swatches ARE the raw colours; TreeView.stories draws sample status colours.

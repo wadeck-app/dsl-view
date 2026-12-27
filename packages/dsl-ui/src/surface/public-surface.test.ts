@@ -13,7 +13,7 @@ import * as publicApi from '../index.js';
  *
  * A leading underscore marks a deliberately internal building block and is skipped.
  */
-const COMPONENTS_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), 'components');
+const COMPONENTS_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '../components');
 
 function componentFiles(dir: string): string[] {
 	return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {

@@ -1,5 +1,5 @@
 // Bundles dsl-ui components the way a consumer app's bundler does and prints the result on stdout.
-// Used by src/authoringDiagnostics.productionBundle.test.ts. It is a separate Node process because esbuild cannot run
+// Used by src/surface/authoringDiagnostics.productionBundle.test.ts. It is a separate Node process because esbuild cannot run
 // inside the jsdom test environment (its TextEncoder/Uint8Array invariant breaks there).
 //
 // usage: node scripts/bundle-for-test.mjs <production|development> <module path relative to src>...

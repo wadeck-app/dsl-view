@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // The authoring warnings of the date components are for developers: a production bundle must not carry their text.
 // The formatter's own warnings (a value that is not a date, a language the browser does not know) come from run-time
 // data and the environment, so they stay in production. Same method as authoringDiagnostics.productionBundle.test.ts.
-const script = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../scripts/bundle-for-test.mjs');
+const script = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../scripts/bundle-for-test.mjs');
 
 const MODULES = [
 	'components/display/DateText.js',

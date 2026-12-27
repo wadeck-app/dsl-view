@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 // Contract test on the stylesheet text. jsdom loads no stylesheet and never
 // processes Tailwind, so a getComputedStyle assertion would resolve against an
 // empty cascade and pass no matter what this file contains.
-const THEME_PATH = path.resolve(__dirname, 'theme.css');
+const THEME_PATH = path.resolve(__dirname, '../theme.css');
 const css = fs.readFileSync(THEME_PATH, 'utf8');
 
 /** The stylesheet with comments removed, so prose about CSS is never read as CSS. */

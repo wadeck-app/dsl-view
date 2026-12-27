@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 // specificity. A base utility plus a breakpoint override on one element (`hidden lg:flex`, `grid-cols-[a] sm:grid-cols-[b]`) can then lose:
 // another module's later base `.hidden` beats our earlier `lg:flex`. Responsive classes of one element must not overlap: write
 // `max-lg:hidden lg:flex`, never `hidden lg:flex`.
-const SRC = join(__dirname);
+const SRC = join(__dirname, '..');
 const DISPLAY = ['hidden', 'flex', 'block', 'grid', 'inline', 'inline-flex', 'inline-block', 'inline-grid', 'contents'];
 const BREAKPOINT_DISPLAY = new RegExp(`^(?:sm|md|lg|xl|2xl):(?:${DISPLAY.join('|')})$`);
 
