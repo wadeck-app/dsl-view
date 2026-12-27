@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Card } from './cards/Card.js';
+import { Card } from './Card.js';
 
 // The 16px ribbon row takes the place of the top padding: a card with a ribbon is not taller than the same card without one (orch-owner).
 // Classes, not a `pt-0` next to `p-4`: a module stylesheet loaded later that repeats `.p-4` would beat an earlier `.pt-0`.

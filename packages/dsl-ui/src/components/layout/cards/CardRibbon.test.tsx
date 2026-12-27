@@ -5,10 +5,10 @@ import { Rocket } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
-import { resetReportedMessages } from '../dev/reportOnce.js';
-import type { BadgeVariant } from '../display/Badge.js';
-import { ribbonColourClasses } from './cards/_CardRibbon.js';
-import { Card } from './cards/Card.js';
+import { resetReportedMessages } from '@dsl-ui/components/dev/reportOnce.js';
+import type { BadgeVariant } from '@dsl-ui/components/display/Badge.js';
+import { ribbonColourClasses } from './_CardRibbon.js';
+import { Card } from './Card.js';
 
 // The element is not focusable (plain text): the card opens after a pointer rest, as for a sighted mouse user.
 function pointerRest(element: Element): HTMLElement {
