@@ -1,11 +1,11 @@
 import React from 'react';
 
 import { fillClasses, joinClasses } from '@dsl-ui/utils/colors/fillClasses.js';
-import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stackSemantics.js';
-import { stackGapAxisClasses } from '@dsl-ui/utils/stackGap.js';
-import { stackPaddingClasses, type StackPaddingBottomStep, type StackPaddingStep } from '@dsl-ui/utils/stackPadding.js';
-import { dimmedAttribute } from '@dsl-ui/utils/stackDimmed.js';
-import { stackRevealClasses } from '@dsl-ui/utils/stackReveal.js';
+import { dataAttributesOf, stackSemantics, usableRef, type StackElement, type StackRole } from '@dsl-ui/utils/stack/stackSemantics.js';
+import { stackGapAxisClasses } from '@dsl-ui/utils/stack/stackGap.js';
+import { stackPaddingClasses, type StackPaddingBottomStep, type StackPaddingStep } from '@dsl-ui/utils/stack/stackPadding.js';
+import { dimmedAttribute } from '@dsl-ui/utils/stack/stackDimmed.js';
+import { stackRevealClasses } from '@dsl-ui/utils/stack/stackReveal.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/colors/hueColors.js';
 import { stickyShellBarClasses } from '@dsl-ui/utils/stickyShellBar.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';

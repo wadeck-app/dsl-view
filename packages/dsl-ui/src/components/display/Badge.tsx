@@ -9,7 +9,7 @@ import { AppLink, usableLinkTarget } from '../navigation/AppLink.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { reportAuthoringError } from '@dsl-ui/utils/devDiagnostics.js';
-import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { dataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { hueVariables, usableHue } from '@dsl-ui/utils/colors/hueColors.js';
 import { LoadingRing, LOADING_BUTTON_CLASS, useVisualLoading } from '../controls/buttonLoading.js';
 

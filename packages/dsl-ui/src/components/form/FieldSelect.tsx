@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { booleanOf } from '@dsl-ui/utils/stackSemantics.js';
+import { booleanOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import { SelectTrailingIcon } from '../controls/_SelectTrailingIcon.js';
 import { FieldWrapper } from './FieldWrapper.js';
 

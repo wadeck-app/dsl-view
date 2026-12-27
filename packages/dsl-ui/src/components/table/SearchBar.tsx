@@ -2,7 +2,7 @@ import { Search, X } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 
 import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
-import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { Button } from '../controls/_Button.js';
 

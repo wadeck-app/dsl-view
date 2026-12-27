@@ -1,4 +1,4 @@
-import { dataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { dataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { ChevronDown, Info, TriangleAlert } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 

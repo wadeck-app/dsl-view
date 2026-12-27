@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 import { focusInitialIn } from '@dsl-ui/utils/focusTrap.js';
-import { booleanOf, textOf } from '@dsl-ui/utils/stackSemantics.js';
+import { booleanOf, textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 
 import { Button } from '../controls/_Button.js';
 import { ModalBackdrop } from './ModalBackdrop.js';

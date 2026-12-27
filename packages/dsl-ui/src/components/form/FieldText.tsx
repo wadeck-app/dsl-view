@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { booleanOf } from '@dsl-ui/utils/stackSemantics.js';
+import { booleanOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 import { Tooltip } from '../overlay/Tooltip.js';

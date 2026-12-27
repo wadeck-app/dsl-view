@@ -2,7 +2,7 @@ import React from 'react';
 
 import { fillClasses } from '@dsl-ui/utils/colors/fillClasses.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { dataAttributesOf } from '@dsl-ui/utils/stackSemantics.js';
+import { dataAttributesOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 export interface ScrollAreaProps {

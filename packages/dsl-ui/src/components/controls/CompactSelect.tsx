@@ -7,7 +7,7 @@ import { warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { COMPACT_CHEVRON_BASE, COMPACT_CONTROL_BASE, COMPACT_CONTROL_SIZES } from './_compactControl.js';
 import { useStoredUrlChoice } from './useStoredUrlChoice.js';
-import { booleanOf } from '@dsl-ui/utils/stackSemantics.js';
+import { booleanOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import { SelectTrailingIcon } from './_SelectTrailingIcon.js';
 
 export interface CompactSelectProps {

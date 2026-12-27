@@ -2,7 +2,7 @@ import React from 'react';
 
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
 import { classFor } from '@dsl-ui/utils/warnUnknownChoice.js';
-import { dataAttributesOf, textOf } from '@dsl-ui/utils/stackSemantics.js';
+import { dataAttributesOf, textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import * as RadixCollapsible from '@radix-ui/react-collapsible';
 import { Tooltip } from '../overlay/Tooltip.js';
 import { ChevronDown } from 'lucide-react';

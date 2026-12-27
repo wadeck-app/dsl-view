@@ -1,4 +1,4 @@
-import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 
 export const ROW_ATTRIBUTE = 'data-dsl-list-row';
 

@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { validatedDataAttributes } from '@dsl-ui/utils/dataAttributes.js';
+import { validatedDataAttributes } from '@dsl-ui/utils/stack/dataAttributes.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { textOf } from '@dsl-ui/utils/stackSemantics.js';
+import { textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 
 import { renderIconProp } from '../display/renderIconProp.js';
 import { Button } from './_Button.js';

@@ -4,7 +4,7 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { Button } from '../controls/_Button.js';
 import { Badge } from '../display/Badge.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/devDiagnostics.js';
-import { textOf } from '@dsl-ui/utils/stackSemantics.js';
+import { textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/warnUnknownChoice.js';
 
 export interface TabDef {
