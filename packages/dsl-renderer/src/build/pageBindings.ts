@@ -1,4 +1,4 @@
-import { isExpressionString } from '../expression.js';
+import { isExpressionString } from '../engine/expression.js';
 
 // Pure and Node-free: finds, in the nodes of one page, the props bound to the page's sources. The generator turns each one into a type
 // assertion (pageTypesGenerator.ts); this file only reads the YAML shape.

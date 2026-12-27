@@ -1,5 +1,5 @@
 import { describeReceived } from '../engine/propWarnings.js';
-import { isExpressionString } from '../expression.js';
+import { isExpressionString } from '../engine/expression.js';
 
 // Isomorphic and React-free on purpose: the runtime dev check (engine/warnInvalidNodeProps) and the build-time walk
 // (build/unknownKeys) both ask the same question of a node: "which of its props does the component's generated schema

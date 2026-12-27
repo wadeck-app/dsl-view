@@ -1,6 +1,6 @@
 import { useCallback, useReducer, useRef } from 'react';
 
-import { isExpressionString } from '../expression.js';
+import { isExpressionString } from '../engine/expression.js';
 
 /**
  * Page variables (`$vars`). A declared value is the variable's initial value, except when it is an expression
