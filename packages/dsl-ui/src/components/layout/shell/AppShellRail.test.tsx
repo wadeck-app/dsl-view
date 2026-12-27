@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppShell, type AppShellProps, type ShellItem, type ShellMenu } from './shell/AppShell.js';
+import { AppShell, type AppShellProps, type ShellItem, type ShellMenu } from './AppShell.js';
 
 // The "rail" look: the current entry has neutral text on a grey fill and a 3px accent bar on its inner edge (under a tab,
 // left of a row). jsdom computes no geometry or box-shadow, so these tests pin the classes that CARRY the look: they are

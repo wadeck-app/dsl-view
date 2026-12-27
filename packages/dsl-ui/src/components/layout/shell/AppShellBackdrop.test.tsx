@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AppShell, type AppShellProps, type BarOnScroll, type ShellMenuVariant } from './shell/AppShell.js';
+import { AppShell, type AppShellProps, type BarOnScroll, type ShellMenuVariant } from './AppShell.js';
 
 /*
  * The menu column's backdrop: a surface-coloured element from the top of the page, behind the bar and the sticky menu, so

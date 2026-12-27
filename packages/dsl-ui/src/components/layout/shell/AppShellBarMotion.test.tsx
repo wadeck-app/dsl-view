@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppShell, type AppShellProps } from './shell/AppShell.js';
-import { BAR_MOTION_MS } from './shell/barHeightMotion.js';
+import { AppShell, type AppShellProps } from './AppShell.js';
+import { BAR_MOTION_MS } from './barHeightMotion.js';
 
 const TABS = [{ id: 'queue', label: 'Queue', href: '/queue', current: 'true' as const }];
 const MENU = { title: 'Queue', label: 'Queue pages', items: [{ id: 'a', label: 'Overview', href: '/', current: 'page' as const }] };
