@@ -12,7 +12,7 @@ import type { ActionCall, ActionType } from '../../../dsl-renderer/dist/hostType
 import { fakeHost } from '../fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const packagesDir = path.resolve(here, '../..');
+const packagesDir = path.resolve(here, '../../..');
 const generatorPath = path.resolve(packagesDir, 'dsl-renderer/dist/build/entriesGenerator.js');
 // The generated file imports ../../../dsl-ui/src relative to its own location, so it sits at <app>/src/generated.
 const appRoot = path.join(packagesDir, '__entries-actionbutton-app');

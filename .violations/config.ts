@@ -66,10 +66,10 @@ export default {
     'react/no-context-in-renderer': { $exclude: ['**/*.test.tsx'] },
     // These tests import the renderer's built dist on purpose (the alias resolves to an older published copy, and the reset functions must be the module instances the components use)
     // or the tailwind preset at the package root, outside src (the alias cannot reach it).
-    'ts/no-cross-package-relative': { $exclude: ['packages/dsl-ui/src/generatedEntries.actionButton.test.tsx', 'packages/dsl-ui/src/registry.robustness.test.tsx'] },
+    'ts/no-cross-package-relative': { $exclude: ['packages/dsl-ui/src/generatedEntries/generatedEntries.actionButton.test.tsx', 'packages/dsl-ui/src/registry.robustness.test.tsx'] },
     'ts/no-deep-relative': {
       $exclude: [
-        'packages/dsl-ui/src/generatedEntries.actionButton.test.tsx',
+        'packages/dsl-ui/src/generatedEntries/generatedEntries.actionButton.test.tsx',
         'packages/dsl-ui/src/registry.robustness.test.tsx',
         'packages/dsl-ui/src/components/controls/ChipButton.tone.test.tsx',
         'packages/dsl-ui/src/components/layout/CardScrollRadius.test.tsx',

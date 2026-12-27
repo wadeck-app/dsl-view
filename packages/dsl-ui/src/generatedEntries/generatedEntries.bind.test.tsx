@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeHost } from '../fakeHost.testkit.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const packagesDir = path.resolve(here, '../..');
+const packagesDir = path.resolve(here, '../../..');
 // Workspace build of the renderer (see scripts/generate-known-keys.ts for why not node_modules).
 const generatorPath = path.resolve(packagesDir, 'dsl-renderer/dist/build/entriesGenerator.js');
 // The generated file imports ../../../dsl-ui/src relative to its own location, so it has to sit at

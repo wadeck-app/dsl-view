@@ -5,7 +5,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const packagesDir = path.resolve(here, '../..');
+const packagesDir = path.resolve(here, '../../..');
 // Workspace build of the renderer (see scripts/generate-known-keys.ts for why not node_modules).
 const generatorPath = path.resolve(packagesDir, 'dsl-renderer/dist/build/entriesGenerator.js');
 

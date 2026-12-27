@@ -28,7 +28,7 @@ function pointerRest(element: Element): HTMLElement {
 
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const packagesDir = path.resolve(here, '../..');
+const packagesDir = path.resolve(here, '../../..');
 const generatorPath = path.resolve(packagesDir, 'dsl-renderer/dist/build/entriesGenerator.js');
 const appRoot = path.join(packagesDir, '__entries-fill-app');
 
