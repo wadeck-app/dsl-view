@@ -7,17 +7,17 @@ import { rule as componentSizeRule } from './componentSize.js';
 import { rule as componentHasStoryRule } from './componentHasStory.js';
 import { rule as noGlueRule } from './glue/noGlueInBusiness.js';
 import { rule as noGlueViaHelperRule } from './glue/noGlueViaHelper.js';
-import { rule as noCssScopeRule } from './noCssScope.js';
+import { rule as noCssScopeRule } from './styling/noCssScope.js';
 import { rule as experimentExpiryRule } from './experimentExpiry.js';
 import { rule as experimentActiveRule } from './experimentActive.js';
 import { rule as experimentUndeclaredRule } from './experimentUndeclared.js';
-import { rule as noLookPinningTestsRule } from './noLookPinningTests.js';
-import { rule as noHandwrittenCssRule } from './noHandwrittenCss.js';
+import { rule as noLookPinningTestsRule } from './styling/noLookPinningTests.js';
+import { rule as noHandwrittenCssRule } from './styling/noHandwrittenCss.js';
 import { rule as forkDrawsSomethingRule } from './fork/forkDrawsSomething.js';
 import { rule as forkNativeControlsRule } from './fork/forkNativeControls.js';
 import { rule as forkContractRule } from './fork/forkContract.js';
 import { rule as noDuplicateRule } from './fork/noDuplicateOfDslUi.js';
-import { rule as noStylingRule } from './noStylingInBusiness.js';
+import { rule as noStylingRule } from './styling/noStylingInBusiness.js';
 
 /*
  * The `violations` runner loads a package rule from a config key (`'@wadeck-app/dsl-renderer/violations/fork-contract': true`) and
