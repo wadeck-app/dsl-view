@@ -81,6 +81,7 @@ export function DialogForm({ title, visible, initialData, onClose, onSubmit, onS
 		<Dialog title={title} open={isOpen} onOpenChange={handleOpenChange} size={size}>
 			<Form
 				fields={fields}
+				stickyActions
 				actions={
 					// Right-aligned like the footer of Dialog and ConfirmDialog (Form's own action row starts at the left).
 					<div className="flex w-full flex-wrap items-center justify-end gap-3" data-testid="dialog-form-actions">

@@ -52,13 +52,15 @@ export interface FormProps {
 	messages?: FormMessage[];
 	/** Called with the form data on every change; what it returns joins the messages. */
 	validate?: (formData: Record<string, unknown>) => FormMessage[];
+	/** Pins the action row to the bottom of the scrolling container, so Save stays visible when the fields overflow (a dialog body). Assumes the container pads 1rem (p-4). */
+	stickyActions?: boolean;
 }
 
 /**
  * @registryCategory composite
  * @registryTags form
  */
-export function Form({ fields, actions, onSubmit, initialData: initialDataProp, messages: pageMessages, validate }: FormProps) {
+export function Form({ fields, actions, onSubmit, initialData: initialDataProp, messages: pageMessages, validate, stickyActions }: FormProps) {
 	// A click handler can hand the form the clicked element or event as data: neither is form data, and either would
 	// reach the request body. Identity is kept when nothing was dropped.
 	const initialData = useMemo(() => plainFormData(initialDataProp), [initialDataProp]);
@@ -180,7 +182,9 @@ export function Form({ fields, actions, onSubmit, initialData: initialDataProp, 
 		<FormContext.Provider value={{ formData: formState, onChange, hasChanges, isPending, messages, errors, warnings, blocking, submittable: !blocking && !isPending, reportFieldMessage }}>
 			<form onSubmit={e => { void handleSubmit(e); }} className="space-y-6">
 				{fields}
-				{actions && <div className="flex items-center gap-4 pt-2">{actions}</div>}
+				{actions && (
+					<div className={stickyActions ? 'sticky bottom-[-1rem] z-10 -mx-4 -mb-4 flex items-center gap-4 border-t border-border bg-surface px-4 py-3' : 'flex items-center gap-4 pt-2'}>{actions}</div>
+				)}
 			</form>
 		</FormContext.Provider>
 	);

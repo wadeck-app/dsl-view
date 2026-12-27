@@ -794,6 +794,7 @@ export const FormNodeSchema = baseNode.extend({
 	actions: dsl(z.array(z.unknown())).optional(),
 	initialData: dsl(z.record(z.string(), z.unknown())).optional(),
 	messages: dsl(z.array(FormMessageSchema)).optional(),
+	stickyActions: dsl(z.boolean()).optional(),
 });
 
 export const FormMessagesNodeSchema = baseNode.extend({

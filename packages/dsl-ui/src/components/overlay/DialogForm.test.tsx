@@ -32,6 +32,13 @@ describe('DialogForm', () => {
 		expect(actions).toContainElement(screen.getByRole('button', { name: /cancel/i }));
 	});
 
+	it('pins the action row to the bottom of the scrolling body (Save stays visible when the fields overflow)', () => {
+		renderDialog();
+		const row = screen.getByTestId('dialog-form-actions').parentElement;
+		expect(row).toHaveClass('sticky');
+		expect(row).toHaveClass('bottom-[-1rem]');
+	});
+
 	it('shows the title and the fields when visible', () => {
 		renderDialog();
 		expect(screen.getByRole('dialog', { name: 'New item' })).toBeInTheDocument();
