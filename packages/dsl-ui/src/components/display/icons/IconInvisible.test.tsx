@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Icon } from './icons/Icon.js';
+import { Icon } from './Icon.js';
 
 afterEach(() => {
 	vi.restoreAllMocks();
