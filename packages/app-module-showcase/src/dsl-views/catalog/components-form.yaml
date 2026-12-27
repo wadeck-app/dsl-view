@@ -89,6 +89,7 @@ $vars:
   FieldWrapper__required: false
   FieldWrapper__empty: false
   FieldWrapper__hideLabel: false
+  Form__stickyActions: false
   TimePicker__is12Hour: false
   TimePicker__disabled: false
   TimePicker__open: false
@@ -789,9 +790,16 @@ items:
     items:
       - $type: "Markdown"
         text: "Form container that holds field state, tracks unsaved changes and pending state, and calls onSubmit with the collected form data. It also holds the messages (info, warning, error) from the page (`messages`; an error blocks the submit unless it says `blocks: false`, for the failure of the last attempt such as a refused PIN, so the user can retry; `FormMessages` in `fields` draws them), a validator (`validate`) and its fields (a field `error`): an error blocks the submit, a warning does not."
+      - $type: "HorizontalStack"
+        wrap: true
+        items:
+          - $type: "Switch"
+            label: "stickyActions"
+            bind: "Form__stickyActions"
       - $type: "Form"
+        stickyActions: "$vars.Form__stickyActions"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `fields` | array | no |\n| `actions` | array | no |\n| `initialData` | record | no |\n| `messages` | array | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `fields` | array | no |\n| `actions` | array | no |\n| `initialData` | record | no |\n| `messages` | array | no |\n| `stickyActions` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
