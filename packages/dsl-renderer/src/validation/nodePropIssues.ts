@@ -1,4 +1,4 @@
-import { describeReceived } from '../engine/propWarnings.js';
+import { describeReceived } from '../engine/warnings/propWarnings.js';
 import { isExpressionString } from '../engine/expression.js';
 
 // Isomorphic and React-free on purpose: the runtime dev check (engine/warnInvalidNodeProps) and the build-time walk

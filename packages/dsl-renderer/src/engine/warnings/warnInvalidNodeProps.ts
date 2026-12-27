@@ -1,5 +1,5 @@
-import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
-import { findInvalidNodeProps } from '../validation/nodePropIssues.js';
+import type { ComponentRegistryEntry } from '../../ComponentRegistry.js';
+import { findInvalidNodeProps } from '../../validation/nodePropIssues.js';
 import { schemaWarnedProps } from './propWarnings.js';
 
 // Dev-time safety net for the VALUE of an authored prop. A value of the wrong shape (a typo'd enum, a map where a list

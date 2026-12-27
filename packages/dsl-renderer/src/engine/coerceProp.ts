@@ -5,8 +5,8 @@
 //
 // Valid values are returned untouched: the helper only intervenes for a value of the wrong kind.
 
-import { devWarn } from './devMode.js';
-import { describeReceived, schemaWarnedProps } from './propWarnings.js';
+import { devWarn } from './warnings/devMode.js';
+import { describeReceived, schemaWarnedProps } from './warnings/propWarnings.js';
 
 export type PropKind = 'string' | 'primitive' | 'array' | 'object' | 'function';
 

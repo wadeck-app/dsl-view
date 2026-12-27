@@ -3,10 +3,10 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { createRegistry } from '../ComponentRegistry.js';
-import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
-import { coerceProp, DslRenderer } from './DslRenderer.js';
-import { resetCoercionWarnings } from './coerceProp.js';
+import { createRegistry } from '../../ComponentRegistry.js';
+import type { ComponentRegistryEntry } from '../../ComponentRegistry.js';
+import { coerceProp, DslRenderer } from '../DslRenderer.js';
+import { resetCoercionWarnings } from '../coerceProp.js';
 import { resetInvalidPropWarnings } from './warnInvalidNodeProps.js';
 
 // The shape the generator produces: every prop accepts its literal or an expression, as in generated-node-schemas.ts.

@@ -1,4 +1,4 @@
-import { devError, devWarn } from '../engine/devMode.js';
+import { devError, devWarn } from '../engine/warnings/devMode.js';
 import { getErrorMessage } from '../errors.js';
 import type { Notify } from '../feedback/notifier.js';
 import { errorStatus, notifyLoadFailure } from './pageRunnerUtils.js';

@@ -6,7 +6,7 @@ import type { CompiledDslArtifact } from '../compiledDslArtifact.js';
 import { COMPILED_DSL_FORMAT_VERSION } from '../compiledDslArtifact.js';
 import type { ComponentRegistry } from '../ComponentRegistry.js';
 import { DslRenderer, omitNavKeys, resolveExpressionValue } from '../engine/DslRenderer.js';
-import { devError, devWarn } from '../engine/devMode.js';
+import { devError, devWarn } from '../engine/warnings/devMode.js';
 import { ActionBanner } from '../feedback/ActionBanner.js';
 import { useConfirm } from '../feedback/confirm.js';
 import { NotifierContext, useBannerNotifier } from '../feedback/notifier.js';

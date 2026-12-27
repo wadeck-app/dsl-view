@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { devError, devWarn } from '../engine/devMode.js';
+import { devError, devWarn } from '../engine/warnings/devMode.js';
 
 import { isTypedAction } from '../hostTypes/actionTypes.js';
 import type { ActionCall, ActionTypes, RunHandler } from '../hostTypes/actionTypes.js';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { devWarn } from './devMode.js';
+import { devWarn } from './warnings/devMode.js';
 
 // Renders only while the wrapped component's chunk is loading - warns once per mount so a
 // blank slot during the fetch is never silent. No prop exists (yet) to opt into a visible

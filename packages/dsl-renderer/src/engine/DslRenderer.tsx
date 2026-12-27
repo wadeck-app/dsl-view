@@ -6,9 +6,9 @@ import { evaluateOperatorExpression } from './expression.js';
 import { UnknownComponentContext } from '../registry/unknownComponent.js';
 import { IssueList } from './IssueList.js';
 import { NodeErrorBoundary } from './NodeErrorBoundary.js';
-import { warnMissingCtxPrefix } from './warnCtxPrefix.js';
-import { warnInvalidNodeProps } from './warnInvalidNodeProps.js';
-import { warnInvalidChildren, warnUnknownNodeKeys } from './warnUnknownKeys.js';
+import { warnMissingCtxPrefix } from './warnings/warnCtxPrefix.js';
+import { warnInvalidNodeProps } from './warnings/warnInvalidNodeProps.js';
+import { warnInvalidChildren, warnUnknownNodeKeys } from './warnings/warnUnknownKeys.js';
 
 // Replaced statically by every bundler (and defined by Node); declared locally because the package does not load the
 // Node typings. A bundle that leaves it untouched has no `process` and fails here, like React itself.
@@ -28,9 +28,9 @@ export interface RendererProps {
 export { EXTENSION_SLOT_TYPE, KNOWN_DSL_KEYS, omitNavKeys };
 // The generated entries import their runtime helpers from this module (see buildEntriesFile).
 export { coerceProp, coerceStringList, coerceDate } from './coerceProp.js';
-export { reportBoundEntry, resetBoundEntryReports } from './boundEntryReport.js';
+export { reportBoundEntry, resetBoundEntryReports } from './warnings/boundEntryReport.js';
 export { pickPropSchema } from './pickPropSchema.js';
-export { isDevelopment } from './devMode.js';
+export { isDevelopment } from './warnings/devMode.js';
 
 /** True when a `$if` expression resolves to something falsy: the node renders nothing. */
 function isHiddenByIf(node: Record<string, unknown>, ctx: RenderContext): boolean {

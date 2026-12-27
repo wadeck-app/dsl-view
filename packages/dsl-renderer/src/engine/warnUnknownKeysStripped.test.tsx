@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
 import { createRegistry } from '../ComponentRegistry.js';
 import { DslRenderer } from './DslRenderer.js';
-import { resetUnknownKeyWarnings } from './warnUnknownKeys.js';
+import { resetUnknownKeyWarnings } from './warnings/warnUnknownKeys.js';
 
 // What a lib built with NODE_ENV=production leaves in a generated entry: `knownKeys = cond ? [...] : []`, i.e. an empty list.
 // A dev shell that loads it must not call every real key unknown ("Known keys: (none)").

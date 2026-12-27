@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { devWarn } from '../engine/devMode.js';
+import { devWarn } from '../engine/warnings/devMode.js';
 
 // Renders only while nothing was passed for `suspenseFallback` - warns once per mount so a
 // blank loading state is never silent (vs. an explicit `null`). Only reachable by a

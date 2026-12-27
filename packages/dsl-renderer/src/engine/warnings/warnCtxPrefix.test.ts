@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resolveExpressionValue } from './DslRenderer.js';
+import { resolveExpressionValue } from '../DslRenderer.js';
 import { resetCtxPrefixWarnings, warnMissingCtxPrefix } from './warnCtxPrefix.js';
 
 // The page state keys start with `$`, and `$name` in YAML reads ctx["name"]: `$initialLoading` silently resolved to

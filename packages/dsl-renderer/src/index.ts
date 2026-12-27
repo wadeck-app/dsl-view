@@ -4,7 +4,7 @@ export { defineRoutes } from './routing/routeBuilder.js';
 export type { HttpMethod, RouteContract, PathRoutes, ApiRoutes, PathsForMethod, RouteParams, RouteQuery, RouteBody, RouteResponse } from './routing/routeBuilder.js';
 export { DslRenderer, renderChildren, resolveExpressionValue, resolveExpressionsDeep, coerceProp, coerceStringList, coerceDate, reportBoundEntry, resetBoundEntryReports, pickPropSchema, isDevelopment } from './engine/DslRenderer.js';
 export type { PropKind } from './engine/coerceProp.js';
-export type { BoundEntryProblem } from './engine/boundEntryReport.js';
+export type { BoundEntryProblem } from './engine/warnings/boundEntryReport.js';
 export type { RenderContext, RendererProps } from './engine/DslRenderer.js';
 export { LazyBoundary } from './engine/LazyBoundary.js';
 export { createRegistry } from './ComponentRegistry.js';

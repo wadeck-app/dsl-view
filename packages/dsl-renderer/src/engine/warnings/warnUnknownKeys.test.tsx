@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ComponentRegistryEntry } from '../ComponentRegistry.js';
-import { createRegistry } from '../ComponentRegistry.js';
-import { findUnknownKeys } from '../build/unknownKeys.js';
-import { DslRenderer, renderChildren } from './DslRenderer.js';
+import type { ComponentRegistryEntry } from '../../ComponentRegistry.js';
+import { createRegistry } from '../../ComponentRegistry.js';
+import { findUnknownKeys } from '../../build/unknownKeys.js';
+import { DslRenderer, renderChildren } from '../DslRenderer.js';
 import { resetUnknownKeyWarnings } from './warnUnknownKeys.js';
 
 const StackEntry: ComponentRegistryEntry = {

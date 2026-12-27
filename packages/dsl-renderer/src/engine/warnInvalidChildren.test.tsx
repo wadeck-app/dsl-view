@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createRegistry } from '../ComponentRegistry.js';
-import { isDevelopment } from './devMode.js';
+import { isDevelopment } from './warnings/devMode.js';
 import { renderChildren } from './DslRenderer.js';
-import { resetUnknownKeyWarnings } from './warnUnknownKeys.js';
+import { resetUnknownKeyWarnings } from './warnings/warnUnknownKeys.js';
 
 const registry = createRegistry([]);
 
