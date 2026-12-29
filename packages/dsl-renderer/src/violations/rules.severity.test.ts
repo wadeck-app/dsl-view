@@ -1,12 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { componentHasStory, dslLibRules, noCssScope, noGlueInBusiness, noGlueViaHelper, experimentUndeclared, STORY_GRACE_UNTIL, GLUE_GRACE_UNTIL, GLUE_VIA_HELPER_GRACE_UNTIL, CSS_SCOPE_GRACE_UNTIL, EXPERIMENT_UNDECLARED_GRACE_UNTIL } from './rules.js';
+import { dslLibRules, noCssScope, noGlueViaHelper, experimentUndeclared, GLUE_VIA_HELPER_GRACE_UNTIL, CSS_SCOPE_GRACE_UNTIL, EXPERIMENT_UNDECLARED_GRACE_UNTIL } from './rules.js';
 
 // app-core-cli check stops on `blocking` alone, never on defaultSeverity; a rule in a dated grace starts at its own severity, so that severity must be a warning
 // until the date. The standalone violations CLI reads defaultSeverity: it must say what the rule does.
 const GRACES = [
-	['component-has-story', componentHasStory, STORY_GRACE_UNTIL],
-	['no-glue-in-business', noGlueInBusiness, GLUE_GRACE_UNTIL],
 	['no-glue-via-helper', noGlueViaHelper, GLUE_VIA_HELPER_GRACE_UNTIL],
 	['no-css-scope', noCssScope, CSS_SCOPE_GRACE_UNTIL],
 	['experiment-undeclared', experimentUndeclared, EXPERIMENT_UNDECLARED_GRACE_UNTIL],

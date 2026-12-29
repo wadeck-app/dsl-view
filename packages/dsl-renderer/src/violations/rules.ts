@@ -379,24 +379,14 @@ export const componentSize: DslLibRule = {
 
 // Every FORK has at least one story next to it: a way to see it in each of its states without a live session (a count badge on a 22px and a 36px button is
 // measured in a story, not by waiting for a session that has a blocked count). Business components are not asked for one: unit tests cover them (user decision
-// 2026-12-19). A WARNING during a grace period (user decision 2026-12-19: 4 hours), then an ERROR like the other rules, with no one to remember to flip it.
+// 2026-12-19).
 // The app runs its own Storybook, which dsl-ui provides as a dependency.
 const STORY_EXTENSIONS = ['.stories.tsx', '.stories.ts', '.stories.jsx', '.stories.mdx'];
-// FIXME(2026-12-19): remove the grace period once the deadline has passed and the app-modules have their stories: drop STORY_GRACE_UNTIL, inStoryGrace,
-// the `blocking` getter, the "warning until" suffix of the message and the grace tests of componentHasStory.test.ts, so the rule is a plain blocking rule.
-/** The end of the grace period of component-has-story: from this instant the rule blocks (ISO 8601, UTC). */
-export const STORY_GRACE_UNTIL = '2026-12-19T20:20:00Z';
-const inStoryGrace = (): boolean => Date.now() < Date.parse(STORY_GRACE_UNTIL);
 export const componentHasStory: DslLibRule = {
 	id: 'dsl-renderer/component-has-story',
 	tags: 'react',
 	defaultScope: DEFAULT_SCOPE,
-	get defaultSeverity() {
-		return graceSeverity(inStoryGrace());
-	},
-	get blocking() {
-		return inStoryGrace() ? false : undefined;
-	},
+	defaultSeverity: SEVERITY,
 	alwaysActive: true,
 	async check(files) {
 		// One finding per package, not one per file: an app that has no story yet would print hundreds of lines. The first file carries it, the message counts the rest.
@@ -425,7 +415,7 @@ export const componentHasStory: DslLibRule = {
 			violations.push({
 				file: first.file,
 				line: first.line,
-				message: `${root}: ${missing.length} fork${missing.length === 1 ? ' has' : 's have'} no story (first: ${shown}). Add \`<Fork>.stories.tsx\` next to each, with one story per state it can be in (empty, full, error, each size), so it is seen and measured without a live session.${inStoryGrace() ? ` This is a warning until ${STORY_GRACE_UNTIL}, then an error.` : ''}`,
+				message: `${root}: ${missing.length} fork${missing.length === 1 ? ' has' : 's have'} no story (first: ${shown}). Add \`<Fork>.stories.tsx\` next to each, with one story per state it can be in (empty, full, error, each size), so it is seen and measured without a live session.`,
 			});
 		}
 		return violations;
@@ -433,24 +423,13 @@ export const componentHasStory: DslLibRule = {
 };
 
 // A business component does not load data, poll or read the URL itself: a page declares that in its YAML view (`$sources`, `poll`, `$urlParam`) and passes the
-// result as props, so every page says where its data comes from and a component only shows or computes with it. A WARNING during a grace period (a week:
-// moving the loading into the views is a real change, not a mechanical one), then an ERROR with no one to remember to flip it.
-// FIXME(2026-12-19): once the grace period has passed and the app-modules load their data from the YAML views, drop GLUE_GRACE_UNTIL, inGlueGrace, the `blocking`
-// getter, the "warning until" suffix and the grace tests of noGlueInBusiness.test.ts, so the rule is a plain blocking rule.
-/** The end of the grace period of no-glue-in-business: from this instant the rule blocks (ISO 8601, UTC). */
-export const GLUE_GRACE_UNTIL = '2026-12-26T00:00:00Z';
+// result as props, so every page says where its data comes from and a component only shows or computes with it.
 const TEST_SETUP = /(?:^|[\\/])(?:test-setup|vitest\.setup|setupTests)\.tsx?$/;
-const inGlueGrace = (): boolean => Date.now() < Date.parse(GLUE_GRACE_UNTIL);
 export const noGlueInBusiness: DslLibRule = {
 	id: 'dsl-renderer/no-glue-in-business',
 	tags: 'react',
 	defaultScope: STYLING_SCOPE,
-	get defaultSeverity() {
-		return graceSeverity(inGlueGrace());
-	},
-	get blocking() {
-		return inGlueGrace() ? false : undefined;
-	},
+	defaultSeverity: SEVERITY,
 	alwaysActive: true,
 	async check(files) {
 		const violations: Violation[] = [];
@@ -460,7 +439,7 @@ export const noGlueInBusiness: DslLibRule = {
 				continue;
 			}
 			for (const finding of findGlueInComponent(file, fs.readFileSync(file, 'utf8'))) {
-				violations.push({ file, line: finding.line, message: `${finding.message}${inGlueGrace() ? ` This is a warning until ${GLUE_GRACE_UNTIL}, then an error.` : ''}` });
+				violations.push({ file, line: finding.line, message: finding.message });
 			}
 		}
 		return violations;

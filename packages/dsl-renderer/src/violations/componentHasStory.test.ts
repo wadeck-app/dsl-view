@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { componentHasStory, dslLibRules, STORY_GRACE_UNTIL } from './rules.js';
+import { componentHasStory, dslLibRules } from './rules.js';
 
 let dir: string;
 
@@ -11,7 +11,6 @@ beforeEach(() => {
 	dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsl-lib-story-'));
 });
 afterEach(() => {
-	vi.useRealTimers();
 	fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -22,34 +21,10 @@ function write(rel: string, content = 'export function Thing() { return null; }\
 	return file;
 }
 
-describe('dsl-renderer/component-has-story: grace period', () => {
+describe('dsl-renderer/component-has-story: registration', () => {
 	it('is one of the rules app-core-cli runs', () => {
 		expect(dslLibRules).toContain(componentHasStory);
 		expect(componentHasStory.id).toBe('dsl-renderer/component-has-story');
-	});
-
-	it('is a warning before the end of the grace period and an error from that instant, with nobody to flip it', () => {
-		const end = Date.parse(STORY_GRACE_UNTIL);
-		vi.useFakeTimers();
-		vi.setSystemTime(end - 1000);
-		expect(componentHasStory.blocking).toBe(false);
-		vi.setSystemTime(end);
-		expect(componentHasStory.blocking).toBeUndefined();
-		vi.setSystemTime(end + 24 * 3600 * 1000);
-		expect(componentHasStory.blocking).toBeUndefined();
-	});
-
-	it('the grace period is at most 4 hours from when it was ordered (2026-12-19 16:20 UTC)', () => {
-		expect(Date.parse(STORY_GRACE_UNTIL) - Date.parse('2026-12-19T16:20:00Z')).toBeLessThanOrEqual(4 * 3600 * 1000);
-	});
-
-	it('says until when it is a warning, and nothing about it once it is an error', async () => {
-		const component = write('dsl-forks/LateFork.tsx');
-		vi.useFakeTimers();
-		vi.setSystemTime(Date.parse(STORY_GRACE_UNTIL) - 60_000);
-		expect((await componentHasStory.check([component]))[0]!.message).toContain(`warning until ${STORY_GRACE_UNTIL}`);
-		vi.setSystemTime(Date.parse(STORY_GRACE_UNTIL) + 60_000);
-		expect((await componentHasStory.check([component]))[0]!.message).not.toContain('warning');
 	});
 });
 
