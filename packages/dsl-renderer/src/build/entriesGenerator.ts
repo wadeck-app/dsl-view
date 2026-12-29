@@ -530,6 +530,20 @@ function isComponentSourceFile(file: string): boolean {
 	return file.endsWith('.tsx') && !/\.(test|spec|stories)\.tsx$/.test(file);
 }
 
+/**
+ * The names a file exports apart from the `export` keyword: `export { X }` and `export default X`. Read from the syntax only: ts-morph's
+ * `isExported()` asks the type checker for every declaration without the keyword, and each query after an added file rebuilds the whole
+ * TypeScript program (discovery took minutes and more than 1 GB on a large library).
+ */
+function separatelyExportedNames(sourceFile: TsSourceFile): Set<string> {
+	const listed = sourceFile
+		.getExportDeclarations()
+		.filter(declaration => !declaration.getModuleSpecifier())
+		.flatMap(declaration => declaration.getNamedExports().map(named => named.getName()));
+	const assigned = sourceFile.getExportAssignments().map(assignment => assignment.getExpression().getText());
+	return new Set([...listed, ...assigned]);
+}
+
 function collectContextHookWrappers(pkgDirs: string[]): Map<string, string[]> {
 	const wrapperToContexts = new Map<string, string[]>();
 	const project = new Project({ skipFileDependencyResolution: true });
@@ -537,10 +551,10 @@ function collectContextHookWrappers(pkgDirs: string[]): Map<string, string[]> {
 		if (!fs.existsSync(dir)) continue;
 		for (const file of (fs.readdirSync(dir, { recursive: true }) as string[]).filter(isComponentSourceFile)) {
 			const sourceFile = project.addSourceFileAtPath(path.join(dir, file));
+			const exported = separatelyExportedNames(sourceFile);
 			for (const fn of sourceFile.getFunctions()) {
-				if (!fn.isExported()) continue;
 				const name = fn.getName();
-				if (!name || !/^use[A-Z]/.test(name)) continue;
+				if (!name || !/^use[A-Z]/.test(name) || !(fn.hasExportKeyword() || exported.has(name))) continue;
 				const contexts = findCallExpressionArgIdentifiers(fn, 'useContext');
 				if (contexts.length > 0) wrapperToContexts.set(name, contexts);
 			}
@@ -608,10 +622,11 @@ function discoverComponents(srcDir: string, hookWrappers: Map<string, string[]>)
 	for (const file of (fs.readdirSync(srcDir, { recursive: true }) as string[]).filter(isComponentSourceFile)) {
 		const absPath = path.join(srcDir, file);
 		const sourceFile = project.addSourceFileAtPath(absPath);
+		const exported = separatelyExportedNames(sourceFile);
 		// Only exported function declarations are read: a component written as `export const X = React.forwardRef(...)` would be left out
 		// silently, so a `@registryCategory` on one stops the build with the way out.
 		for (const statement of sourceFile.getVariableStatements()) {
-			if (!statement.isExported()) continue;
+			if (!(statement.hasExportKeyword() || statement.getDeclarations().some(declaration => exported.has(declaration.getName())))) continue;
 			const annotated = statement.getJsDocs().some(doc => doc.getTags().some(tag => tag.getTagName() === 'registryCategory'));
 			if (!annotated) continue;
 			const names = statement.getDeclarations().map(declaration => declaration.getName());
@@ -621,9 +636,8 @@ function discoverComponents(srcDir: string, hookWrappers: Map<string, string[]>)
 			);
 		}
 		for (const fn of sourceFile.getFunctions()) {
-			if (!fn.isExported()) continue;
 			const name = fn.getName();
-			if (!name || !name[0] || name[0] !== name[0].toUpperCase()) continue;
+			if (!name || !name[0] || name[0] !== name[0].toUpperCase() || !(fn.hasExportKeyword() || exported.has(name))) continue;
 
 			const jsDoc = fn.getJsDocs()[0];
 			if (!jsDoc) continue;
@@ -1241,7 +1255,9 @@ ${usesProcessEnv ? PROCESS_ENV_DECLARATION : ''}`;
 	const project = new Project({ skipFileDependencyResolution: true });
 	// Every file is added before the first type query so the program is built once, not rebuilt per added file.
 	for (const component of allDiscovered) {
-		if (!project.getSourceFile(component.sourcePath)) project.addSourceFileAtPath(component.sourcePath);
+		const sourceFile = project.getSourceFile(component.sourcePath) ?? project.addSourceFileAtPath(component.sourcePath);
+		// Also adds the file a props interface is imported from, if any.
+		findPropsInterface(sourceFile, component.name);
 	}
 	const entriesBody = allDiscovered.map(component => {
 		assertPackageDistExists(component.sourcePath);
