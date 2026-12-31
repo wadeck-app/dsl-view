@@ -63,8 +63,9 @@ describe('tailwind-preset', () => {
 	});
 
 	it('exports the scan paths separately, for consumers to spread', () => {
-		expect(dslUiContent).toHaveLength(1);
+		expect(dslUiContent).toHaveLength(2);
 		expect(path.isAbsolute(dslUiContent[0]!)).toBe(true);
+		expect(dslUiContent[1]!.startsWith('!')).toBe(true);
 	});
 
 	// fast-glob reads a backslash as an escape rather than a separator, so a

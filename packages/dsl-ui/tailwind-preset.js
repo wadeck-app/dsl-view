@@ -47,7 +47,11 @@ const dslUiRoot = dirname(fileURLToPath(import.meta.url)).replace(/\\/g, '/');
  * This cannot live on the preset: Tailwind reads `content` from the top-level
  * config only, so anything a preset declares there is discarded without a warning.
  */
-export const dslUiContent = [`${dslUiRoot}/src/**/*.{ts,tsx}`];
+export const dslUiContent = [
+	`${dslUiRoot}/src/**/*.{ts,tsx}`,
+	// The package ships its sources: a class named only by a test or a story must not reach a consumer's stylesheet.
+	`!${dslUiRoot}/src/**/*.{test,stories,testkit}.{ts,tsx}`,
+];
 
 /** @type {Partial<import('tailwindcss').Config>} */
 const preset = {
