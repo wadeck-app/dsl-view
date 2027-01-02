@@ -1276,6 +1276,7 @@ First published version containing the change (`dsl-ui` and `dsl-renderer` share
 
 | Version | Change a consumer can notice |
 |---|---|
+| next | `Tabs` and `PageTabs` that are not controlled (no `value`; no `activeTab` + `onChange`) put the selected tab in the URL (`?tab=<key>`) when the host provides `UrlParamContext`. Give each strip of a page its own `urlParam` (two on one param are reported); `urlState: false` keeps the selection out of the URL. A controlled strip is unchanged. |
 | `2026.10.19-113` | Row actions interpolate `{key}` from the row into the URL (percent-encoded); a missing value fails before any request. |
 | `2026.10.19-114` | Every action reports through the Notifier; inline banner without a provider. |
 | `2026.10.19-122` | `DataTable` columns honour `width`, `truncate`, `nowrap`, `mono`, `muted`, `sortable`, `format`, `badge`; unknown column keys are reported. |

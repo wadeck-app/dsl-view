@@ -1411,6 +1411,7 @@ export const PageTabsNodeSchema = baseNode.extend({
 	tabs: dsl(z.array(PageTabDefSchema)),
 	activeTab: z.string().optional(),
 	urlParam: z.string().optional(),
+	urlState: dsl(z.boolean()).default(true),
 });
 
 const StepperStepSchema = z.object({
@@ -1437,6 +1438,8 @@ export const TabsNodeSchema = baseNode.extend({
 	tabs: dsl(z.array(TabDefSchema)),
 	defaultTab: z.string().optional(),
 	value: z.string().optional(),
+	urlParam: z.string().optional(),
+	urlState: dsl(z.boolean()).default(true),
 	ariaLabel: z.string().optional(),
 	fill: dsl(z.boolean()).optional(),
 	wrap: dsl(z.boolean()).optional(),

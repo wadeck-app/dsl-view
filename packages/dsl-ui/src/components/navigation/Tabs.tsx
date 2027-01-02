@@ -5,6 +5,7 @@ import { Button } from '../controls/buttons/_Button.js';
 import { Badge } from '../display/labels/Badge.js';
 import { reportAuthoringMistake } from '@dsl-ui/utils/diagnostics/devDiagnostics.js';
 import { textOf } from '@dsl-ui/utils/stack/stackSemantics.js';
+import { useTabUrlState } from './useTabUrlState.js';
 import { classFor, warnUnknownChoice } from '@dsl-ui/utils/diagnostics/warnUnknownChoice.js';
 
 export interface TabDef {
@@ -24,7 +25,15 @@ export interface TabDef {
 export interface TabsProps {
 	tabs: TabDef[];
 	defaultTab?: string;
+	/** Selected tab, controlled by the caller (with `onChange`); ignored when `urlParam` is set. */
 	value?: string;
+	/**
+	 * URL search param holding the selected tab, so that a reload or a shared link restores it. Unset: `tab`, when the host provides UrlParamContext
+	 * and `value` is not given. Give each strip of a page its own (two on one param are reported).
+	 */
+	urlParam?: string;
+	/** false keeps the selection out of the URL. @default true */
+	urlState?: boolean;
 	onChange?: (key: string) => void;
 	/** Accessible name of the tab strip ("Step sections"): give one when a page has several tab strips, so a screen reader can tell them apart. */
 	ariaLabel?: string;
@@ -74,7 +83,7 @@ function revealTab(strip: HTMLElement, tab: HTMLElement): void {
  * @registryCategory disposition
  * @registryTags tabs layout
  */
-export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaLabel, fill = false, wrap = false, size = 'md', padding, panelId }: TabsProps) {
+export function Tabs({ tabs, defaultTab, value: controlledValue, urlParam, urlState, onChange, ariaLabel,fill = false, wrap = false, size = 'md', padding, panelId }: TabsProps) {
 	warnUnknownChoice('Tabs', 'padding', padding, PANEL_PADDING);
 	const look = {
 		tab: classFor('Tabs', 'size', size, TAB_SIZES, 'md'),
@@ -93,7 +102,10 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 		reportAuthoringMistake('[Tabs] panelId is ignored while the tabs have children: the panel Tabs renders is the one the tabs control.');
 	}
 	const [internalActive, setInternalActive] = useState(defaultTab ?? tabs[0]?.key ?? '');
-	const active = controlledValue ?? internalActive;
+	const url = useTabUrlState('Tabs', { urlParam, urlState }, controlledValue !== undefined);
+	// A URL naming no tab of this strip (an old link) shows the default one.
+	const fromUrl = url === undefined ? undefined : tabs.find(t => t.key === url.value)?.key ?? defaultTab ?? tabs[0]?.key ?? '';
+	const active = fromUrl ?? controlledValue ?? internalActive;
 	const stripRef = useRef<HTMLDivElement>(null);
 
 	// Radix reports a mouse press twice (the press itself, then the focus it gives the tab, before the parent re-renders): one report per event.
@@ -107,7 +119,9 @@ export function Tabs({ tabs, defaultTab, value: controlledValue, onChange, ariaL
 		queueMicrotask(() => {
 			reportedRef.current = null;
 		});
-		if (controlledValue === undefined) {
+		if (url !== undefined) {
+			url.set(key);
+		} else if (controlledValue === undefined) {
 			setInternalActive(key);
 		}
 		onChange?.(key);

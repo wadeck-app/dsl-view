@@ -2295,7 +2295,8 @@
 			"activeTab",
 			"onChange",
 			"tabs",
-			"urlParam"
+			"urlParam",
+			"urlState"
 		],
 		"category": "disposition",
 		"tags": [
@@ -2813,6 +2814,8 @@
 			"panelId",
 			"size",
 			"tabs",
+			"urlParam",
+			"urlState",
 			"value",
 			"wrap"
 		],

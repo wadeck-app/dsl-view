@@ -1,9 +1,8 @@
 import React, { useId, useState } from 'react';
 
-import { useOptionalUrlParam } from '@dsl-ui/context/UrlParamContext.js';
-
 import { Button } from '../controls/buttons/_Button.js';
 import { nextTabIndex } from './tabKeyboard.js';
+import { useTabUrlState } from './useTabUrlState.js';
 
 // Same shape as Tabs.tsx's `TabDef` (Partie 5bis.3: aligned from a map keyed by tab id onto
 // an array of records with an embedded slot, so `tabs` fits the same mixed-slot-array
@@ -21,28 +20,32 @@ export interface PageTabsProps {
 	/** Called with the clicked tab id. Ignored when `urlParam` is set. */
 	onChange?: (id: string) => void;
 	/**
-	 * URL search param name backing the selected tab id, e.g. "tab". When set, PageTabs reads and writes it through
-	 * UrlParamContext (the tab survives a reload and can be linked to) and `activeTab` / `onChange` are ignored.
-	 * Without `urlParam`, `activeTab` and `onChange`, the selection is kept in the component.
+	 * URL search param holding the selected tab id, read and written through UrlParamContext (the tab survives a reload and can be linked to).
+	 * Unset: `tab`, when the host provides UrlParamContext and `activeTab` + `onChange` are not both given. With `urlParam` set, those two are ignored.
 	 */
 	urlParam?: string;
+	/** false keeps the selection out of the URL. @default true */
+	urlState?: boolean;
 }
 
 /**
  * @registryCategory disposition
  * @registryTags tabs navigation
  */
-export function PageTabs({ tabs, activeTab, onChange: onChangeProp, urlParam }: PageTabsProps) {
+export function PageTabs({ tabs, activeTab, onChange: onChangeProp, urlParam, urlState }: PageTabsProps) {
 	const idBase = useId();
-	const [urlTab, setUrlTab] = useOptionalUrlParam(urlParam);
 	const [ownTab, setOwnTab] = useState<string | undefined>(undefined);
 	// Controlled when the host passes both `activeTab` and `onChange`; otherwise the component keeps the selection.
 	const controlled = activeTab !== undefined && onChangeProp !== undefined;
+	const url = useTabUrlState('PageTabs', { urlParam, urlState }, controlled);
 	// `activeTab` alone is the initial selection; once the user picks a tab, their choice wins.
-	const requestedTab = urlParam ? (urlTab ?? undefined) : controlled ? activeTab : (ownTab ?? activeTab);
+	const requestedTab = url ? (url.value ?? activeTab) : controlled ? activeTab : (ownTab ?? activeTab);
 	const onChange = (id: string) => {
-		if (urlParam) {
-			setUrlTab(id);
+		if (url) {
+			url.set(id);
+			if (!urlParam) {
+				onChangeProp?.(id);
+			}
 			return;
 		}
 		if (!controlled) {
