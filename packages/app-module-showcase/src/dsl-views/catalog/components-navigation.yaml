@@ -15,6 +15,8 @@ $vars:
   Link__sameTab: false
   Link__variant: "default"
   Link__size: "sm"
+  PageTabs__urlState: false
+  Tabs__urlState: false
   Tabs__fill: false
   Tabs__wrap: false
   Tabs__size: "md"
@@ -202,11 +204,11 @@ items:
         label: "navigation"
     items:
       - $type: "Markdown"
-        text: "Tablist whose selected tab can live in the component, be controlled, or be stored in a URL search param; pick it over Tabs when the tab must survive reload or be linked."
+        text: "Tablist whose selected tab is URL state (`urlParam`, default `tab`) unless controlled or `urlState: false`."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: tabs)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `activeTab` | string | no |\n| `urlParam` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `activeTab` | string | no |\n| `urlParam` | string | no |\n| `urlState` | boolean | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
@@ -245,11 +247,11 @@ items:
         label: "navigation"
     items:
       - $type: "Markdown"
-        text: "Tablist (Radix Tabs) with keyboard navigation and content per tab, uncontrolled by default or controlled via value; `ariaLabel` names the strip (give one when a page has several); `fill` for a fixed-height area: the strip stays, only the panel scrolls (keyboard reachable); pick it over PageTabs when no URL persistence is needed. `size: sm` is compact (smaller tabs, tighter strip, less space in the panel) for a dense panel; `padding` (sm, md, lg) pads the panel itself, so with `fill` the strip stays pinned and only the padded panel scrolls (no padded ScrollArea around the tabs). A strip wider than its container scrolls sideways inside itself (no visible scrollbar), the chosen or focused tab is kept in view, and the page around never scrolls sideways."
+        text: "Tablist (Radix Tabs) with keyboard navigation and content per tab, controlled via value, otherwise the selected tab is URL state (`urlParam`, default `tab`; `urlState: false` to opt out); `ariaLabel` names the strip (give one when a page has several); `fill` for a fixed-height area: the strip stays, only the panel scrolls (keyboard reachable); `size: sm` is compact (smaller tabs, tighter strip, less space in the panel) for a dense panel; `padding` (sm, md, lg) pads the panel itself, so with `fill` the strip stays pinned and only the padded panel scrolls (no padded ScrollArea around the tabs). A strip wider than its container scrolls sideways inside itself (no visible scrollbar), the chosen or focused tab is kept in view, and the page around never scrolls sideways."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: tabs)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `defaultTab` | string | no |\n| `value` | string | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `wrap` | boolean | no |\n| `size` | md / sm | no |\n| `padding` | sm / md / lg | no |\n| `panelId` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `tabs` | array | yes |\n| `defaultTab` | string | no |\n| `value` | string | no |\n| `urlParam` | string | no |\n| `urlState` | boolean | no |\n| `ariaLabel` | string | no |\n| `fill` | boolean | no |\n| `wrap` | boolean | no |\n| `size` | md / sm | no |\n| `padding` | sm / md / lg | no |\n| `panelId` | string | no |"
   - $type: "Card"
     header:
       - $type: "Tag"
