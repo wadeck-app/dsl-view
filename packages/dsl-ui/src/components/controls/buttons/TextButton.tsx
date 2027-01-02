@@ -57,7 +57,8 @@ const TEXT_BUTTON_CLASS =
 const WIDE = 'w-full';
 
 // The icon appears on hover or keyboard focus of the button (group) and keeps its room while hidden.
-const HOVER_ICON_CLASS = 'inline-flex shrink-0 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100';
+// Its holder is one line high (`1lh`, the inherited line height), so the icon is centred on the first line at any font size.
+const HOVER_ICON_CLASS = 'inline-flex h-[1lh] shrink-0 items-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100';
 
 function isPlainText(children: React.ReactNode): boolean {
 	if (typeof children === 'string' || typeof children === 'number') {

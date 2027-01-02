@@ -25,6 +25,11 @@ describe('TextButton', () => {
 		expect(button()).toHaveClass('text-inherit', '[font:inherit]', 'p-0', 'text-left', 'break-words', 'items-start', 'border', 'border-transparent', 'hover:border-border', 'rounded', 'focus-visible:ring-2', 'cursor-pointer');
 	});
 
+	it('centres the hover icon on the first line: its holder is one line high, whatever the font size', () => {
+		render(<TextButton onClick={noop} hoverIcon="pencil">Edit title</TextButton>);
+		expect(button().querySelector('[data-hover-icon]')).toHaveClass('h-[1lh]', 'items-center');
+	});
+
 	it('lets a multiline child wrap and is not built on the nowrap / sized button variants', () => {
 		render(<TextButton onClick={noop}>A very long text that must wrap over several lines</TextButton>);
 		expect(button()).not.toHaveClass('whitespace-nowrap');
