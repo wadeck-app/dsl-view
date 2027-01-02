@@ -1960,7 +1960,8 @@
 	"KeyValueList": {
 		"knownKeys": [
 			"ariaLabel",
-			"items"
+			"items",
+			"layout"
 		],
 		"category": "atomic",
 		"tags": [

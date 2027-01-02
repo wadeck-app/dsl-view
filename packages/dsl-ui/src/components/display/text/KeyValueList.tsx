@@ -22,6 +22,11 @@ export interface KeyValueListProps {
 	 * The list's accessible name. Named `ariaLabel` because the entries generator skips `aria-*` props.
 	 */
 	ariaLabel?: string;
+	/**
+	 * `columns`: labels beside values, the label column capped at 40% of the list. `stacked`: each value on its own line under its
+	 * label, for long labels or values in a narrow panel. @default 'columns'
+	 */
+	layout?: 'columns' | 'stacked';
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -42,7 +47,7 @@ function isUsable(raw: unknown): raw is KeyValueItem {
  * @registryCategory atomic
  * @registryTags list key-value details
  */
-export function KeyValueList({ items, ariaLabel }: KeyValueListProps) {
+export function KeyValueList({ items, ariaLabel, layout }: KeyValueListProps) {
 	if (!Array.isArray(items)) {
 		reportAuthoringError(`[KeyValueList] items must be a list of { label, value }, got ${show(items)}. Nothing is shown.`);
 		return null;
@@ -59,13 +64,37 @@ export function KeyValueList({ items, ariaLabel }: KeyValueListProps) {
 		return null;
 	}
 
+	if (layout !== undefined && layout !== 'columns' && layout !== 'stacked') {
+		reportAuthoringError(`[KeyValueList] layout must be "columns" or "stacked", got ${show(layout)}. "columns" is used.`);
+	}
+	const stacked = layout === 'stacked';
+
+	const label = (item: KeyValueItem) => <dt className="min-w-0 text-muted [overflow-wrap:anywhere]">{item.label}</dt>;
+	const value = (item: KeyValueItem) => (
+		<dd className={`m-0 min-w-0 text-content ${item.breakAll === true ? 'break-all' : 'break-words'}${item.mono === true ? ' font-mono' : ''}`}>{item.node !== undefined && item.node !== null ? item.node : item.value}</dd>
+	);
+
+	if (stacked) {
+		return (
+			<dl aria-label={ariaLabel || undefined} className="flex flex-col gap-3 text-sm">
+				{kept.map((item, index) => (
+					<div key={index} className="min-w-0">
+						{label(item)}
+						{value(item)}
+					</div>
+				))}
+			</dl>
+		);
+	}
+
 	return (
-		// One grid for the whole list: the `auto` label column is as wide as the longest label, for every row.
-		<dl aria-label={ariaLabel || undefined} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+		// One grid for the whole list: one label column width for every row. fit-content caps it, so long labels wrap instead of
+		// squeezing the values to nothing in a narrow panel.
+		<dl aria-label={ariaLabel || undefined} className="grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
 			{kept.map((item, index) => (
 				<React.Fragment key={index}>
-					<dt className="text-muted">{item.label}</dt>
-					<dd className={`m-0 min-w-0 text-content ${item.breakAll === true ? 'break-all' : 'break-words'}${item.mono === true ? ' font-mono' : ''}`}>{item.node !== undefined && item.node !== null ? item.node : item.value}</dd>
+					{label(item)}
+					{value(item)}
 				</React.Fragment>
 			))}
 		</dl>

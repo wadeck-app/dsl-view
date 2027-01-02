@@ -47,6 +47,7 @@ $vars:
   CodeBlock__copyPlacement: "top"
   HighlightedText__text: "HighlightedText"
   HighlightedText__caseSensitive: false
+  KeyValueList__layout: "columns"
   Markdown__collapsed: false
   Markdown__allowImages: false
   Markdown__breaks: false
@@ -625,11 +626,11 @@ items:
         label: "display"
     items:
       - $type: "Markdown"
-        text: "A read-only list of label and value pairs (`items: { label, value, mono?, breakAll? }`) in one grid with a constant label column, for a details panel; `mono` suits ids and hashes, `breakAll` long hashes. Pick it over `FieldReadOnly` when you show several values at once (no copy button), and over a DataTable when there is a single record rather than rows. An item takes `node` (code only) instead of `value`: a component as the value (a `DateText` with its tooltip, a badge)."
+        text: "A read-only list of label and value pairs (`items: { label, value, mono?, breakAll? }`) in one grid with a constant label column capped at 40% (`layout: stacked` puts each value under its label, for long labels or a narrow panel), for a details panel; `mono` suits ids and hashes, `breakAll` long hashes. Pick it over `FieldReadOnly` when you show several values at once (no copy button), and over a DataTable when there is a single record rather than rows. An item takes `node` (code only) instead of `value`: a component as the value (a `DateText` with its tooltip, a badge)."
       - $type: "Markdown"
         text: "_Not playable yet (required props without a sample: items)._"
       - $type: "Markdown"
-        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | yes |\n| `ariaLabel` | string | no |"
+        text: "| Prop | Type | Required |\n|---|---|---|\n| `items` | array | yes |\n| `ariaLabel` | string | no |\n| `layout` | columns / stacked | no |"
   - $type: "Card"
     header:
       - $type: "Tag"

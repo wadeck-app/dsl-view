@@ -629,6 +629,7 @@ const KeyValueItemSchema = z.object({
 export const KeyValueListNodeSchema = baseNode.extend({
 	items: dsl(z.array(KeyValueItemSchema)),
 	ariaLabel: z.string().optional(),
+	layout: dsl(z.enum(['columns', 'stacked'])).default('columns'),
 });
 
 const LogPaneLineSchema = z.object({

@@ -73,7 +73,7 @@ describe('one list = one grid', () => {
 		const lists = container.querySelectorAll('dl');
 		expect(lists).toHaveLength(1);
 		expect(lists[0]!.className).toContain('grid');
-		expect(lists[0]!.className).toContain('grid-cols-[auto_minmax(0,1fr)]');
+		expect(lists[0]!.className).toContain('grid-cols-[fit-content(40%)_minmax(0,1fr)]');
 		// No per-row wrapper: dt and dd are direct children of the grid.
 		expect(Array.from(lists[0]!.children).every(el => el.tagName === 'DT' || el.tagName === 'DD')).toBe(true);
 	});
@@ -238,5 +238,27 @@ describe('invalid items', () => {
 		const dd = container.querySelector('dd')!;
 		expect(dd.className).not.toContain('font-mono');
 		expect(dd.className).not.toContain('break-all');
+	});
+});
+
+describe('layout', () => {
+	it('caps the label column by default', () => {
+		const { container } = render(<KeyValueList items={ITEMS} />);
+		expect(container.querySelector('dl')?.className).toContain('grid-cols-[fit-content(40%)_minmax(0,1fr)]');
+	});
+
+	it('stacked keeps each label with its value in one group, without columns', () => {
+		const { container } = render(<KeyValueList items={ITEMS} layout="stacked" />);
+		const list = container.querySelector('dl');
+		expect(list?.className).not.toContain('grid');
+		const groups = Array.from(list?.children ?? []);
+		expect(groups.map(g => Array.from(g.children).map(c => c.tagName))).toEqual([['DT', 'DD'], ['DT', 'DD'], ['DT', 'DD']]);
+		expect(groups[1]?.textContent).toBe('Attempts3');
+	});
+
+	it('reports an unknown layout and falls back to columns', () => {
+		const { errors } = reports(() => render(<KeyValueList items={ITEMS} layout={'rows' as 'stacked'} />));
+		expect(errors).toEqual([expect.stringContaining('[KeyValueList] layout must be "columns" or "stacked"')]);
+		expect(screen.getByText('build-42').parentElement?.className).toContain('grid');
 	});
 });
